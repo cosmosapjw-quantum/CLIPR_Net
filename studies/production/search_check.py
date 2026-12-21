@@ -25,10 +25,12 @@ per opening. ``--judge`` recomputes every summary from the recorded moves.
 Controls.
 equal simulations  search without a memo, with a memo per game and with a memo
                    per match must play identical moves
-equal time         every search gets the same seconds per move: the mean time
-                   per move of the relational network without a memo at equal
-                   simulations on this host. A memo or a cheaper network may
-                   buy simulations; what that buys is measured, not assumed.
+equal time         every search gets the same CPU seconds per move: the mean
+                   CPU time per move of the relational network without a memo
+                   at equal simulations on this host. The clock is the CPU time
+                   of the process, so other jobs on the host do not eat into a
+                   budget. A memo or a cheaper network may buy simulations;
+                   what that buys is measured, not assumed.
 """
 
 import argparse
@@ -246,7 +248,7 @@ def main():
             ev = NetEvaluator(GAME, nets[model], model, memo=store, device=device)
             if not search:
                 return greedy(ev)
-            s = Search(GAME, ev)
+            s = Search(GAME, ev, clock=time.process_time)
             made.append((s, ev))
             return s.player(None if seconds else SIMS, seconds)
 
@@ -268,7 +270,7 @@ def main():
         c = play(f"search{SIMS}+memo-match", model, memo="match")
         assert a == b == c, "a memo changed a move at equal simulations"
     base = effort[f"search{SIMS}/full"]
-    budget = base["wall_seconds"] / base["tested_moves"]
+    budget = base["cpu_seconds"] / base["tested_moves"]
     for model in ("full", "cnn"):
         play("time", model, seconds=budget)
         play("time+memo-match", model, memo="match", seconds=budget)

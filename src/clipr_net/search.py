@@ -125,12 +125,17 @@ class _Node:
 
 
 class Search:
-    """Deterministic PUCT. One evaluation per expanded node, none batched."""
+    """Deterministic PUCT. One evaluation per expanded node, none batched.
 
-    def __init__(self, game, evaluator, c_puct=1.5):
+    ``clock`` times a search that is given ``seconds``. The default is wall time;
+    ``time.process_time`` charges only the CPU time of this process, which keeps
+    a budget comparable on a host that other jobs share.
+    """
+
+    def __init__(self, game, evaluator, c_puct=1.5, clock=time.perf_counter):
         if not c_puct > 0:
             raise ContractError("c_puct must be positive")
-        self.game, self.evaluator, self.c = game, evaluator, c_puct
+        self.game, self.evaluator, self.c, self.clock = game, evaluator, c_puct, clock
         self.simulations = self.evaluations = self.calls = 0
 
     def _node(self, state, prior=None):
@@ -155,13 +160,13 @@ class Search:
             self.evaluations += 1  # the caller paid for this prior; count it as the root evaluation
         root, value = self._node(state, prior)
         root_value = 0.0 if value is None else value
-        deadline = None if seconds is None else time.perf_counter() + seconds
+        deadline = None if seconds is None else self.clock() + seconds
         done = 0
         while True:
             if deadline is None:
                 if done >= simulations:
                     break
-            elif done and time.perf_counter() >= deadline:
+            elif done and self.clock() >= deadline:
                 break
             node, path = root, []
             while True:
