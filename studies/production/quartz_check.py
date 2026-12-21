@@ -1,0 +1,225 @@
+"""P8. The QUARTZ adapter against a real server binary, judged by an exact solver.
+
+    python studies/production/quartz_check.py OUT.json --binary PATH/mcts_demo
+        [--iters 64] [--seed 7] [--evaluator MODEL --gpu-spec SPEC [--observer FILE]]
+    python studies/production/quartz_check.py --judge OUT.json
+
+The lane is ``tictactoe``; its rules are the same on both sides, and every
+position can be solved. For each way that the server can serve the script asks
+
+* every reachable position that is not finished, as a raw board, twice;
+* a sample of positions again through two different move orders;
+* the 72 two-ply openings as games against exact minimax, from both sides.
+
+It then runs every position twice through a memo whose slots are crowded on
+purpose (a one-byte digest, so at most 256 slots for 4520 positions) and whose
+every hit is asked again, and it records what the server does when a network
+is requested and none is attached.
+
+Without ``--evaluator`` only the ways ``direct`` and ``cpu`` are run; that is
+also the state of a host without CUDA. The record stores the version and the
+SHA-256 of the binary and of the attached files, never a path. ``--judge``
+recomputes the summary from the recorded moves with the solver alone.
+"""
+
+import argparse
+import hashlib
+import json
+import lzma
+import os
+import platform
+import sys
+import tempfile
+import time
+
+import numpy as np
+
+from clipr_net.cache import CacheCorrupt
+from clipr_net.games import play_game, solve
+from clipr_net.quartz import QuartzError, QuartzMemo, QuartzPlayer, QuartzServer, TicTacToe
+
+TTT = TicTacToe()
+GAME = TTT.game
+
+
+def opened(path, mode):
+    """Text file, XZ-compressed when the name ends in ``.xz``."""
+    if not str(path).endswith(".xz"):
+        return open(path, mode)
+    return lzma.open(path, mode + "t", **({} if mode == "r" else {"preset": 9 | lzma.PRESET_EXTREME}))
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def reachable():
+    """Every reachable unfinished position with one move order that leads to it, sorted."""
+    seen, stack = {}, [(GAME.initial(), ())]
+    while stack:
+        state, line = stack.pop()
+        if state in seen or GAME.outcome(state) is not None:
+            continue
+        seen[state] = line
+        stack.extend((GAME.play(state, int(a)), (*line, int(a))) for a in np.flatnonzero(GAME.legal(state)))
+    return sorted(seen.items())
+
+
+def other_order(line):
+    """The same position through another order of the same moves, or ``None``."""
+    first, second = list(line[0::2]), list(line[1::2])
+    for mine in (first[::-1], first):
+        for theirs in (second[::-1], second):
+            new = [m for pair in zip(mine, theirs) for m in pair] + mine[len(theirs):]
+            if tuple(new) == line:
+                continue
+            state = GAME.initial()
+            for cell in new:
+                if GAME.outcome(state) is not None:
+                    break  # this order ends the game on the way
+                state = GAME.play(state, cell)
+            else:
+                return new
+    return None
+
+
+def openings():
+    start = GAME.initial()
+    return [GAME.play(GAME.play(start, a), b) for a in range(9) for b in range(9) if a != b]
+
+
+def judge(record):
+    """Summary of one record from its moves and the exact solver."""
+    _, table = solve(GAME)
+    states = [s for s, _ in reachable()]
+    starts = openings()
+    out = {}
+    for way, data in record["ways"].items():
+        first, second = data["moves"], data["repeat"]
+        legal = sum(bool(GAME.legal(s)[int(m)]) for s, m in zip(states, first, strict=True))
+        sound = sum(-table[GAME.key(GAME.play(s, int(m)))] == table[GAME.key(s)] for s, m in zip(states, first))
+        kept = 0
+        for (o, side), line in zip([(o, side) for o in range(72) for side in (0, 1)], data["games"], strict=True):
+            state = starts[o]
+            want = table[GAME.key(state)] * (1 if side == 0 else -1)
+            for cell in line:
+                state = GAME.play(state, int(cell))
+            result = GAME.outcome(state) * (1 if len(line) % 2 == 0 else -1)  # for the side that moved first
+            kept += (result if side == 0 else -result) >= want
+        out[way] = dict(
+            positions=len(states), legal=int(legal), sound=int(sound),
+            repeat_differs=sum(a != b for a, b in zip(first, second, strict=True)),
+            orders_asked=len(data["orders"]), order_differs=sum(int(first[i]) != m for i, m in data["orders"]),
+            games=len(data["games"]), games_kept=int(kept),
+        )
+    later = record["ways"].get("direct after attaching")
+    unchanged = None if later is None else later["moves"] == record["ways"]["direct"]["moves"]
+    return dict(ways=out, direct_unchanged_by_attaching=unchanged)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("output")
+    ap.add_argument("--judge", action="store_true")
+    ap.add_argument("--binary")
+    ap.add_argument("--iters", type=int, default=64)
+    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--evaluator", help="model file for configure_prod")
+    ap.add_argument("--gpu-spec", help="gpu_spec for configure_prod, for example bin_io_fast_unix:/path/to.sock")
+    ap.add_argument("--observer", help="neural CPU observer file for configure_prod")
+    args = ap.parse_args()
+    if args.judge:
+        with opened(args.output, "r") as f:
+            record = json.load(f)
+        again = judge(record)
+        if again != record["summary"]:
+            sys.exit("the recorded summary does not follow from the recorded moves")
+        print(json.dumps(again, indent=1, sort_keys=True))
+        return
+    if os.path.exists(args.output):
+        sys.exit("choose a new output path")
+    if not args.binary or bool(args.evaluator) != bool(args.gpu_spec) or (args.observer and not args.evaluator):
+        sys.exit("give --binary; --evaluator and --gpu-spec go together; --observer needs both")
+    control = dict(iters=args.iters, seed=args.seed)
+    positions = reachable()
+    _, table = solve(GAME)
+
+    def best(state):
+        legal = np.flatnonzero(GAME.legal(state))
+        return int(legal[int(np.argmax([-table[GAME.key(GAME.play(state, int(a)))] for a in legal]))])
+
+    ways, refused, attached = {}, {}, {}
+    with tempfile.TemporaryDirectory() as scratch, QuartzServer(args.binary, cwd=scratch, timeout=60) as q:
+        def survey(way, label=None):
+            start, sent = time.perf_counter(), q.requests
+            moves = [q.move(TTT.name, way=way, **TTT.position(s), **control)["move"] for s, _ in positions]
+            repeat = [q.move(TTT.name, way=way, **TTT.position(s), **control)["move"] for s, _ in positions]
+            orders = []
+            for i, (_, line) in enumerate(positions):
+                new = other_order(line) if i % 7 == 0 else None
+                if new is not None:
+                    orders.append([i, int(q.move(TTT.name, way=way, moves=new, **control)["move"])])
+            player = QuartzPlayer(q, TTT, way=way, **control)
+            games = []
+            for start_state in openings():
+                for side in (0, 1):
+                    pair = (player, best) if side == 0 else (best, player)
+                    games.append("".join(map(str, play_game(GAME, *pair, state=start_state)[1])))
+            memo = QuartzMemo(q, verify=1.0, digest=lambda key: hashlib.sha256(key).digest()[:1])  # 256 slots
+            corrupt = False
+            try:
+                for s, _ in positions:
+                    for _ in range(2):  # the second request is a hit, and every hit is asked again
+                        memo.move(TTT.name, way=way, **TTT.position(s), **control)
+            except CacheCorrupt:
+                corrupt = True
+            ways[label or way] = dict(moves="".join(map(str, moves)), repeat="".join(map(str, repeat)),
+                             orders=orders, games=games,
+                             memo=dict(memo.stats, corrupt=corrupt), requests=q.requests - sent,
+                             seconds=round(time.perf_counter() - start, 3))
+
+        def refusals(label):
+            got = {}
+            for way in ("gpu", "both"):
+                try:
+                    q.move(TTT.name, way=way, **TTT.position(GAME.initial()), **control)
+                    got[way] = "served"
+                except QuartzError as error:
+                    got[way] = dict(error=error.code, alive=q.alive)
+                    if error.code == "evaluator_not_loaded":
+                        safe = q.move(TTT.name, way=way, fallback=True, **TTT.position(GAME.initial()), **control)
+                        got[way]["fallback"] = safe["clipr_way"]
+            refused[label] = got
+
+        refusals("nothing attached")
+        survey("direct")
+        survey("cpu")
+        if args.evaluator:
+            fields = dict(gpu_spec=args.gpu_spec, evaluator_path=args.evaluator, require_evaluator=True, clear_cache=True)
+            q.configure(TTT.name, **fields)
+            attached["evaluator_sha256"] = sha256(args.evaluator)
+            refusals("evaluator attached")
+            survey("gpu")
+            if args.observer:
+                q.configure(TTT.name, **fields, observer_path=args.observer)
+                attached["observer_sha256"] = sha256(args.observer)
+                survey("both")
+            survey("direct", "direct after attaching")
+        info, identity = dict(q.info), q.identity
+    record = dict(
+        meta=dict(server=info, binary_sha256=identity.rsplit("/", 1)[1], python=platform.python_version(),
+                  numpy=np.__version__, lane=TTT.name, **control, attached=attached),
+        refused=refused, ways=ways,
+    )
+    record["summary"] = judge(record)
+    with opened(args.output, "x") as f:
+        json.dump(record, f, separators=(",", ":"))
+        f.write("\n")
+
+
+if __name__ == "__main__":
+    main()

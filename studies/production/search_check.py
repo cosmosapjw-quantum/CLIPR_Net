@@ -33,6 +33,7 @@ equal time         every search gets the same seconds per move: the mean time
 
 import argparse
 import json
+import lzma
 import os
 import platform
 import sys
@@ -50,6 +51,13 @@ from clipr_net.search import NetEvaluator, Search, greedy
 GAME = MNK()
 SIMS = 32
 OPPONENTS = ("optimal", "random")
+
+
+def opened(path, mode):
+    """Text file, XZ-compressed when the name ends in ``.xz``."""
+    if not str(path).endswith(".xz"):
+        return open(path, mode)
+    return lzma.open(path, mode + "t", **({} if mode == "r" else {"preset": 9 | lzma.PRESET_EXTREME}))
 
 
 def openings():
@@ -190,7 +198,8 @@ def main():
     ap.add_argument("--device", default="cpu")
     args = ap.parse_args()
     if args.judge:
-        record = json.load(open(args.output))
+        with opened(args.output, "r") as f:
+            record = json.load(f)
         again = rounded(summarize(record))
         if again != record["summary"]:
             sys.exit("the recorded summary does not follow from the recorded moves")
@@ -273,7 +282,7 @@ def main():
         training=training, certified=certified, effort=effort, moves=moves,
     )
     record["summary"] = rounded(summarize(record))
-    with open(args.output, "x") as f:
+    with opened(args.output, "x") as f:
         json.dump(rounded(record), f, separators=(",", ":"))
         f.write("\n")
 
