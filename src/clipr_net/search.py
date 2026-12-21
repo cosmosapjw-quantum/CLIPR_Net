@@ -1,0 +1,204 @@
+"""PUCT search over a game interface with a memoized policy and value evaluator.
+
+An evaluator maps a state to a prior over actions (zero on illegal ones) and a
+value for the player to move. :class:`NetEvaluator` wraps a network whose
+output is ``actions`` policy logits followed by one value logit. With an
+:class:`clipr_net.cache.ExactMemo` it returns the stored output of the same
+model version on the same state and legal set, so a search with the memo
+visits the same nodes as a search without it and only pays for distinct states.
+
+The selection score of action ``a`` at a node with ``n`` completed visits is
+
+    Q(a) + c * P(a) * sqrt(n + 1) / (1 + N(a)),
+
+with ``Q = 0`` for an unvisited action and ties resolved to the lowest index.
+Values are stored in the frame of the player who moves at the parent.
+"""
+
+from __future__ import annotations
+
+import math
+import time
+from dataclasses import dataclass
+
+import numpy as np
+
+from .cache import state_key
+from .contract import ContractError
+from .cost import NULL
+
+__all__ = ["NetEvaluator", "Result", "Search", "TableEvaluator", "greedy"]
+
+
+@dataclass(frozen=True)
+class Result:
+    action: int
+    visits: tuple
+    value: float
+    simulations: int
+    evaluations: int
+
+
+class TableEvaluator:
+    """Priors and values read from tables indexed by ``index(state)``."""
+
+    def __init__(self, prior, value, index):
+        self.prior, self.value, self.index = prior, value, index
+        self.requests = 0
+
+    def __call__(self, state):
+        self.requests += 1
+        i = self.index(state)
+        return self.prior[i], self.value[i]
+
+
+class NetEvaluator:
+    """Policy and value of one state from a network, legal-masked and optionally memoized.
+
+    net       maps a float tensor ``1 x C x H x W`` to ``1 x (actions + 1)`` logits
+    version   name of the weights; part of every memo key
+    memo      optional :class:`clipr_net.cache.ExactMemo`
+
+    A non-finite network output is replaced by the uniform prior over legal
+    actions and value 0, and counted in ``fallbacks``.
+    """
+
+    def __init__(self, game, net, version, memo=None, device="cpu", meter=NULL):
+        import torch
+
+        self._torch = torch
+        self.game, self.net, self.version, self.memo = game, net, str(version), memo
+        self.device, self.meter = torch.device(device), meter
+        self.requests = self.forwards = self.fallbacks = 0
+
+    def _forward(self, state, legal):
+        torch = self._torch
+        self.forwards += 1
+        with self.meter.phase("encode", 1):
+            x = torch.from_numpy(self.game.encode(state)).unsqueeze(0).to(self.device)
+        with self.meter.phase("network", 1), torch.no_grad():
+            try:
+                out = self.net(x)[0].double().cpu().numpy()
+            except ArithmeticError:
+                out = np.full(self.game.actions + 1, np.nan)
+        if out.shape != (self.game.actions + 1,):
+            raise ContractError("the network must return actions + 1 logits per state")
+        packed = np.zeros(self.game.actions + 1)
+        if np.isfinite(out).all():
+            logits = np.where(legal, out[:-1], -np.inf)
+            p = np.exp(logits - logits.max())
+            packed[:-1], packed[-1] = p / p.sum(), math.tanh(out[-1])
+        else:
+            self.fallbacks += 1
+            packed[:-1] = legal / legal.sum()
+        return packed
+
+    def __call__(self, state):
+        self.requests += 1
+        legal = self.game.legal(state)
+        if not legal.any():
+            raise ContractError("no legal action in a state that is not terminal")
+        if self.memo is None:
+            packed = self._forward(state, legal)
+        else:
+            with self.meter.phase("key", 1):
+                key = state_key(self.game.key(state), legal)
+            with self.meter.phase("memo", 1):
+                packed = self.memo.evaluate(self.version, [key], lambda rows: [self._forward(state, legal)])[0]
+        return packed[:-1], float(packed[-1])
+
+
+def greedy(evaluator):
+    """Player that takes the largest prior, without search."""
+    return lambda state: int(np.argmax(evaluator(state)[0]))
+
+
+class _Node:
+    __slots__ = ("state", "prior", "legal", "n", "visits", "sums", "children")
+
+    def __init__(self, state, prior, legal):
+        self.state, self.prior, self.legal = state, prior, legal
+        self.n = 0
+        self.visits = [0] * len(prior)
+        self.sums = [0.0] * len(prior)
+        self.children = [None] * len(prior)
+
+
+class Search:
+    """Deterministic PUCT. One evaluation per expanded node, none batched."""
+
+    def __init__(self, game, evaluator, c_puct=1.5):
+        if not c_puct > 0:
+            raise ContractError("c_puct must be positive")
+        self.game, self.evaluator, self.c = game, evaluator, c_puct
+        self.simulations = self.evaluations = self.calls = 0
+
+    def _node(self, state, prior=None):
+        value = None
+        if prior is None:
+            prior, value = self.evaluator(state)
+            self.evaluations += 1
+        legal = [int(a) for a in np.flatnonzero(self.game.legal(state))]
+        if not legal:
+            raise ContractError("no legal action in a state that is not terminal")
+        return _Node(state, [float(p) for p in prior], legal), value
+
+    def run(self, state, simulations=None, seconds=None, prior=None):
+        """Search from ``state`` for a number of simulations or a time budget."""
+        if (simulations is None) == (seconds is None):
+            raise ContractError("give exactly one of simulations and seconds")
+        if self.game.outcome(state) is not None:
+            raise ContractError("cannot search from a finished game")
+        game = self.game
+        before = self.evaluations
+        if prior is not None:
+            self.evaluations += 1  # the caller paid for this prior; count it as the root evaluation
+        root, value = self._node(state, prior)
+        root_value = 0.0 if value is None else value
+        deadline = None if seconds is None else time.perf_counter() + seconds
+        done = 0
+        while True:
+            if deadline is None:
+                if done >= simulations:
+                    break
+            elif done and time.perf_counter() >= deadline:
+                break
+            node, path = root, []
+            while True:
+                scale = self.c * math.sqrt(node.n + 1)
+                top, best = -math.inf, -1
+                for a in node.legal:
+                    count = node.visits[a]
+                    score = (node.sums[a] / count if count else 0.0) + node.prior[a] * scale / (1 + count)
+                    if score > top:
+                        top, best = score, a
+                path.append((node, best))
+                child = node.children[best]
+                if child is None:
+                    after = game.play(node.state, best)
+                    val = game.outcome(after)
+                    if val is None:
+                        node.children[best], val = self._node(after)
+                    else:
+                        node.children[best] = float(val)  # terminal: remember the result
+                    break
+                if isinstance(child, float):
+                    val = child
+                    break
+                node = child
+            for parent, a in reversed(path):
+                val = -val
+                parent.n += 1
+                parent.visits[a] += 1
+                parent.sums[a] += val
+            done += 1
+        self.simulations += done
+        self.calls += 1
+        visits = tuple(root.visits)
+        action = visits.index(max(visits))
+        mean = root.sums[action] / visits[action] if visits[action] else root_value
+        return Result(action, visits, mean, done, self.evaluations - before)
+
+    def player(self, simulations=None, seconds=None):
+        """A player for :func:`clipr_net.games.play_game`."""
+        return lambda state: self.run(state, simulations, seconds).action
