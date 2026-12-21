@@ -1,0 +1,481 @@
+{
+ "node": "P10",
+ "title": "Independent audit and reproduction",
+ "purpose": "An auditor who has not seen the implementation rebuilds the core tables from the interface and the raw records and recomputes the numbers, the times and whether skipping really happened. Errors are fixed where they arose and only the affected results are run again. Checks: a reproduction report, regression tests for the failures found, release-candidate hashes, independent installation and restoration, and a rollback drill.",
+ "failure_conditions": [
+  "the audit finds data leakage the records can show, an illegal move, a stored decision that does not follow from the records under the registered rule, an essential result that does not reproduce, or a negative result left out",
+  "a stored value differs from the auditor's beyond rounding without a stated convention",
+  "a quoted number that the records contradict stays uncorrected in a release document or in the support table",
+  "a failure found in this node has no regression test",
+  "a clean install, a restore from the remote or a rebuild of the recorded commit fails on the final release files",
+  "the rollback drill fails on the final release files"
+ ],
+ "input": {
+  "depends_on": [
+   "P9"
+  ],
+  "audited_commit": "4c7479e",
+  "final_sources_commit": "c50f66b80cac1293935093172a4cc1b514d5fd73",
+  "release_files_commit": "a9ff5a4"
+ },
+ "auditor": {
+  "independence": "a separate agent that had not seen the implementation's analysis code, tests or results; it worked only in its kit and its output folder",
+  "method": "phase 1 blind: recheck.py recomputes everything from the records and prints its own and its output's SHA-256 before the sealed summaries are opened; phase 2: compare.py compares every shared number at 1e-6 and checks the numbers quoted in three documents",
+  "package_imports": [
+   "clipr_net.world",
+   "clipr_net.decision",
+   "clipr_net.games",
+   "clipr_net.contract"
+  ],
+  "environment": "Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1; no PyTorch",
+  "kit_inputs_sha256": {
+   "design.json": "25904d024d11a6cae02f5dd164c430b008f2ea6f718a09e5d04d0ebdd0d133f2",
+   "records/confirm_fixed.xz": "a633d9323639734be38bcbbcd83d1a71b54784c34efae3901db2609f8c5da513",
+   "records/confirm_capped.xz": "999a9efb352c48f63d648677b8eec15148b0fd6efdac47a27c4c5106e3941042",
+   "records/pilot_fixed.xz": "060401fc85fca15fd796cef468d12eb8792ebe010d361a1aab67be8a037b3ab3",
+   "records/pilot_capped.xz": "00153732b25ee6643030d4a7787319ec67c5c7b0d9cb7e5359f57e3f378e8341",
+   "records/cost_cpu.json.xz": "de7563370e2e86447b880db381120d89176a308bcefb7765c4641bd3f8e46f47",
+   "records/cost_cuda.json.xz": "2d9a6bd7157275accd1ed9d6aed9efeec8fcd2023ee4e44e93847d470d97cd8d",
+   "records/search_check.raw.json": "fa81e21d96651ae9678117a69c177bc99068a31c93d0f8df7ef34e59a5e98dfc",
+   "records/quartz_check.raw.json": "8c628378483814893f6cd47fa01939952986393cb4074906f1a8b4171e3a1d53",
+   "package/clipr_net/__init__.py": "4ef1f883ad4f57721ee7498e619f7d70e26edba98710d75ce60706b9287b7edf",
+   "package/clipr_net/contract.py": "3b3420abd737c080d3252e14fe56e5034eaa7d5e1e5ad39b5c7a2db372110fae",
+   "package/clipr_net/decision.py": "8435562c371691da6b5e53abe168aaff2a20e165612818b9c8001684bfe21464",
+   "package/clipr_net/games.py": "c432a19ef22aefd7bc9338b84fa2c67d9393ae4a754f1d3f867a29279931101f",
+   "package/clipr_net/world.py": "3be6d02d18397928e9210a50755193638c53b8ef7bf4ae01ff0777d78eb72817",
+   "PROTOCOL.md": "e0799e72ef1f9d0ac4dcec2d49d07ec100a4fd36fa80e61f899734722d84dc7f"
+  },
+  "kit_sealed_sha256": {
+   "sealed/P5.json": "ac4aafce73f747e0b10a9f99ad080b4528e4028041526422e42ac37d86f4ff68",
+   "sealed/P6.json": "d2f6e0683ae43d9ff561b4501e048cee0a75bbdfb317e8ae8977b265edd5e282",
+   "sealed/P7.json": "99032dec8a996789779e751a12846b34de1236b26e1bec963ad1b415f7caed8e",
+   "sealed/P8.json": "d763ee02ca8697e7924a7b06692e45a4e7938354d64ab4e573f4ff83519a7e5f",
+   "sealed/README.md": "c53a9bf9ad232b908d86d2984e606d03cf5b8118bdd71918b587924819593079",
+   "sealed/confirm_capped.json": "d65104328f1f5438c1c69c31af11fb407bd0aa573a9390ea7d82ce99b264643d",
+   "sealed/confirm_fixed.json": "65b05d9a2975858df1bc2240b95db17be716f412d3bef2776011cae791aa372e",
+   "sealed/pilot_capped.json": "80d938921791659b2e3597282a2b8c95ba68404b000f13d15e7b178e84dfaa23",
+   "sealed/pilot_fixed.json": "16a4b3a2b8f2eefdc0d758e722973076050a695066a4f788dceba301baa3485b",
+   "sealed/quartz_check.json.xz": "973fe34598b34f3749b89f65109a7dbff2b0d44a39353935d87a867d6ca8b86f",
+   "sealed/release_1.0.0.md": "cc4cb4b1037310aca4e8230ca62d4ea101ec24cc678626a5450b52988875258a",
+   "sealed/search_check.json.xz": "e7776fd8f425d29546c63ea1ff64ae673ecd9dc08eea1f2f56dacd5bde2dec82",
+   "sealed/study_README.md": "6e1412fb667e022850ad644687c4391f259628373c40c5820afe89ada721a395"
+  },
+  "first_attempt": "an earlier auditor stopped at a service limit before running anything; its draft was set aside unrun and the sealed folder was unopened"
+ },
+ "commands": [
+  "python studies/production/audit/recheck.py KIT > recheck.json",
+  "python studies/production/audit/compare.py KIT recheck.json > compare.json",
+  "python -m pytest -q tests/test_production_records.py -k quoted   # on 428bcbe: fails; from 36a8569: passes",
+  "python tools/build_release.py c50f66b && python tools/build_release.py --verify packages/v1.0.0",
+  "bash tools/install_check.sh LABEL PYTHON TORCH NUMPY",
+  "PINS='torch==2.11.0 numpy==2.4.4' bash tools/rollback_drill.sh",
+  "git clone --branch production/v1.0.0 <remote> && sha256sum --quiet -c SHA256SUMS && python tools/build_release.py --verify packages/v1.0.0",
+  "workstation: tracked tests with QUARTZ_BIN set, audit.py --deep on confirm_fixed.xz and audit.py on confirm_capped.xz compared byte for byte"
+ ],
+ "environment": {
+  "audit": "x86_64 Linux sandbox without PyTorch (see auditor.environment)",
+  "build_and_install": "x86_64 Linux, Python 3.12.3 (zlib 1.3.1.zlib-ng), uv 0.11.32 (x86_64-unknown-linux-gnu), setuptools 84.2.1; 2 CPU cores, no GPU",
+  "workstation": "Ryzen 9 5900X, GeForce RTX 3070, Python 3.12.13, torch 2.11.0+cu128; host shared with other jobs"
+ },
+ "evidence": [
+  {
+   "path": "studies/production/audit/README.md",
+   "sha256": "000f50fb3998a8da95ae429d430b012b5ca1f49f9e857f223c8963d83fbbad8d"
+  },
+  {
+   "path": "studies/production/audit/REPORT.md",
+   "sha256": "faf8a8bd614cbf063c3f0f7b001e16d27e4c2de9350128de5b9971c7999e8393"
+  },
+  {
+   "path": "studies/production/audit/recheck.py",
+   "sha256": "90e9075894288c819ff425c046acae238a29556516af0946b9ca9a5a7d94b7c2"
+  },
+  {
+   "path": "studies/production/audit/compare.py",
+   "sha256": "da70dda08c1add1ea14ebfb03b0a096f93a0bcee3f583d132beb147b59751143"
+  },
+  {
+   "path": "studies/production/audit/recheck.json.xz",
+   "sha256": "a746e792440e95c1b69c8790a8cf76c693a2b38e1536d0f2f6238d207ce33311",
+   "sha256_json": "6b03ad368f1d17c322af21984d534348e1f64fc7eab9262cce0385f323a18ce3"
+  },
+  {
+   "path": "studies/production/audit/compare.json.xz",
+   "sha256": "6bc9cc2a19e2029a5aae0a00d67cb12afb5a1e92f448ee7e598783fd10785843",
+   "sha256_json": "884302979dcc64b2bbbb9156314b74267027fc8f3c91a75868abcfae2df68582"
+  },
+  {
+   "path": "packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl",
+   "sha256": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+   "bytes": 68316
+  },
+  {
+   "path": "packages/v1.0.0/clipr_net-1.0.0.tar.gz",
+   "sha256": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8",
+   "bytes": 128630
+  },
+  {
+   "path": "packages/v1.0.0/BUILD.json",
+   "sha256": "0cd76c82e11613a920955cdcace55a8fe0130a3bca175bff50ab455a85a725b6"
+  },
+  {
+   "path": "packages/v1.0.0/SHA256SUMS",
+   "sha256": "e7288a5be15b8a4d417a51ad36fb88766122cc95ee60603c030411e830fe217e"
+  }
+ ],
+ "checks": {
+  "reproduction_report": "studies/production/audit (README.md, REPORT.md, scripts, outputs)",
+  "failure_case_regression_tests": [
+   "tests/test_production_records.py::test_quoted_numbers_follow_from_the_records",
+   "tests/test_production_records.py::test_evidence_files_match_their_hashes",
+   "tests/test_cli.py::test_modules_import_without_the_posix_resource_module",
+   "tests/test_examples.py (absolute location of the package under test)",
+   "tests/test_release_artifacts.py (release files equal to the tree; checksum list complete)"
+  ],
+  "release_candidate_hashes": {
+   "clipr_net-1.0.0-py3-none-any.whl": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+   "clipr_net-1.0.0.tar.gz": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8"
+  },
+  "independent_install_and_restore": true,
+  "rollback_drill": true
+ },
+ "results": {
+  "mandatory_conditions": {
+   "no_leakage_the_records_can_show": "holds: pilot 8601-8632 and confirmatory 9001-9128 disjoint; both confirmatory files carry the lock 14395842; block 0 all-zero in 10,112 streams",
+   "no_illegal_move": "holds: 0 in 6,912 search games and in every QUARTZ answer",
+   "decision_follows_from_the_records": "holds: primary -0.034888 [-0.054282, -0.015494], one-sided p 0.999738; safety lower limit -1.165468 < -0.25; default direct/mlp",
+   "essential_results_reproduce": "holds: 161,792 of 161,792 blocks replay; 5,922 stored values agree to 5e-7 except 58 explained below",
+   "negative_results_stated": "holds"
+  },
+  "stored_values": {
+   "compared": 5922,
+   "over_tolerance": 58,
+   "zero_variance_rows": "27 values: 9 fixed-design contrasts (5 confirmatory, 4 pilot) whose paired differences are all zero; stored as t = 0, p_greater 0.5, p_two_sided 1",
+   "holm": "31 values: those rows stay in the Holm family with p = 1; leaving them out lowers 20 defined values (confirmatory fixed reuse - fresh, mixed: 0.001149 to 0.000511; guard - reuse, mux: 0.736 to 0.276; pilot reuse - fresh, mixed: 0.0645 to 0.0411); no registered decision changes",
+   "with_the_release_convention": "every value agrees"
+  },
+  "quoted_numbers": {
+   "checked": 366,
+   "agree": 353,
+   "not_confirmed": [
+    {
+     "statement": "reused answers cost 22 % to 42 % of fresh computation's paid calls",
+     "where": [
+      "studies/production/README.md",
+      "docs/release_1.0.0.md",
+      "docs/release_1.0.0_ko.md"
+     ],
+     "records": "21.44 % (forever 9.15625 / fresh 42.7109375 paid calls per stream, capped, mixed) to 41.78 % (ttl)",
+     "resolution": "corrected to 21 % to 42 %",
+     "commit": "0e60e45"
+    },
+    {
+     "statement": "the gate's choice beats a random choice 'of the same size'",
+     "where": [
+      "studies/production/README.md",
+      "production/nodes/P6.json findings[6]"
+     ],
+     "records": "the random control asks for as many contexts as the gate's screen on the same fit (3840 of 3840 fixed-design blocks; 3503 of 3840 capped, where each policy fits on its own) but pays for more calls, since one call serves every context that shares a key: 46.92 against 42.71 per stream (capped, mixed), 11.29 against 11.20 (capped, mux), 47.53 against 43.91 (fixed, mixed)",
+     "resolution": "study README states what the control matches and what it pays; P6's record is kept as written, where the size is the number of contexts",
+     "commit": "0e60e45"
+    },
+    {
+     "statement": "paid calls and reuses 0.0 for always (likewise direct and cv)",
+     "where": [
+      "studies/production/README.md"
+     ],
+     "records": "these policies keep no request counter; always restores every context of every arm in every block",
+     "resolution": "shown as '-' with a note",
+     "commit": "0e60e45"
+    },
+    {
+     "statement": "the cheap score gains about 1.3 points on mixed",
+     "where": [
+      "studies/production/README.md"
+     ],
+     "records": "1.369 (proxy) and 1.334 (guard) against direct",
+     "resolution": "1.4 and 1.3 points",
+     "commit": "0e60e45"
+    },
+    {
+     "statement": "a memo saves 15 % and 84 % of the evaluations",
+     "where": [
+      "studies/production/README.md"
+     ],
+     "records": "per game 14.82 % (full) and 14.41 % (cnn); per match 83.55 % and 83.76 %",
+     "resolution": "14 % to 15 % per game, 84 % per match, with the value of each network",
+     "commit": "0e60e45"
+    },
+    {
+     "statement": "Holm p 0.0011 for reuse minus fresh, mixed, fixed design",
+     "where": [
+      "studies/production/README.md"
+     ],
+     "records": "0.001149 with zero-variance rows in the family at p = 1 (the release's convention); 0.000511 without them",
+     "resolution": "convention stated in the study README and the release notes",
+     "commit": "0e60e45"
+    },
+    {
+     "statement": "on small boards and on a GPU a partial gather costs more than the dense pass",
+     "where": [
+      "docs/release_1.0.0.md",
+      "src/clipr_net/release.py",
+      "src/clipr_net/board.py (docstring)"
+     ],
+     "records": "GPU: slower in 30 of 36 partial configurations, all 24 six-bit and 3x3 ones (6 % to 53 %); CPU: slower in 2 of 27, and a sixteenth of the rows costs 27 % to 95 % of the dense pass",
+     "resolution": "corrected in all three places",
+     "commit": "0e60e45"
+    },
+    {
+     "statement": "the relational network gets about a ninth of the updates",
+     "where": [
+      "studies/production/README.md"
+     ],
+     "records": "ratio 0.1123",
+     "resolution": "approximate; kept"
+    },
+    {
+     "statement": "second-host refit: 3770 of 3840 streams identical, 70 differ",
+     "where": [
+      "studies/production/README.md",
+      "docs/release_1.0.0.md"
+     ],
+     "records": "not in the kit; the second-host record is studies/production/confirm_fixed_second_host.json (P6)",
+     "resolution": "not checked by the auditor; unchanged"
+    }
+   ]
+  },
+  "other_findings": [
+   "Seed 8611 is listed in the locked protocol both in the pilot range and among the development seeds; it is in every pilot cell. Without it: SD 0.105639, upper limit 0.141205, n >= 130.24, i.e. 160 seeds instead of 128. Recorded as an erratum in the study README and the release notes; the locked file is unchanged; the primary interval lies entirely below zero.",
+   "In the fixed design licensed equals fresh on both tasks, guard equals reuse on mixed, reuse and ttl equal fresh on mux (confirmatory); stated in the study README.",
+   "2906 of 3328 capped confirmatory streams exceed the 0.8 s target (largest 0.805 s); none exceeds the 0.85 s cap; no late block. The capped pilot has 2 late blocks, credited 0.",
+   "The pilot metadata lacks the fields streams and format; the records are kept as they are.",
+   "Memo counters: unique counts distinct keys per call, summed over calls, so unique = requests = 9040 with 4520 hits is consistent; now stated in docs/api.md.",
+   "Certified selection dispatched the whole batch in all 12 CPU and 15 CUDA cost configurations, whose networks are untrained with seeded random weights."
+  ],
+  "not_checked_by_the_auditor": [
+   "the deep refit and the second-host claims (the deep refit was run again on the workstation, see regression)",
+   "that the seeds were generated after the lock",
+   "CPU times, stored-only counters and P5 peak memory"
+  ],
+  "corrections": {
+   "0e60e45": [
+    "studies/production/README.md",
+    "docs/release_1.0.0.md",
+    "docs/release_1.0.0_ko.md",
+    "docs/api.md",
+    "CHANGELOG.md",
+    "src/clipr_net/release.py",
+    "src/clipr_net/board.py (docstring)",
+    "studies/production/audit/"
+   ],
+   "36a8569": [
+    "tests/test_production_records.py: test_quoted_numbers_follow_from_the_records"
+   ],
+   "c50f66b": [
+    "production/nodes/P9.json: evidence items name commit 0066850, which holds the release files P9 verified",
+    "tests/test_production_records.py: evidence of a replaced file is read from its commit and must be replaced by a later node"
+   ]
+  },
+  "release_candidate": {
+   "sources_commit": "c50f66b80cac1293935093172a4cc1b514d5fd73",
+   "release_files_commit": "a9ff5a4",
+   "source_date_epoch": 1797847773,
+   "files": {
+    "clipr_net-1.0.0-py3-none-any.whl": {
+     "sha256": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+     "bytes": 68316
+    },
+    "clipr_net-1.0.0.tar.gz": {
+     "sha256": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8",
+     "bytes": 128630
+    }
+   },
+   "rebuild_of_the_same_commit": "identical bytes and identical members",
+   "superseded": "release files built from 73039ca (P9), 0e60e45 and 36a8569"
+  },
+  "clean_installs": [
+   {
+    "python": "3.10.20",
+    "torch": "2.2.2",
+    "numpy": "1.26.4",
+    "research_dependencies_absent": {
+     "scipy": true,
+     "matplotlib": true,
+     "pytest": true
+    },
+    "wheel_install": true,
+    "clipr_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "research_gate_refused_with_status_2": true,
+    "examples_ok": 4,
+    "source_distribution_tests": "134 passed, 24 skipped",
+    "source_distribution_install_and_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "log_end": "END 2026-12-21T10:13:37Z PASSED"
+   },
+   {
+    "python": "3.11.18",
+    "torch": "2.6.0",
+    "numpy": "2.0.2",
+    "research_dependencies_absent": {
+     "scipy": true,
+     "matplotlib": true,
+     "pytest": true
+    },
+    "wheel_install": true,
+    "clipr_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "research_gate_refused_with_status_2": true,
+    "examples_ok": 4,
+    "source_distribution_tests": "134 passed, 24 skipped",
+    "source_distribution_install_and_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "log_end": "END 2026-12-21T10:15:19Z PASSED"
+   },
+   {
+    "python": "3.12.3",
+    "torch": "2.11.0",
+    "numpy": "2.4.4",
+    "research_dependencies_absent": {
+     "scipy": true,
+     "matplotlib": true,
+     "pytest": true
+    },
+    "wheel_install": true,
+    "clipr_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "research_gate_refused_with_status_2": true,
+    "examples_ok": 4,
+    "source_distribution_tests": "134 passed, 24 skipped",
+    "source_distribution_install_and_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "log_end": "END 2026-12-21T10:11:53Z PASSED"
+   },
+   {
+    "python": "3.13.18",
+    "torch": "2.16.0",
+    "numpy": "2.5.5",
+    "research_dependencies_absent": {
+     "scipy": true,
+     "matplotlib": true,
+     "pytest": true
+    },
+    "wheel_install": true,
+    "clipr_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "research_gate_refused_with_status_2": true,
+    "examples_ok": 4,
+    "source_distribution_tests": "134 passed, 24 skipped",
+    "source_distribution_install_and_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "log_end": "END 2026-12-21T10:17:30Z PASSED"
+   },
+   {
+    "python": "3.14.6",
+    "torch": "2.16.0",
+    "numpy": "2.5.5",
+    "research_dependencies_absent": {
+     "scipy": true,
+     "matplotlib": true,
+     "pytest": true
+    },
+    "wheel_install": true,
+    "clipr_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "research_gate_refused_with_status_2": true,
+    "examples_ok": 4,
+    "source_distribution_tests": "134 passed, 24 skipped",
+    "source_distribution_install_and_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "log_end": "END 2026-12-21T10:19:53Z PASSED"
+   }
+  ],
+  "rollback_drill": {
+   "python": "3.12.3",
+   "torch": "2.11.0",
+   "numpy": "2.4.4",
+   "steps": [
+    "A version: 1.0.0",
+    "B version: 0.3.0",
+    "B modules of 1.0.0 left: []",
+    "B legacy command, times aside: identical",
+    "B newer command status: 2",
+    "C version: 1.0.0",
+    "C check status: 0",
+    "{\"passed\": 9, \"failed\": [], \"skipped\": [\"quartz client\"]}",
+    "C stream output after the round trip: identical"
+   ],
+   "outcome": "END 2026-12-21T10:20:28Z PASSED"
+  },
+  "restore_from_the_remote": "fresh clone of production/v1.0.0 at a9ff5a4: every tracked file matches SHA256SUMS, both release files match packages/v1.0.0/SHA256SUMS, and the rebuild of c50f66b from the clone has identical bytes and members",
+  "regression": {
+   "workstation_at_2405e2c": "audit.py --deep refit of the 3840 fixed-design streams rc 0 (266 s); both confirmatory summaries byte-identical; tracked tests 156 passed, 1 failed (P9 evidence after the rebuild, resolved in c50f66b with this record). src/ and studies/ are unchanged from 2405e2c to a9ff5a4.",
+   "sandbox_at_0e60e45": "155 passed, 1 skipped (QUARTZ_BIN not set), 1 deselected (release files not yet rebuilt)",
+   "final_head": "run before the tag; recorded in P11"
+  }
+ },
+ "findings": [
+  "Every mandatory condition holds in a recomputation that shares no analysis code with the release.",
+  "All 58 stored values that differ from the auditor's come from one convention for zero-variance contrasts; it is now stated.",
+  "Seven quoted statements were wrong or loose and were corrected where they were written; a test now derives them from the records.",
+  "Seed 8611 is an erratum of the locked protocol; it changes no decision."
+ ],
+ "scope": "The audit covers the records, the stored summaries, the node records P5 to P8 and three documents of commit 4c7479e. Since then the package changed only in the support-table text of release.py and a docstring of board.py, and no study script changed; the other changes are documents, tests, node records and the build and check tools. Linux on x86-64 only.",
+ "status": "passed",
+ "outcome": "Release candidate a9ff5a4, with files built from c50f66b, passes P10.",
+ "next": [
+  "P11"
+ ],
+ "utc": "2026-12-21T10:20:36Z"
+}
