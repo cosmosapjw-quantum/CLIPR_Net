@@ -407,7 +407,7 @@
   "No illegal move in any game. With a memo per game or per match the search plays exactly the moves it plays without one, with 15 % and 84 % fewer network evaluations.",
   "Search with 32 simulations raises the share of sound moves over the network's own policy for both networks.",
   "At equal simulations the relational network and the convolutional one are indistinguishable.",
-  "At equal CPU time a memo buys about half again as many simulations. For the relational network that gave a small gain in sound moves; for the convolutional one the difference is within noise.",
+  "At equal CPU time a memo buys 55 % more simulations for the relational network and 33 % more for the convolutional one. For the relational network that gave a small gain in sound moves; for the convolutional one the difference is within noise.",
   "At equal CPU time the cheaper convolutional network is at least as sound as the relational one.",
   "More simulations did not always mean sounder play: the relational network was slightly less sound with its time budget than with 32 simulations."
  ],
