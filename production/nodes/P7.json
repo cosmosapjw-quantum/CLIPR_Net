@@ -1,0 +1,420 @@
+{
+ "node": "P7",
+ "title": "General search adapter",
+ "purpose": "Connect a policy and value network to a deterministic PUCT search through a game interface with legal sets and state keys, and measure it on a second game against fixed opponents with a judge that shares nothing with the network.",
+ "failure_conditions": [
+  "an illegal move is played or silently replaced",
+  "a memo changes a move at equal simulations",
+  "the ring search departs from the archived engine",
+  "the judge reads anything produced by the network"
+ ],
+ "input": {
+  "depends_on": [
+   "P6"
+  ],
+  "code_commit": "d897b992e990ba24109c1ee9e77c95aecb972b67"
+ },
+ "modules": [
+  "src/clipr_net/games.py",
+  "src/clipr_net/search.py",
+  "studies/production/search_check.py"
+ ],
+ "commands": [
+  "export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1",
+  "python -m pytest -q tests/test_search.py",
+  "taskset -c CORE python studies/production/search_check.py search_check.json.xz --random 3 --steps 400",
+  "python studies/production/search_check.py --judge search_check.json.xz"
+ ],
+ "environment": {
+  "cpu": "Ryzen 9 5900X, one pinned logical processor, host shared with other jobs",
+  "python": "3.12.13",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.4.4",
+  "device": "cpu"
+ },
+ "evidence": [
+  {
+   "path": "studies/production/search_check.json.xz",
+   "sha256": "e7776fd8f425d29546c63ea1ff64ae673ecd9dc08eea1f2f56dacd5bde2dec82",
+   "judged_again_on_a_second_host": true
+  }
+ ],
+ "design": {
+  "game": "tic-tac-toe, MNK(3, 3, 3)",
+  "openings": 72,
+  "sides": 2,
+  "opponents": {
+   "optimal": "exact minimax, one game per opening and side",
+   "random": "3 seeded games per opening and side"
+  },
+  "unit_of_analysis": "opening (72 clusters); 95 % t intervals over openings, which can pass 1 for rates near 1",
+  "network": {
+   "positions": 4520,
+   "train_positions": 2260,
+   "updates": 400,
+   "targets": "exact minimax policy and value"
+  },
+  "simulations": 32,
+  "cpu_seconds_per_move_equal_time": 0.008419
+ },
+ "results": {
+  "tests": {
+   "tests/test_search.py": "7 passed",
+   "ring": "1800 searches identical to the archived engine in visits, action and value",
+   "exact_evaluator": "search keeps the game value on MNK(3,3,3), Ring(5) and MNK(3,4,3)"
+  },
+  "training": {
+   "full": {
+    "loss": 0.510136,
+    "seconds": 32.376126,
+    "parameters": 13128,
+    "sound_train": 1.0,
+    "sound_held_out": 0.945133
+   },
+   "cnn": {
+    "loss": 0.540735,
+    "seconds": 6.667725,
+    "parameters": 8010,
+    "sound_train": 1.0,
+    "sound_held_out": 0.938496
+   },
+   "bounded": {
+    "loss": 0.524139,
+    "seconds": 25.405891,
+    "parameters": 13128,
+    "sound_train": 1.0,
+    "sound_held_out": 0.94469
+   }
+  },
+  "certified_selection_on_all_positions": {
+   "positions": 4520,
+   "dispatched": 2039,
+   "decisions_equal": true
+  },
+  "play": {
+   "policy/full/optimal": {
+    "sound_moves": 367,
+    "moves": 383,
+    "kept_games": 128,
+    "games": 144,
+    "openings_all_sound": 57,
+    "sound_rate": 0.960747,
+    "low": 0.941476,
+    "high": 0.980019
+   },
+   "policy/full/random": {
+    "sound_moves": 1064,
+    "moves": 1122,
+    "kept_games": 429,
+    "games": 432,
+    "openings_all_sound": 43,
+    "sound_rate": 0.949133,
+    "low": 0.931736,
+    "high": 0.966529
+   },
+   "search32/full/optimal": {
+    "sound_moves": 390,
+    "moves": 393,
+    "kept_games": 141,
+    "games": 144,
+    "openings_all_sound": 69,
+    "sound_rate": 0.993056,
+    "low": 0.985174,
+    "high": 1.000937
+   },
+   "search32/full/random": {
+    "sound_moves": 1096,
+    "moves": 1108,
+    "kept_games": 431,
+    "games": 432,
+    "openings_all_sound": 66,
+    "sound_rate": 0.989474,
+    "low": 0.980091,
+    "high": 0.998857
+   },
+   "policy/cnn/optimal": {
+    "sound_moves": 354,
+    "moves": 372,
+    "kept_games": 128,
+    "games": 144,
+    "openings_all_sound": 57,
+    "sound_rate": 0.947454,
+    "low": 0.918571,
+    "high": 0.976336
+   },
+   "search32/cnn/optimal": {
+    "sound_moves": 371,
+    "moves": 373,
+    "kept_games": 142,
+    "games": 144,
+    "openings_all_sound": 70,
+    "sound_rate": 0.99537,
+    "low": 0.988889,
+    "high": 1.001852
+   },
+   "time/full/optimal": {
+    "sound_moves": 384,
+    "moves": 390,
+    "kept_games": 138,
+    "games": 144,
+    "openings_all_sound": 66,
+    "sound_rate": 0.986442,
+    "low": 0.975784,
+    "high": 0.9971
+   },
+   "time+memo-match/full/optimal": {
+    "sound_moves": 388,
+    "moves": 390,
+    "kept_games": 142,
+    "games": 144,
+    "openings_all_sound": 70,
+    "sound_rate": 0.99537,
+    "low": 0.988889,
+    "high": 1.001852
+   },
+   "time/cnn/optimal": {
+    "sound_moves": 366,
+    "moves": 367,
+    "kept_games": 143,
+    "games": 144,
+    "openings_all_sound": 71,
+    "sound_rate": 0.997685,
+    "low": 0.99307,
+    "high": 1.002301
+   },
+   "time+memo-match/cnn/optimal": {
+    "sound_moves": 369,
+    "moves": 369,
+    "kept_games": 144,
+    "games": 144,
+    "openings_all_sound": 72,
+    "sound_rate": 1.0,
+    "low": 1.0,
+    "high": 1.0
+   }
+  },
+  "equal_simulations": {
+   "search32/full": {
+    "tested_moves": 1501,
+    "simulations": 48032,
+    "forwards": 17103,
+    "requests": 17103,
+    "cpu_seconds": 12.637175
+   },
+   "search32+memo-game/full": {
+    "tested_moves": 1501,
+    "simulations": 48032,
+    "forwards": 14569,
+    "requests": 17103,
+    "cpu_seconds": 11.24055
+   },
+   "search32+memo-match/full": {
+    "tested_moves": 1501,
+    "simulations": 48032,
+    "forwards": 2814,
+    "requests": 17103,
+    "cpu_seconds": 2.698398
+   }
+  },
+  "equal_time": {
+   "time/full": {
+    "tested_moves": 1510,
+    "simulations": 2721253,
+    "forwards": 13021,
+    "requests": 13021,
+    "cpu_seconds": 14.215705
+   },
+   "time+memo-match/full": {
+    "tested_moves": 1493,
+    "simulations": 4207423,
+    "forwards": 3562,
+    "requests": 41799,
+    "cpu_seconds": 12.951263
+   },
+   "time/cnn": {
+    "tested_moves": 1461,
+    "simulations": 3328065,
+    "forwards": 27360,
+    "requests": 27360,
+    "cpu_seconds": 12.801668
+   },
+   "time+memo-match/cnn": {
+    "tested_moves": 1475,
+    "simulations": 4428811,
+    "forwards": 3786,
+    "requests": 55908,
+    "cpu_seconds": 12.600871
+   }
+  },
+  "paired_differences_of_sound_rate": [
+   {
+    "a": "search32/full",
+    "b": "policy/full",
+    "opponent": "optimal",
+    "differ": 12,
+    "mean": 0.032308,
+    "sd": 0.07782,
+    "low": 0.014021,
+    "high": 0.050595,
+    "n": 72
+   },
+   {
+    "a": "search32/full",
+    "b": "policy/full",
+    "opponent": "random",
+    "differ": 28,
+    "mean": 0.040341,
+    "sd": 0.06062,
+    "low": 0.026096,
+    "high": 0.054586,
+    "n": 72
+   },
+   {
+    "a": "search32/cnn",
+    "b": "policy/cnn",
+    "opponent": "optimal",
+    "differ": 14,
+    "mean": 0.047917,
+    "sd": 0.115027,
+    "low": 0.020887,
+    "high": 0.074947,
+    "n": 72
+   },
+   {
+    "a": "search32/cnn",
+    "b": "policy/cnn",
+    "opponent": "random",
+    "differ": 36,
+    "mean": 0.055535,
+    "sd": 0.080883,
+    "low": 0.036528,
+    "high": 0.074541,
+    "n": 72
+   },
+   {
+    "a": "search32/full",
+    "b": "search32/cnn",
+    "opponent": "optimal",
+    "differ": 5,
+    "mean": -0.002315,
+    "sd": 0.044167,
+    "low": -0.012694,
+    "high": 0.008064,
+    "n": 72
+   },
+   {
+    "a": "search32/full",
+    "b": "search32/cnn",
+    "opponent": "random",
+    "differ": 10,
+    "mean": -0.00076,
+    "sd": 0.050947,
+    "low": -0.012732,
+    "high": 0.011212,
+    "n": 72
+   },
+   {
+    "a": "policy/full",
+    "b": "policy/cnn",
+    "opponent": "optimal",
+    "differ": 20,
+    "mean": 0.013294,
+    "sd": 0.12507,
+    "low": -0.016096,
+    "high": 0.042684,
+    "n": 72
+   },
+   {
+    "a": "policy/full",
+    "b": "policy/cnn",
+    "opponent": "random",
+    "differ": 44,
+    "mean": 0.014434,
+    "sd": 0.077527,
+    "low": -0.003784,
+    "high": 0.032652,
+    "n": 72
+   },
+   {
+    "a": "time+memo-match/full",
+    "b": "time/full",
+    "opponent": "optimal",
+    "differ": 4,
+    "mean": 0.008929,
+    "sd": 0.037152,
+    "low": 0.000198,
+    "high": 0.017659,
+    "n": 72
+   },
+   {
+    "a": "time+memo-match/full",
+    "b": "time/full",
+    "opponent": "random",
+    "differ": 10,
+    "mean": 0.017159,
+    "sd": 0.04862,
+    "low": 0.005734,
+    "high": 0.028585,
+    "n": 72
+   },
+   {
+    "a": "time+memo-match/cnn",
+    "b": "time/cnn",
+    "opponent": "optimal",
+    "differ": 1,
+    "mean": 0.002315,
+    "sd": 0.019642,
+    "low": -0.002301,
+    "high": 0.00693,
+    "n": 72
+   },
+   {
+    "a": "time+memo-match/cnn",
+    "b": "time/cnn",
+    "opponent": "random",
+    "differ": 2,
+    "mean": 0.00377,
+    "sd": 0.024916,
+    "low": -0.002085,
+    "high": 0.009625,
+    "n": 72
+   },
+   {
+    "a": "time/full",
+    "b": "time/cnn",
+    "opponent": "optimal",
+    "differ": 7,
+    "mean": -0.011243,
+    "sd": 0.050067,
+    "low": -0.023008,
+    "high": 0.000522,
+    "n": 72
+   },
+   {
+    "a": "time/full",
+    "b": "time/cnn",
+    "opponent": "random",
+    "differ": 13,
+    "mean": -0.016318,
+    "sd": 0.057843,
+    "low": -0.02991,
+    "high": -0.002726,
+    "n": 72
+   }
+  ]
+ },
+ "findings": [
+  "No illegal move in any game. With a memo per game or per match the search plays exactly the moves it plays without one, with 15 % and 84 % fewer network evaluations.",
+  "Search with 32 simulations raises the share of sound moves over the network's own policy for both networks.",
+  "At equal simulations the relational network and the convolutional one are indistinguishable.",
+  "At equal CPU time a memo buys about half again as many simulations. For the relational network that gave a small gain in sound moves; for the convolutional one the difference is within noise.",
+  "At equal CPU time the cheaper convolutional network is at least as sound as the relational one.",
+  "More simulations did not always mean sounder play: the relational network was slightly less sound with its time budget than with 32 simulations."
+ ],
+ "scope": "One small solved game. Games against the deterministic optimal opponent are one line per opening and side; openings, not games, are the unit. The equal-time control is a measurement on one shared host.",
+ "status": "passed",
+ "next": [
+  "P9"
+ ],
+ "utc": "2026-12-21T08:12:00Z"
+}
