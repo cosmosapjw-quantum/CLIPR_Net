@@ -1,0 +1,37 @@
+{
+  "node": "P2",
+  "title": "Safe record of issued reads",
+  "purpose": "Keep issue id, reset generation, model version, issue and due ticks, expiry, selected population and cache key for every read, and survive late, early, reordered, repeated, cancelled and lost responses and a crash.",
+  "failure_conditions": [
+    "any issue applied twice",
+    "any missing, late or cancelled response entering a success statistic",
+    "a response for another scope or an earlier generation changing state",
+    "open plus remembered records exceeding the declared capacity",
+    "a recovered ledger differing from the live state after the last complete journal line",
+    "damage before the last journal line accepted silently"
+  ],
+  "input": {"commit": "7bf3fee0f1205554d902b4fe6a933cc2b75b1ccc", "depends_on": ["P1"]},
+  "modules": ["src/clipr_net/ledger.py"],
+  "commands": ["python -m pytest -q tests/test_ledger.py"],
+  "seeds": {"transport": [0, 1, 2, 3, 4, 5, 8], "cuts": [0]},
+  "results": {
+    "tests_passed": 11,
+    "tests_failed": 0,
+    "random_transport_totals_over_6_seeds": {
+      "issued": 3600, "applied": 1546, "censored": 1783, "withdrawn": 191, "resets": 36,
+      "refused": {"duplicate": 652, "closed": 1088, "early": 282, "late": 264, "stale": 966, "foreign": 87, "unknown": 87, "cancelled": 147}
+    },
+    "double_applications": 0,
+    "missing_counted_as_wrong": 0,
+    "cross_scope_state_changes": 0,
+    "capacity_bound_holds_over_4988_issues_at_capacity_8": true,
+    "crash_cuts_tested": 63,
+    "recovered_digest_equals_live_digest_at_every_cut": true,
+    "mid_file_damage_refused": true,
+    "journal_lines_bounded_by_limit_plus_one": true
+  },
+  "scope": "Censoring uses the time rule only. The ledger does not make a transport whose lateness depends on the outcome unbiased.",
+  "status": "passed",
+  "next": ["P4"],
+  "utc": "2026-12-21T07:05:00Z"
+}
