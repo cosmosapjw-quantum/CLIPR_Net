@@ -1,0 +1,54 @@
+Validated 48 episodes including 6144 pre-call flags based on delayed pulse scores.
+Training cost by fit (P, F) [(521, 0.78722, 0.72858), (522, 0.7886, 0.7337), (523, 0.78916, 0.74118)]
+P {'win_percent': 67.192841, 'calls': 0.0, 'starts': 0.0, 'enabled': 0.0, 'changes': 0.0, 'dt': 0.189286, 'total': 0.977613}
+win percent, calls, elapsed, training included by fit
+[[67.36145   0.        0.189999  0.977221]
+ [67.100525  0.        0.189696  0.978293]
+ [67.116547  0.        0.188163  0.977324]]
+Log {'win_percent': 67.230225, 'calls': 144.916667, 'starts': 20.5, 'enabled': 144.916667, 'changes': 1949.75, 'dt': 0.257551, 'total': 1.780365}
+win percent, calls, elapsed, training included by fit
+[[6.7275238e+01 1.2625000e+02 2.5005500e-01 1.7658570e+00]
+ [6.7339325e+01 2.5500000e+02 2.9903100e-01 1.8213250e+00]
+ [6.7076111e+01 5.3500000e+01 2.2356800e-01 1.7539130e+00]]
+Gain {'win_percent': 67.190043, 'calls': 122.75, 'starts': 21.5, 'enabled': 103.5, 'changes': 1266.083333, 'dt': 0.247377, 'total': 1.770191}
+win percent, calls, elapsed, training included by fit
+[[ 67.298889 122.5        0.248021   1.763822]
+ [ 67.204285 150.75       0.258512   1.780805]
+ [ 67.066956  95.         0.235599   1.765945]]
+pulse probes, disagreements, residual terms with nonzero weight [6082  595  356]
+Toll {'win_percent': 67.213186, 'calls': 104.083333, 'starts': 23.916667, 'enabled': 82.166667, 'changes': 1037.916667, 'dt': 0.258913, 'total': 1.781727}
+win percent, calls, elapsed, training included by fit
+[[ 67.325592  98.         0.292625   1.808426]
+ [ 67.229462 140.25       0.255949   1.778242]
+ [ 67.084503  74.         0.228167   1.758512]]
+pulse probes, disagreements, residual terms with nonzero weight [6082  597  352]
+Log - P mean, descriptive paired t2 intervals across training seeds
+[[ 3.73840000e-02 -3.99642000e-01  4.74410000e-01]
+ [ 1.44916667e+02 -1.08561510e+02  3.98394844e+02]
+ [ 6.82650000e-02 -2.52450000e-02  1.61775000e-01]
+ [ 8.02752000e-01  7.14815000e-01  8.90690000e-01]]
+Gain - P mean, descriptive paired t2 intervals across training seeds
+[[-2.79700000e-03 -2.32602000e-01  2.27007000e-01]
+ [ 1.22750000e+02  5.35025730e+01  1.91997427e+02]
+ [ 5.80910000e-02  3.15360000e-02  8.46460000e-02]
+ [ 7.92578000e-01  7.71060000e-01  8.14097000e-01]]
+Gain - Log mean, descriptive paired t2 intervals across training seeds
+[[-4.01810000e-02 -2.48282000e-01  1.67919000e-01]
+ [-2.21666670e+01 -2.07483104e+02  1.63149771e+02]
+ [-1.01740000e-02 -7.77550000e-02  5.74060000e-02]
+ [-1.01740000e-02 -7.77550000e-02  5.74060000e-02]]
+Toll - P mean, descriptive paired t2 intervals across training seeds
+[[ 2.03450000e-02 -2.13319000e-01  2.54009000e-01]
+ [ 1.04083333e+02  2.07620500e+01  1.87404617e+02]
+ [ 6.96270000e-02 -8.49200000e-03  1.47746000e-01]
+ [ 8.04114000e-01  7.41346000e-01  8.66883000e-01]]
+Toll - Log mean, descriptive paired t2 intervals across training seeds
+[[-1.70390000e-02 -2.23424000e-01  1.89346000e-01]
+ [-4.08333330e+01 -2.10990345e+02  1.29323678e+02]
+ [ 1.36200000e-03 -1.05251000e-01  1.07975000e-01]
+ [ 1.36200000e-03 -1.05251000e-01  1.07975000e-01]]
+Toll - Gain mean, descriptive paired t2 intervals across training seeds
+[[ 2.3142000e-02  1.0958000e-02  3.5327000e-02]
+ [-1.8666667e+01 -3.6765674e+01 -5.6765900e-01]
+ [ 1.1536000e-02 -5.9860000e-02  8.2933000e-02]
+ [ 1.1536000e-02 -5.9860000e-02  8.2933000e-02]]

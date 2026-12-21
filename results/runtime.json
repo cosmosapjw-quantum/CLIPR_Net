@@ -1,0 +1,8 @@
+{
+  "python": "3.12.13",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.4.4",
+  "threads": 1,
+  "guard_ms": 5,
+  "seed_order": 20261221
+}

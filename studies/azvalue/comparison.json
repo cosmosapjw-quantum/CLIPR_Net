@@ -1,0 +1,42 @@
+{
+  "1250": {
+    "train_result": 2,
+    "learned_splits": 0,
+    "prior_split_outcome": 2
+  },
+  "1251": {
+    "train_result": 0,
+    "learned_splits": 0,
+    "prior_split_outcome": 1
+  },
+  "1252": {
+    "train_result": 2,
+    "learned_splits": 341,
+    "prior_split_outcome": 6
+  },
+  "1253": {
+    "train_result": 3,
+    "learned_splits": 0,
+    "prior_split_outcome": 2
+  },
+  "1254": {
+    "train_result": 0,
+    "learned_splits": 0,
+    "prior_split_outcome": 2
+  },
+  "1255": {
+    "train_result": 1,
+    "learned_splits": 0,
+    "prior_split_outcome": 3
+  },
+  "1256": {
+    "train_result": 2,
+    "learned_splits": 0,
+    "prior_split_outcome": 3
+  },
+  "1257": {
+    "train_result": 0,
+    "learned_splits": 0,
+    "prior_split_outcome": 0
+  }
+}

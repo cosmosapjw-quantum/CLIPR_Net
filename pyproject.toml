@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clipr-net"
+version = "0.1.0"
+description = "Conditional relational recovery and delayed contextual policy evaluation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=1.26,<3", "torch>=2.2,<3"]
+
+[project.optional-dependencies]
+study = ["scipy>=1.11,<2", "matplotlib>=3.8,<4"]
+test = ["pytest>=8,<10"]
+
+[project.urls]
+Repository = "https://github.com/cosmosapjw-quantum/CLIPR_Net"
+
+[project.scripts]
+clipr = "clipr_net.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

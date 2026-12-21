@@ -1,0 +1,4 @@
+include LICENSE README.md pyproject.toml
+recursive-include tests *.py
+recursive-include docs *.md
+global-exclude __pycache__ *.py[cod]
