@@ -132,6 +132,27 @@ def test_holm_and_intervals():
     assert (mean, round(sd, 6)) == (2.5, 1.290994) and lo == pytest.approx(2.5 - 3.182446 * 1.290994 / 2, abs=1e-5)
 
 
+def test_release_rule_needs_superiority_and_safety():
+    import audit
+
+    rule = dict(design="capped", seeds=[9001, 9128], candidate=["guard", "mlp"], primary=["p", "mixed"], alpha=0.05,
+                safety=["s", "mux"], margin=0.25, fallback="direct")
+    meta = dict(kinds=["mixed", "mux"], styles=["mlp", "full"])
+    cells = {f"{k}/direct/{st}": dict(expected=v) for k in meta["kinds"] for st, v in (("mlp", 69.0), ("full", 64.0))}
+
+    def rows(p, low):
+        return [dict(name="p", kind="mixed", mean=0.1, low=0.0, high=0.2, p_greater=p, n=8),
+                dict(name="s", kind="mux", mean=0.0, low=low, high=0.3)]
+
+    win = audit.decide(rule, rows(0.01, -0.2), cells, meta)
+    assert win["gate_default"] and (win["default_policy"], win["default_style"]) == ("guard", "mlp")
+    for p, low in ((0.2, -0.2), (0.01, -0.3), (0.05, 0.1), (0.01, -0.25)):
+        out = audit.decide(rule, rows(p, low), cells, meta)
+        assert not out["gate_default"] and (out["default_policy"], out["default_style"]) == ("direct", "mlp")
+    cells["mux/direct/full"]["expected"] = 80.0  # the fallback takes the style with the higher direct mean
+    assert audit.decide(rule, rows(0.5, 0.0), cells, meta)["default_style"] == "full"
+
+
 def test_runner_and_audit_end_to_end(tmp_path):
     import audit
 
@@ -143,8 +164,10 @@ def test_runner_and_audit_end_to_end(tmp_path):
         dict(name="memory", family="secondary", a=["reuse", "mlp"], b=["fresh", "mlp"]),
         dict(name="gate", family="secondary", a=["fresh", "mlp"], b=["direct", "mlp"], kinds=["mixed"]),
         dict(name="primary", family="primary", a=["reuse", "mlp"], b=["direct", "mlp"], kinds=["mixed"]),
-    ])))
+    ], decision=dict(design="fixed", seeds=[8701, 8702], candidate=["reuse", "mlp"], primary=["primary", "mixed"],
+                     alpha=0.05, safety=["gate", "mixed"], margin=0.25, fallback="direct"))))
     out, data = audit.summarize(records, design, deep=True, board=True)
+    assert out["decision"]["default_policy"] in ("reuse", "direct") and out["decision"]["primary"]["n"] == 2
     assert out["streams"] == 2 * 2 * 2 * 12 and out["meta"]["protocol"] == "test" and out["deep"]
     assert len(out["cells"]) == 48 and all(c["n"] == 2 for c in out["cells"].values())
     assert [(c["name"], c["kind"]) for c in out["contrasts"]] == [
@@ -168,12 +191,14 @@ def test_runner_and_audit_end_to_end(tmp_path):
     design.write_text(json.dumps(dict(contrasts=[
         dict(name="more-training", family="secondary", a=["guard", "mlp"], b=["direct3", "mlp"], designs=["fixed"]),
         dict(name="never", family="secondary", a=["guard", "mlp"], b=["direct", "mlp"], designs=["capped"]),
-    ])))
+    ], decision=dict(design="fixed", seeds=[8701, 8702], candidate=["guard", "mlp"], primary=["more-training", "mixed"],
+                     alpha=0.05, safety=["more-training", "mux"], margin=0.25, fallback="direct"))))
     out, data = audit.summarize(small, design, deep=True, workers=2)
     assert out["streams"] == 2 * (12 + 3) and out["meta"]["streams"] == "registered" and out["meta"]["format"] == 2
     assert {name.split("/", 1)[1] for name in out["cells"] if name.endswith("/full")} == {
         "direct/full", "guard/full", "direct3/full"}
     assert [c["name"] for c in out["contrasts"]] == ["more-training"] * 2
+    assert "decision" not in out  # other seeds than the rule names: no decision
     meta, raw = audit.load(small)
     order = [(z["kind"], z["style"], z["seed"], z["policy"]) for z in raw]
     assert order == sorted(order)

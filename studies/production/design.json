@@ -1,0 +1,33 @@
+{
+ "contrasts": [
+  {"name": "gate-vs-strongest-simple", "family": "primary", "a": ["guard", "mlp"], "b": ["proxy", "mlp"], "kinds": ["mixed"], "designs": ["capped"]},
+  {"name": "gate-vs-direct", "family": "secondary", "a": ["guard", "mlp"], "b": ["direct", "mlp"]},
+  {"name": "gate-vs-cheap-score", "family": "secondary", "a": ["guard", "mlp"], "b": ["proxy", "mlp"], "kinds": ["mux"]},
+  {"name": "gate-vs-cheap-score", "family": "secondary", "a": ["guard", "mlp"], "b": ["proxy", "mlp"], "kinds": ["mixed"], "designs": ["fixed"]},
+  {"name": "gate-vs-two-extra-fits", "family": "secondary", "a": ["guard", "mlp"], "b": ["cv", "mlp"]},
+  {"name": "gate-vs-triple-training", "family": "secondary", "a": ["guard", "mlp"], "b": ["direct3", "mlp"], "designs": ["fixed"]},
+  {"name": "guard-vs-estimated-ttl", "family": "secondary", "a": ["guard", "mlp"], "b": ["reuse", "mlp"]},
+  {"name": "estimated-ttl-vs-fresh", "family": "secondary", "a": ["reuse", "mlp"], "b": ["fresh", "mlp"]},
+  {"name": "fixed-ttl-vs-fresh", "family": "secondary", "a": ["ttl", "mlp"], "b": ["fresh", "mlp"]},
+  {"name": "infinite-ttl-vs-fresh", "family": "secondary", "a": ["forever", "mlp"], "b": ["fresh", "mlp"]},
+  {"name": "licensed-vs-fresh", "family": "secondary", "a": ["licensed", "mlp"], "b": ["fresh", "mlp"]},
+  {"name": "fresh-vs-random-volume", "family": "secondary", "a": ["fresh", "mlp"], "b": ["random", "mlp"]},
+  {"name": "fresh-vs-cheap-score", "family": "secondary", "a": ["fresh", "mlp"], "b": ["proxy", "mlp"]},
+  {"name": "cheap-score-vs-direct", "family": "secondary", "a": ["proxy", "mlp"], "b": ["direct", "mlp"]},
+  {"name": "full-restoration-vs-direct", "family": "secondary", "a": ["always", "mlp"], "b": ["direct", "mlp"]},
+  {"name": "two-extra-fits-vs-direct", "family": "secondary", "a": ["cv", "mlp"], "b": ["direct", "mlp"]},
+  {"name": "triple-training-vs-direct", "family": "secondary", "a": ["direct3", "mlp"], "b": ["direct", "mlp"], "designs": ["fixed"]},
+  {"name": "relational-vs-mlp-direct", "family": "secondary", "a": ["direct", "full"], "b": ["direct", "mlp"]},
+  {"name": "relational-vs-mlp-gate", "family": "secondary", "a": ["guard", "full"], "b": ["guard", "mlp"]}
+ ],
+ "decision": {
+  "design": "capped",
+  "seeds": [9001, 9128],
+  "candidate": ["guard", "mlp"],
+  "primary": ["gate-vs-strongest-simple", "mixed"],
+  "alpha": 0.05,
+  "safety": ["gate-vs-direct", "mux"],
+  "margin": 0.25,
+  "fallback": "direct"
+ }
+}

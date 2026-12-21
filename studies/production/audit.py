@@ -14,6 +14,9 @@ The audit is the only place where simulator truth is read. For every stream it
 probe design, taken over the outcome draws only. Contrasts are paired by seed.
 ``--deep`` refits every stream of a fixed design and compares all tables.
 ``--board`` prints the ranking of all policy and style pairs (exploratory).
+For records of the design and the seeds named by ``decision`` in the design
+file, the registered release rule is applied and its outcome is part of the
+summary. No other records can produce a decision.
 """
 
 import argparse
@@ -127,6 +130,32 @@ def holm(pvalues):
     return adjusted
 
 
+def decide(rule, rows, cells, meta):
+    """The registered release rule as a function of the summary of the deciding design.
+
+    The gate becomes the default only if it beats the strongest simple control
+    on the primary task (one-sided test) and the interval of its difference to
+    the direct table on the safety task stays above minus the margin. Otherwise
+    the default is the direct table of the style with the higher mean over the
+    tasks.
+    """
+    by_name = {(r["name"], r["kind"]): r for r in rows}
+    primary, safety = by_name[tuple(rule["primary"])], by_name[tuple(rule["safety"])]
+    superior = bool(primary["p_greater"] < rule["alpha"])
+    safe = bool(safety["low"] > -rule["margin"])
+    direct = {style: float(np.mean([cells[f"{kind}/{rule['fallback']}/{style}"]["expected"] for kind in meta["kinds"]]))
+              for style in meta["styles"]}
+    gate = superior and safe
+    policy, style = rule["candidate"] if gate else (rule["fallback"], max(direct, key=direct.get))
+    return dict(
+        primary=dict(name=primary["name"], kind=primary["kind"], mean=primary["mean"], low=primary["low"],
+                     high=primary["high"], p_greater=primary["p_greater"], n=primary["n"], superior=superior),
+        safety=dict(name=safety["name"], kind=safety["kind"], mean=safety["mean"], low=safety["low"],
+                    high=safety["high"], margin=rule["margin"], not_inferior=safe),
+        gate_default=gate, default_policy=policy, default_style=style, direct_mean_by_style=direct,
+    )
+
+
 def rounded(obj):
     if isinstance(obj, float):
         return round(obj, 6)
@@ -195,6 +224,9 @@ def summarize(path, design=None, deep=False, board=False, workers=1):
         for r, adj in zip(secondary, holm([r["p_two_sided"] for r in secondary])):
             r["holm_two_sided"] = adj
         out["contrasts"] = rows
+        rule = spec.get("decision")
+        if rule and rule["design"] == meta["design"] and list(meta["seeds"]) == rule["seeds"]:
+            out["decision"] = decide(rule, rows, cells, meta)
     if board:
         ranking = defaultdict(list)
         for name, c in cells.items():
