@@ -23,10 +23,10 @@ e08150189d00f1fb461050eba9af064a57e2e538fe1a5a451c2ba0459bd753a5  packages/v0.1.
 97ecc05cc54f7bac50da0e3e1c1bfb33b4e7d206f42702f5c907e61a76a05f59  packages/v0.2.0/clipr_net-0.2.0.tar.gz
 dd724b64c74eb0c1c24fd2e13151ed01efef093f24144b8f5e30bb3957fe73b9  packages/v0.3.0/clipr_net-0.3.0-py3-none-any.whl
 e751ea0c9f5518d9edf8963c85eefe03866d15c9db7ec1d93d66eeb1f40dd3bd  packages/v0.3.0/clipr_net-0.3.0.tar.gz
-863471d7bb8ab12feefca493a7658b9768a48be157aafbd49feabdfcb5f1c1b1  packages/v1.0.0/BUILD.json
-2617f6652abb485875aeb15ae24b9d6da40044fdbd5ad854fd33132d25f1388a  packages/v1.0.0/SHA256SUMS
-f9da3ce71aeff0218ba873319f125403a2888852e8dffae8d90dea8cbe952e29  packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl
-09ad15a5eaca5fe70fb50486716569ef2a67548efaaebada8c69dcc6a844617c  packages/v1.0.0/clipr_net-1.0.0.tar.gz
+655ff9480ce5f0094c8eb83b1893de850cd5c1207f0fa62c1db1256aadbf61dc  packages/v1.0.0/BUILD.json
+5da12532c5c99d3fee3173005140a7ba63bd8df03f0c5f352687eaabee0e048c  packages/v1.0.0/SHA256SUMS
+e98c110abf5ef99bc669b3242bbac256512b452b45fd359ad61c4662bd68860b  packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl
+7929b36f8eb802e4b193feec2abba6107831e3ffc6a9f0e13b2dd76bad736268  packages/v1.0.0/clipr_net-1.0.0.tar.gz
 2b8ab175f4dc36e6fcbe941b1a51ff6f063e3076ecce108be1042337569d522e  production/README.md
 01cf24f2962741e152d7b26137d8f84125bb35caebb3dc989ae34e41608a61c4  production/nodes/P0.json
 bdad858154f2eef78b844639b3de5ef94af184da38cdb9fb082c7209dadaf5e4  production/nodes/P1.json
