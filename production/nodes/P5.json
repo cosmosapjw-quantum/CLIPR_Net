@@ -1,0 +1,54 @@
+{
+  "node": "P5",
+  "title": "Execution cost",
+  "purpose": "Measure where the time of selective execution, memo lookups, host-device copies and a training step goes, on one pinned CPU thread and on the GPU, with warm-up kept out of the samples.",
+  "failure_conditions": [
+    "a phase is charged rows it did not handle",
+    "metering changes an output",
+    "a saving is claimed from row counts alone, without a wall-time measurement on the same host"
+  ],
+  "input": {"commit": "6b80fec", "depends_on": ["P3"]},
+  "modules": ["src/clipr_net/cost.py", "studies/production/cost.py"],
+  "commands": [
+    "export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1",
+    "python -m pytest -q tests/test_cost.py",
+    "taskset -c CORE python studies/production/cost.py cost_cpu.json --device cpu --reps 200 --warm 20",
+    "taskset -c CORE python studies/production/cost.py cost_cuda.json --device cuda --reps 200 --warm 30"
+  ],
+  "environment": {"cpu": "Ryzen 9 5900X, one pinned logical processor", "gpu": "GeForce RTX 3070 8 GB", "python": "3.12.13", "torch": "2.11.0+cu128", "numpy": "2.4.4"},
+  "evidence": [
+    {"path": "studies/production/cost_cpu.json", "sha256": "a1a6f7f8fa49abedbab7ff064e48f37f2015f703e935f0005675b2809f0cf5f3", "records": 582},
+    {"path": "studies/production/cost_cuda.json", "sha256": "4d0f6845de79adebbbc008041ef2b9069048e3d04e0bee366884b2ddbc48df4b", "records": 885}
+  ],
+  "results": {
+    "unit": "median milliseconds per call over 200 repetitions after warm-up",
+    "cpu_inference": {
+      "six-bit 2x3, batch 64": {"direct model": 0.298, "no row": 0.311, "1/16": 0.846, "1/4": 0.913, "1/2": 0.998, "dense": 1.104},
+      "3x3 board, batch 256": {"direct model": 1.068, "no row": 1.082, "1/16": 1.789, "1/4": 2.240, "1/2": 2.856, "dense": 4.950},
+      "9x9 board, batch 256": {"direct model": 32.720, "no row": 32.886, "1/16": 39.151, "1/4": 45.428, "1/2": 73.503, "dense": 127.170, "dense p99": 155.612}
+    },
+    "gpu_inference": {
+      "six-bit 2x3, batch 1 to 1024": {"direct model": 0.32, "no row": 0.33, "any partial selection": 1.6, "dense": 1.43},
+      "9x9 board, batch 1024": {"direct model": 1.890, "no row": 1.842, "1/16": 3.245, "1/4": 4.088, "1/2": 5.758, "dense": 8.721}
+    },
+    "copies_9x9_batch_1024_ms": {"host_to_device": 0.168, "device_to_host": 0.083, "synchronize": 0.008},
+    "memo": {
+      "key_construction_microseconds_per_row": "1.7 (2x3) to 3.5 (9x9)",
+      "cpu_9x9_batch_64": {"dense evaluation": 23.987, "key": 0.227, "lookup at 90 % hits": 0.099},
+      "gpu_2x3_batch_1024": {"dense evaluation": 1.454, "key": 1.628, "lookup at 90 % hits": 0.552}
+    },
+    "training_step_9x9_batch_256_cpu_ms": {"dense": {"forward": 81.1, "backward": 135.8, "update": 2.6}, "quarter of the rows": {"forward": 35.2, "backward": 62.8, "update": 2.6}},
+    "peak_memory_megabytes": {"cpu_run_rss": 1052, "cuda_run_rss": 1886, "cuda_allocator": 824}
+  },
+  "findings": [
+    "On small boards the relational branch is dominated by a fixed per-call overhead. On the CPU, running it on 1/16 of 64 rows still costs 77 % of the dense pass; only an empty selection removes the cost.",
+    "On the GPU, any partial selection of a small board costs more than the dense pass (about 1.6 ms against 1.43 ms). The choice there is all or nothing, which is what dense_above implements for certified selection.",
+    "Selection scales with rows once the tensors are large: 9x9 at batch 256 on the CPU drops from 127 ms to 45 ms at a quarter of the rows.",
+    "The Python-level memo pays on the CPU and for large networks. For a small network on the GPU at batch 1024, building the keys alone (1.6 ms) costs more than evaluating the batch (1.45 ms).",
+    "Certified selection of an untrained network dispatches every row; its extra cost over dense is the selection step."
+  ],
+  "scope": "One host, one thread, synthetic inputs and untrained weights. Phase metering on the GPU synchronizes at phase boundaries; totals are measured separately with a single synchronization.",
+  "status": "passed",
+  "next": ["P6"],
+  "utc": "2026-12-21T09:20:00Z"
+}

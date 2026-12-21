@@ -38,6 +38,17 @@ def test_phases_and_rows_follow_the_executed_path():
     _, aux = net(x, "certified", details=True, meter=meter)
     k = aux["rows"].numel()
     assert 0 < k < 64 and meter.rows["relate"] == meter.rows["gather"] == k
+    # above the threshold a certified call runs dense: no gather, the same decisions
+    from clipr_net.board import decide
+
+    meter = Meter()
+    lazy = net(x, "certified")
+    whole, aux = net(x, "certified", details=True, meter=meter, dense_above=k / 64 - 0.01)
+    assert "gather" not in meter.rows and meter.rows["relate"] == 64 and aux["rows"].numel() == k
+    assert torch.equal(decide(whole), decide(lazy)) and torch.equal(whole, net(x))
+    meter = Meter()
+    net(x, "certified", meter=meter, dense_above=k / 64)
+    assert meter.rows["gather"] == k
     direct = RelationalBoard(BoardConfig.legacy(1, 2, 3, 4, "mlp"))
     meter = Meter()
     direct(x, meter=meter)

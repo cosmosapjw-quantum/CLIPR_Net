@@ -281,11 +281,17 @@ class RelationalBoard(nn.Module):
             raise ContractError("a row may be selected once")
         return rows
 
-    def forward(self, x, select=None, *, legal=None, default_logit=None, details=False, meter=NULL):
+    def forward(self, x, select=None, *, legal=None, default_logit=None, details=False,
+                meter=NULL, dense_above=None):
         """Logits. ``select`` is ``None`` (all rows), ``"certified"``, row indices or a mask.
 
         ``meter`` (a :class:`clipr_net.cost.Meter`) is charged the phases check,
         trunk, select, gather, relate and scatter with the rows each one handled.
+
+        ``dense_above`` applies to certified selection only. When more than that
+        share of the rows is uncertain, the whole batch is run without a gather.
+        Decisions are the same either way; on small boards and on a GPU a
+        partial gather costs more than the dense pass it avoids.
         """
         with meter.phase("check", x.shape[0] if isinstance(x, torch.Tensor) and x.dim() else 0):
             x = self.check(x)
@@ -301,6 +307,8 @@ class RelationalBoard(nn.Module):
             everything = rows is None or (
                 rows.numel() == n and bool((rows == torch.arange(n, device=rows.device)).all())
             )
+            if not everything and dense_above is not None and isinstance(select, str):
+                everything = rows.numel() > dense_above * n
         aux = {"base": base, "rows": rows}
         if everything:  # no gather: identical arithmetic to the dense pass
             with meter.phase("relate", n):
