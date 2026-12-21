@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Build the wheel and the source distribution of one commit, the same bytes every time.
+"""Build the wheel and the source distribution of one commit, reproducibly.
 
     python tools/build_release.py [COMMIT] [--out DIR] [--setuptools VERSION]
+    python tools/build_release.py --verify DIR
 
 The tree of COMMIT (default ``HEAD``) is exported with ``git archive`` and built
 in a scratch directory, so nothing outside Git can enter an artifact. The time
@@ -11,6 +12,11 @@ bytes but with fixed times, owners, modes and gzip header. The same commit and
 the same setuptools give the same two files on hosts whose zlib compresses
 alike; where it does not, the members are still equal byte for byte, and this
 script checks them against the exported tree either way.
+
+``BUILD.json`` beside the two files names the commit and the tools. ``--verify``
+builds that commit again in a scratch directory and compares: ``bytes`` says
+whether the files are identical, ``members`` whether every member has the same
+name, bytes, time and mode. Exit status 1 when the members differ.
 
 The result is printed as JSON. Nothing is written when a check fails.
 """
@@ -127,39 +133,73 @@ def check(tree, paths, wheel, sdist, version):
     return len(package), len(shipped), generator
 
 
+def members(path):
+    """Name, time, mode and SHA-256 of every member of a wheel or a source distribution."""
+    if str(path).endswith(".whl"):
+        with zipfile.ZipFile(path) as archive:
+            return [(i.filename, i.date_time, i.external_attr, hashlib.sha256(archive.read(i)).hexdigest())
+                    for i in archive.infolist()]
+    with tarfile.open(path) as tar:
+        return [(m.name, m.mtime, m.mode, m.type, m.uid, m.gid, m.uname, m.gname,
+                 hashlib.sha256(tar.extractfile(m).read()).hexdigest() if m.isfile() else None) for m in tar]
+
+
+def make(repo, commit, setuptools, scratch):
+    """Build ``commit`` under ``scratch``. Returns the two paths and a description."""
+    commit = git("rev-parse", f"{commit}^{{commit}}", cwd=repo).decode().strip()
+    epoch = int(git("log", "-1", "--format=%ct", commit, cwd=repo))
+    tree = scratch / "tree"
+    tree.mkdir()
+    export(repo, commit, tree)
+    version = next(line.split('"')[1] for line in (tree / "pyproject.toml").read_text().splitlines()
+                   if line.startswith("version = "))
+    env = {**os.environ, "SOURCE_DATE_EPOCH": str(epoch), "PYTHONHASHSEED": "0", "TZ": "UTC", "LC_ALL": "C"}
+    wheel, sdist = build(tree, scratch, setuptools, env)
+    normalize(sdist, epoch)
+    paths = [str(path.relative_to(tree)) for path in tree.rglob("*") if path.is_file()]
+    modules, shipped, generator = check(tree, paths, wheel, sdist, version)
+    assert generator == f"setuptools ({setuptools})", generator
+    about = dict(commit=commit, source_date_epoch=epoch, version=version, setuptools=setuptools,
+                 python=platform.python_version(), zlib=zlib.ZLIB_RUNTIME_VERSION, modules=modules,
+                 source_files=shipped)
+    return wheel, sdist, about
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("commit", nargs="?", default="HEAD")
-    parser.add_argument("--out", help="directory for the two files and their SHA256SUMS; default packages/v<version>")
+    parser.add_argument("--out", help="directory for the two files, SHA256SUMS and BUILD.json; "
+                                      "default packages/v<version>")
     parser.add_argument("--setuptools", default=SETUPTOOLS)
+    parser.add_argument("--verify", metavar="DIR", help="build the commit named in DIR/BUILD.json again and compare")
     opts = parser.parse_args(argv)
     repo = Path(git("rev-parse", "--show-toplevel", cwd=Path(__file__).resolve().parent).decode().strip())
-    commit = git("rev-parse", f"{opts.commit}^{{commit}}", cwd=repo).decode().strip()
-    epoch = int(git("log", "-1", "--format=%ct", commit, cwd=repo))
     with tempfile.TemporaryDirectory() as scratch:
         scratch = Path(scratch)
-        tree = scratch / "tree"
-        tree.mkdir()
-        export(repo, commit, tree)
-        version = next(line.split('"')[1] for line in (tree / "pyproject.toml").read_text().splitlines()
-                       if line.startswith("version = "))
-        env = {**os.environ, "SOURCE_DATE_EPOCH": str(epoch), "PYTHONHASHSEED": "0", "TZ": "UTC", "LC_ALL": "C"}
-        wheel, sdist = build(tree, scratch, opts.setuptools, env)
-        normalize(sdist, epoch)
-        paths = [str(path.relative_to(tree)) for path in tree.rglob("*") if path.is_file()]
-        modules, shipped, generator = check(tree, paths, wheel, sdist, version)
-        assert generator == f"setuptools ({opts.setuptools})", generator
-        out = Path(opts.out) if opts.out else repo / "packages" / f"v{version}"
+        if opts.verify:
+            kept = Path(opts.verify)
+            record = json.loads((kept / "BUILD.json").read_text())
+            wheel, sdist, about = make(repo, record["commit"], record["setuptools"], scratch)
+            compared = {}
+            for path in (wheel, sdist):
+                assert sha256(kept / path.name) == record["files"][path.name]["sha256"], path.name
+                compared[path.name] = dict(bytes=path.read_bytes() == (kept / path.name).read_bytes(),
+                                           members=members(path) == members(kept / path.name))
+            print(json.dumps(dict(about, verified=str(kept), compared=compared), indent=1))
+            return 0 if all(entry["members"] for entry in compared.values()) else 1
+        wheel, sdist, about = make(repo, opts.commit, opts.setuptools, scratch)
+        out = Path(opts.out) if opts.out else repo / "packages" / f"v{about['version']}"
         out.mkdir(parents=True, exist_ok=True)
         files = {}
         for path in (wheel, sdist):
             shutil.copyfile(path, out / path.name)
             files[path.name] = dict(sha256=sha256(out / path.name), bytes=(out / path.name).stat().st_size)
         (out / "SHA256SUMS").write_text("".join(f"{files[name]['sha256']}  {name}\n" for name in sorted(files)))
-    print(json.dumps(dict(commit=commit, source_date_epoch=epoch, version=version, setuptools=opts.setuptools,
-                          python=platform.python_version(), zlib=zlib.ZLIB_RUNTIME_VERSION, modules=modules,
-                          source_files=shipped, files=files, out=str(out)), indent=1))
+        about["files"] = files
+        (out / "BUILD.json").write_text(json.dumps(about, indent=1) + "\n")
+    print(json.dumps(dict(about, out=str(out)), indent=1))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

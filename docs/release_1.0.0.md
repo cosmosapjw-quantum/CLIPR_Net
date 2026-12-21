@@ -102,13 +102,16 @@ records; elsewhere add `--drift` and drop the `cmp`.
 ## Build
 
 ```bash
-python tools/build_release.py <commit>    # wheel and source distribution of that commit into packages/v1.0.0/
-bash tools/checksums.sh                   # SHA256SUMS for every tracked file
+python tools/build_release.py <commit>              # wheel and source distribution into packages/v1.0.0/
+python tools/build_release.py --verify packages/v1.0.0   # build the recorded commit again and compare
+bash tools/checksums.sh                             # SHA256SUMS for every tracked file
 ```
 
 The build exports the commit with `git archive`, takes the commit time as
-`SOURCE_DATE_EPOCH` and pins setuptools, so the same commit gives the same two
-files. `tests/test_release_artifacts.py` fails when a shipped source file
+`SOURCE_DATE_EPOCH` and pins setuptools. `BUILD.json` beside the two files
+names the commit. A second build has the same members with the same bytes,
+times and modes; the files themselves are identical where zlib compresses
+alike. `tests/test_release_artifacts.py` fails when a shipped source file
 differs from the release files or a tracked file from the checksum list.
 
 ## Known limits

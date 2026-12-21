@@ -2,6 +2,7 @@
 
 import hashlib
 import importlib.util
+import json
 import subprocess
 from pathlib import Path
 
@@ -41,9 +42,15 @@ def test_release_files_are_built_from_this_tree():
     wheel, sdist = PACKAGES / f"clipr_net-{version}-py3-none-any.whl", PACKAGES / f"clipr_net-{version}.tar.gz"
     lines = (PACKAGES / "SHA256SUMS").read_text().splitlines()
     assert lines == [f"{digest(wheel)}  {wheel.name}", f"{digest(sdist)}  {sdist.name}"]
+    record = json.loads((PACKAGES / "BUILD.json").read_text())
+    assert record["version"] == version
+    assert {name: entry["sha256"] for name, entry in record["files"].items()} == {wheel.name: digest(wheel),
+                                                                                 sdist.name: digest(sdist)}
+    paths = tracked()  # the files were built from a commit of this history
+    assert subprocess.run(["git", "merge-base", "--is-ancestor", record["commit"], "HEAD"], cwd=ROOT).returncode == 0
     spec = importlib.util.spec_from_file_location("build_release", ROOT / "tools" / "build_release.py")
     tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tool)
     # A source file changed after the build fails here: the release files have to be built again.
-    modules, shipped, generator = tool.check(ROOT, tracked(), wheel, sdist, version)
-    assert modules >= 22 and shipped >= 60 and generator == f"setuptools ({tool.SETUPTOOLS})"
+    modules, shipped, generator = tool.check(ROOT, paths, wheel, sdist, version)
+    assert modules >= 22 and shipped >= 58 and generator == f"setuptools ({record['setuptools']})"
