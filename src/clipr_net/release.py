@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import platform
 
-from .policies import DEFAULT, DEFAULT_STYLE, RESEARCH as RESEARCH_POLICIES
+from .policies import DEFAULT, DEFAULT_STYLE
+from .policies import RESEARCH as RESEARCH_POLICIES
 
 __all__ = ["NOT_SUPPORTED", "RESEARCH", "SUPPORTED", "describe"]
 

@@ -1,0 +1,805 @@
+{
+ "records": "studies/production/confirm_fixed.xz",
+ "records_sha256": "a633d9323639734be38bcbbcd83d1a71b54784c34efae3901db2609f8c5da513",
+ "command": "python studies/production/audit.py studies/production/confirm_fixed.xz --design studies/production/design.json --deep --drift --workers 2 --board",
+ "run_host": {
+  "torch": "2.11.0+cu128",
+  "python": "3.12.13",
+  "numpy": "2.4.4",
+  "cpu": "Ryzen 9 5900X"
+ },
+ "second_host": {
+  "torch": "2.11.0+cu130",
+  "python": "3.12.3",
+  "numpy": "2.4.4",
+  "scipy": "1.18.1",
+  "cpu": "x86-64 cloud machine, 2 cores"
+ },
+ "streams": 3840,
+ "identical": 3770,
+ "differing_by_style_and_policy": {
+  "full/direct": 1,
+  "full/direct3": 69
+ },
+ "entries_differing": 145,
+ "largest_score_gap": 0.182343,
+ "differing": [
+  {
+   "blocks": [
+    12
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct",
+   "score_gap": 0.0,
+   "seed": 9059,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    6
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9001,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    8
+   ],
+   "entries": 3,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9003,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    4
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.036316,
+   "seed": 9005,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    15
+   ],
+   "entries": 2,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.022507,
+   "seed": 9007,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    13
+   ],
+   "entries": 2,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9011,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.053406,
+   "seed": 9013,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    15
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9015,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    5,
+    7
+   ],
+   "entries": 4,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.092163,
+   "seed": 9016,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    8
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.060883,
+   "seed": 9023,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9026,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    6
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.039139,
+   "seed": 9029,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    5
+   ],
+   "entries": 3,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.105057,
+   "seed": 9031,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    9
+   ],
+   "entries": 2,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.09697,
+   "seed": 9032,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    10
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.008316,
+   "seed": 9035,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    5,
+    6
+   ],
+   "entries": 2,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.064087,
+   "seed": 9041,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 6,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.182343,
+   "seed": 9042,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    4
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.022125,
+   "seed": 9044,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    8
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9046,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    5
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.022507,
+   "seed": 9054,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.055542,
+   "seed": 9067,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    4,
+    6,
+    9
+   ],
+   "entries": 6,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.082245,
+   "seed": 9074,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    6
+   ],
+   "entries": 2,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9075,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    9
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9076,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    2
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.020981,
+   "seed": 9090,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    11
+   ],
+   "entries": 3,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.043259,
+   "seed": 9091,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    10
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9096,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    8
+   ],
+   "entries": 3,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.008545,
+   "seed": 9103,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 3,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.038605,
+   "seed": 9108,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.020599,
+   "seed": 9109,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    10
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9114,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    11
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.036392,
+   "seed": 9115,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    4
+   ],
+   "entries": 1,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.046997,
+   "seed": 9123,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 7,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": -0.118866,
+   "seed": 9124,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    4
+   ],
+   "entries": 2,
+   "kind": "mixed",
+   "policy": "direct3",
+   "score_gap": 0.007858,
+   "seed": 9126,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    6
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9001,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    8
+   ],
+   "entries": 3,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9003,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    5
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9011,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.053406,
+   "seed": 9013,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    2
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": -0.034332,
+   "seed": 9014,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 2,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": -0.065842,
+   "seed": 9016,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    8
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.060883,
+   "seed": 9023,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9026,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    6
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.039139,
+   "seed": 9029,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    1
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.028839,
+   "seed": 9030,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    14
+   ],
+   "entries": 4,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.031815,
+   "seed": 9031,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    9
+   ],
+   "entries": 2,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": -0.09697,
+   "seed": 9032,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    10
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": -0.008316,
+   "seed": 9035,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    3
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9037,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    6
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.064087,
+   "seed": 9041,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 6,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.182343,
+   "seed": 9042,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    8
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9046,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    15
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9048,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    5
+   ],
+   "entries": 4,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": -0.084686,
+   "seed": 9062,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    13
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.020599,
+   "seed": 9064,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": -0.055542,
+   "seed": 9067,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    12
+   ],
+   "entries": 3,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": -0.008392,
+   "seed": 9072,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    6,
+    9
+   ],
+   "entries": 5,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.038452,
+   "seed": 9074,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    6,
+    11
+   ],
+   "entries": 3,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9075,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    9
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9076,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    11
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.036392,
+   "seed": 9087,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    2
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": -0.024796,
+   "seed": 9094,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    10
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9096,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    4
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.044861,
+   "seed": 9098,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    8
+   ],
+   "entries": 3,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": -0.008545,
+   "seed": 9103,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 3,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.038605,
+   "seed": 9108,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    7
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.020599,
+   "seed": 9109,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    12
+   ],
+   "entries": 2,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.065918,
+   "seed": 9112,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    10
+   ],
+   "entries": 1,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": 0.0,
+   "seed": 9114,
+   "style": "full"
+  },
+  {
+   "blocks": [
+    5,
+    7
+   ],
+   "entries": 13,
+   "kind": "mux",
+   "policy": "direct3",
+   "score_gap": -0.148163,
+   "seed": 9124,
+   "style": "full"
+  }
+ ]
+}

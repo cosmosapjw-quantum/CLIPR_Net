@@ -1,0 +1,945 @@
+{
+ "node": "P6",
+ "title": "Integrated comparison under a registered protocol",
+ "purpose": "Decide by a test fixed in advance whether the selective gate becomes the default of the release, with selection on shared fits (fixed design) and whole-system training under a common CPU-time budget (capped design) kept apart.",
+ "failure_conditions": [
+  "a confirmatory seed generated before the protocol commit",
+  "a limit, policy, candidate, control or contrast changed after the confirmatory records exist",
+  "a recorded hit count or table that the simulator does not reproduce",
+  "a stream of the fixed design that an exact refit on the run host does not reproduce",
+  "a negative result left out of the release documents"
+ ],
+ "input": {
+  "depends_on": [
+   "P4",
+   "P5"
+  ],
+  "pilot_code": "bdfc75e",
+  "lock": "14395842f2cfcea4203cfc1bfd61f85599c7e9f1"
+ },
+ "protocol": {
+  "path": "studies/production/PROTOCOL.md",
+  "design": "studies/production/design.json",
+  "design_sha256": "25904d024d11a6cae02f5dd164c430b008f2ea6f718a09e5d04d0ebdd0d133f2",
+  "protocol_sha256": "e0799e72ef1f9d0ac4dcec2d49d07ec100a4fd36fa80e61f899734722d84dc7f",
+  "lock_commit": "14395842f2cfcea4203cfc1bfd61f85599c7e9f1",
+  "lock_commit_time": "2026-12-21T07:42:07Z",
+  "pushed_utc": "2026-12-21T07:42:09Z",
+  "confirmatory_run_started_utc": "2026-12-21T07:42:17Z",
+  "confirmatory_run_ended_utc": "2026-12-21T07:59:41Z"
+ },
+ "pilot": {
+  "role": "exploratory",
+  "seeds": [
+   8601,
+   8632
+  ],
+  "streams": {
+   "fixed": 1536,
+   "capped": 1408
+  },
+  "raw_records_not_in_git": {
+   "pilot_fixed.xz": {
+    "sha256": "060401fc85fca15fd796cef468d12eb8792ebe010d361a1aab67be8a037b3ab3",
+    "bytes": 359372
+   },
+   "pilot_capped.xz": {
+    "sha256": "00153732b25ee6643030d4a7787319ec67c5c7b0d9cb7e5359f57e3f378e8341",
+    "bytes": 653872
+   }
+  },
+  "summaries": {
+   "studies/production/pilot_fixed.json": "16a4b3a2b8f2eefdc0d758e722973076050a695066a4f788dceba301baa3485b",
+   "studies/production/pilot_capped.json": "80d938921791659b2e3597282a2b8c95ba68404b000f13d15e7b178e84dfaa23"
+  },
+  "fixed_design_refit_exactly": true,
+  "primary_contrast": {
+   "a": "guard/mlp",
+   "b": "proxy/mlp",
+   "n": 32,
+   "mean": -0.04998,
+   "sd": 0.104031,
+   "low": -0.087487,
+   "high": -0.012472,
+   "wins": 10,
+   "ties": 3,
+   "p_greater": 0.994669
+  },
+  "sample_size": {
+   "sd": 0.104031,
+   "sd_upper_95": 0.138307,
+   "target_difference": 0.04998,
+   "alpha_one_sided": 0.05,
+   "power": 0.99,
+   "n_required": 120.8,
+   "n": 128
+  }
+ },
+ "commands": [
+  "export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1",
+  "python studies/production/run.py fixed confirm_fixed.xz --seeds 9001 9128 --workers 8 --streams registered --protocol 14395842f2cfcea4203cfc1bfd61f85599c7e9f1",
+  "python studies/production/run.py capped confirm_capped.xz --seeds 9001 9128 --cores 6 7 8 9 10 11 --streams registered --protocol 14395842f2cfcea4203cfc1bfd61f85599c7e9f1",
+  "python studies/production/audit.py confirm_fixed.xz --design studies/production/design.json --deep --workers 8 --board",
+  "python studies/production/audit.py confirm_capped.xz --design studies/production/design.json --board"
+ ],
+ "environment": {
+  "cpu": "Ryzen 9 5900X; capped design on six pinned physical cores, one stream per core",
+  "python": "3.12.13",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.4.4",
+  "code_commit": "14395842f2cfcea4203cfc1bfd61f85599c7e9f1",
+  "seconds": {
+   "fixed": 255,
+   "capped": 455,
+   "refit_audit": 314
+  }
+ },
+ "evidence": [
+  {
+   "path": "studies/production/confirm_fixed.xz",
+   "sha256": "a633d9323639734be38bcbbcd83d1a71b54784c34efae3901db2609f8c5da513",
+   "streams": 3840
+  },
+  {
+   "path": "studies/production/confirm_capped.xz",
+   "sha256": "999a9efb352c48f63d648677b8eec15148b0fd6efdac47a27c4c5106e3941042",
+   "streams": 3328
+  },
+  {
+   "path": "studies/production/confirm_fixed.json",
+   "sha256": "65b05d9a2975858df1bc2240b95db17be716f412d3bef2776011cae791aa372e"
+  },
+  {
+   "path": "studies/production/confirm_capped.json",
+   "sha256": "d65104328f1f5438c1c69c31af11fb407bd0aa573a9390ea7d82ce99b264643d"
+  },
+  {
+   "path": "studies/production/confirm_fixed_second_host.json",
+   "sha256": "cd32bd5d7ee4650a31a23b5ca053f41d497f8ba6d9142a75568fe954f915aea7"
+  }
+ ],
+ "checks": {
+  "hits_and_tables_replayed": {
+   "fixed": 3840,
+   "capped": 3328
+  },
+  "fixed_design_refit_exactly_on_the_run_host": true,
+  "late_blocks_capped": 0,
+  "capped_summary_recomputed_on_a_second_host": "byte-identical (sha256 above); torch 2.11.0+cu130, scipy 1.18.1",
+  "fixed_design_refit_on_a_second_host": {
+   "streams": 3840,
+   "identical": 3770,
+   "differing_by_style_and_policy": {
+    "full/direct": 1,
+    "full/direct3": 69
+   },
+   "table_entries_differing": 145,
+   "largest_score_gap_points": 0.182343,
+   "registered_contrasts_changed": 0,
+   "note": "every perceptron stream and 255 of 256 relational streams with 12 updates are bit-identical; 69 of 256 relational streams with 36 updates differ in a few table entries; the one differing stream that a registered contrast uses has a score gap of zero"
+  }
+ },
+ "results": {
+  "unit": "points of exact expected net score; paired by seed; n = 128; 95 % t intervals",
+  "decision": {
+   "default_policy": "direct",
+   "default_style": "mlp",
+   "direct_mean_by_style": {
+    "full": 64.698692,
+    "mlp": 69.17204
+   },
+   "gate_default": false,
+   "primary": {
+    "high": -0.015494,
+    "kind": "mixed",
+    "low": -0.054282,
+    "mean": -0.034888,
+    "n": 128,
+    "name": "gate-vs-strongest-simple",
+    "p_greater": 0.999738,
+    "superior": false
+   },
+   "safety": {
+    "high": -0.999589,
+    "kind": "mux",
+    "low": -1.165468,
+    "margin": 0.25,
+    "mean": -1.082528,
+    "name": "gate-vs-direct",
+    "not_inferior": false
+   }
+  },
+  "capped": {
+   "gate-vs-strongest-simple / mixed": {
+    "a": "guard/mlp",
+    "b": "proxy/mlp",
+    "n": 128,
+    "mean": -0.034888,
+    "sd": 0.110884,
+    "low": -0.054282,
+    "high": -0.015494,
+    "wins": 46,
+    "ties": 13,
+    "p_greater": 0.999738
+   },
+   "gate-vs-direct / mixed": {
+    "a": "guard/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": 1.333996,
+    "sd": 0.378323,
+    "low": 1.267826,
+    "high": 1.400166,
+    "wins": 128,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "gate-vs-direct / mux": {
+    "a": "guard/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": -1.082528,
+    "sd": 0.474199,
+    "low": -1.165468,
+    "high": -0.999589,
+    "wins": 2,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "gate-vs-cheap-score / mux": {
+    "a": "guard/mlp",
+    "b": "proxy/mlp",
+    "n": 128,
+    "mean": 0.910535,
+    "sd": 0.449703,
+    "low": 0.83188,
+    "high": 0.98919,
+    "wins": 126,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "gate-vs-two-extra-fits / mixed": {
+    "a": "guard/mlp",
+    "b": "cv/mlp",
+    "n": 128,
+    "mean": 0.264112,
+    "sd": 0.763055,
+    "low": 0.13065,
+    "high": 0.397574,
+    "wins": 76,
+    "ties": 0,
+    "holm_two_sided": 0.001754
+   },
+   "gate-vs-two-extra-fits / mux": {
+    "a": "guard/mlp",
+    "b": "cv/mlp",
+    "n": 128,
+    "mean": -0.96485,
+    "sd": 0.830077,
+    "low": -1.110034,
+    "high": -0.819665,
+    "wins": 16,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "guard-vs-estimated-ttl / mixed": {
+    "a": "guard/mlp",
+    "b": "reuse/mlp",
+    "n": 128,
+    "mean": -0.005307,
+    "sd": 0.066349,
+    "low": -0.016911,
+    "high": 0.006298,
+    "wins": 51,
+    "ties": 18,
+    "holm_two_sided": 1.0
+   },
+   "guard-vs-estimated-ttl / mux": {
+    "a": "guard/mlp",
+    "b": "reuse/mlp",
+    "n": 128,
+    "mean": 0.05653,
+    "sd": 0.202532,
+    "low": 0.021106,
+    "high": 0.091953,
+    "wins": 69,
+    "ties": 11,
+    "holm_two_sided": 0.021849
+   },
+   "estimated-ttl-vs-fresh / mixed": {
+    "a": "reuse/mlp",
+    "b": "fresh/mlp",
+    "n": 128,
+    "mean": 0.023792,
+    "sd": 0.123533,
+    "low": 0.002186,
+    "high": 0.045399,
+    "wins": 70,
+    "ties": 10,
+    "holm_two_sided": 0.311767
+   },
+   "estimated-ttl-vs-fresh / mux": {
+    "a": "reuse/mlp",
+    "b": "fresh/mlp",
+    "n": 128,
+    "mean": 0.00251,
+    "sd": 0.097184,
+    "low": -0.014488,
+    "high": 0.019508,
+    "wins": 61,
+    "ties": 11,
+    "holm_two_sided": 1.0
+   },
+   "fixed-ttl-vs-fresh / mixed": {
+    "a": "ttl/mlp",
+    "b": "fresh/mlp",
+    "n": 128,
+    "mean": -0.006441,
+    "sd": 0.11048,
+    "low": -0.025764,
+    "high": 0.012883,
+    "wins": 61,
+    "ties": 6,
+    "holm_two_sided": 1.0
+   },
+   "fixed-ttl-vs-fresh / mux": {
+    "a": "ttl/mlp",
+    "b": "fresh/mlp",
+    "n": 128,
+    "mean": 0.011079,
+    "sd": 0.133802,
+    "low": -0.012324,
+    "high": 0.034481,
+    "wins": 63,
+    "ties": 6,
+    "holm_two_sided": 1.0
+   },
+   "infinite-ttl-vs-fresh / mixed": {
+    "a": "forever/mlp",
+    "b": "fresh/mlp",
+    "n": 128,
+    "mean": 0.021374,
+    "sd": 0.140043,
+    "low": -0.00312,
+    "high": 0.045868,
+    "wins": 76,
+    "ties": 5,
+    "holm_two_sided": 0.693119
+   },
+   "infinite-ttl-vs-fresh / mux": {
+    "a": "forever/mlp",
+    "b": "fresh/mlp",
+    "n": 128,
+    "mean": 0.030007,
+    "sd": 0.2047,
+    "low": -0.005796,
+    "high": 0.06581,
+    "wins": 60,
+    "ties": 7,
+    "holm_two_sided": 0.697797
+   },
+   "licensed-vs-fresh / mixed": {
+    "a": "licensed/mlp",
+    "b": "fresh/mlp",
+    "n": 128,
+    "mean": -0.002656,
+    "sd": 0.070536,
+    "low": -0.014993,
+    "high": 0.009681,
+    "wins": 58,
+    "ties": 10,
+    "holm_two_sided": 1.0
+   },
+   "licensed-vs-fresh / mux": {
+    "a": "licensed/mlp",
+    "b": "fresh/mlp",
+    "n": 128,
+    "mean": 0.009282,
+    "sd": 0.103755,
+    "low": -0.008865,
+    "high": 0.027429,
+    "wins": 68,
+    "ties": 11,
+    "holm_two_sided": 1.0
+   },
+   "fresh-vs-random-volume / mixed": {
+    "a": "fresh/mlp",
+    "b": "random/mlp",
+    "n": 128,
+    "mean": 0.687686,
+    "sd": 0.223746,
+    "low": 0.648552,
+    "high": 0.72682,
+    "wins": 128,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "fresh-vs-random-volume / mux": {
+    "a": "fresh/mlp",
+    "b": "random/mlp",
+    "n": 128,
+    "mean": -0.455397,
+    "sd": 0.269476,
+    "low": -0.50253,
+    "high": -0.408265,
+    "wins": 3,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "fresh-vs-cheap-score / mixed": {
+    "a": "fresh/mlp",
+    "b": "proxy/mlp",
+    "n": 128,
+    "mean": -0.053374,
+    "sd": 0.117367,
+    "low": -0.073902,
+    "high": -0.032846,
+    "wins": 35,
+    "ties": 4,
+    "holm_two_sided": 1.3e-05
+   },
+   "fresh-vs-cheap-score / mux": {
+    "a": "fresh/mlp",
+    "b": "proxy/mlp",
+    "n": 128,
+    "mean": 0.851495,
+    "sd": 0.44178,
+    "low": 0.774226,
+    "high": 0.928765,
+    "wins": 127,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "cheap-score-vs-direct / mixed": {
+    "a": "proxy/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": 1.368884,
+    "sd": 0.388643,
+    "low": 1.300908,
+    "high": 1.436859,
+    "wins": 128,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "cheap-score-vs-direct / mux": {
+    "a": "proxy/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": -1.993063,
+    "sd": 0.638614,
+    "low": -2.10476,
+    "high": -1.881367,
+    "wins": 0,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "full-restoration-vs-direct / mixed": {
+    "a": "always/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": -0.354049,
+    "sd": 0.66511,
+    "low": -0.47038,
+    "high": -0.237718,
+    "wins": 35,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "full-restoration-vs-direct / mux": {
+    "a": "always/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": -5.498201,
+    "sd": 0.949444,
+    "low": -5.664263,
+    "high": -5.332139,
+    "wins": 0,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "two-extra-fits-vs-direct / mixed": {
+    "a": "cv/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": 1.069884,
+    "sd": 0.729377,
+    "low": 0.942313,
+    "high": 1.197456,
+    "wins": 116,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "two-extra-fits-vs-direct / mux": {
+    "a": "cv/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": -0.117679,
+    "sd": 0.616698,
+    "low": -0.225542,
+    "high": -0.009815,
+    "wins": 56,
+    "ties": 0,
+    "holm_two_sided": 0.311767
+   },
+   "relational-vs-mlp-direct / mixed": {
+    "a": "direct/full",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": -5.31139,
+    "sd": 2.895978,
+    "low": -5.817909,
+    "high": -4.80487,
+    "wins": 0,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "relational-vs-mlp-direct / mux": {
+    "a": "direct/full",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": -3.635306,
+    "sd": 0.806441,
+    "low": -3.776356,
+    "high": -3.494256,
+    "wins": 0,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "relational-vs-mlp-gate / mixed": {
+    "a": "guard/full",
+    "b": "guard/mlp",
+    "n": 128,
+    "mean": -5.666637,
+    "sd": 2.478868,
+    "low": -6.100202,
+    "high": -5.233071,
+    "wins": 0,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "relational-vs-mlp-gate / mux": {
+    "a": "guard/full",
+    "b": "guard/mlp",
+    "n": 128,
+    "mean": -3.235014,
+    "sd": 0.874641,
+    "low": -3.387993,
+    "high": -3.082035,
+    "wins": 0,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   }
+  },
+  "fixed": {
+   "gate-vs-direct / mixed": {
+    "a": "guard/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": 0.984954,
+    "sd": 0.781633,
+    "low": 0.848243,
+    "high": 1.121665,
+    "wins": 125,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "gate-vs-direct / mux": {
+    "a": "guard/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": -0.786847,
+    "sd": 0.44966,
+    "low": -0.865495,
+    "high": -0.708199,
+    "wins": 5,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "gate-vs-cheap-score / mixed": {
+    "a": "guard/mlp",
+    "b": "proxy/mlp",
+    "n": 128,
+    "mean": -1.53868,
+    "sd": 1.51558,
+    "low": -1.803762,
+    "high": -1.273598,
+    "wins": 0,
+    "ties": 11,
+    "holm_two_sided": 0.0
+   },
+   "gate-vs-cheap-score / mux": {
+    "a": "guard/mlp",
+    "b": "proxy/mlp",
+    "n": 128,
+    "mean": 1.116651,
+    "sd": 0.488913,
+    "low": 1.031138,
+    "high": 1.202164,
+    "wins": 127,
+    "ties": 1,
+    "holm_two_sided": 0.0
+   },
+   "gate-vs-triple-training / mixed": {
+    "a": "guard/mlp",
+    "b": "direct3/mlp",
+    "n": 128,
+    "mean": -3.088754,
+    "sd": 1.777524,
+    "low": -3.399651,
+    "high": -2.777857,
+    "wins": 1,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "gate-vs-triple-training / mux": {
+    "a": "guard/mlp",
+    "b": "direct3/mlp",
+    "n": 128,
+    "mean": -3.667146,
+    "sd": 0.847293,
+    "low": -3.815341,
+    "high": -3.51895,
+    "wins": 0,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "triple-training-vs-direct / mixed": {
+    "a": "direct3/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": 4.073708,
+    "sd": 2.20524,
+    "low": 3.688001,
+    "high": 4.459415,
+    "wins": 128,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "triple-training-vs-direct / mux": {
+    "a": "direct3/mlp",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": 2.880299,
+    "sd": 0.700177,
+    "low": 2.757835,
+    "high": 3.002763,
+    "wins": 128,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "estimated-ttl-vs-fresh / mixed": {
+    "a": "reuse/mlp",
+    "b": "fresh/mlp",
+    "n": 128,
+    "mean": 0.150636,
+    "sd": 0.431187,
+    "low": 0.07522,
+    "high": 0.226053,
+    "wins": 72,
+    "ties": 9,
+    "holm_two_sided": 0.001149
+   },
+   "estimated-ttl-vs-fresh / mux": {
+    "a": "reuse/mlp",
+    "b": "fresh/mlp",
+    "n": 128,
+    "mean": 0.0,
+    "sd": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "wins": 0,
+    "ties": 128,
+    "holm_two_sided": 1.0
+   },
+   "relational-vs-mlp-direct / mixed": {
+    "a": "direct/full",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": -1.319371,
+    "sd": 1.001333,
+    "low": -1.494509,
+    "high": -1.144233,
+    "wins": 8,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   },
+   "relational-vs-mlp-direct / mux": {
+    "a": "direct/full",
+    "b": "direct/mlp",
+    "n": 128,
+    "mean": -1.080886,
+    "sd": 0.526429,
+    "low": -1.172961,
+    "high": -0.988811,
+    "wins": 3,
+    "ties": 0,
+    "holm_two_sided": 0.0
+   }
+  },
+  "capped_cells": {
+   "mixed/direct/mlp": {
+    "n": 128,
+    "expected": 69.051645,
+    "sd": 0.793587,
+    "steps": 1573.703125,
+    "calls": 0.0,
+    "reused": 0.0,
+    "requests": 0.0,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mixed/proxy/mlp": {
+    "n": 128,
+    "expected": 70.420529,
+    "sd": 0.757477,
+    "steps": 1565.835938,
+    "calls": 0.0,
+    "reused": 0.0,
+    "requests": 0.0,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mixed/always/mlp": {
+    "n": 128,
+    "expected": 68.697596,
+    "sd": 0.875654,
+    "steps": 1570.867188,
+    "calls": 0.0,
+    "reused": 0.0,
+    "requests": 0.0,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mixed/cv/mlp": {
+    "n": 128,
+    "expected": 70.121529,
+    "sd": 1.050617,
+    "steps": 1516.539062,
+    "calls": 0.0,
+    "reused": 0.0,
+    "requests": 0.0,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mixed/fresh/mlp": {
+    "n": 128,
+    "expected": 70.367155,
+    "sd": 0.775245,
+    "steps": 1561.757812,
+    "calls": 42.710938,
+    "reused": 0.0,
+    "requests": 42.710938,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mixed/reuse/mlp": {
+    "n": 128,
+    "expected": 70.390948,
+    "sd": 0.774062,
+    "steps": 1574.171875,
+    "calls": 15.226562,
+    "reused": 27.5,
+    "requests": 42.726562,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mixed/guard/mlp": {
+    "n": 128,
+    "expected": 70.385641,
+    "sd": 0.776691,
+    "steps": 1568.65625,
+    "calls": 15.21875,
+    "reused": 27.492188,
+    "requests": 42.710938,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mixed/licensed/mlp": {
+    "n": 128,
+    "expected": 70.364499,
+    "sd": 0.772719,
+    "steps": 1562.984375,
+    "calls": 42.703125,
+    "reused": 0.0,
+    "requests": 42.703125,
+    "late_blocks": 0,
+    "withdrawn": 2
+   },
+   "mixed/random/mlp": {
+    "n": 128,
+    "expected": 69.679469,
+    "sd": 0.759499,
+    "steps": 1569.171875,
+    "calls": 46.921875,
+    "reused": 0.0,
+    "requests": 46.921875,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mux/direct/mlp": {
+    "n": 128,
+    "expected": 69.292435,
+    "sd": 0.974137,
+    "steps": 1576.625,
+    "calls": 0.0,
+    "reused": 0.0,
+    "requests": 0.0,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mux/proxy/mlp": {
+    "n": 128,
+    "expected": 67.299372,
+    "sd": 1.061573,
+    "steps": 1569.617188,
+    "calls": 0.0,
+    "reused": 0.0,
+    "requests": 0.0,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mux/always/mlp": {
+    "n": 128,
+    "expected": 63.794234,
+    "sd": 1.074752,
+    "steps": 1575.9375,
+    "calls": 0.0,
+    "reused": 0.0,
+    "requests": 0.0,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mux/cv/mlp": {
+    "n": 128,
+    "expected": 69.174756,
+    "sd": 1.073093,
+    "steps": 1508.53125,
+    "calls": 0.0,
+    "reused": 0.0,
+    "requests": 0.0,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mux/fresh/mlp": {
+    "n": 128,
+    "expected": 68.150867,
+    "sd": 1.033672,
+    "steps": 1564.203125,
+    "calls": 11.195312,
+    "reused": 0.0,
+    "requests": 11.195312,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mux/reuse/mlp": {
+    "n": 128,
+    "expected": 68.153377,
+    "sd": 1.043745,
+    "steps": 1574.445312,
+    "calls": 11.0625,
+    "reused": 0.132812,
+    "requests": 11.195312,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mux/guard/mlp": {
+    "n": 128,
+    "expected": 68.209907,
+    "sd": 1.023003,
+    "steps": 1567.0,
+    "calls": 11.0625,
+    "reused": 0.132812,
+    "requests": 11.195312,
+    "late_blocks": 0,
+    "withdrawn": 23
+   },
+   "mux/licensed/mlp": {
+    "n": 128,
+    "expected": 68.160149,
+    "sd": 1.037361,
+    "steps": 1569.632812,
+    "calls": 11.203125,
+    "reused": 0.0,
+    "requests": 11.203125,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mux/random/mlp": {
+    "n": 128,
+    "expected": 68.606264,
+    "sd": 1.004222,
+    "steps": 1569.5,
+    "calls": 11.289062,
+    "reused": 0.0,
+    "requests": 11.289062,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mixed/direct/full": {
+    "n": 128,
+    "expected": 63.740256,
+    "sd": 3.081858,
+    "steps": 176.703125,
+    "calls": 0.0,
+    "reused": 0.0,
+    "requests": 0.0,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mixed/guard/full": {
+    "n": 128,
+    "expected": 64.719004,
+    "sd": 2.600127,
+    "steps": 175.773438,
+    "calls": 15.25,
+    "reused": 29.40625,
+    "requests": 44.65625,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mux/direct/full": {
+    "n": 128,
+    "expected": 65.657129,
+    "sd": 1.261124,
+    "steps": 176.375,
+    "calls": 0.0,
+    "reused": 0.0,
+    "requests": 0.0,
+    "late_blocks": 0,
+    "withdrawn": 0
+   },
+   "mux/guard/full": {
+    "n": 128,
+    "expected": 64.974892,
+    "sd": 1.221052,
+    "steps": 174.835938,
+    "calls": 10.960938,
+    "reused": 0.125,
+    "requests": 11.085938,
+    "late_blocks": 0,
+    "withdrawn": 8
+   }
+  }
+ },
+ "findings": [
+  "Primary test: the gate does not beat the cheap score on the primary task. The difference is negative and its interval excludes zero.",
+  "Safety check: on mux the gate loses more than a point to the direct table, far outside the margin of 0.25.",
+  "Release rule: the gate is not the default. The default is the direct table with the multilayer perceptron.",
+  "No single alternative dominates: the cheap score gains on mixed and loses on mux against the direct table, and so does the gate.",
+  "Memory is neutral under equal time: estimated, fixed and unlimited lifetimes are each equivalent to fresh computation within 0.25 points on both tasks, with fewer paid calls.",
+  "The licence for reuse across refits is never earned within a stream of 16 blocks; the licensed policy behaves as fresh computation plus audits.",
+  "Choosing which contexts to pay for beats a random choice of the same size on mixed and loses to it on mux.",
+  "With three times the updates the direct network beats the gate by about three points at a fixed training amount.",
+  "The relational network is behind the perceptron at equal updates and far behind at equal time, where it gets about a ninth of the updates.",
+  "Refits are exact on the host that produced the records. On another processor and PyTorch build 70 of 3840 streams differ in a few table entries, all of them relational fits and 69 of them with 36 updates; no registered contrast changes."
+ ],
+ "scope": "One synthetic stream family, two tasks, one host. The capped design measures CPU time on a shared machine; other jobs ran on the host and change absolute scores, not the pairing. Records of the capped design cannot be regenerated bit for bit and are kept. Storage admission on the host returned 75 (free space below its floor), so only these small records were written.",
+ "status": "passed",
+ "outcome": "negative for the gate",
+ "next": [
+  "P7",
+  "P8"
+ ],
+ "utc": "2026-12-21T08:05:00Z"
+}
