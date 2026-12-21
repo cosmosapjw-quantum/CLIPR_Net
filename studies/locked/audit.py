@@ -16,6 +16,13 @@ ROOT = Path(__file__).resolve().parent
 def check(v):
     seed, kind, mode, style = [v[k] for k in ("seed", "kind", "mode", "style")]
     p, cuts = world(seed, kind)
+    # Exact numerators for this generator only. Do not quantize a new reward law.
+    units = np.rint(20 * p).astype(np.int64)
+    if (
+        not np.allclose(units / 20, p, atol=1e-15, rtol=0)
+        or not (units[:, 0] == 12).all()
+    ):
+        raise ValueError("Expected twentieths and the known 0.60 default")
     correction = mass = total = oracle = errors = naive = internal = 0.0
     count = positive = negative = miss = hits = updates = breach = 0
     assert len(v["rows"]) == B
@@ -43,15 +50,17 @@ def check(v):
         phase = np.searchsorted(cuts, slots + b * T, side="right")
 
         # Conditional expectation on each arm's own assigned probe times.
-        def mean(act):
-            val = (act == 0).mean() * 0.60
+        def numerator(act):
+            count = 12 * n * int((act == 0).sum())
             for a in range(4):
-                freq = np.bincount(phase[a], minlength=len(p)) / n
-                val += (freq @ p[:, a + 1, :] @ (act == a + 1)) / 64
-            return val
+                freq = np.bincount(phase[a], minlength=len(p)).astype(np.int64)
+                count += int(freq @ units[:, a + 1, :] @ (act == a + 1))
+            return count
 
-        truth = mean(r) - mean(d)
-        internal += mean(d) - mean(base)
+        denom = 20 * n * 64
+        direct = numerator(d)
+        truth = (numerator(r) - direct) / denom
+        internal += (direct - numerator(base)) / denom
         if take:
             count += 1
             miss += int(truth < -1e-12)
