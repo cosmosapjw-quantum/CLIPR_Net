@@ -7,7 +7,9 @@ one fit of the direct network on the released probes of the block just read.
 
 The default is the direct table of the multilayer perceptron, as the
 registered release rule decided. Any other policy or network style is a
-research feature and needs ``research=True``.
+research feature and needs ``research=True``. So does a policy of the caller,
+passed as ``chooser``: any object with ``table(scores, x, y, t)`` that returns
+the table of block ``t`` and a dictionary of diagnostics.
 
 If a research policy raises or returns something that is not an action table,
 the block gets the direct table instead. If the fit itself fails, the block
@@ -30,19 +32,19 @@ STYLES = ("mlp", "cnn", "full")
 CHARGE = 0.25  # points subtracted for the probes, as in the archived score
 
 
-def _check(policy, style, research):
-    if policy not in SINGLE_FIT:
+def _check(policy, style, research, custom=False):
+    if policy not in SINGLE_FIT and not custom:
         raise ContractError(f"unknown policy {policy!r}; choose from {SINGLE_FIT}")
     if style not in STYLES:
         raise ContractError(f"unknown style {style!r}; choose from {STYLES}")
-    if (policy != DEFAULT or style != DEFAULT_STYLE) and not research:
+    if (custom or policy != DEFAULT or style != DEFAULT_STYLE) and not research:
         raise ContractError(
             f"policy {policy!r} with style {style!r} is a research feature: the registered comparison did not show it "
             f"ahead of {DEFAULT!r} with {DEFAULT_STYLE!r}. Pass research=True to run it."
         )
 
 
-def learner(policy=DEFAULT, style=DEFAULT_STYLE, *, seed=0, steps=12, research=False, strict=False):
+def learner(policy=DEFAULT, style=DEFAULT_STYLE, *, seed=0, steps=12, research=False, strict=False, chooser=None):
     """A learner for :class:`clipr_net.sixbit.BlockTableController`.
 
     Returns ``(learn, fallbacks)``. ``learn(x, y)`` maps the released probes of
@@ -53,10 +55,11 @@ def learner(policy=DEFAULT, style=DEFAULT_STYLE, *, seed=0, steps=12, research=F
 
     from . import locked
 
-    _check(policy, style, research)
+    _check(policy, style, research, chooser is not None)
     if not (isinstance(steps, int) and steps >= 1):
         raise ContractError("steps must be a positive integer")
-    chooser = Policy(policy, seed)
+    plain = chooser is None and policy == DEFAULT
+    chooser = Policy(policy, seed) if chooser is None else chooser
     grid = torch.from_numpy(X.reshape(N, 1, 2, 3))
     fallbacks, finished = [], [0]
 
@@ -73,7 +76,7 @@ def learner(policy=DEFAULT, style=DEFAULT_STYLE, *, seed=0, steps=12, research=F
                 raise
             fallbacks.append(dict(block=b + 1, stage="fit", table="default action", error=repr(error)[:200]))
             return np.zeros(N, dtype=np.int64)
-        if policy == DEFAULT:
+        if plain:
             return direct
         try:
             table = np.asarray(chooser.table(scores, x, y, b + 1)[0])
@@ -89,7 +92,8 @@ def learner(policy=DEFAULT, style=DEFAULT_STYLE, *, seed=0, steps=12, research=F
     return learn, fallbacks
 
 
-def run(seed, kind="mixed", *, policy=DEFAULT, style=DEFAULT_STYLE, steps=12, blocks=B, research=False, strict=False):
+def run(seed, kind="mixed", *, policy=DEFAULT, style=DEFAULT_STYLE, steps=12, blocks=B, research=False, strict=False,
+        chooser=None):
     """Play one six-bit stream and return its record.
 
     ``score`` is ``100 * hits / reads - 0.25``, the realized net score of the
@@ -100,14 +104,16 @@ def run(seed, kind="mixed", *, policy=DEFAULT, style=DEFAULT_STYLE, steps=12, bl
 
     if not (isinstance(blocks, int) and 1 <= blocks <= B):
         raise ContractError(f"blocks must be between 1 and {B}")
-    learn, fallbacks = learner(policy, style, seed=seed, steps=steps, research=research, strict=strict)
+    if chooser is not None:
+        policy = "custom"
+    learn, fallbacks = learner(policy, style, seed=seed, steps=steps, research=research, strict=strict, chooser=chooser)
     env, slots = sixbit.environment(seed, kind, blocks)
     controller = sixbit.BlockTableController(learn, slots)
     log = run_stream(env, controller, blocks * T)
     per_block = [int(v) for v in log.bit.reshape(blocks, T).sum(1)]
     return dict(
         seed=seed, kind=kind, policy=policy, style=style, steps=steps, blocks=blocks,
-        research=policy != DEFAULT or style != DEFAULT_STYLE,
+        research=chooser is not None or policy != DEFAULT or style != DEFAULT_STYLE,
         hits=log.hits(), score=100 * log.hits() / (blocks * T) - CHARGE, block_hits=per_block,
         tables=[t.astype(np.uint8).tobytes().hex() for t in controller.tables],
         fallbacks=fallbacks, decisions=log.decision_hash(),

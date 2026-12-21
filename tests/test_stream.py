@@ -68,6 +68,23 @@ def test_a_failing_policy_falls_back_to_the_direct_table(monkeypatch):
     assert stream.run(8701, "mixed", policy="guard", blocks=2, research=True)["tables"] == direct["tables"][:2]
 
 
+def test_a_policy_of_the_caller_is_a_research_feature_with_the_same_safe_path():
+    class Always2:
+        def table(self, scores, x, y, t):
+            return np.full(64, 2), {}
+
+    class Broken:
+        def table(self, scores, x, y, t):
+            raise KeyError("no such thing")
+
+    with pytest.raises(ContractError, match="research feature"):
+        stream.run(8701, "mixed", blocks=2, chooser=Always2())
+    out = stream.run(8701, "mixed", blocks=3, chooser=Always2(), research=True)
+    assert out["policy"] == "custom" and out["research"] and out["tables"][1:] == ["02" * 64] * 2
+    safe = stream.run(8701, "mixed", blocks=3, chooser=Broken(), research=True)
+    assert safe["tables"] == stream.run(8701, "mixed", blocks=3)["tables"] and len(safe["fallbacks"]) == 2
+
+
 def test_a_failing_fit_leaves_the_default_action(monkeypatch):
     real = locked.fit
 

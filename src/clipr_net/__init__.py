@@ -1,6 +1,23 @@
-"""Conditional relational recovery with single-observation feedback."""
+"""CLIPR-Net: single-read delayed feedback, selective relational recovery and search adapters.
+
+The names below are the estimator of the original study. The modules of
+release 1.0.0 are imported on first use:
+
+contract   tick stream with an enforced information boundary
+ledger     exactly-once feedback ledger
+board      direct path and skippable relational branch
+gate       decision-value arithmetic and the mismatch monitor
+cache      exact memo and licensed reuse
+cost       phase meter
+policies   block policies and the release default
+stream     six-bit stream runner
+games      game interface, tic-tac-toe family and the ring game
+search     PUCT with memoized evaluation
+quartz     client of the QUARTZ server
+release    support table
+"""
 
 from .decision import action, advantage, estimate, proposal, radius, recover
 
 __all__ = ["action", "proposal", "recover", "advantage", "estimate", "radius"]
-__version__ = "0.3.0"
+__version__ = "1.0.0"

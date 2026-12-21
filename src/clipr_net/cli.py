@@ -1,14 +1,76 @@
-"""Command line entry point. A smoke run never overwrites the archived results."""
+"""Command line entry point. A smoke run never overwrites the archived results.
+
+``stream``, ``info`` and ``check`` are the commands of release 1.0.0. ``stream``
+runs the release default unless a research feature is asked for by name and
+with ``--research``. ``demo``, ``study``, ``locked`` and ``reuse`` are the
+research commands of the 0.x releases, unchanged.
+"""
 
 import argparse
 import json
+import sys
+
+
+def _release(parser, opts):
+    """The commands added in 1.0.0. Returns False when ``opts`` names an older one."""
+    if opts.command == "info":
+        from .release import describe
+
+        print(json.dumps(describe(), indent=2))
+        return True
+    if opts.command == "check":
+        from .selfcheck import run as run_checks
+
+        results = run_checks()
+        for r in results:
+            mark = {True: "ok  ", False: "FAIL", None: "skip"}[r["ok"]]
+            print(f"{mark} {r['name']}: {r['detail']} ({r['seconds']} s)")
+        failed = [r["name"] for r in results if r["ok"] is False]
+        print(json.dumps(dict(passed=sum(r["ok"] is True for r in results), failed=failed,
+                              skipped=[r["name"] for r in results if r["ok"] is None])))
+        if failed:
+            sys.exit(1)
+        return True
+    if opts.command == "stream":
+        import torch
+
+        from . import stream
+        from .contract import ContractError
+
+        if opts.seed < 0:
+            parser.error("seed must be nonnegative")
+        torch.set_num_threads(1)
+        try:
+            out = stream.run(opts.seed, opts.kind, policy=opts.policy, style=opts.style, steps=opts.steps,
+                             blocks=opts.blocks, research=opts.research, strict=opts.strict)
+        except ContractError as error:
+            parser.error(str(error).replace("Pass research=True", "Add --research"))
+        if not opts.tables:
+            del out["tables"]
+        print(json.dumps(out))
+        return True
+    return False
 
 
 def main():
     from .experiment import MODES, run, suite
+    from .policies import DEFAULT, DEFAULT_STYLE, SINGLE_FIT
+    from .stream import STYLES
 
     parser = argparse.ArgumentParser(prog="clipr")
     commands = parser.add_subparsers(dest="command", required=True)
+    flow = commands.add_parser("stream", help="One six-bit stream through the contract-checked driver")
+    flow.add_argument("--policy", choices=SINGLE_FIT, default=DEFAULT)
+    flow.add_argument("--style", choices=STYLES, default=DEFAULT_STYLE)
+    flow.add_argument("--kind", choices=("mixed", "mux", "reverse"), default="mixed")
+    flow.add_argument("--seed", type=int, default=9200)
+    flow.add_argument("--steps", type=int, default=12, help="updates per fit")
+    flow.add_argument("--blocks", type=int, default=16)
+    flow.add_argument("--research", action="store_true", help="allow a policy or style other than the default")
+    flow.add_argument("--strict", action="store_true", help="raise instead of taking the safe path")
+    flow.add_argument("--tables", action="store_true", help="include the committed tables in the output")
+    commands.add_parser("info", help="Version, defaults, support table and environment as JSON")
+    commands.add_parser("check", help="Quick checks of this installation; exit status 1 on failure")
     demo = commands.add_parser(
         "demo", help="Run one sequence with a fixed update count"
     )
@@ -39,6 +101,8 @@ def main():
     reuse.add_argument("--seed", type=int, default=8501)
     reuse.add_argument("--steps", type=int, default=12)
     opts = parser.parse_args()
+    if _release(parser, opts):
+        return
     if opts.command == "reuse":
         import torch
         from .reuse import trial
