@@ -7,7 +7,8 @@
 The lane is ``tictactoe``; its rules are the same on both sides, and every
 position can be solved. For each way that the server can serve the script asks
 
-* every reachable position that is not finished, as a raw board, twice;
+* every reachable position that is not finished, as a raw board, twice, with
+  the round-trip time of each first request as seen by the client;
 * a sample of positions again through two different move orders;
 * the 72 two-ply openings as games against exact minimax, from both sides.
 
@@ -156,7 +157,16 @@ def main():
     with tempfile.TemporaryDirectory() as scratch, QuartzServer(args.binary, cwd=scratch, timeout=60) as q:
         def survey(way, label=None):
             start, sent = time.perf_counter(), q.requests
-            moves = [q.move(TTT.name, way=way, **TTT.position(s), **control)["move"] for s, _ in positions]
+            moves, waits, served = [], [], []
+            for s, _ in positions:
+                tick = time.perf_counter()
+                out = q.move(TTT.name, way=way, **TTT.position(s), **control)
+                waits.append(1000 * (time.perf_counter() - tick))
+                served.append(out.get("request_wall_ms", out.get("wall_ms")))
+                moves.append(out["move"])
+            latency = dict(zip(("p50", "p95", "p99"), (round(float(v), 4) for v in np.percentile(waits, (50, 95, 99)))))
+            latency.update(max=round(max(waits), 4), mean=round(float(np.mean(waits)), 4),
+                           server_mean=None if None in served else round(float(np.mean(served)), 4))
             repeat = [q.move(TTT.name, way=way, **TTT.position(s), **control)["move"] for s, _ in positions]
             orders = []
             for i, (_, line) in enumerate(positions):
@@ -180,6 +190,7 @@ def main():
             ways[label or way] = dict(moves="".join(map(str, moves)), repeat="".join(map(str, repeat)),
                              orders=orders, games=games,
                              memo=dict(memo.stats, corrupt=corrupt), requests=q.requests - sent,
+                             round_trip_ms=latency,
                              seconds=round(time.perf_counter() - start, 3))
 
         def refusals(label):
