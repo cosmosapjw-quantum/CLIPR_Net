@@ -1,6 +1,6 @@
 {
- "commit": "0e60e457fb18f3d070bacd3d603d2dcd2e838e87",
- "source_date_epoch": 1797847243,
+ "commit": "36a856979477ef45548706b7d4dcffdfb953dfd8",
+ "source_date_epoch": 1797847504,
  "version": "1.0.0",
  "setuptools": "84.2.1",
  "python": "3.12.3",
@@ -10,12 +10,12 @@
  "uv": "uv 0.11.32 (x86_64-unknown-linux-gnu)",
  "files": {
   "clipr_net-1.0.0-py3-none-any.whl": {
-   "sha256": "e98c110abf5ef99bc669b3242bbac256512b452b45fd359ad61c4662bd68860b",
+   "sha256": "fbdd97db3abdeb5ef5cf156e8b47cd91d0f1f15be22166dd1dd0d7cba63aaf77",
    "bytes": 68316
   },
   "clipr_net-1.0.0.tar.gz": {
-   "sha256": "7929b36f8eb802e4b193feec2abba6107831e3ffc6a9f0e13b2dd76bad736268",
-   "bytes": 127106
+   "sha256": "a30d7096d45b949a6f9833ae175983c8bc6df9a803b9baac32ba70ca4677b097",
+   "bytes": 128361
   }
  }
 }
