@@ -18,7 +18,7 @@ P0 baseline -> P1 contract -> P2 ledger ----> P4 conditional tests --\
 | `failure_conditions` | observations that would have failed it |
 | `input` | commits and nodes it depends on |
 | `commands`, `environment` | how the evidence was produced, and where |
-| `evidence` | files with `sha256`; `tests/test_production_records.py` checks them |
+| `evidence` | files with `sha256`; `tests/test_production_records.py` checks them. An item with `commit` names a file that a later node replaced and is read from that commit |
 | `results`, `findings` | numbers and what they mean, negative results included |
 | `scope` | what the evidence does not cover |
 | `status`, `next`, `utc` | `passed`, `blocked` or `failed`; the nodes that may start |
@@ -32,6 +32,9 @@ A new session starts from the records, not from memory:
    longer matches its hash.
 3. Run the `commands` of that node at the commit in `input`, compare with
    `results`, and only then continue with the nodes in `next`.
+
+`release_1.0.0_github.md` is the text prepared for the GitHub release of 1.0.0;
+the P11 record lists its attachments with their hashes.
 
 A result that depends on time measured on one host, such as the capped design
 of P6 or the latencies of P5 and P8, is evidence for that host. Repeat it as a

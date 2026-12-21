@@ -1,0 +1,215 @@
+{
+ "node": "P11",
+ "title": "First production release",
+ "purpose": "Publish 1.0.0 only when clean installs, regression, resource limits, the safe return to the direct path, a really supported adapter, the independent audit and the rollback are verified. Keep the research tag v0.3.0, verify the final commit and hashes, then publish the tag v1.0.0 and a GitHub release with the wheel, the source distribution, checksums, reproduction commands, the support table and the limitations, download them again and compare. Research features stay off by default and apart from mandatory defects.",
+ "failure_conditions": [
+  "any precondition (clean install, regression, resource limits, safe direct return, supported adapter, independent audit, rollback) is not verified on the final commit",
+  "the tag v0.3.0 moves, or a branch is force-pushed",
+  "a published file differs from the verified release files",
+  "a research feature runs without being requested, or an open mandatory defect is presented as a limitation"
+ ],
+ "input": {
+  "depends_on": [
+   "P10"
+  ],
+  "candidate_commit": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+  "release_files_commit": "a9ff5a4",
+  "sources_commit": "c50f66b"
+ },
+ "preconditions": {
+  "clean_install": "P10 results.clean_installs: Python 3.10 to 3.14 with PyTorch 2.2.2 to 2.16.0, all passed on the final release files",
+  "regression": "at the candidate: workstation 158 passed with the QUARTZ 1.3.0 binary, deep refit rc 0 (291 s), both confirmatory summaries byte-identical; sandbox 157 passed, 1 skipped (QUARTZ_BIN not set)",
+  "resource_limits": "P9 results.resource_limits (ledger capacity, memo capacity, request timeouts, measured peak memory); their tests pass at the candidate",
+  "safe_direct_return": "P9 results.safe_path; `clipr check` 'safe path' passed in every clean install",
+  "supported_adapter": "QUARTZ client against server 1.3.0 (API 1.1), lane tictactoe: real-binary test passed at the candidate",
+  "independent_audit": "P10 passed",
+  "rollback": "P10 results.rollback_drill: 1.0.0 -> 0.3.0 -> 1.0.0 passed"
+ },
+ "publishing_rights": {
+  "repository_permissions": "admin, maintain, push",
+  "branch_protection_main": "none (404 Branch not protected)",
+  "rulesets": "none, including inherited ones",
+  "force_push": "never used"
+ },
+ "commands": [
+  "git push origin refs/heads/production/v1.0.0",
+  "git tag -a v1.0.0 587a884 && git push origin refs/tags/v1.0.0",
+  "gh api --method POST repos/cosmosapjw-quantum/CLIPR_Net/releases (draft)",
+  "git clone --branch production/v1.0.0 <remote> && sha256sum --quiet -c SHA256SUMS && python tools/build_release.py --verify packages/v1.0.0",
+  "workstation: tracked tests with QUARTZ_BIN set, audit.py --deep on confirm_fixed.xz and audit.py on confirm_capped.xz compared byte for byte"
+ ],
+ "environment": {
+  "session": "x86_64 Linux sandbox; GitHub reached through the session's proxy",
+  "workstation": "Ryzen 9 5900X, GeForce RTX 3070, Python 3.12.13, torch 2.11.0+cu128"
+ },
+ "evidence": [
+  {
+   "path": "production/release_1.0.0_github.md",
+   "sha256": "10655f47d05acf98410d440aa3e9ca39758dd271aca90ca9215044870a9dcabb"
+  }
+ ],
+ "results": {
+  "candidate": {
+   "commit": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+   "remote_branch": "production/v1.0.0 at the candidate when the gate ran",
+   "download_and_compare": "fresh clone of the candidate: every tracked file matches SHA256SUMS, the release files match packages/v1.0.0/SHA256SUMS, and the rebuild of c50f66b from the clone has identical bytes and members"
+  },
+  "tag_v0_3_0": "unchanged at 7bf3fee0f1205554d902b4fe6a933cc2b75b1ccc",
+  "main": "unchanged at 7bf3fee0f1205554d902b4fe6a933cc2b75b1ccc",
+  "tag_v1_0_0": {
+   "status": "not published",
+   "attempt": "git push origin refs/tags/v1.0.0 answered HTTP 403 through the session's proxy; GitHub itself has no tag rule or ruleset",
+   "prepared_message": "CLIPR-Net 1.0.0 - first production release; default direct/mlp; release files built from c50f66b"
+  },
+  "github_release": {
+   "status": "not created",
+   "attempt": "POST /repos/cosmosapjw-quantum/CLIPR_Net/releases as a draft answered HTTP 403: Creating, editing, or deleting releases is not permitted for this session type",
+   "prepared_text": "production/release_1.0.0_github.md",
+   "assets": [
+    {
+     "name": "clipr_net-1.0.0-py3-none-any.whl",
+     "sha256": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+     "bytes": 68316,
+     "location": "packages/v1.0.0/ in the tagged commit"
+    },
+    {
+     "name": "clipr_net-1.0.0.tar.gz",
+     "sha256": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8",
+     "bytes": 128630,
+     "location": "packages/v1.0.0/ in the tagged commit"
+    },
+    {
+     "name": "SHA256SUMS",
+     "sha256": "e7288a5be15b8a4d417a51ad36fb88766122cc95ee60603c030411e830fe217e",
+     "bytes": 188,
+     "location": "packages/v1.0.0/ in the tagged commit"
+    },
+    {
+     "name": "BUILD.json",
+     "sha256": "0cd76c82e11613a920955cdcace55a8fe0130a3bca175bff50ab455a85a725b6",
+     "bytes": 564,
+     "location": "packages/v1.0.0/ in the tagged commit"
+    },
+    {
+     "name": "pilot_fixed.xz",
+     "sha256": "060401fc85fca15fd796cef468d12eb8792ebe010d361a1aab67be8a037b3ab3",
+     "bytes": 359372,
+     "location": "outside Git; SHA-256 in production/nodes/P6.json"
+    },
+    {
+     "name": "pilot_capped.xz",
+     "sha256": "00153732b25ee6643030d4a7787319ec67c5c7b0d9cb7e5359f57e3f378e8341",
+     "bytes": 653872,
+     "location": "outside Git; SHA-256 in production/nodes/P6.json"
+    }
+   ]
+  },
+  "support_table": {
+   "default": {
+    "policy": "direct",
+    "style": "mlp"
+   },
+   "supported": [
+    {
+     "modules": "contract",
+     "what": "Tick stream with an enforced information boundary and a counterfactual leak check",
+     "record": "P1"
+    },
+    {
+     "modules": "ledger",
+     "what": "Exactly-once feedback ledger with expiry, reset generations and crash recovery",
+     "record": "P2"
+    },
+    {
+     "modules": "board",
+     "what": "Board model with a direct path and a relational branch that can be skipped per row; certified selection keeps every decision of the dense pass",
+     "record": "P3"
+    },
+    {
+     "modules": "gate, cache",
+     "what": "Decision-value arithmetic, mismatch monitor and exact memo of identical outputs",
+     "record": "P4"
+    },
+    {
+     "modules": "cost",
+     "what": "Phase meter for selective execution",
+     "record": "P5"
+    },
+    {
+     "modules": "stream, policies",
+     "what": "Six-bit stream runner; default policy 'direct' with style 'mlp'",
+     "record": "P6"
+    },
+    {
+     "modules": "games, search",
+     "what": "Game interface and deterministic PUCT with memoized evaluation; verified on the 8-site ring and on tic-tac-toe",
+     "record": "P7"
+    },
+    {
+     "modules": "quartz",
+     "what": "Client of the QUARTZ server, API 1.x; lane tictactoe, ways direct, cpu, gpu and both, verified against server 1.3.0 on Linux",
+     "record": "P8"
+    }
+   ],
+   "research": [
+    {
+     "modules": "policies",
+     "what": "Every stream policy other than the default: always, proxy, fresh, ttl, reuse, forever, random, licensed, guard. Not ahead of the strongest simple control on the primary task; behind the direct table on the second task. Needs research=True.",
+     "record": "P6"
+    },
+    {
+     "modules": "stream",
+     "what": "Network styles other than 'mlp' on the six-bit stream. Behind the perceptron at equal updates and at equal time. Needs research=True.",
+     "record": "P6"
+    },
+    {
+     "modules": "cache.TransferReuse",
+     "what": "Reuse of a decision across model versions under an audit licence. Off without consent; the licence was never earned within a 16-block stream.",
+     "record": "P4, P6"
+    },
+    {
+     "modules": "board",
+     "what": "Selective execution as a speed-up. On a GPU a partial selection was slower than the dense pass in 30 of 36 measured configurations, every small-board one among them; on the CPU it saved time in 25 of 27, but a sixteenth of the rows still cost 27 % to 95 % of the dense pass.",
+     "record": "P5"
+    }
+   ],
+   "not_supported": [
+    "QUARTZ lanes other than tictactoe: no position mapping is shipped",
+    "QUARTZ server versions other than 1.3.0 with API 1.1: not tested",
+    "Platforms other than Linux on x86-64: not tested; clipr_net.quartz needs POSIX pipes",
+    "Bit-identical refits across processors or PyTorch builds: exact on the host that produced a record; elsewhere a close decision of a long relational fit can differ",
+    "Any claim of playing strength or of a general advantage of selective recovery"
+   ]
+  },
+  "research_features_default_off": "every stream policy other than direct and every style other than mlp refuse to run without research=True (status 2 from the command line); TransferReuse is off without consent",
+  "open_issues": [
+   "Bit-identical refits only on the host that produced a record: 70 of 3840 relational streams differed on a second host; no registered contrast changed.",
+   "QUARTZ GPU evaluator: about one request in several thousand answered evaluator_call_failed; passed on unless a fallback is requested.",
+   "Seed 8611 erratum of the locked protocol; no decision changes.",
+   "Zero-variance contrasts reported with t = 0 and p = 1 and kept in the Holm family.",
+   "At commits a425897 and 6ba705d the module studies/production/policies.py is missing, so studies/production/run.py cannot import it there; cca20fa restores it. Use the tag.",
+   "Platforms other than Linux on x86-64 not tested."
+  ],
+  "mandatory_defects_open": [],
+  "return_to_previous_stable": "python -m pip install --force-reinstall --no-deps packages/v0.3.0/clipr_net-0.3.0-py3-none-any.whl",
+  "registry": "not published to any package registry"
+ },
+ "resume": [
+  "git tag -a v1.0.0 -m 'CLIPR-Net 1.0.0' 587a884383a4eee85a29dcb69e91df0e0e3922f5",
+  "git push origin v1.0.0",
+  "gh release create v1.0.0 --verify-tag --title 'CLIPR-Net 1.0.0' --notes-file production/release_1.0.0_github.md packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl packages/v1.0.0/clipr_net-1.0.0.tar.gz packages/v1.0.0/SHA256SUMS packages/v1.0.0/BUILD.json pilot_fixed.xz pilot_capped.xz",
+  "gh release download v1.0.0 --dir check && compare each file with results.github_release.assets",
+  "optional: git push origin 587a884383a4eee85a29dcb69e91df0e0e3922f5:refs/heads/main (fast-forward)",
+  "then record the tag object, the release id and the downloaded hashes here and set status to passed"
+ ],
+ "findings": [
+  "Every precondition of the release holds on the candidate.",
+  "The session that ran the release was not permitted to create tags or releases; nothing was published and nothing was worked around.",
+  "The tag, the release text and the six attachments are prepared, with their hashes, for a person or session with that permission."
+ ],
+ "scope": "Verification ran on Linux x86-64 (sandbox without GPU, workstation with CUDA). No registry publication.",
+ "status": "blocked",
+ "outcome": "Candidate 587a884 is verified for release; tag v1.0.0 and the GitHub release await a publisher with the permission.",
+ "next": [],
+ "utc": "2026-12-21T10:39:48Z"
+}
