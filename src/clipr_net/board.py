@@ -30,6 +30,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from .contract import ContractError
+from .cost import NULL
 from .model import squash
 
 __all__ = ["BoardConfig", "NumericalError", "RelationalBoard", "decide", "sfl_loss"]
@@ -280,29 +281,43 @@ class RelationalBoard(nn.Module):
             raise ContractError("a row may be selected once")
         return rows
 
-    def forward(self, x, select=None, *, legal=None, default_logit=None, details=False):
-        """Logits. ``select`` is ``None`` (all rows), ``"certified"``, row indices or a mask."""
-        x = self.check(x)
-        h, base = self.trunk(x)
-        if not torch.isfinite(base).all():
-            raise NumericalError("non-finite logit on the direct path")
+    def forward(self, x, select=None, *, legal=None, default_logit=None, details=False, meter=NULL):
+        """Logits. ``select`` is ``None`` (all rows), ``"certified"``, row indices or a mask.
+
+        ``meter`` (a :class:`clipr_net.cost.Meter`) is charged the phases check,
+        trunk, select, gather, relate and scatter with the rows each one handled.
+        """
+        with meter.phase("check", x.shape[0] if isinstance(x, torch.Tensor) and x.dim() else 0):
+            x = self.check(x)
+        n = x.shape[0]
+        with meter.phase("trunk", n):
+            h, base = self.trunk(x)
+            if not torch.isfinite(base).all():
+                raise NumericalError("non-finite logit on the direct path")
         if not self.config.relational:
             return (base, {"base": base}) if details else base
-        rows = self._rows(select, base, legal, default_logit)
+        with meter.phase("select", n):
+            rows = self._rows(select, base, legal, default_logit)
+            everything = rows is None or (
+                rows.numel() == n and bool((rows == torch.arange(n, device=rows.device)).all())
+            )
         aux = {"base": base, "rows": rows}
-        everything = rows is None or (
-            rows.numel() == len(base) and bool((rows == torch.arange(len(base), device=rows.device)).all())
-        )
         if everything:  # no gather: identical arithmetic to the dense pass
-            update, more = self.relate(x, h)
-            update = self._guard(update)
-            out = base + update
+            with meter.phase("relate", n):
+                update, more = self.relate(x, h)
+                update = self._guard(update)
+                out = base + update
         elif rows.numel() == 0:
             out, more = base, {}
         else:
-            update, more = self.relate(x.index_select(0, rows), h.index_select(0, rows))
-            update = self._guard(update)
-            out = base.index_add(0, rows, update)
+            k = rows.numel()
+            with meter.phase("gather", k):
+                xs, hs = x.index_select(0, rows), h.index_select(0, rows)
+            with meter.phase("relate", k):
+                update, more = self.relate(xs, hs)
+                update = self._guard(update)
+            with meter.phase("scatter", k):
+                out = base.index_add(0, rows, update)
         aux.update(more)
         return (out, aux) if details else out
 
