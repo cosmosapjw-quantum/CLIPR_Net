@@ -1,0 +1,46 @@
+{
+  "node": "P4",
+  "title": "Conditional tests: cheap score, paid restoration, exact memo and licensed reuse",
+  "purpose": "Separate four things that v0.3.0 mixed in one bank: a cheap score, a paid restoration, a memo that returns the same output, and the conditional reuse of an earlier decision. State what evidence each needs and withdraw reuse when the selected population disagrees.",
+  "failure_conditions": [
+    "the three forms of the pre-call regret differ on any exact rational example",
+    "the one-bit rule differs from direct integer computation on any command order up to length 12",
+    "the true gain leaves the transport radius, or a verdict contradicts the truth",
+    "a memo hit returns anything but the output of the same version on the same input",
+    "an earlier decision crosses a model version without consent and a licence",
+    "a licence is granted above the stated error rate when the mismatch rate exceeds the tolerance",
+    "reuse continues after an alarm"
+  ],
+  "input": {"commit": "98ef933", "depends_on": ["P2"]},
+  "modules": ["src/clipr_net/gate.py", "src/clipr_net/cache.py"],
+  "commands": [
+    "export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1",
+    "python -m pytest -q tests/test_gate.py tests/test_cache.py"
+  ],
+  "seeds": {"random_examples": [0, 1, 2, 3, 5, 6, 7], "certify": [8201]},
+  "results": {
+    "tests_passed": 25,
+    "tests_failed": 0,
+    "pregate_exact_examples": 300,
+    "information_value_bound_examples": 200,
+    "command_orders_enumerated": 8190,
+    "command_orders_with_positive_reuse_gain": 6,
+    "ab_then_ba": {"state_0_after_AB": "1", "state_0_after_BA": "1/2", "gain_AB": "2/5 - c", "gain_BA": "-1/10 - c"},
+    "transport_bound_random_models": 300,
+    "transport_bound_violations": 0,
+    "unobserved_half_cube": {"interval": ["-3/10", "1/5"], "regret_direct": "19/100", "regret_new": "31/100", "minimax_call_probability": "19/50", "minimax_regret": "589/5000"},
+    "priced_signal_replays_byte_identical": ["seven.py", "sensor.py"],
+    "licence": {
+      "tolerance": 0.1, "alpha": 0.05, "lambda": 0.4, "window": 32, "alarm": 7,
+      "first_licence_after_agreeing_audits": 150,
+      "false_grants_at_rate_0.105_over_400_streams_at_most": 0.05,
+      "selected_hits_refused_while_all_traffic_would_pass": true
+    },
+    "memo": {"requests_exceed_computed": true, "outputs_changed": 0, "digest_collisions_survived": "more than 1000", "damaged_entry_detected": true},
+    "transfer": {"without_consent_cross_version_hits_served": 0, "reversal_withdrawn_after_mismatches": 7, "transfers_after_withdrawal": 0}
+  },
+  "scope": "The licence bound describes audited requests of the current epoch. It is not a bound on a future change; the alarm and the lease limit exposure, they do not certify it. Pooling audits over model versions assumes a common mismatch rate across refits; relicense='version' removes that assumption at the cost of a fresh probation after every refit. The lifetime estimate of the six-bit bank remains a plug-in under a geometric model.",
+  "status": "passed",
+  "next": ["P6"],
+  "utc": "2026-12-21T08:20:00Z"
+}
