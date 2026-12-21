@@ -34,12 +34,15 @@ equal time         every search gets the same CPU seconds per move: the mean
 """
 
 import argparse
+import hashlib
 import json
 import lzma
 import os
 import platform
 import sys
 import time
+import warnings
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -53,6 +56,7 @@ from clipr_net.search import NetEvaluator, Search, greedy
 GAME = MNK()
 SIMS = 32
 OPPONENTS = ("optimal", "random")
+ORIGINAL_SEARCH_SHA = "e7776fd8f425d29546c63ea1ff64ae673ecd9dc08eea1f2f56dacd5bde2dec82"
 
 
 def opened(path, mode):
@@ -157,13 +161,37 @@ def interval(values):
     return dict(mean=mean, sd=sd, low=mean - half, high=mean + half, n=len(a))
 
 
-def summarize(record):
+def check_effort(name, counts, moves, *, archived=False):
+    """Check measured work against move counts independently recovered by the judge."""
+    if any(type(counts[k]) is not int or counts[k] < 0
+           for k in ("tested_moves", "requests", "forwards", "simulations")):
+        raise ValueError(f"invalid effort counts in {name}")
+    requests, forwards = counts["requests"], counts["forwards"]
+    if counts["tested_moves"] != moves or forwards > requests or ("+memo" not in name and forwards != requests):
+        raise ValueError(f"effort mismatch in {name}")
+    if name.startswith("policy/"):
+        if archived and not requests and not forwards:
+            warnings.warn(f"{name}: archived zero counters are unavailable, observed {moves} tested moves")
+        elif requests != moves:
+            raise ValueError(f"missing policy evaluations in {name}")
+        if counts["simulations"]:
+            raise ValueError("greedy policy cannot run simulations")
+    elif name.startswith(f"search{SIMS}") and counts["simulations"] != SIMS * moves:
+        raise ValueError(f"wrong simulation budget in {name}")
+
+
+def summarize(record, *, archived=False):
     """Every table of the study from the recorded moves and the exact solver."""
     _, table = solve(GAME)
     streams = record["meta"]["random_streams"]
     cells, rates = {}, {}
+    if record["moves"].keys() != record["effort"].keys():
+        raise ValueError("missing or extra effort cells")
     for name, lines in record["moves"].items():
-        for opp, c in judge(lines, table, streams).items():
+        judged = judge(lines, table, streams)
+        check_effort(name, record["effort"][name], sum(int(c[:, 1].sum()) for c in judged.values()),
+                     archived=archived)
+        for opp, c in judged.items():
             rate = c[:, 0] / c[:, 1]
             rates[name, opp] = rate
             cells[f"{name}/{opp}"] = dict(
@@ -202,7 +230,8 @@ def main():
     if args.judge:
         with opened(args.output, "r") as f:
             record = json.load(f)
-        again = rounded(summarize(record))
+        archived = hashlib.sha256(Path(args.output).read_bytes()).hexdigest() == ORIGINAL_SEARCH_SHA
+        again = rounded(summarize(record, archived=archived))
         if again != record["summary"]:
             sys.exit("the recorded summary does not follow from the recorded moves")
         print(json.dumps(again, indent=1, sort_keys=True))
@@ -241,15 +270,16 @@ def main():
 
     def play(label, model, memo=None, seconds=None, search=True):
         shared = ExactMemo(capacity=200000) if memo == "match" else None
-        made = []
+        made, evaluators = [], []
 
         def make():
             store = ExactMemo() if memo == "game" else shared
             ev = NetEvaluator(GAME, nets[model], model, memo=store, device=device)
+            evaluators.append(ev)  # greedy calls the evaluator directly, without a Search
             if not search:
                 return greedy(ev)
             s = Search(GAME, ev, clock=time.process_time)
-            made.append((s, ev))
+            made.append(s)
             return s.player(None if seconds else SIMS, seconds)
 
         cpu, wall = time.process_time(), time.perf_counter()
@@ -258,8 +288,8 @@ def main():
         name = f"{label}/{model}"
         moves[name] = lines
         effort[name] = dict(cpu_seconds=time.process_time() - cpu, wall_seconds=time.perf_counter() - wall,
-                            tested_moves=tested, simulations=sum(s.simulations for s, _ in made),
-                            forwards=sum(e.forwards for _, e in made), requests=sum(e.requests for _, e in made),
+                            tested_moves=tested, simulations=sum(s.simulations for s in made),
+                            forwards=sum(e.forwards for e in evaluators), requests=sum(e.requests for e in evaluators),
                             seconds_per_move=seconds)
         return lines
 

@@ -18,12 +18,14 @@ and builds, so on another host a close decision can come out differently.
 ``--drift`` reports such differences instead of stopping: which streams, how
 many table entries, and what they change in the expected score.
 ``--board`` prints the ranking of all policy and style pairs (exploratory).
-For records of the design and the seeds named by ``decision`` in the design
-file, the registered release rule is applied and its outcome is part of the
-summary. No other records can produce a decision.
+The v1.0 release decision requires the archived capped run, locked design
+and complete registered stream matrix. Custom decisions outside the reserved
+seeds are labelled exploratory and cannot establish a release default.
 """
 
 import argparse
+import hashlib
+import io
 import json
 import lzma
 import sys
@@ -39,6 +41,59 @@ from clipr_net.world import B, T, block, n, schedule, world
 
 HERE = Path(__file__).resolve().parent
 UNIT = 5 / (T * B)  # points per 1/20 reward
+LOCK = "14395842f2cfcea4203cfc1bfd61f85599c7e9f1"
+PROTOCOL_SHA = "e0799e72ef1f9d0ac4dcec2d49d07ec100a4fd36fa80e61f899734722d84dc7f"
+DESIGN_SHA = "25904d024d11a6cae02f5dd164c430b008f2ea6f718a09e5d04d0ebdd0d133f2"
+RECORD_SHA = {
+    "capped": "999a9efb352c48f63d648677b8eec15148b0fd6efdac47a27c4c5106e3941042",
+    "fixed": "a633d9323639734be38bcbbcd83d1a71b54784c34efae3901db2609f8c5da513",
+}
+POLICIES = ["direct", "always", "proxy", "fresh", "ttl", "reuse", "forever", "random", "licensed", "guard", "cv"]
+
+
+def validate_streams(meta, raw):
+    """Check every key before replay. Neither a header nor a seed intersection is evidence of pairing."""
+    bounds = meta.get("seeds")
+    if (not isinstance(bounds, list) or len(bounds) != 2 or any(type(i) is not int for i in bounds)
+            or bounds[0] > bounds[1]):
+        raise ValueError("invalid seed range")
+    lo, hi = bounds
+    registered = meta.get("protocol") == LOCK or (lo <= 9128 and hi >= 9001)
+    if registered:
+        capped = meta.get("design") == "capped"
+        expected = dict(protocol=LOCK, seeds=[9001, 9128], design="capped" if capped else "fixed",
+                        steps=0 if capped else 12, target=0.8, cap=0.85, workers=6 if capped else 8,
+                        pinned=capped, streams="registered", format=2, kinds=["mixed", "mux"],
+                        styles=["mlp", "full"], policies=POLICIES if capped else POLICIES + ["direct3"])
+        for field, value in expected.items():
+            if type(meta.get(field)) is not type(value) or meta[field] != value:
+                raise ValueError(f"registered {field} mismatch")
+    mode = meta.get("streams", "all")
+    if mode not in ("all", "registered"):
+        raise ValueError("unknown stream selection")
+    cells = {(k, p, s) for k in meta["kinds"] for p in meta["policies"] for s in meta["styles"]
+             if mode == "all" or s == "mlp" or p in ("direct", "guard", "direct3")}
+    seen = set()
+    for z in raw:
+        key, seed = (z["kind"], z["policy"], z["style"]), z["seed"]
+        if type(seed) is not int or not lo <= seed <= hi or key not in cells:
+            raise ValueError(f"unexpected stream {key} seed {seed}")
+        if (key, seed) in seen:
+            raise ValueError(f"duplicate stream {key} seed {seed}")
+        seen.add((key, seed))
+    if not cells or len(seen) != len(cells) * (hi - lo + 1):
+        raise ValueError("incomplete seed-by-control matrix")
+    return registered
+
+
+def validate_lock(meta, records, design):
+    """The protocol specified one run only. A rerun cannot replace its measured timings."""
+    if hashlib.sha256((HERE / "PROTOCOL.md").read_bytes()).hexdigest() != PROTOCOL_SHA:
+        raise ValueError("registered protocol file mismatch")
+    if design is not None and hashlib.sha256(design).hexdigest() != DESIGN_SHA:
+        raise ValueError("registered design mismatch")
+    if hashlib.sha256(records).hexdigest() != RECORD_SHA[meta["design"]]:
+        raise ValueError("registered record mismatch")
 
 
 def load(path):
@@ -77,8 +132,8 @@ def replay(z, meta):
         assert block(seed, b, table, p, cuts)[2] == r["hits"]
         want = 0 if b == B - 1 else (3 if policy == "cv" else 1)
         assert r["fits"] == want and r["steps"] >= want
-        if not capped and policy not in ("cv", "direct3"):
-            assert r["steps"] == meta["steps"] * want
+        if not capped:
+            assert r["steps"] == meta["steps"] * want * (3 if policy == "direct3" else 1)
         g = r.get("gate")
         if g and "requests" in g:
             assert g["calls"] + g["hits"] == g["requests"] <= g["active"]
@@ -110,9 +165,11 @@ def interval(values, level=0.95):
 
 
 def contrast(data, kind, a, b):
-    """Paired difference a - b of expected score in points, over common seeds."""
+    """Paired difference a - b of expected score in points, over identical seed sets."""
     da, db = data[(kind, *a)], data[(kind, *b)]
-    seeds = sorted(set(da) & set(db))
+    if not da or da.keys() != db.keys():
+        raise ValueError("contrast needs identical nonempty seed sets")
+    seeds = sorted(da)
     diff = [(da[s]["expected"] - db[s]["expected"]) * UNIT for s in seeds]
     mean, sd, lo, hi = interval(diff)
     k = len(diff)
@@ -184,11 +241,17 @@ def _refit(cell):
 
 
 def summarize(path, design=None, deep=False, board=False, workers=1, drift=False):
-    meta, raw = load(path)
+    if not __debug__:
+        raise RuntimeError("the replay audit requires Python assertions enabled")
+    records = Path(path).read_bytes()
+    meta, raw = load(io.BytesIO(records))
+    design_bytes = Path(design).read_bytes() if design else None
+    registered = validate_streams(meta, raw)
+    if registered:
+        validate_lock(meta, records, design_bytes)
     data = defaultdict(dict)
     for z in raw:
         key = (z["kind"], z["policy"], z["style"])
-        assert z["seed"] not in data[key], "duplicate stream"
         data[key][z["seed"]] = replay(z, meta)
     if deep:
         assert meta["design"] == "fixed"
@@ -230,7 +293,7 @@ def summarize(path, design=None, deep=False, board=False, workers=1, drift=False
         differing.sort(key=lambda d: (d["kind"], d["style"], d["policy"], d["seed"]))
         out["refit"] = dict(streams=len(raw), identical=len(raw) - len(differing), differing=differing)
     if design:
-        spec = json.loads(Path(design).read_text())
+        spec = json.loads(design_bytes)
         rows = []
         for c in spec["contrasts"]:
             if meta["design"] not in c.get("designs", (meta["design"],)):
@@ -245,6 +308,8 @@ def summarize(path, design=None, deep=False, board=False, workers=1, drift=False
         rule = spec.get("decision")
         if rule and rule["design"] == meta["design"] and list(meta["seeds"]) == rule["seeds"]:
             out["decision"] = decide(rule, rows, cells, meta)
+            if not registered:
+                out["decision"]["exploratory"] = True
     if board:
         ranking = defaultdict(list)
         for name, c in cells.items():

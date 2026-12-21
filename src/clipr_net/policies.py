@@ -27,6 +27,7 @@ from __future__ import annotations
 import numpy as np
 
 from .cache import TransferReuse
+from .contract import ContractError
 from .decision import BASE, action, advantage, proposal, recover
 from .gate import MismatchMonitor
 from .locked import boundary
@@ -71,6 +72,26 @@ class Policy:
         self.total = self.mass = 0.0
         self.withdrawn = False
         self.previous = None  # (direct table, deployed table) of the block just read
+        self.guard_scope = "initial"
+        self._scopes = {self.guard_scope}
+
+    def reset_guard(self, *, scope):
+        """Explicitly start a fresh guard epoch after withdrawal.
+
+        The caller declares a new evidence scope and supplies fresh blocks
+        only. No previous table, lease, or score crosses the boundary. The
+        statistical guarantee is per epoch, not simultaneous over restarts.
+        """
+        if self.name != "guard" or not self.withdrawn:
+            raise ContractError("only a withdrawn guard may restart")
+        if not isinstance(scope, str) or not scope.strip() or scope.strip() in self._scopes:
+            raise ContractError("a fresh nonempty guard scope is required")
+        self.guard_scope = scope.strip()
+        self._scopes.add(self.guard_scope)
+        self.bank = Bank()
+        self.total = self.mass = 0.0
+        self.previous = None
+        self.withdrawn = False
 
     def table(self, scores, x, y, t):
         name = self.name
@@ -134,9 +155,13 @@ class Policy:
             self.mass += mass
             if self.total < -boundary(self.mass, x.shape[1]):
                 self.withdrawn = True
-        chosen, meta, _ = self.bank.apply(scores, x, y, t, "reuse")
+                self.bank = Bank()
+                self.previous = None
         if self.withdrawn:
-            chosen = d
-        meta = dict(meta, withdrawn=self.withdrawn, contrast=self.total)
-        self.previous = (d, chosen)
+            return d, dict(active=0, requests=0, calls=0, hits=0, age=0, h=0, arms=0,
+                           rho=None, storage=0, withdrawn=True, contrast=self.total,
+                           scope=self.guard_scope)
+        chosen, meta, _ = self.bank.apply(scores, x, y, t, "reuse")
+        meta = dict(meta, withdrawn=False, contrast=self.total, scope=self.guard_scope)
+        self.previous = (d.copy(), chosen.copy())
         return chosen, meta

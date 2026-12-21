@@ -108,11 +108,11 @@ def _board():
         assert not fired, "the relational branch ran for an empty selection"
         dense = net(x)
         assert fired and torch.equal(net(x, torch.arange(12)), dense)
-        lazy = net(x, "certified")
+        lazy = net(x, "strict")
     for h in hooks:
         h.remove()
     assert torch.equal(lazy.argmax(1), dense.argmax(1)) and (dense - direct).abs().max() <= 0.5 + 1e-6
-    return "empty selection skips the branch, full selection equals the dense pass, certified selection keeps decisions"
+    return "empty selection skips the branch, full selection equals the dense pass, strict selection agrees on this fixture"
 
 
 def _memo():

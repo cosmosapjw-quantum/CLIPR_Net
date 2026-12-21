@@ -19,8 +19,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
+import tempfile
 from dataclasses import dataclass
+from numbers import Integral, Number
 from pathlib import Path
 
 from .contract import ContractError, Feedback
@@ -37,7 +40,7 @@ class LedgerFull(RuntimeError):
 
 
 class LedgerCorrupt(RuntimeError):
-    """The journal is damaged before its last line."""
+    """A complete record is corrupt or a required record is missing."""
 
 
 @dataclass(frozen=True)
@@ -47,12 +50,42 @@ class Receipt:
     issue: int
 
 
+def _index(value, name):
+    if isinstance(value, bool) or not isinstance(value, Integral) or value < 0:
+        raise ContractError(f"{name} must be a nonnegative integer")
+    return int(value)
+
+
+def _probability(value):
+    if isinstance(value, (bool, complex)) or not isinstance(value, Number):
+        raise ContractError("propensity must be numeric")
+    try:
+        p = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ContractError("propensity must fit a float") from exc
+    if not (math.isfinite(p) and 0 < p <= 1 and math.isfinite(1.0 / p)):
+        raise ContractError("propensity must be in (0, 1] with finite inverse")
+    return p
+
+
+def _receipt_fields(receipt):
+    if not isinstance(receipt, Receipt) or not isinstance(receipt.scope, str) or not receipt.scope:
+        raise ContractError("receipt must carry a nonempty string scope")
+    return dict(scope=receipt.scope, gen=_index(receipt.generation, "generation"),
+                issue=_index(receipt.issue, "issue"))
+
+
 def _pack(event):
     return json.dumps(event, sort_keys=True, separators=(",", ":"))
 
 
 class Ledger:
-    """Exactly-once application of delayed single-bit responses.
+    """Single-writer ledger with at most one application per issued receipt.
+
+    After a write error the handle refuses further commands. Close and recover
+    the journal before deciding whether to retry. A complete record can survive
+    even when its acknowledgement failed. The transaction covers ledger state
+    only. External model updates need their own recovery protocol.
 
     scope     name of the game, search or stream this ledger belongs to
     lifetime  ticks after the due tick during which a response is accepted
@@ -73,23 +106,31 @@ class Ledger:
         self.counts = dict.fromkeys(COUNTERS, 0)
         self.stats = {}
         self._file, self._path = None, None
+        self._closed = self._failed = False
         self._chain, self._lines = "", 0
         self._sync, self._limit = sync, limit
         if journal is not None:
             self._path = Path(journal)
             self._file = open(self._path, "x", encoding="utf-8")
-            self._write(dict(op="open", scope=scope, lifetime=lifetime, capacity=capacity, format=FORMAT))
+            try:
+                self._write(dict(op="open", scope=scope, lifetime=lifetime, capacity=capacity, format=FORMAT))
+                self._sync_directory()
+            except BaseException:
+                self.close()
+                raise
 
     # ------------------------------------------------------------- commands
     def issue(self, tick, action, propensity=1.0, population="deploy", key=None, model="", delay=0):
         """Record a read before its outcome exists. Returns the receipt to send with it."""
+        self._ensure_writable()
+        if key is not None and not isinstance(key, str):
+            raise ContractError("key must be a string or None")
         if self.next - self.floor >= self.capacity:
             raise LedgerFull(f"{self.capacity} unresolved or remembered issues in {self.scope}")
-        if not (isinstance(delay, int) and delay >= 0 and 0 < propensity <= 1):
-            raise ContractError("delay must be a nonnegative integer and propensity in (0, 1]")
+        tick = _index(tick, "tick")
         event = dict(
-            op="issue", tick=int(tick), due=int(tick) + delay, action=int(action),
-            p=float(propensity), pop=str(population), key=key, model=str(model),
+            op="issue", tick=tick, due=tick + _index(delay, "delay"), action=_index(action, "action"),
+            p=_probability(propensity), pop=str(population), key=key, model=str(model),
         )
         self._commit(event)
         return Receipt(self.scope, self.generation, self.next - 1)
@@ -98,23 +139,21 @@ class Ledger:
         """Offer a response. Returns ``(outcome, feedback)``; feedback only if applied."""
         if bit not in (0, 1):
             raise ContractError("a response carries one bit")
-        event = dict(op="resolve", scope=receipt.scope, gen=int(receipt.generation),
-                     issue=int(receipt.issue), bit=int(bit), tick=int(tick))
+        event = dict(op="resolve", **_receipt_fields(receipt), bit=int(bit), tick=_index(tick, "tick"))
         return self._commit(event)
 
     def cancel(self, receipt, tick):
         """Withdraw an open issue. It is never applied and never counted as wrong."""
-        event = dict(op="cancel", scope=receipt.scope, gen=int(receipt.generation),
-                     issue=int(receipt.issue), tick=int(tick))
+        event = dict(op="cancel", **_receipt_fields(receipt), tick=_index(tick, "tick"))
         return self._commit(event)[0]
 
     def sweep(self, tick):
         """Censor every open issue whose acceptance window ended before ``tick``."""
-        return self._commit(dict(op="sweep", tick=int(tick)))[0]
+        return self._commit(dict(op="sweep", tick=_index(tick, "tick")))[0]
 
     def reset(self, tick):
         """Start a new generation. Open issues are censored; old receipts go stale."""
-        return self._commit(dict(op="reset", tick=int(tick)))[0]
+        return self._commit(dict(op="reset", tick=_index(tick, "tick")))[0]
 
     # --------------------------------------------------------------- state
     def _close(self, issue, status):
@@ -187,13 +226,38 @@ class Ledger:
         c[out] += 1
         return out, None
 
+    def _check_weight(self, event):
+        if event["op"] != "resolve" or event["scope"] != self.scope or event["gen"] != self.generation:
+            return
+        row = self.open.get(event["issue"])
+        if row is None or not row[1] <= event["tick"] <= row[2]:
+            return
+        # Check the larger of the two possible increments before recording
+        # either outcome. Numeric capacity must never select on correctness.
+        total = self.stats.get(row[5], (0, 0, 0.0))[2]
+        if not math.isfinite(total + 1.0 / _probability(row[4])):
+            raise ContractError("cumulative inverse propensity weight would overflow")
+
     def _commit(self, event):
-        result = self._apply(event)
-        if self._file is not None:
+        self._ensure_writable()
+        self._check_weight(event)
+        if self._file is None:
+            return self._apply(event)
+        try:
             self._write(event)
+            result = self._apply(event)
             if self._lines > self._limit:
                 self.compact()
-        return result
+            return result
+        except BaseException:
+            self._failed = True
+            raise
+
+    def _ensure_writable(self):
+        if self._closed:
+            raise RuntimeError("ledger is closed")
+        if self._failed:
+            raise RuntimeError("ledger write failed, close and recover the journal")
 
     def check(self):
         """Conservation: every issue is open, applied, withdrawn or censored."""
@@ -217,33 +281,61 @@ class Ledger:
         return hashlib.sha256(_pack(self.state()).encode()).hexdigest()
 
     # ------------------------------------------------------------- journal
-    def _write(self, event):
+    @staticmethod
+    def _append(handle, event, previous, number, sync):
         body = _pack(event)
-        self._lines += 1
-        self._chain = hashlib.sha256(f"{self._chain}|{self._lines}|{body}".encode()).hexdigest()
-        self._file.write(f'{{"n":{self._lines},"h":"{self._chain}","e":{body}}}\n')
-        self._file.flush()
-        if self._sync:
-            os.fsync(self._file.fileno())
+        chain = hashlib.sha256(f"{previous}|{number}|{body}".encode()).hexdigest()
+        line = f'{{"n":{number},"h":"{chain}","e":{body}}}\n'
+        if handle.write(line) != len(line):
+            raise OSError("short journal write")
+        handle.flush()
+        if sync:
+            os.fsync(handle.fileno())
+        return chain
+
+    def _write(self, event):
+        chain = self._append(self._file, event, self._chain, self._lines + 1, self._sync)
+        self._chain, self._lines = chain, self._lines + 1
+
+    def _sync_directory(self):
+        if self._sync and os.name == "posix":
+            fd = os.open(self._path.parent, os.O_RDONLY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
 
     def compact(self):
-        """Replace the journal by one snapshot line. Atomic on POSIX file systems."""
+        """Replace the journal with a header and snapshot on the same filesystem."""
+        self._ensure_writable()
         if self._file is None:
             return
-        prior = self._chain
-        tmp = self._path.with_name(self._path.name + ".tmp")
-        self._file.close()
-        self._file = open(tmp, "w", encoding="utf-8")
-        self._chain, self._lines = "", 0
-        self._write(dict(op="open", scope=self.scope, lifetime=self.lifetime,
-                         capacity=self.capacity, format=FORMAT))
-        self._write(dict(op="snapshot", state=self.state(), prior=prior))
-        os.fsync(self._file.fileno())
-        self._file.close()
-        os.replace(tmp, self._path)
-        self._file = open(self._path, "a", encoding="utf-8")
+        tmp = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=self._path.parent, delete=False
+            ) as handle:
+                tmp = Path(handle.name)
+                header = dict(op="open", scope=self.scope, lifetime=self.lifetime,
+                              capacity=self.capacity, format=FORMAT, snapshot_required=True)
+                chain = self._append(handle, header, "", 1, False)
+                snapshot = dict(op="snapshot", state=self.state(), prior=self._chain)
+                chain = self._append(handle, snapshot, chain, 2, True)
+            self._file.close()
+            os.replace(tmp, self._path)
+            tmp = None
+            self._sync_directory()
+            self._file = open(self._path, "a", encoding="utf-8")
+            self._chain, self._lines = chain, 2
+        except BaseException:
+            self._failed = True
+            raise
+        finally:
+            if tmp is not None:
+                tmp.unlink(missing_ok=True)
 
     def close(self):
+        self._closed = True
         if self._file is not None:
             self._file.close()
             self._file = None
@@ -252,15 +344,17 @@ class Ledger:
     def recover(cls, journal, sync=False, limit=200000):
         """Rebuild a ledger from its journal and reopen it for appending.
 
-        A damaged or incomplete final line is the trace of a crash: it is cut
-        off and reported in ``torn``. Damage anywhere else raises
-        :class:`LedgerCorrupt`.
+        Only an unterminated suffix may be discarded as a torn append.
+        Corrupt complete lines and missing mandatory snapshots raise
+        :class:`LedgerCorrupt` without changing the journal. Legacy headers
+        cannot distinguish a missing whole snapshot from a fresh ledger.
         """
         path = Path(journal)
         raw = path.read_bytes()
         lines = raw.split(b"\n")
         tail = lines.pop()  # bytes after the last newline; empty when the file is clean
         self, good, chain, torn = None, 0, "", int(bool(tail))
+        snapshot_required = False
         for k, line in enumerate(lines):
             try:
                 rec = json.loads(line)
@@ -273,21 +367,27 @@ class Ledger:
                     if e["op"] != "open" or e["format"] != FORMAT:
                         raise ValueError("header")
                     self = cls(e["scope"], e["lifetime"], e["capacity"])
+                    snapshot_required = e.get("snapshot_required", False)
                 else:
+                    if snapshot_required and e["op"] != "snapshot":
+                        raise ValueError("missing required snapshot")
+                    if e["op"] == "issue":
+                        _probability(e["p"])
+                    self._check_weight(e)
                     self._apply(e)
+                    snapshot_required = False
             except (ValueError, KeyError, TypeError) as err:
-                if k == len(lines) - 1 and k > 0 and not tail:
-                    torn = 1
-                    break
                 raise LedgerCorrupt(f"journal line {k + 1}: {err}") from None
             chain, good = want, good + len(line) + 1
         if self is None:
             raise LedgerCorrupt("journal has no complete header")
+        if snapshot_required:
+            raise LedgerCorrupt("journal has no complete required snapshot")
         if good != len(raw):
             with open(path, "r+b") as f:
                 f.truncate(good)
         self._path, self._chain, self._lines = path, chain, raw[:good].count(b"\n")
         self._sync, self._limit, self.torn = sync, limit, torn
-        self._file = open(path, "a", encoding="utf-8")
         self.check()
+        self._file = open(path, "a", encoding="utf-8")
         return self

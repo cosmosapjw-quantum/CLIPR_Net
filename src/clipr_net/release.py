@@ -1,4 +1,4 @@
-"""What release 1.0.0 supports, what it ships as a research feature, and what it does not claim.
+"""Scope of the corrective candidate based on release 1.0.0, what it ships as a research feature, and what it does not claim.
 
 Each entry names the node record under ``production/nodes`` of the source
 checkout that holds its evidence. "Supported" means the interface is stable
@@ -16,10 +16,10 @@ from .policies import RESEARCH as RESEARCH_POLICIES
 __all__ = ["NOT_SUPPORTED", "RESEARCH", "SUPPORTED", "describe"]
 
 SUPPORTED = (
-    ("contract", "Tick stream with an enforced information boundary and a counterfactual leak check", "P1"),
+    ("contract", "Tick stream with isolated observations and original legal masks and a counterfactual leak check", "P1"),
     ("ledger", "Exactly-once feedback ledger with expiry, reset generations and crash recovery", "P2"),
     ("board", "Board model with a direct path and a relational branch that can be skipped per row; "
-              "certified selection keeps every decision of the dense pass", "P3"),
+              "the certificate covers skipped rows. Use strict for a dense reference on uncertain batches", "P3"),
     ("gate, cache", "Decision-value arithmetic, mismatch monitor and exact memo of identical outputs", "P4"),
     ("cost", "Phase meter for selective execution", "P5"),
     ("stream, policies", f"Six-bit stream runner; default policy {DEFAULT!r} with style {DEFAULT_STYLE!r}", "P6"),

@@ -97,6 +97,25 @@ def openings():
     return [GAME.play(GAME.play(start, a), b) for a in range(9) for b in range(9) if a != b]
 
 
+def check_requests(data, positions):
+    """Each single-key call contributes one unique key within its batch.
+
+    Two calls per position yield one fresh evaluation and one verified hit.
+    The server counter also covers retries in the history, game and memo passes.
+    """
+    memo = data["memo"]
+    expected = dict(requests=2 * positions, unique=2 * positions, hits=positions,
+                    computed=positions, verified=positions, evictions=0)
+    if memo["corrupt"] is not False or any(type(memo[k]) is not int or memo[k] != v for k, v in expected.items()):
+        raise ValueError("incomplete or inconsistent QUARTZ memo verification")
+    game_moves = sum((len(line) + (i % 2 == 0)) // 2 for i, line in enumerate(data["games"]))
+    minimum = 4 * positions + 2 * len(data["orders"]) + game_moves
+    retried = data["retried_of_first_two_passes"]
+    if not (type(retried) is int and 0 <= retried <= 2 * positions and type(data["requests"]) is int
+            and minimum + retried <= data["requests"] <= minimum * (1 + RETRIES)):
+        raise ValueError("inconsistent QUARTZ server request count")
+
+
 def judge(record):
     """Summary of one record from its moves and the exact solver."""
     _, table = solve(GAME)
@@ -104,6 +123,7 @@ def judge(record):
     starts = openings()
     out = {}
     for way, data in record["ways"].items():
+        check_requests(data, len(states))
         first, second = data["moves"], data["repeat"]
         legal = sum(bool(GAME.legal(s)[int(m)]) for s, m in zip(states, first, strict=True))
         sound = sum(-table[GAME.key(GAME.play(s, int(m)))] == table[GAME.key(s)] for s, m in zip(states, first))

@@ -1,5 +1,11 @@
 # Node records
 
+P11 records the state at its publication attempt. GitHub subsequently published
+[v1.0.0](https://github.com/cosmosapjw-quantum/CLIPR_Net/releases/tag/v1.0.0)
+at 2026-12-21 10:48:15 UTC. See [the receipt](publication.json).
+The original prepared text is historical evidence. The
+[corrected text](v1.0.0_corrected.md) supersedes its interpretations.
+
 The first production release was developed as twelve nodes, P0 to P11, in the
 order of [docs/production_ko.md](../docs/production_ko.md). Each node has one
 record in `nodes/`. A record says what the node had to establish, what would

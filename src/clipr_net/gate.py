@@ -47,8 +47,21 @@ def _groups(labels):
     return index
 
 
-def _mass(n, weight):
-    return [Fraction(1, n)] * n if weight is None else list(weight)
+def _mass(delta, weight, *observations):
+    n = len(delta)
+    if not n or any(len(obs) != n for obs in observations):
+        raise ContractError("one observation per gain and at least one record required")
+    if any(not math.isfinite(d) for d in delta):
+        raise ContractError("gains must be finite")
+    if weight is None:
+        return [Fraction(1, n)] * n
+    mass = list(weight)
+    if len(mass) != n or any(not math.isfinite(v) or v < 0 for v in mass):
+        raise ContractError("one finite nonnegative weight per record required")
+    total = sum(mass)
+    if not math.isfinite(total) or total <= 0:
+        raise ContractError("total mass must be finite and positive")
+    return mass
 
 
 def pregate(delta, z, weight=None):
@@ -67,7 +80,8 @@ def pregate(delta, z, weight=None):
     The last three are equal: regret arises only where one value of Z holds
     records of strictly opposite sign.
     """
-    w = _mass(len(delta), weight)
+    delta, z = list(delta), list(z)
+    w = _mass(delta, weight, z)
     total = sum(w)
     detailed = sum(wi * max(d, 0) for wi, d in zip(w, delta))
     absolute = sum(wi * abs(d) for wi, d in zip(w, delta))
@@ -90,7 +104,8 @@ def pregate(delta, z, weight=None):
 def information_value(delta, z, w, weight=None):
     """V(W | Z) = (E|E[delta | Z, W]| - E|E[delta | Z]|) / 2, the most a reader
     of Z should pay, on average, to also read W before deciding."""
-    mass = _mass(len(delta), weight)
+    delta, z, w = list(delta), list(z), list(w)
+    mass = _mass(delta, weight, z, w)
 
     def folded(labels):
         return sum(abs(sum(mass[i] * delta[i] for i in rows)) for rows in _groups(labels).values())

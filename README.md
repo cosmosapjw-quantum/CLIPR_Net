@@ -1,6 +1,13 @@
 # CLIPR-Net
 
-**Conceptual Latent Interaction Processing and Reconstruction Network** · v1.0.0
+**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.0.1rc1 (untagged corrective candidate)
+
+[Audit corrections](docs/corrections_ko.md) · [Research plan to v1.3.0](docs/roadmap_v1.3.0_ko.md)
+
+Install this candidate from source with `python -m pip install .`. Versioned
+commands below describe the historical 1.0.0 experiment and artifacts.
+Its tag and original data remain immutable. Corrected behavior needs new
+measurements. Direct/MLP remains the default.
 
 Can a learner predict when recovering a relation will change its decision for the better? Each decision reveals just the chosen outcome, after a delay. No policy sees the outcomes of actions it did not take. Release 1.0.0 puts a checked interface around that research code: a stream contract with an enforced information boundary, an exactly-once feedback ledger, a board model whose relational branch can be skipped per row, an exact memo, a game-search adapter and a client of the QUARTZ engine.
 

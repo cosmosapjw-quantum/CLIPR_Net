@@ -2,8 +2,8 @@
 
 Every row first pays for the trunk and the direct head. The relational branch
 (static wiring, capsule votes, content-role binding, ALIN messages, held-out
-reconstruction, signed response and local correction) runs only on the rows
-passed in ``select``. Each component has its own switch in
+reconstruction, signed response and local correction) can run on a subset.
+Each component has its own switch in
 :class:`BoardConfig`, so one intervention can be studied at a time.
 
 Two guarantees are available.
@@ -11,12 +11,12 @@ Two guarantees are available.
 * ``select=None`` runs every row. For a configuration that the research
   model :class:`clipr_net.model.CliprBoard` also offers, parameters, outputs and
   gradients are identical to it.
-* With ``bound=eps`` the update of every output lies in ``[-eps, eps]``.
-  :meth:`RelationalBoard.uncertain` then returns the rows whose winning action
-  could change. Running the branch on those rows only gives the same decision
-  on every row as running it everywhere, and logits within ``eps`` of the
-  dense ones. This holds for the current read. It does not make training with
-  skipped rows equal to dense training.
+* With ``bound=eps`` the correction before addition is bounded by eps in
+  the logit dtype. Rounded endpoints certify the winner of each skipped row.
+  A rounded sum minus its base can exceed eps. For deterministic dense
+  decisions on the same input batch, use ``select="strict"``. Partial gathers
+  in ``"certified"`` can change arithmetic on executed rows, including ALIN
+  neighbour choices. No mode guarantees dense training after skipping.
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ class BoardConfig:
     hr          held-out reconstruction of each site from the other sites
     crs         signed response of each site, relative to HR when present
     lc          learned gate on the signed correction
-    bound       if set, every output update lies in [-bound, bound]
+    bound       if set, bound the raw correction in the logit dtype before addition
     """
 
     in_channels: int
@@ -242,7 +242,8 @@ class RelationalBoard(nn.Module):
                 rel = rel + (signed + rel * signed)
         update = self.correction(rel.flatten(1))
         if c.bound is not None:
-            update = c.bound * torch.tanh(update)
+            _check_bound(c.bound, update.dtype)
+            update = c.bound * torch.tanh(update).clamp(-1, 1)
         return update, aux
 
     # ------------------------------------------------------------ selection
@@ -252,10 +253,13 @@ class RelationalBoard(nn.Module):
         The decision is the largest logit among legal outputs and, if
         ``default_logit`` is given, a fixed alternative that receives no update.
         A row is certain when the winner's lower end exceeds every other upper end.
+        Monotonicity of rounded addition gives these endpoints in the base dtype.
+        Ties stay uncertain. This test says nothing about gathered rows.
         """
         eps = self.config.bound
         if eps is None:
             raise ContractError("certified selection needs a bounded update")
+        _check_bound(eps, base.dtype)
         value, error = _candidates(base.detach(), legal, default_logit, eps)
         best = value.argmax(1, keepdim=True)
         low = (value - error).gather(1, best)
@@ -266,7 +270,7 @@ class RelationalBoard(nn.Module):
         if select is None:
             return None
         if isinstance(select, str):
-            if select != "certified":
+            if select not in ("certified", "strict"):
                 raise ContractError(f"unknown selection {select!r}")
             return self.uncertain(base, legal, default_logit)
         rows = torch.as_tensor(select, device=base.device)
@@ -274,6 +278,8 @@ class RelationalBoard(nn.Module):
             if rows.shape != (len(base),):
                 raise ContractError("a selection mask needs one entry per row")
             return torch.nonzero(rows).flatten()
+        if rows.numel() and (rows.is_floating_point() or rows.is_complex()):
+            raise ContractError("selected indices must be integers")
         rows = rows.long().flatten()
         if rows.numel() and (rows.min() < 0 or rows.max() >= len(base)):
             raise ContractError("selected row outside the batch")
@@ -283,15 +289,25 @@ class RelationalBoard(nn.Module):
 
     def forward(self, x, select=None, *, legal=None, default_logit=None, details=False,
                 meter=NULL, dense_above=None):
-        """Logits. ``select`` is ``None`` (all rows), ``"certified"``, row indices or a mask.
+        """Logits. ``select`` is ``None`` (dense), row indices, a mask or a mode.
 
         ``meter`` (a :class:`clipr_net.cost.Meter`) is charged the phases check,
         trunk, select, gather, relate and scatter with the rows each one handled.
 
-        ``dense_above`` applies to certified selection only. When more than that
-        share of the rows is uncertain, the whole batch is run without a gather.
-        Decisions are the same either way. On a GPU every partial gather of a
-        small board measured in P5 cost more than the dense pass it avoids.
+        ``"strict"`` skips an all-certain batch. Otherwise it uses the same
+        full batch as dense execution, assuming deterministic kernels and
+        identical precision, inputs and weights for the reference.
+
+        ``"certified"`` certifies skips only. It gathers the uncertain rows
+        unless their fraction exceeds ``dense_above``. A near tie triggers a
+        charged dense retry. This precaution cannot bound arbitrary changes
+        in the gathered computation. Explicit indices or masks never retry.
+
+        In details, ``rows`` records selection, ``executed_rows`` indexes
+        the final branch tensors, and ``hr_rows`` gives the HR target mapping
+        when a prediction exists. None means the whole batch in input order.
+        A retry charges both attempts, retains
+        dense branch tensors and applies corrections only to selected rows.
         """
         with meter.phase("check", x.shape[0] if isinstance(x, torch.Tensor) and x.dim() else 0):
             x = self.check(x)
@@ -303,42 +319,76 @@ class RelationalBoard(nn.Module):
         if not self.config.relational:
             return (base, {"base": base}) if details else base
         with meter.phase("select", n):
+            if dense_above is not None and not 0 <= dense_above <= 1:
+                raise ContractError("dense_above must be a fraction in [0, 1]")
             rows = self._rows(select, base, legal, default_logit)
             everything = rows is None or (
                 rows.numel() == n and bool((rows == torch.arange(n, device=rows.device)).all())
             )
-            if not everything and dense_above is not None and isinstance(select, str):
-                everything = rows.numel() > dense_above * n
-        aux = {"base": base, "rows": rows}
+            if not everything and isinstance(select, str):
+                if select == "strict":
+                    everything = rows.numel() > 0
+                elif dense_above is not None:
+                    everything = rows.numel() > dense_above * n
+        aux = {"base": base, "rows": rows, "executed_rows": None if everything else rows,
+               "dense_retry": False}
         if everything:  # no gather: identical arithmetic to the dense pass
             with meter.phase("relate", n):
                 update, more = self.relate(x, h)
-                update = self._guard(update)
-                out = base + update
+                out = self._combine(base, update)
         elif rows.numel() == 0:
             out, more = base, {}
         else:
             k = rows.numel()
             with meter.phase("gather", k):
                 xs, hs = x.index_select(0, rows), h.index_select(0, rows)
+                bs = base.index_select(0, rows)
             with meter.phase("relate", k):
                 update, more = self.relate(xs, hs)
-                update = self._guard(update)
+                corrected = self._combine(bs, update)
+                if isinstance(select, str):
+                    mask = None if legal is None else torch.as_tensor(legal, device=x.device)[rows]
+                    aux["dense_retry"] = _near_tie(corrected, mask, default_logit, self.config.bound)
+            if aux["dense_retry"]:
+                with meter.phase("relate", n):
+                    update, more = self.relate(x, h)
+                    corrected = self._combine(base, update).index_select(0, rows)
+                    aux["executed_rows"] = None
             with meter.phase("scatter", k):
-                out = base.index_add(0, rows, update)
+                out = base.index_copy(0, rows, corrected)
         aux.update(more)
+        if "prediction" in more:
+            aux["hr_rows"] = aux["executed_rows"]
         return (out, aux) if details else out
 
-    def _guard(self, update):
-        """A non-finite update falls back to the direct logits of that row."""
-        if torch.isfinite(update).all():
-            return update
-        bad = ~torch.isfinite(update).all(-1, keepdim=True)
+    def _combine(self, base, update):
+        """Fall back by row on non-finite corrections or overflow in the sum."""
+        corrected = base + update
+        bad = ~torch.isfinite(corrected).all(-1, keepdim=True)
+        if not bad.any():
+            return corrected
         self.fallbacks += int(bad.sum())
-        return torch.where(bad, torch.zeros_like(update), update)
+        return torch.where(bad, base, corrected)
+
+
+def _check_bound(eps, dtype):
+    if not dtype.is_floating_point or not torch.finfo(dtype).tiny <= eps <= torch.finfo(dtype).max:
+        raise ContractError("bound must be in the normal finite range of the logit dtype")
+
+
+def _near_tie(logits, legal, default_logit, bound):
+    """Heuristic only. A change of batch shape can also cross a top-k boundary."""
+    values, _ = _candidates(logits.detach(), legal, default_logit, 0.0)
+    if values.shape[1] < 2:
+        return False
+    first, second = values.topk(2, dim=1).values.unbind(1)
+    scale = first.abs().clamp_min(max(1.0, bound))
+    return bool(((first - second) <= 32 * torch.finfo(values.dtype).eps * scale).any())
 
 
 def _candidates(base, legal, default_logit, eps):
+    if not base.is_floating_point() or not torch.isfinite(base).all():
+        raise ContractError("candidate logits must be finite floating point values")
     value = base
     error = torch.full_like(base, eps)
     if legal is not None:
@@ -350,6 +400,8 @@ def _candidates(base, legal, default_logit, eps):
         value = value.masked_fill(~legal, -math.inf)
         error = error.masked_fill(~legal, 0.0)
     if default_logit is not None:
+        if not abs(float(default_logit)) <= torch.finfo(base.dtype).max:
+            raise ContractError("default logit must be finite in the logit dtype")
         first = torch.full_like(value[:, :1], float(default_logit))
         value = torch.cat((first, value), 1)
         error = torch.cat((torch.zeros_like(first), error), 1)
@@ -375,7 +427,10 @@ def sfl_loss(logits, aux, index, label, grid=None, base_weight=0.25, hr_weight=0
     loss = loss + base_weight * F.binary_cross_entropy_with_logits(aux["base"].T.gather(1, index), label)
     if "prediction" in aux and grid is not None:
         target = grid.flatten(2).transpose(1, 2)
-        if aux.get("rows") is not None:
-            target = target.index_select(0, aux["rows"])
+        rows = aux.get("hr_rows", aux.get("executed_rows", aux.get("rows")))
+        if rows is not None:
+            target = target.index_select(0, rows)
+        if aux["prediction"].shape != target.shape:
+            raise ContractError("held-out prediction and executed grid rows must align")
         loss = loss + hr_weight * F.mse_loss(aux["prediction"], target)
     return loss

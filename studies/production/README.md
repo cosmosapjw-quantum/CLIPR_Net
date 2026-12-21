@@ -1,5 +1,13 @@
 # Studies of the first production release
 
+**Correction to the archived study.** P7 policy-only evaluator zeros mean
+unmeasured. The fixed 12 versus 36 step comparison has unequal training
+costs. Withdrawal in P6 suppressed output but left 95 paid calls on flagged
+blocks (52 after the first flagged block, both styles combined). The new
+implementation stops work. Use the tagged v1.0.0 runtime for historical policy
+replay. The corrected registration validator accepts the original confirmatory
+archive only with its complete locked design, controls and identity.
+
 Four studies decided what release 1.0.0 supports. Each has a script, a record
 that the script wrote on the workstation named below, and a node record under
 `production/nodes/` with commands, hashes and findings. The package itself
@@ -112,7 +120,9 @@ What the rows say:
   shared fits of the fixed design it is equal in all 3840.
 * Memory neither helps nor hurts under equal time. Estimated, fixed and
   unlimited lifetimes are each equivalent to fresh computation within the margin
-  of 0.25 points on both tasks, and they pay for 21 % to 42 % of its calls.
+  of 0.25 points on both tasks. Paid calls relative to fresh span 21–42 % on mixed and 82–99 % on mux.
+  In forever, ttl, reuse order these are 21.44 %, 41.78 %, 35.65 % and
+  82.34 %, 91.91 %, 98.81 %. This is call volume, not elapsed time.
 * The licence for reuse across refits was not earned in any stream: `licensed`
   reused nothing and behaves as fresh computation with audits.
 * The guard withdrew to the direct table in 23 of 128 `mux` streams and in none

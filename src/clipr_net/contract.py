@@ -15,7 +15,9 @@ auditor
 Time axis. A tick is a nonnegative integer. A read issued at tick ``t`` is
 released at ``t + delay`` and is delivered before the controller acts at any
 tick ``s >= t + delay``. The current bit therefore never reaches the decision
-that produced it, and with ``delay > 0`` neither do the ``delay`` reads before it.
+that produced it. A zero-delay read is first observable at the next decision.
+The driver isolates the arrays it passes to callbacks. It assumes separate,
+trusted owners of the tapes and controller, without side channels.
 """
 
 from __future__ import annotations
@@ -83,7 +85,8 @@ class StreamContract:
             raise ContractError("delay must be a nonnegative integer")
         if not shape or any(s < 1 for s in shape):
             raise ContractError("input_shape needs positive sizes")
-        np.dtype(self.input_dtype)
+        if np.dtype(self.input_dtype).kind not in "biuf":
+            raise ContractError("contexts must contain real numbers or booleans")
         if (self.input_low is None) != (self.input_high is None):
             raise ContractError("give both ends of the input range or neither")
         if self.input_low is not None and not self.input_low < self.input_high:
@@ -129,6 +132,8 @@ class StreamContract:
             raise ContractError("propensity must be a float in (0, 1]")
         if not isinstance(choice.population, str) or not choice.population:
             raise ContractError("population must be a nonempty string")
+        if choice.key is not None and not isinstance(choice.key, str):
+            raise ContractError("key must be a string or None")
 
     def describe(self):
         """JSON-ready description for records and shape documentation."""
@@ -188,6 +193,7 @@ class StreamLog:
     bit: np.ndarray
     population: list
     digests: dict = field(default_factory=dict)
+    keys: list = field(default_factory=list)
 
     def hits(self):
         return int(self.bit.sum())
@@ -227,8 +233,10 @@ def run_stream(env, controller, ticks, *, checkpoints=(), on_issue=None, on_rele
                 on_release(fb)
         context, legal = env.context(tick)
         context = contract.check_context(context)
-        legal = contract.check_legal(legal)
-        choice = controller.act(tick, context, legal)
+        # A custom environment can expose a view of a whole tape. Retain a
+        # separate legal snapshot even if a controller overwrites its argument.
+        legal = contract.check_legal(legal).copy()
+        choice = controller.act(tick, context.copy(), legal.copy())
         contract.check_choice(choice, legal)
         if on_issue is not None:
             on_issue(tick, tick, choice)
@@ -239,6 +247,7 @@ def run_stream(env, controller, ticks, *, checkpoints=(), on_issue=None, on_rele
         propensity[tick] = choice.propensity
         bit[tick] = outcome
         population.append(choice.population)
+        log.keys.append(choice.key)
         pending.append(
             Feedback(
                 issue=tick,
@@ -268,14 +277,16 @@ class TapeEnvironment:
         contexts = np.asarray(contexts)
         uniform = np.asarray(uniform, dtype=np.float64)
         probability = np.asarray(probability, dtype=np.float64)
+        if uniform.ndim != 1:
+            raise ContractError("uniform tape must be one-dimensional")
         n = len(uniform)
         if contexts.shape != (n, *contract.input_shape):
             raise ContractError("contexts tape does not match the contract")
         if probability.shape != (n, contract.actions):
             raise ContractError("probability tape must be ticks x actions")
-        if ((uniform < 0) | (uniform >= 1)).any():
+        if not np.isfinite(uniform).all() or ((uniform < 0) | (uniform >= 1)).any():
             raise ContractError("uniform tape outside [0, 1)")
-        if ((probability < 0) | (probability > 1)).any():
+        if not np.isfinite(probability).all() or ((probability < 0) | (probability > 1)).any():
             raise ContractError("probability tape outside [0, 1]")
         if legal is None:
             legal = np.ones((n, contract.actions), dtype=bool)
@@ -283,28 +294,50 @@ class TapeEnvironment:
         if legal.shape != (n, contract.actions) or legal.dtype != np.bool_:
             raise ContractError("legal tape must be boolean ticks x actions")
         self.contract = contract
-        self._contexts, self._uniform = contexts, uniform
-        self._probability, self._legal = probability, legal
+        self._contexts, self._uniform = contexts.copy(), uniform.copy()
+        self._probability, self._legal = probability.copy(), legal.copy()
         self._next = 0
 
     def __len__(self):
         return len(self._uniform)
 
     def context(self, tick):
-        if tick != self._next:
+        if tick != self._next or tick >= len(self):
             raise ContractError("contexts are served once, in order")
-        return self._contexts[tick], self._legal[tick]
+        return self._contexts[tick].copy(), self._legal[tick].copy()
 
     def read(self, tick, action):
-        if tick != self._next:
+        if tick != self._next or tick >= len(self):
             raise ContractError("one read per tick, in order")
+        self.contract.check_choice(Choice(action), self._legal[tick])
+        bit = int(self._uniform[tick] < self._probability[tick, action])
         self._next += 1
-        return int(self._uniform[tick] < self._probability[tick, action])
+        return bit
 
     def expected(self, actions):
         """Auditor only: mean success of an action sequence under the law."""
         actions = np.asarray(actions)
         return self._probability[np.arange(len(actions)), actions]
+
+
+def _perturb_future(x, legal, contract):
+    """Change even a single remaining row, preserving the declared domain."""
+    if x.size:
+        lo, hi = contract.input_low, contract.input_high
+        if lo is None:
+            lo, hi = (0 if x.dtype.kind in "bu" else -1), 1
+        if x.dtype.kind in "biu":
+            a, b = (0, 1) if x.dtype.kind == "b" else (np.iinfo(x.dtype).min, np.iinfo(x.dtype).max)
+            lo, hi = math.ceil(max(a, lo)), math.floor(min(b, hi))
+        else:
+            lim = np.finfo(x.dtype).max
+            lo, hi = max(-lim, lo), min(lim, hi)
+        if lo <= hi:
+            x[:] = np.where(x == lo, hi, lo)
+    if legal.shape[1] > 1:
+        # Complement when possible. For an all-legal set retain just one action.
+        legal[:] = ~legal
+        legal[~legal.any(axis=1), 0] = True
 
 
 def leak_check(
@@ -320,13 +353,15 @@ def leak_check(
     the controller cannot have observed by ``t``:
 
     * the uniform of every read not yet released at ``t`` and of every later tick,
-    * the response law of every action not selected at ticks ``<= t``,
+    * the law at unreleased ticks and of unselected actions at released ticks,
     * every context and legal set after ``t``.
 
     The decisions up to and including ``t`` and the controller digest at ``t``
     must be unchanged. Returns the number of perturbed entries per checkpoint.
-    Raises :class:`LeakError` otherwise.
+    Raises :class:`LeakError` otherwise. A passing perturbation test cannot
+    exclude all side channels.
     """
+    checkpoints = tuple(checkpoints)
     base_env = make_env()
     delay = base_env.contract.delay
     base = run_stream(base_env, make_controller(), ticks, checkpoints=checkpoints)
@@ -338,23 +373,20 @@ def leak_check(
         env = make_env()
         u, p = env._uniform.copy(), env._probability.copy()
         x, legal = env._contexts.copy(), env._legal.copy()
-        # 1. bits not yet released at t: issued at s with s + delay > t
-        hidden = np.arange(ticks) + delay > t
+        # The bit at t is also hidden from that decision at delay zero.
+        hidden = np.arange(len(u)) + max(1, delay) > t
         u[hidden] = rng.random(int(hidden.sum()))
-        # 2. law of actions that were not selected, at every tick up to t
+        # 2. Protect only cells whose chosen response has already been seen.
         chosen = np.zeros_like(p, dtype=bool)
-        chosen[np.arange(ticks), base.action] = True
-        other = ~chosen
-        other[t + 1 :] = True
+        chosen[np.arange(t + 1), base.action[: t + 1]] = True
+        other = (~chosen) | hidden[:, None]
         p[other] = rng.random(int(other.sum()))
-        # 3. future contexts and legal sets
-        if t + 1 < ticks:
-            order = t + 1 + rng.permutation(ticks - t - 1)
-            x[t + 1 :] = x[order]
-            legal[t + 1 :] = legal[order]
+        # 3. Replace the suffix, including rows beyond the requested run.
+        # Permuting it preserves sums and has no effect on a singleton.
+        _perturb_future(x[t + 1 :], legal[t + 1 :], env.contract)
         env._uniform, env._probability = u, p
         env._contexts, env._legal = x, legal
-        alt = run_stream(env, make_controller(), ticks, checkpoints=[t])
+        alt = run_stream(env, make_controller(), t + 1, checkpoints=[t])
         if not np.array_equal(alt.action[: t + 1], base.action[: t + 1]):
             first = int(np.flatnonzero(alt.action[: t + 1] != base.action[: t + 1])[0])
             raise LeakError(f"decision at tick {first} depends on hidden data (t={t})")
@@ -362,7 +394,9 @@ def leak_check(
             raise LeakError(f"propensity before tick {t} depends on hidden data")
         if alt.population[: t + 1] != base.population[: t + 1]:
             raise LeakError(f"population before tick {t} depends on hidden data")
+        if alt.keys != base.keys[: t + 1]:
+            raise LeakError(f"key before tick {t} depends on hidden data")
         if alt.digests[t] != base.digests[t]:
             raise LeakError(f"controller state at tick {t} depends on hidden data")
-        report[t] = int(hidden.sum() + other.sum() + max(0, ticks - t - 1))
+        report[t] = int(hidden.sum() + other.sum() + max(0, len(u) - t - 1))
     return report

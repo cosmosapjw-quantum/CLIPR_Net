@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/cosmosapjw-quantum/CLIPR_Net",
+  "tag": "v1.0.0",
+  "published_at_utc": "2026-12-21T10:48:15Z",
+  "draft": false,
+  "prerelease": false,
+  "annotated_tag": "e95961a59e8ca8704c41ba94cd6803142685910c",
+  "release_commit": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+  "release_tree": "ee697d904c05e263f58f1c953f19a735bea69f38",
+  "build_source_commit": "c50f66b80cac1293935093172a4cc1b514d5fd73",
+  "assets_sha256": {
+    "BUILD.json": "0cd76c82e11613a920955cdcace55a8fe0130a3bca175bff50ab455a85a725b6",
+    "clipr_net-1.0.0-py3-none-any.whl": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+    "clipr_net-1.0.0.tar.gz": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8",
+    "pilot_capped.xz": "00153732b25ee6643030d4a7787319ec67c5c7b0d9cb7e5359f57e3f378e8341",
+    "pilot_fixed.xz": "060401fc85fca15fd796cef468d12eb8792ebe010d361a1aab67be8a037b3ab3",
+    "SHA256SUMS": "e7288a5be15b8a4d417a51ad36fb88766122cc95ee60603c030411e830fe217e"
+  }
+}

@@ -20,6 +20,7 @@ from __future__ import annotations
 import math
 import time
 from dataclasses import dataclass
+from numbers import Integral, Real
 
 import numpy as np
 
@@ -133,9 +134,10 @@ class Search:
     """
 
     def __init__(self, game, evaluator, c_puct=1.5, clock=time.perf_counter):
-        if not c_puct > 0:
-            raise ContractError("c_puct must be positive")
-        self.game, self.evaluator, self.c, self.clock = game, evaluator, c_puct, clock
+        if not (isinstance(c_puct, Real) and not isinstance(c_puct, bool)
+                and math.isfinite(c_puct) and c_puct > 0):
+            raise ContractError("c_puct must be positive and finite")
+        self.game, self.evaluator, self.c, self.clock = game, evaluator, float(c_puct), clock
         self.simulations = self.evaluations = self.calls = 0
 
     def _node(self, state, prior=None):
@@ -146,12 +148,31 @@ class Search:
         legal = [int(a) for a in np.flatnonzero(self.game.legal(state))]
         if not legal:
             raise ContractError("no legal action in a state that is not terminal")
-        return _Node(state, [float(p) for p in prior], legal), value
+        weights = [float(p) for p in prior]
+        if len(weights) != self.game.actions or any(not math.isfinite(p) or p < 0 for p in weights):
+            raise ContractError("provide one finite nonnegative prior weight per action")
+        if value is not None and not math.isfinite(value):
+            raise ContractError("the evaluator must return a finite value")
+        return _Node(state, weights, legal), value
 
     def run(self, state, simulations=None, seconds=None, prior=None):
-        """Search from ``state`` for a number of simulations or a time budget."""
+        """Use a positive simulation count or a positive, finite soft time budget.
+
+        Charge root evaluation inside the deadline. An already started root or
+        simulation can overrun. On root expiry, return the legal prior argmax
+        with zero visits. Time spent computing a caller's prior is external.
+        """
         if (simulations is None) == (seconds is None):
             raise ContractError("give exactly one of simulations and seconds")
+        if simulations is not None and (not isinstance(simulations, Integral)
+                                        or isinstance(simulations, bool) or simulations <= 0):
+            raise ContractError("simulations must be a positive integer")
+        if seconds is not None and (not isinstance(seconds, Real) or isinstance(seconds, bool)
+                                    or not math.isfinite(seconds) or seconds <= 0):
+            raise ContractError("seconds must be positive and finite")
+        deadline = None if seconds is None else self.clock() + seconds
+        if deadline is not None and not math.isfinite(deadline):
+            raise ContractError("the deadline must be finite")
         if self.game.outcome(state) is not None:
             raise ContractError("cannot search from a finished game")
         game = self.game
@@ -160,21 +181,28 @@ class Search:
             self.evaluations += 1  # the caller paid for this prior; count it as the root evaluation
         root, value = self._node(state, prior)
         root_value = 0.0 if value is None else value
-        deadline = None if seconds is None else self.clock() + seconds
         done = 0
         while True:
             if deadline is None:
                 if done >= simulations:
                     break
-            elif done and self.clock() >= deadline:
-                break
+            else:
+                now = self.clock()
+                if not math.isfinite(now):
+                    raise ContractError("the search clock must be finite")
+                if now >= deadline:
+                    break
             node, path = root, []
             while True:
                 scale = self.c * math.sqrt(node.n + 1)
+                if not math.isfinite(scale):
+                    raise ContractError("non-finite PUCT scale")
                 top, best = -math.inf, -1
                 for a in node.legal:
                     count = node.visits[a]
                     score = (node.sums[a] / count if count else 0.0) + node.prior[a] * scale / (1 + count)
+                    if not math.isfinite(score):
+                        raise ContractError("non-finite PUCT score")
                     if score > top:
                         top, best = score, a
                 path.append((node, best))
@@ -200,7 +228,7 @@ class Search:
         self.simulations += done
         self.calls += 1
         visits = tuple(root.visits)
-        action = visits.index(max(visits))
+        action = max(root.legal, key=(visits if done else root.prior).__getitem__)
         mean = root.sums[action] / visits[action] if visits[action] else root_value
         return Result(action, visits, mean, done, self.evaluations - before)
 

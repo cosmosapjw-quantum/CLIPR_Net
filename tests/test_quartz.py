@@ -79,7 +79,7 @@ def test_each_way_is_what_the_server_reports(binary):
             with pytest.raises(QuartzError) as e:
                 q.move("tictactoe", way=way, board=BOARD, player=1)
             assert e.value.code == "evaluator_not_loaded" and not isinstance(e.value, QuartzUnavailable)
-            safe = q.move("tictactoe", way=way, board=BOARD, player=1, fallback=True, budget_us=8000,
+            safe = q.move("tictactoe", way=way, board=BOARD, player=1, fallback=True, budget_us=800000,
                           budget_scope="request")
             assert safe["clipr_way"] == "direct" and safe["clipr_fallback_from"] == way
         q.configure("tictactoe", gpu_spec="bin_io_fast_unix:/nowhere", evaluator_path="model.pt")

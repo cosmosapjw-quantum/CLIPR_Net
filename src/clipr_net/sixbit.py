@@ -12,7 +12,7 @@ import hashlib
 
 import numpy as np
 
-from .contract import Choice, StreamContract, TapeEnvironment
+from .contract import Choice, ContractError, StreamContract, TapeEnvironment
 from .decision import ARMS, BASE, N
 from .world import B, D, T, X, n, schedule, world
 
@@ -40,6 +40,8 @@ def tapes(seed, kind, blocks=B):
     Returns contexts (ticks x 6), uniforms, probability (ticks x 5) and the probe
     slots per block (blocks x 4 x 128, positions inside the block).
     """
+    if not isinstance(kind, str) or kind not in ("mixed", "mux", "reverse", "fixed", "null", "indep"):
+        raise ContractError(f"unknown simulator kind {kind!r}")
     p, cuts = world(seed, kind)
     xs, us, slots = [], [], []
     for b in range(blocks):

@@ -29,6 +29,7 @@ from .world import B, T, X
 __all__ = ["STYLES", "learner", "run"]
 
 STYLES = ("mlp", "cnn", "full")
+KINDS = ("mixed", "mux", "reverse")
 CHARGE = 0.25  # points subtracted for the probes, as in the archived score
 
 
@@ -102,6 +103,8 @@ def run(seed, kind="mixed", *, policy=DEFAULT, style=DEFAULT_STYLE, steps=12, bl
     """
     from . import sixbit
 
+    if not isinstance(kind, str) or kind not in KINDS:
+        raise ContractError(f"unknown stream kind {kind!r}, choose from {KINDS}")
     if not (isinstance(blocks, int) and 1 <= blocks <= B):
         raise ContractError(f"blocks must be between 1 and {B}")
     if chooser is not None:

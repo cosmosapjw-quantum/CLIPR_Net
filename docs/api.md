@@ -49,7 +49,11 @@ actions in 0..4. `decode(context) -> int` maps a context to its index.
 
 A late or missing response is censored by the time rule alone, never counted
 as a wrong answer. `issue` raises `LedgerFull` when `capacity` issues are
-unresolved.
+unresolved. Use one writer. Use string keys. After a journal error or close
+the writer is terminal. Recover on disk before retrying because a complete
+record may survive a failed sync. The state of an external optimizer needs its
+own durable transaction. Observation arrays and legal masks are isolated from
+the simulator. A counterfactual check cannot rule out arbitrary external references.
 
 ## board: direct path and skippable relational branch
 
@@ -77,9 +81,14 @@ read addresses: `index` (outputs x m) holds the row of each read and `label`
 its bit.
 
 Guarantees: ordered full selection is bitwise the dense pass; an empty
-selection calls no module of the branch; with `bound`, certified selection
-gives the decision of the dense pass on every row and logits within `bound` of
-it. Training with skipped rows is not dense training.
+selection calls no module of the branch; with `bound`, the certificate applies to skipped rows.
+Gathered computation can round differently from a full batch. Near-tie retry
+is a heuristic, charged as both passes. Use `select="strict"` in deterministic
+evaluation for a full reference whenever any row is uncertain. All-certain
+batches still skip. `rows` describes the request, `executed_rows` the final
+evaluation, `hr_rows` the reconstruction targets when present. None denotes
+full input order. `dense_retry` records re-execution. Training a subset changes
+the update. A dense fallback aligns targets to the actual prediction rows.
 
 ## gate: exact decision-value arithmetic
 
@@ -128,7 +137,10 @@ selected population and is withdrawn on an alarm.
 `summary(deadline_ms=None)` returns per phase calls, rows, wall and CPU time,
 p50, p95, p99, maximum and, with a deadline, the overruns. On a CUDA device it
 synchronizes at phase boundaries and charges that to the phase `sync`. `NULL`
-is a meter that does nothing. `peak_memory(device=None)` reports the high-water
+is a meter that does nothing. Totals cover all calls. Percentiles use the
+first `keep` samples. Use `exclusive_wall_ms` and `exclusive_cpu_ms` to add
+nested phases and register a deadline at construction for exact overrun counts
+after truncation. Inclusive totals overlap. Measure whole runs separately. `peak_memory(device=None)` reports the high-water
 resident set in bytes, or `None` on a platform without the `resource` module.
 
 ## policies and stream: the six-bit stream with the release default
@@ -145,6 +157,12 @@ Anything but the default needs `research=True`. `chooser` is a policy of the
 caller with the same `table` method. A failing policy leaves the direct table
 and a failing fit the default action, each with an entry in `fallbacks`;
 `strict=True` raises instead.
+
+Withdrawal in `guard` stops ordinary paid calls from the triggering block.
+A manual `reset_guard(scope=...)` starts a new evidence scope. Callers must
+substantiate the reset. The default stays direct. Supported stream kinds are
+mixed, mux and reverse. Memoized arrays preserve rank, shape and dtype. Use
+plain numeric arrays and deterministic evaluators with explicit identities.
 
 ## games and search
 
@@ -164,7 +182,10 @@ actions get prior 0; a non-finite output is replaced by the uniform legal prior
 and value 0 and counted in `fallbacks`. `Search(game, evaluator, c_puct=1.5,
 clock=time.perf_counter).run(state, simulations=None, seconds=None, prior=None)
 -> Result` with `action`, `visits`, `value`, `simulations`, `evaluations`. The
-search is deterministic for a simulation count; ties go to the lowest action.
+search counts root evaluation within a soft deadline. A running evaluator may
+overrun it. A zero simulation request is invalid. When time expires before a
+completed simulation, the highest legal prior wins. The search is deterministic
+for a positive simulation count with deterministic evaluation; ties go to the lowest action.
 `Search.player(...)` and `greedy(evaluator)` give players for `play_game`;
 `TableEvaluator(prior, value, index)` reads priors and values from tables.
 
@@ -193,7 +214,10 @@ request and the identity of the binary. `QuartzPlayer(server, mapping, way,
 fallback, retries, memo, **control)` is a player for `play_game`; an answer that
 is illegal in the CLIPR rules raises. `TicTacToe()` maps `MNK(3, 3, 3)` to the
 lane `tictactoe`. The client reads the server's pipe with `select` and needs a
-POSIX system.
+POSIX system. The wall budget includes retries and fallback. Hard requests
+that cannot preserve the contract fail closed. Timed calls bypass the memo.
+Server configuration changes invalidate prior entries. Use fixed seeds and
+immutable workers. Reconfigure or verify every lookup after out-of-band changes.
 
 ## release and selfcheck
 

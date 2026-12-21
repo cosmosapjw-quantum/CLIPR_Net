@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 from collections import OrderedDict
+from copy import deepcopy
 
 import numpy as np
 
@@ -28,15 +29,21 @@ class CacheCorrupt(RuntimeError):
 
 
 def state_key(*parts):
-    """Canonical bytes of arrays, bytes, strings and integers. Shape and dtype are
-    part of the key, so equal bytes under another layout do not collide."""
+    """Canonical bytes of plain arrays, bytes, strings and integers.
+
+    Array values use logical C order, including rank zero. Unsupported dtypes
+    are rejected because dtype.str alone cannot describe their semantics.
+    Integers outside arrays are keyed by mathematical value.
+    """
     out = []
     for p in parts:
         if hasattr(p, "detach"):
             p = p.detach().cpu().numpy()
         if isinstance(p, np.ndarray):
-            a = np.ascontiguousarray(p)
-            out.append(f"a{a.dtype.str}{a.shape}".encode() + a.tobytes())
+            if (type(p) is not np.ndarray or p.dtype.hasobject or p.dtype.fields is not None
+                    or p.dtype.metadata is not None or p.dtype.kind not in "biufcMmSU"):
+                raise ContractError("key requires a plain array with a primitive dtype")
+            out.append(f"a{p.dtype.str}{p.shape}".encode() + p.tobytes(order="C"))
         elif isinstance(p, bytes):
             out.append(b"b" + p)
         elif isinstance(p, str):
@@ -50,8 +57,23 @@ def state_key(*parts):
 
 def _same(a, b):
     if isinstance(a, np.ndarray) or isinstance(b, np.ndarray):
-        return np.array_equal(a, b)
+        return (isinstance(a, np.ndarray) and isinstance(b, np.ndarray)
+                and a.dtype == b.dtype and np.array_equal(a, b))
+    if isinstance(a, dict):
+        return isinstance(b, dict) and a.keys() == b.keys() and all(_same(a[k], b[k]) for k in a)
+    if isinstance(a, (list, tuple)):
+        return type(a) is type(b) and len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b))
+    if hasattr(a, "detach") and hasattr(a, "equal"):
+        return hasattr(b, "detach") and a.dtype == b.dtype and a.equal(b)
     return a == b
+
+
+def _snapshot(value):
+    """Separate ownership even on duplicate keys and writable array views."""
+    result = deepcopy(value)
+    if isinstance(result, np.ndarray):
+        result.setflags(write=False)
+    return result
 
 
 class ExactMemo:
@@ -61,6 +83,9 @@ class ExactMemo:
     verify    probability that a hit is recomputed and compared
     digest    optional map from key bytes to a shorter key. The full key is
               stored and compared on every hit, so a digest collision is a miss.
+
+    Outputs must support independent deep copies. Store inference values,
+    not autograd graphs. Returned rows never own the cache's backing storage.
     """
 
     def __init__(self, capacity=65536, verify=0.0, seed=0, digest=None, same=_same):
@@ -108,14 +133,11 @@ class ExactMemo:
                 checks.append(i)
         s["unique"] += len(first)
         rows = missing + checks
-        fresh = list(compute(rows)) if rows else []
+        fresh = [_snapshot(v) for v in compute(rows)] if rows else []
         if len(fresh) != len(rows):
             raise ContractError("compute must return one output per requested row")
         for i, value in zip(rows, fresh):
             key = keys[i]
-            if isinstance(value, np.ndarray):
-                value = value.copy()
-                value.setflags(write=False)
             if key in found:
                 s["verified"] += 1
                 if not self._same(found[key], value):
@@ -129,7 +151,7 @@ class ExactMemo:
         while len(self._data) > self.capacity:
             self._data.popitem(last=False)
             s["evictions"] += 1
-        return [found[k] for k in keys]
+        return [_snapshot(found[k]) for k in keys]
 
     def drop(self, version=None):
         """Forget one model version, or everything."""
@@ -164,6 +186,8 @@ class TransferReuse:
                  capacity=65536, relicense="never"):
         if relicense not in ("never", "version") or not 0 < audit_rate <= 1:
             raise ContractError("relicense is 'never' or 'version'; audit_rate in (0, 1]")
+        if type(capacity) is not int or capacity < 1 or type(consent) is not bool:
+            raise ContractError("capacity must be a positive integer and consent a bool")
         if consent and monitor is None:
             raise ContractError("cross-version reuse needs a monitor")
         self.monitor, self.consent = monitor, bool(consent)
@@ -180,7 +204,7 @@ class TransferReuse:
         life = lifetime(decision) if callable(lifetime) else lifetime
         if not (isinstance(life, (int, np.integer)) and life >= 0):
             raise ContractError("lifetime must be a nonnegative integer")
-        self._data[key] = (decision, tick, tick + int(life), version)
+        self._data[key] = (_snapshot(decision), tick, tick + int(life), version)
         self._data.move_to_end(key)
         while len(self._data) > self.capacity:
             self._data.popitem(last=False)
@@ -199,14 +223,14 @@ class TransferReuse:
             entry = None
         if entry is not None and entry[3] == version:
             s["same"] += 1
-            return entry[0], "same"
+            return _snapshot(entry[0]), "same"
         live = entry is not None
         if live and (not self.consent or self.monitor.state == "withdrawn"):
             s["blocked"] += 1
             live = False
         if live and self.monitor.licensed and self._rng.random() >= self.audit_rate:
             s["transfer"] += 1
-            return entry[0], "transfer"
+            return _snapshot(entry[0]), "transfer"
         fresh = compute()
         if live:
             differs = not _same(entry[0], fresh)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1rc1 (unreleased)
+
+* Repair stream isolation, journal failures, dense reconstruction loss and near-tie behavior.
+* Isolate memo entries, account for configuration changes, enforce legal search and shared request budgets.
+* Preserve full timing totals and correct study provenance, timing, counting and release text.
+* Stop paid work on withdrawal. Add opt-in randomized audit epochs and an isolated research screen.
+* See `docs/corrections_ko.md` for assumptions and regression commands.
+
 ## 1.0.0 (2026-12-21)
 
 First production release. It adds a tested interface around the research code

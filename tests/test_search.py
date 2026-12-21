@@ -136,7 +136,7 @@ def test_search_without_knowledge_finds_one_move_tactics():
     assert timed.simulations >= 1 and sum(timed.visits) == timed.simulations
     ticks = iter(range(100))  # a clock that advances one unit per reading: the budget is in its units
     counted = Search(game, blind.evaluator, clock=lambda: next(ticks)).run(win, seconds=5)
-    assert counted.simulations == 5
+    assert counted.simulations == 4  # the root costs one tick under the same deadline
 
 
 def network(game, seed=0):

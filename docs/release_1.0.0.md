@@ -1,5 +1,11 @@
 # CLIPR-Net 1.0.0
 
+**Erratum (2026-12-21).** Keep the direct policy. Historical 1.0.0 artifacts
+have known issues with observation isolation, journal recovery, reconstruction
+targets on dense fallback, memo identities, search budgets and measurement.
+The certificate only applies to skipped rows. See the corrective candidate
+before relying on those properties. Assets and historical measurements are unchanged.
+
 First production release, 2026-12-21. It puts a tested interface around the
 research code of 0.3.0 and sets the defaults by a comparison that was
 registered before its data existed.
@@ -20,10 +26,13 @@ Other results of the same run, all in
 [studies/production/README.md](../studies/production/README.md):
 
 * No alternative to the direct table wins on both tasks.
-* Training the direct network three times as long gains three to four points,
-  more than any gate, on both tasks.
+* The fixed-update comparison (12 vs 36 direct steps per fit) shows a
+  three-to-four point scale of gains. These runs used different compute budgets.
 * Reusing paid answers is neutral under equal time: equivalent to computing
-  them anew within 0.25 points, with 21 % to 42 % of the paid calls.
+  them anew within 0.25 points, with paid calls relative to fresh of
+  21–42 % on mixed and 82–99 % on mux.
+* P7 policy-only evaluation counts of zero mean unmeasured. Withdrawal in
+  the original guard still incurred recovery work. These records describe v1.0.0.
 * The licence for reuse across refits was not earned in any stream.
 * The relational network trails the perceptron on this stream at equal updates
   and at equal time.
@@ -37,7 +46,7 @@ not a claim that the feature improves a learner.
 |---|---|---|
 | `contract` | Tick stream with an enforced information boundary and a counterfactual leak check | P1 |
 | `ledger` | Exactly-once feedback with expiry, reset generations and crash recovery | P2 |
-| `board` | Direct path and a relational branch that can be skipped per row; certified selection keeps every decision of the dense pass | P3 |
+| `board` | Direct path and a relational branch that can be skipped per row; the certificate covers skipped rows only. Batch rounding can change computed near-ties | P3 |
 | `gate`, `cache` | Decision-value arithmetic, mismatch monitor, exact memo of identical outputs | P4 |
 | `cost` | Phase meter for selective execution | P5 |
 | `stream`, `policies` | Six-bit stream runner; default `direct` with `mlp` | P6 |

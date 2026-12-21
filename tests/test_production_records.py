@@ -148,10 +148,13 @@ def test_quoted_numbers_follow_from_the_records():
         flat(ROOT / "docs/release_1.0.0_ko.md")
     cells = json.loads((STUDY / "confirm_capped.json").read_text())["cells"]
     calls = lambda kind, policy: cells[f"{kind}/{policy}/mlp"]["calls"]
-    shares = [100 * calls("mixed", p) / calls("mixed", "fresh") for p in ("ttl", "forever", "reuse")]
-    low, high = round(min(shares)), round(max(shares))
-    assert f"they pay for {low} % to {high} % of its calls" in readme
-    assert f"with {low} % to {high} % of the paid calls" in notes and f"유료 호출은 {low}–{high} %만" in notes_ko
+    for kind in ("mixed", "mux"):
+        shares = [100 * calls(kind, p) / calls(kind, "fresh") for p in ("forever", "ttl", "reuse")]
+        span = f"{round(min(shares))}–{round(max(shares))} %"
+        assert all(f"{v:.2f} %" in readme for v in shares)
+        assert f"{span} on {kind}" in readme and f"{span} on {kind}" in notes
+        assert f"{kind} {span}" in notes_ko
+        assert f"{span} on {kind}" in flat(ROOT / "production/v1.0.0_corrected.md")
     # The random control asks for as many contexts as the gate and pays for more calls.
     assert (f"{calls('mixed', 'random'):.1f} against {calls('mixed', 'fresh'):.1f} per stream on `mixed`, "
             f"{calls('mux', 'random'):.1f} against {calls('mux', 'fresh'):.1f} on `mux`") in readme
