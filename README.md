@@ -1,10 +1,10 @@
 # CLIPR-Net
 
-**Conceptual Latent Interaction Processing and Reconstruction Network** · research code · v0.1.0
+**Conceptual Latent Interaction Processing and Reconstruction Network** · research code · v0.2.0
 
 Can a learner predict when recovering a relation will change its decision for the better? This release implements a finite-context test in PyTorch and two game studies. Each decision reveals just the chosen outcome, after a delay. No policy sees the outcomes of actions it did not take.
 
-[한국어 연구 요약](docs/results_ko.md) · [Experiment protocol](docs/protocol.md) · [Paired estimates](results/summary.txt) · [License](LICENSE)
+[교차 적합과 관계 복원](docs/locked_ko.md) · [Original study](docs/results_ko.md) · [Experiment protocol](docs/protocol.md) · [Paired estimates](results/summary.txt) · [License](LICENSE)
 
 ## Install
 
@@ -13,18 +13,38 @@ Python 3.10 or newer is required. The experiments used Python 3.12. Install a ma
 ```bash
 git clone https://github.com/cosmosapjw-quantum/CLIPR_Net.git
 cd CLIPR_Net
-git checkout v0.1.0
+git checkout v0.2.0
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install '.[study,test]'
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+clipr locked --style full --mode adjust --steps 6 > locked.json
 clipr demo --mode Value --seed 1700 --steps 8
 python -m pytest -q
 ```
 
 The wheel installs the estimator, simulator, eight policies and CLI. The source checkout also contains experiments, numerical inputs and logs for independent verification. To build both distribution formats, install the Python package `build` and run `python -m build`.
 
-## Model and interpretation
+## Locked policy evaluation
+
+The [new protocol](studies/locked/README.md) uses all randomized probes for the deployed network. Two auxiliary fits predict the effect of an external conditional projection. Both final action tables, the forecast and adoption are frozen before the next block. A delayed contrast calibrates future forecasts on adopted blocks. A separate one-fit control uses sequential evidence directly.
+
+[CliprBoard](src/clipr_net/model.py) supports a multilayer perceptron, a residual CNN and a combined network. The latter routes capsule votes into a content-role field, distinguishes static random wiring from input-dependent attention, and runs messages on eight selected edges. A signed residual from a held-out site prediction corrects the decoded relation. Its benefit is measured separately from the external projection.
+
+- [Main trials](studies/locked/timed.json) cover 144 timed streams, with [64 fixed-update controls](studies/locked/fixed.json) and [48 follow-up streams](studies/locked/online.json). At a common 1.5 s target, the adjusted MLP gained 1.68 points over direct on mixed inputs and lost 0.39 on switched inputs. The adjustment alone showed no clear timed gain.
+- [Component controls](studies/components/README.md) include residual, wiring, binding, attention and residual-prediction interventions. The full module lost to the MLP on this small grid.
+- [Search allocation](studies/azlock/README.md) and [GPU patterns with CPU feedback](studies/qlock/README.md) measure game adapters. The CNN improved over the MLP on the three-in-a-row proxy. These experiments make no claim of production engine strength.
+
+Use a scratch checkout for these replays. They regenerate summary files.
+
+```bash
+python studies/locked/audit.py
+python studies/locked/check_online.py
+python studies/qlock/audit.py
+(cd studies/azlock && python check_locked.py --deep)
+```
+
+## Original split-sample study
 
 A 6 → 64 → 64 → 4 SiLU network predicts four response probabilities. The default arm has a known probability of 0.6. A separate sketch derives one signed Boolean feature per arm from the training probes. A held-out estimator compares the actions of the sketch and the direct network. Only a positive decision runs the full conditional averaging step in the Value policy. This is one fitted network per block. The external decision rule controls the projection.
 
@@ -41,11 +61,11 @@ assert estimate(d, d, x, y) == (0.0, 0.0)
 
 The two returned quantities are the estimated improvement per non-probe action and the sum of the arm-specific disagreement probabilities. The latter lies in [0, 2]. Identification assumes independent uniform contexts, precommitted policies and stratified randomized probes. The sketch and the conditional average can choose different actions. The logs allow this discrepancy and temporal drift to be checked separately. The full character table scales exponentially in input dimension.
 
-## Observations
+### Original observations
 
 At a 280 ms wall-clock limit the Value policy scored 68.593, the full direct network 68.958 and the split-data direct network 66.633. Scores include an exploration charge. The paired Value minus Direct contrast was −0.365 points with a descriptive 95% interval of [−0.737, 0.007]. In a context-switching task, 24 of the 27 approved projections reduced expected reward. These experiments do not establish a general advantage for reconstruction.
 
-## Reproduce or audit
+### Original replay
 
 ```bash
 sha256sum --quiet -c SHA256SUMS

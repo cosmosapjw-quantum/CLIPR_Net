@@ -20,7 +20,25 @@ def main():
     )
     batch.add_argument("output", type=str)
     batch.add_argument("--fixed", action="store_true")
+    lock = commands.add_parser(
+        "locked", help="One delayed stream with precommitted action tables"
+    )
+    lock.add_argument("--style", choices=("mlp", "cnn", "full"), default="full")
+    lock.add_argument("--kind", choices=("mixed", "mux"), default="mixed")
+    lock.add_argument("--mode", choices=("direct", "cv", "adjust"), default="adjust")
+    lock.add_argument("--seed", type=int, default=7101)
+    lock.add_argument("--steps", type=int, default=6)
     opts = parser.parse_args()
+    if opts.command == "locked":
+        import torch
+        from .locked import run_trial
+
+        if opts.steps < 1 or opts.seed < 0:
+            parser.error("steps must be positive and seed must be nonnegative")
+        torch.set_num_threads(1)
+        v = run_trial(opts.seed, opts.kind, opts.style, opts.mode, steps=opts.steps)
+        print(json.dumps(v))
+        return
     if opts.command == "demo":
         if opts.steps < 1 or opts.seed < 0:
             parser.error("steps must be positive and seed must be nonnegative")

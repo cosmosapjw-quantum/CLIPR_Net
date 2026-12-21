@@ -1,0 +1,73 @@
+{
+  "mixed_mlp": {
+    "score": 69.25016,
+    "adopt": 0,
+    "breach": 0,
+    "withdrawals": 0,
+    "minus_direct": [
+      -0.02079,
+      -0.12454,
+      0.08296
+    ]
+  },
+  "mixed_cnn": {
+    "score": 68.84733,
+    "adopt": 3,
+    "breach": 0,
+    "withdrawals": 2,
+    "minus_direct": [
+      -0.20294,
+      -0.4366,
+      0.03071
+    ]
+  },
+  "mixed_full": {
+    "score": 66.13126,
+    "adopt": 0,
+    "breach": 0,
+    "withdrawals": 0,
+    "minus_direct": [
+      0.74348,
+      -1.68777,
+      3.17473
+    ]
+  },
+  "mux_mlp": {
+    "score": 69.40542,
+    "adopt": 0,
+    "breach": 0,
+    "withdrawals": 0,
+    "minus_direct": [
+      0.00305,
+      -0.03343,
+      0.03954
+    ]
+  },
+  "mux_cnn": {
+    "score": 69.38501,
+    "adopt": 0,
+    "breach": 0,
+    "withdrawals": 0,
+    "minus_direct": [
+      0.09022,
+      -0.11023,
+      0.29066
+    ]
+  },
+  "mux_full": {
+    "score": 67.44733,
+    "adopt": 0,
+    "breach": 0,
+    "withdrawals": 0,
+    "minus_direct": [
+      -1.33553,
+      -2.49522,
+      -0.17583
+    ]
+  },
+  "seconds": [
+    1.4963855600217357,
+    1.5019878569873981,
+    31
+  ]
+}

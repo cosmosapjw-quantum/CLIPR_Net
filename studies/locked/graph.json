@@ -1,0 +1,22 @@
+{
+  "torch": "2.8.0+cpu",
+  "numpy": "2.3.5",
+  "device": "cpu",
+  "steps": 6,
+  "mixed": {
+    "fits": 120,
+    "varying_support": 72,
+    "varying_role_argmax": 75,
+    "median_distinct_supports": 2.0,
+    "median_distinct_role_maps": 4.0,
+    "median_top_weight_range": 0.0002192854881286621
+  },
+  "mux": {
+    "fits": 120,
+    "varying_support": 75,
+    "varying_role_argmax": 73,
+    "median_distinct_supports": 3.0,
+    "median_distinct_role_maps": 3.0,
+    "median_top_weight_range": 0.0003159940242767334
+  }
+}
