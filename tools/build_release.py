@@ -8,10 +8,11 @@ The tree of COMMIT (default ``HEAD``) is exported with ``git archive`` and built
 in a scratch directory, so nothing outside Git can enter an artifact. The time
 of the commit is ``SOURCE_DATE_EPOCH``. The wheel is reproducible as setuptools
 writes it. The source distribution is written again with the same members and
-bytes but with fixed times, owners, modes and gzip header. The same commit and
-the same setuptools give the same two files on hosts whose zlib compresses
-alike; where it does not, the members are still equal byte for byte, and this
-script checks them against the exported tree either way.
+bytes but with fixed times, owners, modes and gzip header. The build runs in the
+interpreter that runs this script: its zlib does the compression, so it is part
+of the result and is recorded. The same commit, setuptools and zlib give the
+same two files. With another zlib the members are still equal byte for byte,
+and this script checks them against the exported tree either way.
 
 ``BUILD.json`` beside the two files names the commit and the tools. ``--verify``
 builds that commit again in a scratch directory and compares: ``bytes`` says
@@ -62,8 +63,9 @@ def build(tree, scratch, setuptools, env):
     constraint.write_text(f"setuptools=={setuptools}\n")
     dist = scratch / "dist"
     if shutil.which("uv"):
-        command = ["uv", "build", "--sdist", "--wheel", "--build-constraints", str(constraint),
-                   "--out-dir", str(dist), str(tree)]
+        # Without --python, uv may choose another interpreter, and with it another zlib.
+        command = ["uv", "build", "--sdist", "--wheel", "--python", sys.executable,
+                   "--build-constraints", str(constraint), "--out-dir", str(dist), str(tree)]
     else:  # needs the package ``build``
         command = [sys.executable, "-m", "build", "--sdist", "--wheel", "--outdir", str(dist), str(tree)]
         env = {**env, "PIP_CONSTRAINT": str(constraint)}
@@ -162,6 +164,8 @@ def make(repo, commit, setuptools, scratch):
     about = dict(commit=commit, source_date_epoch=epoch, version=version, setuptools=setuptools,
                  python=platform.python_version(), zlib=zlib.ZLIB_RUNTIME_VERSION, modules=modules,
                  source_files=shipped)
+    if shutil.which("uv"):
+        about["uv"] = subprocess.run(["uv", "--version"], capture_output=True, text=True).stdout.strip()
     return wheel, sdist, about
 
 
@@ -179,6 +183,9 @@ def main(argv=None):
         if opts.verify:
             kept = Path(opts.verify)
             record = json.loads((kept / "BUILD.json").read_text())
+            if record["zlib"] != zlib.ZLIB_RUNTIME_VERSION:
+                print(f"note: built with zlib {record['zlib']}, this interpreter has {zlib.ZLIB_RUNTIME_VERSION}; "
+                      "expect equal members, not equal files", file=sys.stderr)
             wheel, sdist, about = make(repo, record["commit"], record["setuptools"], scratch)
             compared = {}
             for path in (wheel, sdist):

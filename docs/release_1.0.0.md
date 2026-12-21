@@ -108,10 +108,10 @@ bash tools/checksums.sh                             # SHA256SUMS for every track
 ```
 
 The build exports the commit with `git archive`, takes the commit time as
-`SOURCE_DATE_EPOCH` and pins setuptools. `BUILD.json` beside the two files
-names the commit. A second build has the same members with the same bytes,
-times and modes; the files themselves are identical where zlib compresses
-alike. `tests/test_release_artifacts.py` fails when a shipped source file
+`SOURCE_DATE_EPOCH`, pins setuptools and runs in the interpreter that runs the
+script. `BUILD.json` beside the two files names the commit, the interpreter and
+its zlib. A second build has the same members with the same bytes, times and
+modes; the files themselves are identical when the zlib is the same. `tests/test_release_artifacts.py` fails when a shipped source file
 differs from the release files or a tracked file from the checksum list.
 
 ## Known limits
