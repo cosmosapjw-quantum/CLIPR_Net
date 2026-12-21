@@ -1,0 +1,33 @@
+{
+  "node": "P1",
+  "title": "Observation contract",
+  "purpose": "Separate environment, controller and auditor, and state the action space, legal sets, propensities, input shape, normalization and time axis as a checked contract.",
+  "failure_conditions": [
+    "a decision or controller state at tick t changes when unreleased bits, outcomes of unselected actions or later contexts are altered",
+    "the boundary test passes a controller that reads the response law, an unreleased bit or a future context",
+    "the tick driver disagrees with the archived block simulator on any block",
+    "an illegal action, a malformed context or a propensity outside (0, 1] is accepted"
+  ],
+  "input": {"commit": "7bf3fee0f1205554d902b4fe6a933cc2b75b1ccc", "depends_on": ["P0"]},
+  "modules": ["src/clipr_net/contract.py", "src/clipr_net/sixbit.py"],
+  "commands": [
+    "export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1",
+    "python -m pytest -q tests/test_contract.py"
+  ],
+  "seeds": {"tape": [5], "learner": [3], "perturbation": [11, 2], "six_bit": [1700, 8611, 8357]},
+  "results": {
+    "tests_passed": 9,
+    "tests_failed": 0,
+    "checkpoints": [0, 1, 2, 7, 50, 199, 398, 399],
+    "perturbed_entries_per_checkpoint": [1998, 1996, 1993, 1978, 1849, 1402, 805, 802],
+    "decisions_changed_for_honest_learner": 0,
+    "violations_detected": {"law": true, "early": true, "future": true},
+    "tick_driver_equals_block_simulator": {"seed": 1700, "kind": "mixed", "blocks": 16, "ticks": 65536, "per_block_hits_equal": true},
+    "block_protocol_boundary_checkpoints": 6,
+    "zero_delay_current_bit_withheld": true
+  },
+  "scope": "The boundary test perturbs exogenous tapes. It cannot detect a leak through a channel that the tapes do not carry, such as wall-clock timing.",
+  "status": "passed",
+  "next": ["P2", "P3"],
+  "utc": "2026-12-21T07:05:00Z"
+}

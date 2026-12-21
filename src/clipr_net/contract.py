@@ -1,0 +1,367 @@
+"""Observation contract for single reads with delayed correctness.
+
+Three roles are kept apart.
+
+environment
+    Owns contexts, legal sets and the response law. ``read`` returns one bit for
+    the selected action only. Nothing else leaves it during a stream.
+controller
+    Chooses one action per tick from the current context, the legal set and the
+    feedback already released. It commits a propensity with every choice.
+auditor
+    Runs after the stream on the :class:`StreamLog`. It may use truth and
+    counterfactuals. Nothing it computes is reachable from the controller.
+
+Time axis. A tick is a nonnegative integer. A read issued at tick ``t`` is
+released at ``t + delay`` and is delivered before the controller acts at any
+tick ``s >= t + delay``. The current bit therefore never reaches the decision
+that produced it, and with ``delay > 0`` neither do the ``delay`` reads before it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+from collections import deque
+from dataclasses import asdict, dataclass, field
+from typing import Callable, Protocol, Sequence
+
+import numpy as np
+
+__all__ = [
+    "Choice",
+    "ContractError",
+    "Controller",
+    "Environment",
+    "Feedback",
+    "LeakError",
+    "StreamContract",
+    "StreamLog",
+    "TapeEnvironment",
+    "leak_check",
+    "run_stream",
+]
+
+
+class ContractError(ValueError):
+    """An input, legal set, action or propensity violates the declared contract."""
+
+
+class LeakError(AssertionError):
+    """A decision changed under a perturbation the controller could not have seen."""
+
+
+@dataclass(frozen=True)
+class StreamContract:
+    """Declared action space, input encoding and time axis of one stream.
+
+    actions        number of selectable actions, indexed ``0 .. actions - 1``
+    delay          ticks between issue and release of a correctness bit
+    input_shape    shape of one context, without a batch axis
+    input_dtype    NumPy dtype name of a context
+    input_low/high inclusive normalization range, or ``None`` for unchecked
+    default_action action whose mean is known without reading, or ``None``
+    default_mean   that known mean in [0, 1]
+    """
+
+    actions: int
+    delay: int
+    input_shape: tuple
+    input_dtype: str = "float32"
+    input_low: float | None = -1.0
+    input_high: float | None = 1.0
+    default_action: int | None = None
+    default_mean: float | None = None
+
+    def __post_init__(self):
+        shape = tuple(int(s) for s in self.input_shape)
+        object.__setattr__(self, "input_shape", shape)
+        if not (isinstance(self.actions, int) and self.actions >= 1):
+            raise ContractError("actions must be a positive integer")
+        if not (isinstance(self.delay, int) and self.delay >= 0):
+            raise ContractError("delay must be a nonnegative integer")
+        if not shape or any(s < 1 for s in shape):
+            raise ContractError("input_shape needs positive sizes")
+        np.dtype(self.input_dtype)
+        if (self.input_low is None) != (self.input_high is None):
+            raise ContractError("give both ends of the input range or neither")
+        if self.input_low is not None and not self.input_low < self.input_high:
+            raise ContractError("empty input range")
+        if (self.default_action is None) != (self.default_mean is None):
+            raise ContractError("default_action and default_mean come together")
+        if self.default_action is not None:
+            if not 0 <= self.default_action < self.actions:
+                raise ContractError("default_action outside the action space")
+            if not 0.0 <= self.default_mean <= 1.0:
+                raise ContractError("default_mean must be a probability")
+
+    def check_context(self, context):
+        x = np.asarray(context)
+        if x.shape != self.input_shape:
+            raise ContractError(f"context shape {x.shape} != {self.input_shape}")
+        if x.dtype != np.dtype(self.input_dtype):
+            raise ContractError(f"context dtype {x.dtype} != {self.input_dtype}")
+        if x.dtype.kind == "f" and not np.isfinite(x).all():
+            raise ContractError("context has a non-finite entry")
+        if self.input_low is not None and x.size:
+            if x.min() < self.input_low or x.max() > self.input_high:
+                raise ContractError("context outside the declared range")
+        return x
+
+    def check_legal(self, legal):
+        mask = np.asarray(legal)
+        if mask.shape != (self.actions,) or mask.dtype != np.bool_:
+            raise ContractError("legal set must be a boolean vector over actions")
+        if not mask.any():
+            raise ContractError("empty legal set")
+        return mask
+
+    def check_choice(self, choice, legal):
+        a, p = choice.action, choice.propensity
+        if isinstance(a, (bool, np.bool_)) or not isinstance(a, (int, np.integer)):
+            raise ContractError("action must be an integer")
+        if not 0 <= a < self.actions:
+            raise ContractError("action outside the action space")
+        if not legal[a]:
+            raise ContractError(f"illegal action {int(a)}")
+        if not (isinstance(p, (float, np.floating)) and math.isfinite(p) and 0 < p <= 1):
+            raise ContractError("propensity must be a float in (0, 1]")
+        if not isinstance(choice.population, str) or not choice.population:
+            raise ContractError("population must be a nonempty string")
+
+    def describe(self):
+        """JSON-ready description for records and shape documentation."""
+        out = asdict(self)
+        out["input_shape"] = list(self.input_shape)
+        return out
+
+
+@dataclass(frozen=True)
+class Choice:
+    """One committed read. ``propensity`` is the probability, under the randomization
+    committed before the tick, of issuing this action in this population."""
+
+    action: int
+    propensity: float = 1.0
+    population: str = "deploy"
+    key: str | None = None
+
+
+@dataclass(frozen=True)
+class Feedback:
+    """The only information a controller ever receives about an outcome."""
+
+    issue: int
+    tick: int
+    release: int
+    action: int
+    propensity: float
+    population: str
+    bit: int
+    key: str | None = None
+
+
+class Environment(Protocol):
+    contract: StreamContract
+
+    def context(self, tick: int): ...
+
+    def read(self, tick: int, action: int) -> int: ...
+
+
+class Controller(Protocol):
+    def act(self, tick: int, context, legal) -> Choice: ...
+
+    def observe(self, feedback: Feedback) -> None: ...
+
+    def digest(self) -> str: ...
+
+
+@dataclass
+class StreamLog:
+    """Auditor-side record of a stream. Never pass it to a controller."""
+
+    contract: StreamContract
+    action: np.ndarray
+    propensity: np.ndarray
+    bit: np.ndarray
+    population: list
+    digests: dict = field(default_factory=dict)
+
+    def hits(self):
+        return int(self.bit.sum())
+
+    def decision_hash(self, upto=None):
+        """SHA-256 over committed actions, propensities and populations."""
+        n = len(self.action) if upto is None else upto
+        h = hashlib.sha256()
+        h.update(np.ascontiguousarray(self.action[:n]).tobytes())
+        h.update(np.ascontiguousarray(self.propensity[:n]).tobytes())
+        h.update("\x1f".join(self.population[:n]).encode())
+        return h.hexdigest()
+
+
+def run_stream(env, controller, ticks, *, checkpoints=(), on_issue=None, on_release=None):
+    """Run ``ticks`` reads and enforce the information boundary.
+
+    ``checkpoints`` are ticks at which the controller digest is stored after it
+    has acted. ``on_issue(issue, tick, choice)`` and ``on_release(feedback)`` are
+    record hooks; they receive nothing the controller did not commit or receive.
+    """
+    contract = env.contract
+    if not isinstance(ticks, int) or ticks < 0:
+        raise ContractError("ticks must be a nonnegative integer")
+    marks = set(int(c) for c in checkpoints)
+    action = np.zeros(ticks, dtype=np.int64)
+    propensity = np.ones(ticks, dtype=np.float64)
+    bit = np.zeros(ticks, dtype=np.int8)
+    population = []
+    pending = deque()
+    log = StreamLog(contract, action, propensity, bit, population)
+    for tick in range(ticks):
+        while pending and pending[0].release <= tick:
+            fb = pending.popleft()
+            controller.observe(fb)
+            if on_release is not None:
+                on_release(fb)
+        context, legal = env.context(tick)
+        context = contract.check_context(context)
+        legal = contract.check_legal(legal)
+        choice = controller.act(tick, context, legal)
+        contract.check_choice(choice, legal)
+        if on_issue is not None:
+            on_issue(tick, tick, choice)
+        outcome = env.read(tick, int(choice.action))
+        if outcome not in (0, 1):
+            raise ContractError("a read must return one bit")
+        action[tick] = choice.action
+        propensity[tick] = choice.propensity
+        bit[tick] = outcome
+        population.append(choice.population)
+        pending.append(
+            Feedback(
+                issue=tick,
+                tick=tick,
+                release=tick + contract.delay,
+                action=int(choice.action),
+                propensity=float(choice.propensity),
+                population=choice.population,
+                bit=int(outcome),
+                key=choice.key,
+            )
+        )
+        if tick in marks:
+            log.digests[tick] = controller.digest()
+    return log
+
+
+class TapeEnvironment:
+    """Exogenous tapes: contexts, legal sets, one uniform per tick and a response law.
+
+    ``probability[t, a]`` is the success probability of action ``a`` at tick
+    ``t``. The bit of the selected action is ``uniform[t] < probability[t, a]``.
+    Outcomes of other actions are never materialized.
+    """
+
+    def __init__(self, contract, contexts, uniform, probability, legal=None):
+        contexts = np.asarray(contexts)
+        uniform = np.asarray(uniform, dtype=np.float64)
+        probability = np.asarray(probability, dtype=np.float64)
+        n = len(uniform)
+        if contexts.shape != (n, *contract.input_shape):
+            raise ContractError("contexts tape does not match the contract")
+        if probability.shape != (n, contract.actions):
+            raise ContractError("probability tape must be ticks x actions")
+        if ((uniform < 0) | (uniform >= 1)).any():
+            raise ContractError("uniform tape outside [0, 1)")
+        if ((probability < 0) | (probability > 1)).any():
+            raise ContractError("probability tape outside [0, 1]")
+        if legal is None:
+            legal = np.ones((n, contract.actions), dtype=bool)
+        legal = np.asarray(legal)
+        if legal.shape != (n, contract.actions) or legal.dtype != np.bool_:
+            raise ContractError("legal tape must be boolean ticks x actions")
+        self.contract = contract
+        self._contexts, self._uniform = contexts, uniform
+        self._probability, self._legal = probability, legal
+        self._next = 0
+
+    def __len__(self):
+        return len(self._uniform)
+
+    def context(self, tick):
+        if tick != self._next:
+            raise ContractError("contexts are served once, in order")
+        return self._contexts[tick], self._legal[tick]
+
+    def read(self, tick, action):
+        if tick != self._next:
+            raise ContractError("one read per tick, in order")
+        self._next += 1
+        return int(self._uniform[tick] < self._probability[tick, action])
+
+    def expected(self, actions):
+        """Auditor only: mean success of an action sequence under the law."""
+        actions = np.asarray(actions)
+        return self._probability[np.arange(len(actions)), actions]
+
+
+def leak_check(
+    make_env: Callable[[], TapeEnvironment],
+    make_controller: Callable[[], Controller],
+    ticks: int,
+    checkpoints: Sequence[int],
+    seed: int = 0,
+):
+    """Counterfactual test of the information boundary.
+
+    For each checkpoint ``t`` rebuild the environment with three perturbations
+    the controller cannot have observed by ``t``:
+
+    * the uniform of every read not yet released at ``t`` and of every later tick,
+    * the response law of every action not selected at ticks ``<= t``,
+    * every context and legal set after ``t``.
+
+    The decisions up to and including ``t`` and the controller digest at ``t``
+    must be unchanged. Returns the number of perturbed entries per checkpoint.
+    Raises :class:`LeakError` otherwise.
+    """
+    base_env = make_env()
+    delay = base_env.contract.delay
+    base = run_stream(base_env, make_controller(), ticks, checkpoints=checkpoints)
+    report = {}
+    for t in sorted(set(int(c) for c in checkpoints)):
+        if not 0 <= t < ticks:
+            raise ContractError("checkpoint outside the stream")
+        rng = np.random.default_rng([seed, t])
+        env = make_env()
+        u, p = env._uniform.copy(), env._probability.copy()
+        x, legal = env._contexts.copy(), env._legal.copy()
+        # 1. bits not yet released at t: issued at s with s + delay > t
+        hidden = np.arange(ticks) + delay > t
+        u[hidden] = rng.random(int(hidden.sum()))
+        # 2. law of actions that were not selected, at every tick up to t
+        chosen = np.zeros_like(p, dtype=bool)
+        chosen[np.arange(ticks), base.action] = True
+        other = ~chosen
+        other[t + 1 :] = True
+        p[other] = rng.random(int(other.sum()))
+        # 3. future contexts and legal sets
+        if t + 1 < ticks:
+            order = t + 1 + rng.permutation(ticks - t - 1)
+            x[t + 1 :] = x[order]
+            legal[t + 1 :] = legal[order]
+        env._uniform, env._probability = u, p
+        env._contexts, env._legal = x, legal
+        alt = run_stream(env, make_controller(), ticks, checkpoints=[t])
+        if not np.array_equal(alt.action[: t + 1], base.action[: t + 1]):
+            first = int(np.flatnonzero(alt.action[: t + 1] != base.action[: t + 1])[0])
+            raise LeakError(f"decision at tick {first} depends on hidden data (t={t})")
+        if not np.array_equal(alt.propensity[: t + 1], base.propensity[: t + 1]):
+            raise LeakError(f"propensity before tick {t} depends on hidden data")
+        if alt.population[: t + 1] != base.population[: t + 1]:
+            raise LeakError(f"population before tick {t} depends on hidden data")
+        if alt.digests[t] != base.digests[t]:
+            raise LeakError(f"controller state at tick {t} depends on hidden data")
+        report[t] = int(hidden.sum() + other.sum() + max(0, ticks - t - 1))
+    return report
