@@ -1,0 +1,43 @@
+{
+  "node": "P3",
+  "title": "Model separation and physical skipping",
+  "purpose": "Keep the finite six-bit cube as a research path and provide a general tensor model whose components can be switched one at a time and whose relational branch runs only on selected rows.",
+  "failure_conditions": [
+    "a configuration shared with the research model differs from it in parameters, outputs or gradients",
+    "an empty selection executes any relational kernel or gives a relational parameter a gradient",
+    "a partial selection changes a row outside the selection or runs a kernel on more rows than selected",
+    "a malformed or non-finite input is accepted, or a non-finite update reaches an output",
+    "certified selection changes a decision relative to the dense pass"
+  ],
+  "input": {"commit": "7954f6b", "depends_on": ["P1"]},
+  "modules": ["src/clipr_net/board.py"],
+  "commands": [
+    "export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1",
+    "python -m pytest -q tests/test_board.py"
+  ],
+  "seeds": {"init": [31, 4, 5, 6, 9, 12, 77], "certified": "100-107"},
+  "results": {
+    "tests_passed": 37,
+    "tests_failed": 0,
+    "research_styles_identical": ["mlp", "cnn", "plain", "full", "chain", "flat", "unbound", "nohr"],
+    "shapes_checked": [[1, 2, 3, 4], [2, 3, 3, 5], [1, 1, 7, 3]],
+    "parameter_output_gradient_tolerance_dense": 0.0,
+    "ordered_full_selection_tolerance": 0.0,
+    "permuted_full_selection_output_atol": 1e-06,
+    "permuted_full_selection_gradient_tolerance": {"rtol": 0.0001, "atol": 1e-07},
+    "research_fit_reproduced_bit_exactly": ["full", "cnn", "mlp"],
+    "switch_combinations_built_and_trained": 512,
+    "empty_selection_kernel_calls": 0,
+    "partial_selection_kernel_batch": {"selected_rows": 5, "msg_input": [5, 4, 2, 24], "cap_input": [5, 6, 12], "correction_input": [5, 72]},
+    "certified_selection": {
+      "bounds": [0.05, 0.3, 1.0],
+      "rows_checked_per_bound": 6400,
+      "decision_differences_from_dense": 0,
+      "stress_example": {"rows": 1600, "dispatched": 590, "rows_where_the_branch_changes_the_decision": 202}
+    }
+  },
+  "scope": "Certified selection is exact on skipped rows. Dispatched rows are computed on a gathered batch and agree with the dense pass to floating-point round-off (1e-6 here). The guarantee concerns the current read; training with skipped rows is a different optimization from dense training.",
+  "status": "passed",
+  "next": ["P5"],
+  "utc": "2026-12-21T07:40:00Z"
+}
