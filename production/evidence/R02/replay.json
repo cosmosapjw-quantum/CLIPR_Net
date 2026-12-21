@@ -1,0 +1,144 @@
+{
+  "compat": {
+    "ledger_reference": {
+      "digest": "05698e749309d15b02859151d79a5784e4955f61725259a726020ca4e8069161",
+      "journal_sha256": "25e2a04b3ef6c7b74f045293fa8c429f08aed6f815c197651e74c8c3251480a5",
+      "lines": 7
+    },
+    "stream_default": [
+      {
+        "blocks": 1,
+        "decisions": "afc3b588fda4b03427c170248be79ad38c2e70c2ddec50de2121efacdac3265b",
+        "hits": 2431,
+        "kind": "mixed",
+        "seed": 8701
+      },
+      {
+        "blocks": 1,
+        "decisions": "4a433abc2426a8b1390632446ea2ab041c666091b92b81cfbff9494a00c38f56",
+        "hits": 2436,
+        "kind": "mux",
+        "seed": 8702
+      },
+      {
+        "blocks": 1,
+        "decisions": "72785172336c8296f9c7986277751f55a062898e1312695004d6784a26f34e68",
+        "hits": 2388,
+        "kind": "reverse",
+        "seed": 1700
+      }
+    ]
+  },
+  "criteria": {
+    "constructor_failures_leave_no_file": true,
+    "corruption_refused_unchanged": true,
+    "duplicate_applications_zero": true,
+    "future_leaks_detected": true,
+    "illegal_reads_zero": true,
+    "invalid_inputs_fail_closed": true,
+    "optimizer_never_ahead": true,
+    "prior_behaviour_unchanged": true,
+    "resume_blocked": true,
+    "surviving_prefix_matches": true
+  },
+  "generator": "tests/test_r02_replay.py",
+  "inputs": {
+    "src/clipr_net/contract.py": "c8f251971a4dcb0694913bfd16933a56fe36cea8421be52fd509de0a2637317b",
+    "src/clipr_net/ledger.py": "6a984b9882c565b11992f43f45be26f5a31660aa14b12ed6bc6a922cddf84449",
+    "src/clipr_net/sixbit.py": "60bbe53c57c85876219aff2f9fe9f0134e3a480a9f172b52b822c03549a6a2c2",
+    "src/clipr_net/stream.py": "d5aa652a66c8d06f08f5f6cae8bb95eec0c2a99c06c31641f63c4752701d9daf",
+    "tests/test_r02_replay.py": "8afe095f8d9533569eae07c5914e875f68334be2cb49b25e3e8ff55812977457"
+  },
+  "ledger": {
+    "damage": {
+      "flips": 108,
+      "refused_unchanged": 108
+    },
+    "faults": {
+      "cases": 342,
+      "duplicate_applications": 0,
+      "families": {
+        "constructor": {
+          "cases": 3,
+          "files_left": 0
+        },
+        "fsync": {
+          "cases": 118
+        },
+        "replace": {
+          "cases": 12
+        },
+        "short_write": {
+          "cases": 94
+        },
+        "temp_write": {
+          "cases": 24
+        },
+        "write_error": {
+          "cases": 94
+        }
+      },
+      "observed_unrecorded": 0,
+      "recorded_unobserved": 74,
+      "recovered_in_shadow": 342,
+      "stale_handle_cases": 171,
+      "stale_handle_consistent": 171
+    },
+    "resume": {
+      "closed_ledger_terminal": true,
+      "environment_restart_refused": true,
+      "failed_ledger_terminal": true,
+      "recover_idempotent": true
+    },
+    "truncation": {
+      "compacted_agree": 1317,
+      "compacted_cuts": 1317,
+      "cuts": 7926,
+      "prefix_agree": 7926
+    }
+  },
+  "node": "R02",
+  "observation": {
+    "future_replacement": {
+      "cases": 93,
+      "prior_changes": 0
+    },
+    "honest_controllers": {
+      "false_alarms": 0,
+      "total": 4
+    },
+    "invalid_inputs": {
+      "bits_from_invalid": 0,
+      "cases": 22,
+      "prior_actions_changed": 0,
+      "refused": 22
+    },
+    "mask_tampering": {
+      "cases": 6,
+      "illegal_reads": 0,
+      "refused": 4,
+      "tape_changes": 0
+    },
+    "planted_leaks": {
+      "detected": 24,
+      "names": [
+        "current_uniform",
+        "future_abs_sum",
+        "future_first_entry",
+        "future_legal_xor",
+        "future_parity",
+        "future_product",
+        "unreleased_law",
+        "unselected_law"
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "total": 24
+    }
+  },
+  "schema": "clipr-net/r02-replay/1",
+  "verdict": "PASS"
+}

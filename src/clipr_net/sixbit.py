@@ -9,6 +9,7 @@ exogenous tapes out tick by tick so that the information boundary of
 from __future__ import annotations
 
 import hashlib
+from numbers import Integral
 
 import numpy as np
 
@@ -27,6 +28,7 @@ CONTRACT = StreamContract(
     default_mean=BASE,
 )
 _WEIGHTS = 1 << np.arange(6)
+_TABLE = f"learner must return a table of {N} integer actions in 0..{ARMS}"
 
 
 def decode(context):
@@ -38,10 +40,15 @@ def tapes(seed, kind, blocks=B):
     """Exogenous tapes of the archived simulator for ``blocks`` blocks.
 
     Returns contexts (ticks x 6), uniforms, probability (ticks x 5) and the probe
-    slots per block (blocks x 4 x 128, positions inside the block).
+    slots per block (blocks x 4 x 128, positions inside the block). ``seed`` is an
+    integer >= 0 and ``blocks`` an integer >= 1.
     """
     if not isinstance(kind, str) or kind not in ("mixed", "mux", "reverse", "fixed", "null", "indep"):
         raise ContractError(f"unknown simulator kind {kind!r}")
+    if isinstance(seed, bool) or not isinstance(seed, Integral) or seed < 0:
+        raise ContractError("seed must be a nonnegative integer")
+    if isinstance(blocks, bool) or not isinstance(blocks, Integral) or blocks < 1:
+        raise ContractError("blocks must be a positive integer")
     p, cuts = world(seed, kind)
     xs, us, slots = [], [], []
     for b in range(blocks):
@@ -64,10 +71,12 @@ class BlockTableController:
     """One committed action table per block and stratified randomized probes.
 
     ``learner(x, y)`` maps the released probes of the finished block (arms x n
-    context indices and bits, in slot order) to the next table. The probe slots
-    are an exogenous design fixed before the stream. A probe slot forces its
-    arm; its propensity is the design probability n / (T - D) of that position
-    probing that arm.
+    context indices and bits, in slot order) to the next table: 64 integer
+    actions in 0..4. Anything else raises :class:`ContractError` at the block
+    boundary, before the block plays. The controller keeps its own copy, so the
+    recorded table is the table that is played. The probe slots are an exogenous
+    design fixed before the stream. A probe slot forces its arm; its propensity
+    is the design probability n / (T - D) of that position probing that arm.
     """
 
     def __init__(self, learner, slots, block_ticks=T):
@@ -93,7 +102,14 @@ class BlockTableController:
         if pos == 0 and b > 0:
             if self._seen != self._x.size:
                 raise RuntimeError("a probe of the finished block is still pending")
-            self.table = np.asarray(self._learner(self._x.copy(), self._y.copy()))
+            result = self._learner(self._x.copy(), self._y.copy())
+            try:
+                table = np.asarray(result)
+            except Exception as error:
+                raise ContractError(_TABLE) from error
+            if table.shape != (N,) or table.dtype.kind not in "iu" or table.min() < 0 or table.max() > ARMS:
+                raise ContractError(_TABLE)
+            self.table = table.astype(np.int64, copy=True)
             self.tables.append(self.table.copy())
             self._seen = 0
         code = decode(context)

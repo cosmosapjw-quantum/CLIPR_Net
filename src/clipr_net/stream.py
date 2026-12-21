@@ -19,6 +19,8 @@ gets the default action everywhere. Both are recorded in ``fallbacks``; with
 
 from __future__ import annotations
 
+from numbers import Integral
+
 import numpy as np
 
 from .contract import ContractError, run_stream
@@ -31,6 +33,8 @@ __all__ = ["STYLES", "learner", "run"]
 STYLES = ("mlp", "cnn", "full")
 KINDS = ("mixed", "mux", "reverse")
 CHARGE = 0.25  # points subtracted for the probes, as in the archived score
+# Largest seed whose fit keys seed * 1000 + 10 * b + 2 (b < B) all fit torch.manual_seed: 18446744073709551.
+MAX_SEED = (2**64 - 1 - 10 * B - 2) // 1000
 
 
 def _check(policy, style, research, custom=False):
@@ -50,14 +54,19 @@ def learner(policy=DEFAULT, style=DEFAULT_STYLE, *, seed=0, steps=12, research=F
 
     Returns ``(learn, fallbacks)``. ``learn(x, y)`` maps the released probes of
     the finished block to the table of the next one. ``fallbacks`` is the list
-    that collects every block where the safe path was taken.
+    that collects every block where the safe path was taken. ``seed`` is an
+    integer in ``0 .. MAX_SEED`` (18446744073709551), so that every fit key fits
+    the generator seed.
     """
+    if isinstance(seed, bool) or not isinstance(seed, Integral) or not 0 <= seed <= MAX_SEED:
+        raise ContractError(f"seed must be a nonnegative integer at most {MAX_SEED}")
+    seed = int(seed)  # exact key arithmetic, also for NumPy integers
     import torch
 
     from . import locked
 
     _check(policy, style, research, chooser is not None)
-    if not (isinstance(steps, int) and steps >= 1):
+    if isinstance(steps, bool) or not (isinstance(steps, int) and steps >= 1):
         raise ContractError("steps must be a positive integer")
     plain = chooser is None and policy == DEFAULT
     chooser = Policy(policy, seed) if chooser is None else chooser
@@ -100,12 +109,13 @@ def run(seed, kind="mixed", *, policy=DEFAULT, style=DEFAULT_STYLE, steps=12, bl
     ``score`` is ``100 * hits / reads - 0.25``, the realized net score of the
     archived studies. ``decisions`` is the hash of every committed action,
     propensity and population, so two runs can be compared without their logs.
+    ``seed`` is an integer in ``0 .. MAX_SEED`` (18446744073709551).
     """
     from . import sixbit
 
     if not isinstance(kind, str) or kind not in KINDS:
         raise ContractError(f"unknown stream kind {kind!r}, choose from {KINDS}")
-    if not (isinstance(blocks, int) and 1 <= blocks <= B):
+    if isinstance(blocks, bool) or not (isinstance(blocks, int) and 1 <= blocks <= B):
         raise ContractError(f"blocks must be between 1 and {B}")
     if chooser is not None:
         policy = "custom"
