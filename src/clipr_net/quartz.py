@@ -14,8 +14,12 @@ both    the production controller with the GPU evaluator and a neural CPU observ
 The server states in every response what was attached. A response that does
 not match the requested way raises; it is never passed on under another name.
 With ``fallback=True`` a request for ``gpu`` or ``both`` that the server
-refuses because no evaluator is loaded (no CUDA, no worker) is asked again as
-``direct``, and the result says so in ``clipr_way`` and ``clipr_fallback_from``.
+refuses because no evaluator is loaded (no CUDA, no worker), or whose evaluator
+call failed, is asked again as ``direct``, and the result says so in
+``clipr_way`` and ``clipr_fallback_from``. A failed evaluator call is a typed
+error of the server and can be transient; ``retries`` asks the same question
+again before any fallback, and the result counts the repeats in
+``clipr_retries``.
 
 Answers may be memoized with :class:`QuartzMemo`. Its key holds the identity of
 the server binary, the way, the game, the full position and every search
@@ -42,6 +46,7 @@ __all__ = ["WAYS", "QuartzError", "QuartzMemo", "QuartzPlayer", "QuartzServer", 
 
 WAYS = ("direct", "cpu", "gpu", "both")
 _BUDGET = ("budget_us", "budget_scope", "budget_reserve_us", "hard_budget", "require_evaluator", "evaluator")
+_NO_EVALUATOR = ("evaluator_not_loaded", "evaluator_call_failed")
 
 
 class QuartzError(RuntimeError):
@@ -173,10 +178,12 @@ class QuartzServer:
         """``configure_prod`` for one lane: attach or detach evaluator and observer."""
         return self.request({"cmd": "configure_prod", "lane": lane, **fields})
 
-    def move(self, game, *, way="direct", board=None, player=None, moves=None, fallback=False, **control):
+    def move(self, game, *, way="direct", board=None, player=None, moves=None, fallback=False, retries=0, **control):
         """Ask for a move. ``control`` holds contract fields such as ``iters`` and ``seed``."""
         if way not in WAYS:
             raise ContractError(f"way must be one of {WAYS}")
+        if not (isinstance(retries, int) and retries >= 0):
+            raise ContractError("retries is a nonnegative integer")
         if "controller_mode" in control and way == "direct":
             raise ContractError("the direct way fixes controller_mode")
         if board is None and moves is None:
@@ -194,21 +201,30 @@ class QuartzServer:
         else:
             request.setdefault("controller_mode", "quartz_prod")
             request["require_evaluator"] = way != "cpu"
-        try:
-            out = self.request(request)
-        except QuartzError as error:
-            if not (fallback and way in ("gpu", "both") and error.code == "evaluator_not_loaded"):
+        repeats = 0
+        while True:
+            try:
+                out = self.request(request)
+                break
+            except QuartzUnavailable:
                 raise
-            plain = {k: v for k, v in request.items() if k not in _BUDGET}
-            out = self.request({**plain, "controller_mode": "baseline"})
-            out["clipr_fallback_from"] = way
-            way = "direct"
+            except QuartzError as error:
+                if error.code == "evaluator_call_failed" and repeats < retries:
+                    repeats += 1
+                    continue
+                if not (fallback and way in ("gpu", "both") and error.code in _NO_EVALUATOR):
+                    raise
+                plain = {k: v for k, v in request.items() if k not in _BUDGET}
+                out = self.request({**plain, "controller_mode": "baseline"})
+                out["clipr_fallback_from"] = way
+                way = "direct"
+                break
         seen = observed_way(out)
         if seen != way:
             raise QuartzError("way_mismatch", f"asked for {way}, the server answered as {seen}")
         if not isinstance(out.get("move"), int) or isinstance(out.get("move"), bool):
             raise QuartzError("bad_response", "the response has no integer move")
-        out["clipr_way"] = way
+        out["clipr_way"], out["clipr_retries"] = way, repeats
         return out
 
     def close(self, kill=False):
@@ -253,8 +269,8 @@ class QuartzMemo:
     with the same digest never share an answer.
     """
 
-    def __init__(self, server, capacity=65536, verify=0.0, seed=0, digest=None):
-        self.server = server
+    def __init__(self, server, capacity=65536, verify=0.0, seed=0, digest=None, retries=0):
+        self.server, self.retries = server, retries
         self.memo = ExactMemo(capacity, verify, seed, digest)
 
     @property
@@ -269,7 +285,7 @@ class QuartzMemo:
         fresh = []
 
         def compute(rows):
-            fresh.append(self.server.move(game, way=way, board=board, player=player, **control))
+            fresh.append(self.server.move(game, way=way, board=board, player=player, retries=self.retries, **control))
             if fresh[-1]["clipr_way"] != way:
                 raise QuartzError("way_mismatch", "a fallback answer is not stored under the requested way")
             return [int(fresh[-1]["move"])] * len(rows)
@@ -285,12 +301,13 @@ class QuartzPlayer:
     ``ways`` counts the answers by the way that produced them.
     """
 
-    def __init__(self, server, mapping, *, way="direct", fallback=False, memo=None, **control):
+    def __init__(self, server, mapping, *, way="direct", fallback=False, retries=0, memo=None, **control):
         if memo is not None and fallback:
             raise ContractError("a memo stores one way per key; do not combine it with fallback")
         self.server, self.mapping, self.way, self.fallback = server, mapping, way, fallback
-        self.memo, self.control = memo, control
+        self.retries, self.memo, self.control = retries, memo, control
         self.ways = dict.fromkeys(WAYS, 0)
+        self.retried = 0
 
     def __call__(self, state):
         position = self.mapping.position(state)
@@ -298,9 +315,11 @@ class QuartzPlayer:
             move, _ = self.memo.move(self.mapping.name, way=self.way, **position, **self.control)
             self.ways[self.way] += 1
         else:
-            out = self.server.move(self.mapping.name, way=self.way, fallback=self.fallback, **position, **self.control)
+            out = self.server.move(self.mapping.name, way=self.way, fallback=self.fallback, retries=self.retries,
+                                   **position, **self.control)
             move = out["move"]
             self.ways[out["clipr_way"]] += 1
+            self.retried += out["clipr_retries"]
         legal = self.mapping.game.legal(state)
         if not (0 <= move < len(legal) and legal[move]):
             raise ContractError(f"the server answered the illegal move {move}")

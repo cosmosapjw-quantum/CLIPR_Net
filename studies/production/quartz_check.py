@@ -17,8 +17,10 @@ purpose (a one-byte digest, so at most 256 slots for 4520 positions) and whose
 every hit is asked again, and it records what the server does when a network
 is requested and none is attached.
 
-Without ``--evaluator`` only the ways ``direct`` and ``cpu`` are run; that is
-also the state of a host without CUDA. The record stores the version and the
+A request whose evaluator call fails with the server's typed error is asked
+again, at most twice; the record counts the requests that needed it. Without
+``--evaluator`` only the ways ``direct`` and ``cpu`` are run; that is also the
+state of a host without CUDA. The record stores the version and the
 SHA-256 of the binary and of the attached files, never a path. ``--judge``
 recomputes the summary from the recorded moves with the solver alone.
 """
@@ -41,6 +43,7 @@ from clipr_net.quartz import QuartzError, QuartzMemo, QuartzPlayer, QuartzServer
 
 TTT = TicTacToe()
 GAME = TTT.game
+RETRIES = 2  # a failed evaluator call is asked again at most twice; the record counts how often that was needed
 
 
 def opened(path, mode):
@@ -157,29 +160,34 @@ def main():
     with tempfile.TemporaryDirectory() as scratch, QuartzServer(args.binary, cwd=scratch, timeout=60) as q:
         def survey(way, label=None):
             start, sent = time.perf_counter(), q.requests
-            moves, waits, served = [], [], []
+            moves, waits, served, retried = [], [], [], 0
             for s, _ in positions:
                 tick = time.perf_counter()
-                out = q.move(TTT.name, way=way, **TTT.position(s), **control)
+                out = q.move(TTT.name, way=way, retries=RETRIES, **TTT.position(s), **control)
                 waits.append(1000 * (time.perf_counter() - tick))
                 served.append(out.get("request_wall_ms", out.get("wall_ms")))
                 moves.append(out["move"])
+                retried += out["clipr_retries"] > 0
             latency = dict(zip(("p50", "p95", "p99"), (round(float(v), 4) for v in np.percentile(waits, (50, 95, 99)))))
             latency.update(max=round(max(waits), 4), mean=round(float(np.mean(waits)), 4),
                            server_mean=None if None in served else round(float(np.mean(served)), 4))
-            repeat = [q.move(TTT.name, way=way, **TTT.position(s), **control)["move"] for s, _ in positions]
+            repeat = []
+            for s, _ in positions:
+                out = q.move(TTT.name, way=way, retries=RETRIES, **TTT.position(s), **control)
+                repeat.append(out["move"])
+                retried += out["clipr_retries"] > 0
             orders = []
             for i, (_, line) in enumerate(positions):
                 new = other_order(line) if i % 7 == 0 else None
                 if new is not None:
-                    orders.append([i, int(q.move(TTT.name, way=way, moves=new, **control)["move"])])
-            player = QuartzPlayer(q, TTT, way=way, **control)
+                    orders.append([i, int(q.move(TTT.name, way=way, moves=new, retries=RETRIES, **control)["move"])])
+            player = QuartzPlayer(q, TTT, way=way, retries=RETRIES, **control)
             games = []
             for start_state in openings():
                 for side in (0, 1):
                     pair = (player, best) if side == 0 else (best, player)
                     games.append("".join(map(str, play_game(GAME, *pair, state=start_state)[1])))
-            memo = QuartzMemo(q, verify=1.0, digest=lambda key: hashlib.sha256(key).digest()[:1])  # 256 slots
+            memo = QuartzMemo(q, verify=1.0, digest=lambda key: hashlib.sha256(key).digest()[:1], retries=RETRIES)  # 256 slots
             corrupt = False
             try:
                 for s, _ in positions:
@@ -190,14 +198,14 @@ def main():
             ways[label or way] = dict(moves="".join(map(str, moves)), repeat="".join(map(str, repeat)),
                              orders=orders, games=games,
                              memo=dict(memo.stats, corrupt=corrupt), requests=q.requests - sent,
-                             round_trip_ms=latency,
+                             round_trip_ms=latency, retried_of_first_two_passes=int(retried),
                              seconds=round(time.perf_counter() - start, 3))
 
         def refusals(label):
             got = {}
             for way in ("gpu", "both"):
                 try:
-                    q.move(TTT.name, way=way, **TTT.position(GAME.initial()), **control)
+                    q.move(TTT.name, way=way, retries=RETRIES, **TTT.position(GAME.initial()), **control)
                     got[way] = "served"
                 except QuartzError as error:
                     got[way] = dict(error=error.code, alive=q.alive)

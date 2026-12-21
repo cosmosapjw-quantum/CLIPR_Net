@@ -13,6 +13,9 @@ illegal  an occupied cell
 drift    a different move each time the same request arrives
 api2     (handshake) the server claims API 2.0
 nocuda   ``configure_prod`` with a GPU evaluator fails
+flaky    with an evaluator attached, every third production request fails once
+         with ``evaluator_call_failed`` and succeeds when asked again
+broken   with an evaluator attached, every production request fails that way
 """
 
 import json
@@ -24,6 +27,7 @@ FAULT = os.environ.get("FAKE_QUARTZ_FAULT", "")
 LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
 attached = {}  # lane -> dict(gpu=bool, observer=bool)
 calls = 0
+production = 0
 
 
 def error(code, message):
@@ -31,7 +35,7 @@ def error(code, message):
 
 
 def move(req):
-    global calls
+    global calls, production
     if "game" not in req:
         return error("missing_game", "game is required")
     if req["game"] != "tictactoe":
@@ -69,6 +73,10 @@ def move(req):
         return error("evaluator_not_loaded", "production evaluator required for lane='tictactoe', but none loaded")
     if mode in ("baseline", "legacy") and ("budget_scope" in req or "budget_reserve_us" in req):
         return error("invalid_budget_scope", "the baseline controller is iteration-bounded")
+    if mode not in ("baseline", "legacy") and state["gpu"]:
+        production += 1
+        if FAULT == "broken" or (FAULT == "flaky" and production % 3 == 1):
+            return error("evaluator_call_failed", "root key missing from cache after eval")
     calls += 1
     if FAULT == "garbage":
         return "this is not json"

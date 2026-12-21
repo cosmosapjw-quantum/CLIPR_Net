@@ -101,6 +101,38 @@ def test_each_way_is_what_the_server_reports(binary):
         assert q.move("tictactoe", way="both", board=BOARD, player=1, fallback=True)["clipr_way"] == "direct"
 
 
+def test_a_failed_evaluator_call_is_typed_retried_or_replaced_by_the_direct_search(binary):
+    ttt = TicTacToe()
+    spec = dict(gpu_spec="bin_io_fast_unix:/nowhere", evaluator_path="model.pt")
+    with server(binary, "flaky") as q:  # requests 1, 4, 7, ... with the evaluator fail once
+        q.configure("tictactoe", **spec)
+        with pytest.raises(QuartzError) as e:
+            q.move("tictactoe", way="gpu", board=BOARD, player=1)
+        assert e.value.code == "evaluator_call_failed" and q.alive
+        assert q.move("tictactoe", way="gpu", board=BOARD, player=1)["clipr_retries"] == 0
+        q.move("tictactoe", way="gpu", board=BOARD, player=1)
+        again = q.move("tictactoe", way="gpu", board=BOARD, player=1, retries=2)  # fails once, then answers
+        assert again["clipr_way"] == "gpu" and again["clipr_retries"] == 1
+        player = QuartzPlayer(q, ttt, way="gpu", retries=1, seed=3)
+        play_game(ttt.game, player, lowest(ttt.game))
+        assert player.retried >= 1 and player.ways["gpu"] == sum(player.ways.values())
+        memo = QuartzMemo(q, retries=1)
+        assert memo.move("tictactoe", way="gpu", **ttt.position(position(ttt, 4)))[1] is not None
+        with pytest.raises(ContractError):
+            q.move("tictactoe", way="gpu", board=BOARD, player=1, retries=-1)
+    with server(binary, "broken") as q:  # the evaluator never answers: retries run out
+        q.configure("tictactoe", **spec)
+        with pytest.raises(QuartzError) as e:
+            q.move("tictactoe", way="gpu", board=BOARD, player=1, retries=2)
+        assert e.value.code == "evaluator_call_failed"
+        safe = q.move("tictactoe", way="gpu", board=BOARD, player=1, retries=2, fallback=True)
+        assert (safe["clipr_way"], safe["clipr_fallback_from"], safe["clipr_retries"]) == ("direct", "gpu", 2)
+        memo = QuartzMemo(q)
+        with pytest.raises(QuartzError):  # nothing is stored for a failed call
+            memo.move("tictactoe", way="gpu", **ttt.position(position(ttt, 4)))
+        assert len(memo.memo) == 0
+
+
 def test_errors_are_typed_and_the_server_keeps_running(binary):
     with server(binary) as q:
         cases = ((dict(board=WON, player=-1), "terminal_state"), (dict(board=BOARD, player=-1), "player_parity_mismatch"),
