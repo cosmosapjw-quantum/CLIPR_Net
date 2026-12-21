@@ -71,7 +71,7 @@
  "results": {
   "tests": {
    "contract stand-in": "9 passed",
-   "real 1.3.0 binary": "10 passed, with and without the GPU worker"
+   "real 1.3.0 binary": "10 passed"
   },
   "ways": {
    "direct": {
