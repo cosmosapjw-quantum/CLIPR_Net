@@ -75,7 +75,7 @@ def run_trial(seed, kind, style, mode, budget=1.5, steps=0):
     if (
         style not in STYLES
         or mode not in MODES
-        or kind not in ("mixed", "mux")
+        or kind not in ("mixed", "mux", "reverse")
         or not isinstance(steps, int)
         or not math.isfinite(budget)
         or steps < 0

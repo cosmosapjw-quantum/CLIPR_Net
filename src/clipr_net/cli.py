@@ -28,7 +28,30 @@ def main():
     lock.add_argument("--mode", choices=("direct", "cv", "adjust"), default="adjust")
     lock.add_argument("--seed", type=int, default=7101)
     lock.add_argument("--steps", type=int, default=6)
+    reuse = commands.add_parser(
+        "reuse", help="Screen contexts and reuse a paid acceptance bit"
+    )
+    from .reuse import POLICIES
+
+    reuse.add_argument("--mode", choices=POLICIES, default="reuse")
+    reuse.add_argument("--style", choices=("mlp", "cnn", "full"), default="mlp")
+    reuse.add_argument("--kind", choices=("mixed", "mux", "reverse"), default="mixed")
+    reuse.add_argument("--seed", type=int, default=8501)
+    reuse.add_argument("--steps", type=int, default=12)
     opts = parser.parse_args()
+    if opts.command == "reuse":
+        import torch
+        from .reuse import trial
+
+        if opts.seed < 0 or opts.steps < 1:
+            parser.error("steps must be positive and seed must be nonnegative")
+        torch.set_num_threads(1)
+        print(
+            json.dumps(
+                trial(opts.seed, opts.kind, opts.style, opts.mode, steps=opts.steps)
+            )
+        )
+        return
     if opts.command == "locked":
         import torch
         from .locked import run_trial

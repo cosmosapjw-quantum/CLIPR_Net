@@ -1,0 +1,49 @@
+{
+  "grid": {
+    "price_contracts": 255,
+    "posterior_rows_across_refresh_settings": 9118,
+    "tables_per_refresh_setting": 65536,
+    "two_tick_gain": {
+      "row": "1/16",
+      "exact_with_reset": "65/1024",
+      "late_refinement": "17/256"
+    }
+  },
+  "high_price": [
+    {
+      "age": 0,
+      "survival": "1",
+      "after_reservation": "7/64"
+    },
+    {
+      "age": 1,
+      "survival": "1/2",
+      "after_reservation": "3/64"
+    },
+    {
+      "age": 2,
+      "survival": "1/4",
+      "after_reservation": "1/64"
+    },
+    {
+      "age": 3,
+      "survival": "1/8",
+      "after_reservation": "0"
+    },
+    {
+      "age": 4,
+      "survival": "1/16",
+      "after_reservation": "-1/128"
+    },
+    {
+      "age": 5,
+      "survival": "1/32",
+      "after_reservation": "-3/256"
+    },
+    {
+      "age": 6,
+      "survival": "1/64",
+      "after_reservation": "-7/512"
+    }
+  ]
+}

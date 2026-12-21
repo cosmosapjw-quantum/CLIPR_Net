@@ -1,0 +1,316 @@
+{
+  "meta": {
+    "torch": "2.8.0+cpu",
+    "numpy": "2.3.5",
+    "python": "3.12.16",
+    "cpu": [
+      6
+    ],
+    "target": 1.0,
+    "cap": 1.05
+  },
+  "range": [
+    0.9969639490009286,
+    1.062669287000972
+  ],
+  "mixed": {
+    "base": {
+      "score": 69.027954,
+      "capscore": 69.027954,
+      "updates": 672.0,
+      "messages": 0.0,
+      "seconds": 1.00027,
+      "real": 0.0,
+      "reads": 65536.0,
+      "over": 0,
+      "limited": 0
+    },
+    "full": {
+      "score": 63.988548,
+      "capscore": 63.525253,
+      "updates": 203.0,
+      "messages": 111616.0,
+      "seconds": 1.006988,
+      "real": -0.35455,
+      "reads": 65024.0,
+      "over": 1,
+      "limited": 1,
+      "positive_units": 12802118,
+      "proxy_recall": 55.587208,
+      "margin_recall": 57.359337
+    },
+    "random": {
+      "score": 64.777618,
+      "capscore": 64.777618,
+      "updates": 232.375,
+      "messages": 31664.0,
+      "seconds": 1.000854,
+      "real": -0.158331,
+      "reads": 65536.0,
+      "over": 0,
+      "limited": 0,
+      "score_vs_base": [
+        -4.25034,
+        -6.0809,
+        -2.41977
+      ],
+      "capscore_vs_base": [
+        -4.25034,
+        -6.0809,
+        -2.41977
+      ],
+      "score_vs_full": [
+        0.78907,
+        -1.08061,
+        2.65875
+      ],
+      "capscore_vs_full": [
+        1.25237,
+        -1.38755,
+        3.89228
+      ],
+      "score_vs_random": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "capscore_vs_random": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "margin": {
+      "score": 64.288574,
+      "capscore": 64.288574,
+      "updates": 218.875,
+      "messages": 29936.0,
+      "seconds": 1.001749,
+      "real": 0.215225,
+      "reads": 65536.0,
+      "over": 0,
+      "limited": 0,
+      "score_vs_base": [
+        -4.73938,
+        -6.57541,
+        -2.90335
+      ],
+      "capscore_vs_base": [
+        -4.73938,
+        -6.57541,
+        -2.90335
+      ],
+      "score_vs_full": [
+        0.30003,
+        -1.16384,
+        1.76389
+      ],
+      "capscore_vs_full": [
+        0.76332,
+        -1.38313,
+        2.90977
+      ],
+      "score_vs_random": [
+        -0.48904,
+        -1.47322,
+        0.49513
+      ],
+      "capscore_vs_random": [
+        -0.48904,
+        -1.47322,
+        0.49513
+      ]
+    },
+    "proxy": {
+      "score": 66.277939,
+      "capscore": 66.277939,
+      "updates": 225.125,
+      "messages": 30736.0,
+      "seconds": 1.005372,
+      "real": 2.137776,
+      "reads": 65536.0,
+      "over": 0,
+      "limited": 0,
+      "score_vs_base": [
+        -2.75002,
+        -4.04242,
+        -1.45761
+      ],
+      "capscore_vs_base": [
+        -2.75002,
+        -4.04242,
+        -1.45761
+      ],
+      "score_vs_full": [
+        2.28939,
+        1.24894,
+        3.32985
+      ],
+      "capscore_vs_full": [
+        2.75269,
+        0.97479,
+        4.53059
+      ],
+      "score_vs_random": [
+        1.50032,
+        -0.57864,
+        3.57928
+      ],
+      "capscore_vs_random": [
+        1.50032,
+        -0.57864,
+        3.57928
+      ]
+    }
+  },
+  "mux": {
+    "base": {
+      "score": 68.858772,
+      "capscore": 68.264824,
+      "updates": 680.875,
+      "messages": 0.0,
+      "seconds": 1.012006,
+      "real": 0.0,
+      "reads": 65024.0,
+      "over": 1,
+      "limited": 1
+    },
+    "full": {
+      "score": 66.023689,
+      "capscore": 66.023689,
+      "updates": 198.375,
+      "messages": 109248.0,
+      "seconds": 1.000153,
+      "real": -0.382538,
+      "reads": 65536.0,
+      "over": 0,
+      "limited": 0,
+      "positive_units": 10764866,
+      "proxy_recall": 39.638896,
+      "margin_recall": 59.108567
+    },
+    "random": {
+      "score": 66.634422,
+      "capscore": 66.634422,
+      "updates": 244.5,
+      "messages": 33216.0,
+      "seconds": 1.000534,
+      "real": -0.097219,
+      "reads": 65536.0,
+      "over": 0,
+      "limited": 0,
+      "score_vs_base": [
+        -2.22435,
+        -3.67984,
+        -0.76886
+      ],
+      "capscore_vs_base": [
+        -1.6304,
+        -3.66435,
+        0.40354
+      ],
+      "score_vs_full": [
+        0.61073,
+        -0.24306,
+        1.46453
+      ],
+      "capscore_vs_full": [
+        0.61073,
+        -0.24306,
+        1.46453
+      ],
+      "score_vs_random": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "capscore_vs_random": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "margin": {
+      "score": 66.817337,
+      "capscore": 66.817337,
+      "updates": 249.375,
+      "messages": 33840.0,
+      "seconds": 0.999475,
+      "real": -0.099973,
+      "reads": 65536.0,
+      "over": 0,
+      "limited": 0,
+      "score_vs_base": [
+        -2.04144,
+        -3.06166,
+        -1.02121
+      ],
+      "capscore_vs_base": [
+        -1.44749,
+        -3.02975,
+        0.13477
+      ],
+      "score_vs_full": [
+        0.79365,
+        0.00918,
+        1.57811
+      ],
+      "capscore_vs_full": [
+        0.79365,
+        0.00918,
+        1.57811
+      ],
+      "score_vs_random": [
+        0.18291,
+        -1.12434,
+        1.49017
+      ],
+      "capscore_vs_random": [
+        0.18291,
+        -1.12434,
+        1.49017
+      ]
+    },
+    "proxy": {
+      "score": 66.108948,
+      "capscore": 66.108948,
+      "updates": 212.125,
+      "messages": 29072.0,
+      "seconds": 1.003492,
+      "real": 0.49867,
+      "reads": 65536.0,
+      "over": 0,
+      "limited": 0,
+      "score_vs_base": [
+        -2.74982,
+        -4.15739,
+        -1.34226
+      ],
+      "capscore_vs_base": [
+        -2.15588,
+        -3.10477,
+        -1.20698
+      ],
+      "score_vs_full": [
+        0.08526,
+        -1.02992,
+        1.20043
+      ],
+      "capscore_vs_full": [
+        0.08526,
+        -1.02992,
+        1.20043
+      ],
+      "score_vs_random": [
+        -0.52547,
+        -2.10117,
+        1.05022
+      ],
+      "capscore_vs_random": [
+        -0.52547,
+        -2.10117,
+        1.05022
+      ]
+    }
+  }
+}

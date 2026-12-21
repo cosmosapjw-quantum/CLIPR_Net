@@ -1,6 +1,6 @@
 # CLIPR-Net
 
-**Conceptual Latent Interaction Processing and Reconstruction Network** · research code · v0.2.0
+**Conceptual Latent Interaction Processing and Reconstruction Network** · research code · v0.3.0
 
 Can a learner predict when recovering a relation will change its decision for the better? This release implements a finite-context test in PyTorch and two game studies. Each decision reveals just the chosen outcome, after a delay. No policy sees the outcomes of actions it did not take.
 
@@ -13,17 +13,36 @@ Python 3.10 or newer is required. The experiments used Python 3.12. Install a ma
 ```bash
 git clone https://github.com/cosmosapjw-quantum/CLIPR_Net.git
 cd CLIPR_Net
-git checkout v0.2.0
+git checkout v0.3.0
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install '.[study,test]'
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+clipr reuse --mode reuse --kind mixed --steps 12 > reuse.json
 clipr locked --style full --mode adjust --steps 6 > locked.json
 clipr demo --mode Value --seed 1700 --steps 8
 python -m pytest -q
 ```
 
 The wheel installs the estimator, simulator, eight policies and CLI. The source checkout also contains experiments, numerical inputs and logs for independent verification. To build both distribution formats, install the Python package `build` and run `python -m build`.
+
+## Before reconstruction
+
+The [single-fit study](studies/reuse/README.md) gates each conditional mean by a cheap signed projection and revalidates stored judgments. It uses 15 fits per stream instead of 45. Its reuse policy beat the cross-fitted full predictor by 4.34 and 2.99 points on two synthetic tasks under a common CPU cutoff. Against recomputing only requested groups, neither contrast excluded zero. A cheap proposal alone was stronger in the mixed full-network case. The [paired results](studies/reuse/capped.json) and negative controls are part of the distribution checkout.
+
+- [Internal dispatch](studies/early/README.md) skips the capsule graph for 48 of 64 rows in training and table generation.
+- [Finite memory](studies/memorycheck/README.md) prices information before a paid read. [Measurement support](studies/certify/README.md) checks simultaneous validity and a shift counterexample.
+- [Search allocation](studies/azreuse/README.md) caches an exact deterministic decision. [Quartz proxy](studies/qreuse/README.md) studies stale moves proposed by a CPU feedback network and a GPU state network.
+- [한국어 결과](docs/reuse_ko.md) · [First production release plan](docs/production_ko.md)
+
+```bash
+python studies/reuse/check.py
+python studies/qreuse/test_qreuse.py
+(cd studies/memorycheck && python seven.py | cmp - exact.json)
+(cd studies/azreuse && python verify.py --all)
+```
+
+The wheel contains the reusable predictor and six-bit simulator. Full evidence and game scripts live in the source checkout. This is a research release.
 
 ## Locked policy evaluation
 
