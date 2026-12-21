@@ -36,20 +36,24 @@
  "evidence": [
   {
    "path": "packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl",
+   "commit": "0066850f64cc0a8903f71bc169672937c21b5035",
    "sha256": "f9da3ce71aeff0218ba873319f125403a2888852e8dffae8d90dea8cbe952e29",
    "bytes": 68241
   },
   {
    "path": "packages/v1.0.0/clipr_net-1.0.0.tar.gz",
+   "commit": "0066850f64cc0a8903f71bc169672937c21b5035",
    "sha256": "09ad15a5eaca5fe70fb50486716569ef2a67548efaaebada8c69dcc6a844617c",
    "bytes": 126187
   },
   {
    "path": "packages/v1.0.0/BUILD.json",
+   "commit": "0066850f64cc0a8903f71bc169672937c21b5035",
    "sha256": "863471d7bb8ab12feefca493a7658b9768a48be157aafbd49feabdfcb5f1c1b1"
   },
   {
    "path": "packages/v1.0.0/SHA256SUMS",
+   "commit": "0066850f64cc0a8903f71bc169672937c21b5035",
    "sha256": "2617f6652abb485875aeb15ae24b9d6da40044fdbd5ad854fd33132d25f1388a"
   }
  ],

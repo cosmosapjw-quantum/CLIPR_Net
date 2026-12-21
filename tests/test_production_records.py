@@ -53,16 +53,36 @@ def test_records_are_complete_and_follow_the_graph():
             assert recs[parent]["status"] == "passed", (name, parent)
 
 
+def evidence_bytes(item):
+    """The bytes of an evidence file. An item with ``commit`` names a file that a later node replaced: it is read
+    from that commit, or skipped (None) where the checkout has no Git history."""
+    if "commit" not in item:
+        return (ROOT / item["path"]).read_bytes()
+    try:
+        done = subprocess.run(["git", "-C", str(ROOT), "show", f"{item['commit']}:{item['path']}"], capture_output=True)
+    except OSError:
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
 def test_evidence_files_match_their_hashes():
-    seen = 0
+    seen, live = 0, {}
     for name, rec in records().items():
         for item in rec.get("evidence", []):
-            data = (ROOT / item["path"]).read_bytes()
+            data = evidence_bytes(item)
+            if data is None:
+                continue
             assert digest(data) == item["sha256"], (name, item["path"])
             if "sha256_json" in item:
                 assert digest(lzma.decompress(data)) == item["sha256_json"], (name, item["path"])
             seen += 1
+            if "commit" not in item:
+                live[item["path"]] = name
     assert seen >= 9
+    for name, rec in records().items():  # a file read from an earlier commit was replaced by a later node
+        for item in rec.get("evidence", []):
+            if "commit" in item:
+                assert int(live.get(item["path"], "P-1")[1:]) > int(name[1:]), (name, item["path"])
     protocol = records()["P6"]["protocol"]  # the registered protocol and rule are the locked ones
     assert digest((ROOT / protocol["path"]).read_bytes()) == protocol["protocol_sha256"]
     assert digest((ROOT / protocol["design"]).read_bytes()) == protocol["design_sha256"]
