@@ -109,6 +109,13 @@ With `verify`, that share of hits is recomputed; a difference empties the memo
 and raises `CacheCorrupt`. A hit is the output of the same version on the same
 input: decisions with and without the memo are the same.
 
+`stats` adds up over calls: `requests` counts the keys asked for, `unique` the
+distinct keys within each call (a key asked for in two calls counts twice),
+`hits` and `computed` the distinct keys of a call that were found or computed,
+`verified` the hits recomputed for checking, `collisions` the digest collisions
+and `evictions` the entries dropped for capacity. `QuartzMemo.stats` is the same
+dictionary.
+
 `TransferReuse(monitor=None, consent=False, audit_rate=0.1, seed=0, capacity=65536, relicense="never")`:
 `decide(key, tick, version, compute, lifetime) -> (decision, how)` with `how` in
 `paid`, `same`, `transfer`, `audit`. Reuse across versions is a transplant, not

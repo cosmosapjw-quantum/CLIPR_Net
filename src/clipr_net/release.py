@@ -37,8 +37,9 @@ RESEARCH = (
                "and at equal time. Needs research=True.", "P6"),
     ("cache.TransferReuse", "Reuse of a decision across model versions under an audit licence. Off without consent; "
                             "the licence was never earned within a 16-block stream.", "P4, P6"),
-    ("board", "Selective execution as a speed-up. It saves time on large tensors only; on small boards and on a GPU "
-              "a partial gather costs more than the dense pass.", "P5"),
+    ("board", "Selective execution as a speed-up. On a GPU a partial selection was slower than the dense pass in "
+              "30 of 36 measured configurations, every small-board one among them; on the CPU it saved time in 25 of "
+              "27, but a sixteenth of the rows still cost 27 % to 95 % of the dense pass.", "P5"),
 )
 
 NOT_SUPPORTED = (

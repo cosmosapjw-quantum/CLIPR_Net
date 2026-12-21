@@ -23,7 +23,7 @@ Other results of the same run, all in
 * Training the direct network three times as long gains three to four points,
   more than any gate, on both tasks.
 * Reusing paid answers is neutral under equal time: equivalent to computing
-  them anew within 0.25 points, with 22 % to 42 % of the paid calls.
+  them anew within 0.25 points, with 21 % to 42 % of the paid calls.
 * The licence for reuse across refits was not earned in any stream.
 * The relational network trails the perceptron on this stream at equal updates
   and at equal time.
@@ -51,7 +51,7 @@ Research features, off unless requested:
 | Stream policies `always`, `proxy`, `fresh`, `ttl`, `reuse`, `forever`, `random`, `licensed`, `guard` | Not ahead of the strongest simple control on the primary task; behind the direct table on the second task |
 | Network styles other than `mlp` on the stream | Behind the perceptron at equal updates and at equal time |
 | `cache.TransferReuse` | The licence was never earned within a 16-block stream |
-| Selective execution as a speed-up | It saves time on large tensors only; on small boards and on a GPU a partial gather costs more than the dense pass |
+| Selective execution as a speed-up | On a GPU a partial selection was slower than the dense pass in 30 of 36 measured configurations, every small-board one among them. On the CPU it saved time in 25 of 27, but a sixteenth of the rows still cost 27 % to 95 % of the dense pass |
 
 Not supported:
 
@@ -126,6 +126,17 @@ differs from the release files or a tracked file from the checksum list.
   request, not on the board alone. The memo therefore stores raw-board requests
   only and keys on the whole request.
 * No package was published to a package registry.
+* Contrasts whose paired differences are all zero are reported with t = 0 and
+  a two-sided p of 1, and they stay in the Holm family. Leaving them out would
+  lower some adjusted values; no registered decision changes.
+* Erratum to the locked protocol: seed 8611 is listed both in the pilot range
+  and among the development seeds. It is part of the pilot; without it the
+  planned sample size would have been 160 seeds instead of 128. The
+  confirmatory seeds are disjoint from both sets.
+
+An independent audit (P10) recomputed the numbers of this release from the raw
+records and found every mandatory condition met; its scripts, outputs and
+report are in [studies/production/audit](../studies/production/audit/README.md).
 
 ## Going back to 0.3.0
 

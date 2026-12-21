@@ -23,6 +23,15 @@ release rule were fixed in [PROTOCOL.md](PROTOCOL.md) and
 was generated. Seeds 8601 to 8632 are the exploratory pilot. Seeds 9001 to 9128
 are the confirmatory run. It was run once.
 
+Erratum, found by the independent audit (P10): PROTOCOL.md also lists seed 8611,
+which lies in the pilot range, among the development seeds "never part of an
+estimate". It is in every pilot cell, so the pilot SD of the primary contrast and
+the planned sample size include it. Without it the planning formula gives
+n >= 130.2, which would have meant 160 seeds instead of 128. The confirmatory
+seeds are disjoint from both sets, and the decision does not rest on the power
+calculation: the primary interval lies entirely below zero. The locked file is
+left as it was.
+
 Scores are the exact expected net score in points: 100 times the expected hit
 rate of the committed tables minus the exploration charge of 0.25. Every
 contrast is paired by seed, n = 128. Intervals are 95 % t intervals. Secondary
@@ -47,10 +56,10 @@ relational network where it was recorded:
 
 | Policy | mixed | mux | Updates per stream | Paid calls | Reused |
 |---|---|---|---|---|---|
-| `direct` | 69.05 | 69.29 | 1574 | 0.0 | 0.0 |
+| `direct` | 69.05 | 69.29 | 1574 | - | - |
 | `proxy` | 70.42 | 67.30 | 1566 | 0.0 | 0.0 |
-| `always` | 68.70 | 63.79 | 1571 | 0.0 | 0.0 |
-| `cv` | 70.12 | 69.17 | 1517 | 0.0 | 0.0 |
+| `always` | 68.70 | 63.79 | 1571 | - | - |
+| `cv` | 70.12 | 69.17 | 1517 | - | - |
 | `random` | 69.68 | 68.61 | 1569 | 46.9 | 0.0 |
 | `fresh` | 70.37 | 68.15 | 1562 | 42.7 | 0.0 |
 | `ttl` | 70.36 | 68.16 | 1565 | 17.8 | 24.9 |
@@ -58,10 +67,12 @@ relational network where it was recorded:
 | `reuse` | 70.39 | 68.15 | 1574 | 15.2 | 27.5 |
 | `licensed` | 70.36 | 68.16 | 1563 | 42.7 | 0.0 |
 | `guard` | 70.39 | 68.21 | 1569 | 15.2 | 27.5 |
-| `direct` (relational) | 63.74 | 65.66 | 177 | 0.0 | 0.0 |
+| `direct` (relational) | 63.74 | 65.66 | 177 | - | - |
 | `guard` (relational) | 64.72 | 64.97 | 176 | 15.2 | 29.4 |
 
-Paid calls and reuses are per stream on `mixed`.
+Paid calls and reuses are per stream on `mixed`. A dash marks a policy that keeps
+no request counter: `always` restores every context of every arm in every block,
+so its cost is not a number of requests.
 
 | Contrast | Task | Mean | 95 % interval | Wins / ties of 128 | Holm p |
 |---|---|---|---|---|---|
@@ -90,12 +101,18 @@ Paid calls and reuses are per stream on `mixed`.
 What the rows say:
 
 * No alternative to the direct table wins on both tasks. The cheap score and the
-  gate gain about 1.3 points on `mixed` and lose 2.0 and 1.1 points on `mux`.
-* The gate's choice of which contexts to pay for beats a random choice of the
-  same size on `mixed` and loses to it on `mux`.
+  gate gain 1.4 and 1.3 points on `mixed` and lose 2.0 and 1.1 points on `mux`.
+* The gate's choice of contexts beats a random choice of as many contexts on
+  `mixed` and loses to it on `mux`. The random control asks for as many contexts
+  as the gate's screen asks for on the same fit. One paid call covers every
+  context that shares a key, and random contexts share fewer keys, so the
+  control pays for more calls: 46.9 against 42.7 per stream on `mixed`, 11.3
+  against 11.2 on `mux`. Under the time cap each policy fits on its own, and the
+  number of contexts asked equals the gate's in 3503 of 3840 blocks; with the
+  shared fits of the fixed design it is equal in all 3840.
 * Memory neither helps nor hurts under equal time. Estimated, fixed and
   unlimited lifetimes are each equivalent to fresh computation within the margin
-  of 0.25 points on both tasks, and they pay for 22 % to 42 % of its calls.
+  of 0.25 points on both tasks, and they pay for 21 % to 42 % of its calls.
 * The licence for reuse across refits was not earned in any stream: `licensed`
   reused nothing and behaves as fresh computation with audits.
 * The guard withdrew to the direct table in 23 of 128 `mux` streams and in none
@@ -120,6 +137,15 @@ updates per fit.
 | `reuse/mlp` minus `fresh/mlp` | mixed | +0.151 | [+0.075, +0.226] | 72 / 9 | 0.0011 |
 | `direct/full` minus `direct/mlp` | mixed | -1.319 | [-1.495, -1.144] | 8 / 0 | < 0.0001 |
 | `direct/full` minus `direct/mlp` | mux | -1.081 | [-1.173, -0.989] | 3 / 0 | < 0.0001 |
+
+Several single-fit policies commit identical tables in this design: `licensed`
+equals `fresh` on both tasks (no licence, hence no reuse), `guard` equals `reuse`
+on `mixed` (no withdrawal), and `reuse` and `ttl` equal `fresh` on `mux`. Every
+paired difference of such a contrast is zero. These rows are reported with t = 0
+and a two-sided p of 1 and enter the Holm family with p = 1, because the protocol
+adjusts every secondary row. Leaving them out would lower some adjusted values,
+for example `reuse` minus `fresh` on `mixed` from 0.0011 to 0.0005 and `guard`
+minus `reuse` on `mux` from 0.74 to 0.28; no registered decision depends on them.
 
 Training the direct network three times as long is worth three to four points.
 That is more than any gate adds, and it adds on both tasks. At a fixed training
@@ -159,8 +185,11 @@ with warm-up kept out of the samples.
 * On small boards a fixed overhead per call dominates. On the CPU, running the
   branch on 1/16 of 64 six-bit rows still costs 77 % of the dense pass; only an
   empty selection removes the cost.
-* On the GPU a partial selection of a small board costs more than the dense
-  pass. `dense_above` lets certified selection run the whole batch instead.
+* On the GPU a partial selection costs more than the dense pass in 30 of 36
+  configurations: 6 % to 53 % more in every six-bit and 3x3 configuration and
+  4 % to 14 % more on the 9x9 board up to batch 64. On the CPU only 2 of 27
+  partial selections were slower than the dense pass, both on six-bit rows at
+  batch 16. `dense_above` lets certified selection run the whole batch instead.
 * Selection scales with rows once tensors are large: a 9x9 board at batch 256
   on the CPU drops from 127 ms to 45 ms at a quarter of the rows.
 * A memo implemented in Python pays on the CPU and for large networks. For a
@@ -175,7 +204,9 @@ both sides against exact minimax and against a seeded random player, and
 judges every move with the exact solver. The opening is the unit of analysis.
 
 * No illegal move. With a memo per game or per match the search plays exactly
-  the moves it plays without one, with 15 % and 84 % fewer evaluations.
+  the moves it plays without one, with 14 % to 15 % fewer evaluations per
+  game and 84 % fewer per match (relational `full` network: 14.8 % and 83.5 %;
+  convolutional `cnn` network: 14.4 % and 83.8 %).
 * Search with 32 simulations raises the share of sound moves over the network's
   own policy: +0.032 [+0.014, +0.051] for the relational network against exact
   minimax.

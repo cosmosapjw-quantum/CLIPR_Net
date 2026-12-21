@@ -290,8 +290,8 @@ class RelationalBoard(nn.Module):
 
         ``dense_above`` applies to certified selection only. When more than that
         share of the rows is uncertain, the whole batch is run without a gather.
-        Decisions are the same either way; on small boards and on a GPU a
-        partial gather costs more than the dense pass it avoids.
+        Decisions are the same either way. On a GPU every partial gather of a
+        small board measured in P5 cost more than the dense pass it avoids.
         """
         with meter.phase("check", x.shape[0] if isinstance(x, torch.Tensor) and x.dim() else 0):
             x = self.check(x)

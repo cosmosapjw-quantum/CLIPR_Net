@@ -45,7 +45,9 @@ itself is unchanged: every archived record still replays.
 * `production/nodes`: one machine-readable record per development node with
   inputs, commands, versions, seeds, hashes and results.
 * `studies/production`: cost measurements, the registered comparison with its
-  protocol and raw records, the search study and the QUARTZ check.
+  protocol and raw records, the search study and the QUARTZ check, and in
+  `studies/production/audit` an independent recomputation of the release's
+  numbers from the raw records.
 * `examples/`: four short programs that check themselves. `docs/api.md`,
   `docs/migration.md` and `docs/release_1.0.0.md` with a Korean summary.
 
