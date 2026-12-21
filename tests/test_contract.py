@@ -7,8 +7,7 @@ import pytest
 
 from clipr_net import contract as C
 from clipr_net import experiment as exp
-from clipr_net import sixbit
-from clipr_net import reuse
+from clipr_net import reuse, sixbit
 from clipr_net.decision import action, proposal
 from clipr_net.world import B, T, block, world
 

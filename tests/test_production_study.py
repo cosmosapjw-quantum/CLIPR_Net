@@ -161,3 +161,20 @@ def test_runner_and_audit_end_to_end(tmp_path):
         import run
 
         run.main()
+    # the registered subset: every policy with the perceptron, three with the relational network
+    small = tmp_path / "registered.xz"
+    subprocess.run([sys.executable, str(STUDY / "run.py"), "fixed", str(small), "--seeds", "8701", "8701",
+                    "--steps", "2", "--streams", "registered"], check=True, capture_output=True)
+    design.write_text(json.dumps(dict(contrasts=[
+        dict(name="more-training", family="secondary", a=["guard", "mlp"], b=["direct3", "mlp"], designs=["fixed"]),
+        dict(name="never", family="secondary", a=["guard", "mlp"], b=["direct", "mlp"], designs=["capped"]),
+    ])))
+    out, data = audit.summarize(small, design, deep=True, workers=2)
+    assert out["streams"] == 2 * (12 + 3) and out["meta"]["streams"] == "registered" and out["meta"]["format"] == 2
+    assert {name.split("/", 1)[1] for name in out["cells"] if name.endswith("/full")} == {
+        "direct/full", "guard/full", "direct3/full"}
+    assert [c["name"] for c in out["contrasts"]] == ["more-training"] * 2
+    meta, raw = audit.load(small)
+    order = [(z["kind"], z["style"], z["seed"], z["policy"]) for z in raw]
+    assert order == sorted(order)
+    assert all(isinstance(r.get("head_us", 0), int) for z in raw for r in z["rows"])

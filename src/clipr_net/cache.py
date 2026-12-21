@@ -19,7 +19,6 @@ from collections import OrderedDict
 import numpy as np
 
 from .contract import ContractError
-from .gate import MismatchMonitor
 
 __all__ = ["CacheCorrupt", "ExactMemo", "TransferReuse", "state_key"]
 

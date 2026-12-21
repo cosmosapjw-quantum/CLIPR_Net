@@ -12,7 +12,7 @@ from clipr_net.board import BoardConfig, RelationalBoard
 from clipr_net.cache import ExactMemo
 from clipr_net.contract import ContractError
 from clipr_net.games import MNK, Ring, play_game, solve
-from clipr_net.search import NetEvaluator, Search, TableEvaluator, greedy
+from clipr_net.search import NetEvaluator, Search, greedy
 
 torch.set_num_threads(1)
 ENGINE = Path(__file__).resolve().parents[1] / "studies" / "azopen" / "engine"

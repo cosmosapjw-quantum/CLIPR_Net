@@ -1,6 +1,6 @@
 """Independent evaluation of the production comparison from its raw records.
 
-    python studies/production/audit.py RECORDS.xz [--design design.json] [--deep] [--board]
+    python studies/production/audit.py RECORDS.xz [--design design.json] [--deep] [--workers N] [--board]
 
 The audit is the only place where simulator truth is read. For every stream it
 
@@ -21,6 +21,7 @@ import json
 import lzma
 import sys
 from collections import defaultdict
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
@@ -136,7 +137,20 @@ def rounded(obj):
     return obj
 
 
-def summarize(path, design=None, deep=False, board=False):
+def _refit(cell):
+    """Train one stream of a fixed design again and return every committed table."""
+    import torch
+
+    torch.set_num_threads(1)
+    sys.path.insert(0, str(HERE))
+    import run
+
+    seed, kind, style, steps = cell
+    return seed, kind, style, [(rec["policy"], [r["table"] for r in rec["rows"]])
+                               for rec in run.fixed_streams(seed, kind, style, steps)]
+
+
+def summarize(path, design=None, deep=False, board=False, workers=1):
     meta, raw = load(path)
     data = defaultdict(dict)
     for z in raw:
@@ -145,15 +159,16 @@ def summarize(path, design=None, deep=False, board=False):
         data[key][z["seed"]] = replay(z, meta)
     if deep:
         assert meta["design"] == "fixed"
-        sys.path.insert(0, str(HERE))
-        import run
-
-        cells = sorted({(z["seed"], z["kind"], z["style"]) for z in raw})
-        for seed, kind, style in cells:
-            for rec in run.fixed_streams(seed, kind, style, meta["steps"]):
-                old = data[(kind, rec["policy"], style)][seed]["tables"]
-                new = [bytes.fromhex(r["table"]) for r in rec["rows"]]
-                assert [bytes(t.astype(np.uint8)) for t in old] == new, (seed, kind, style, rec["policy"])
+        cells = sorted({(z["seed"], z["kind"], z["style"], meta["steps"]) for z in raw})
+        with get_context("spawn").Pool(workers) as pool:
+            for seed, kind, style, records in pool.imap_unordered(_refit, cells):
+                for policy, tables in records:
+                    if seed not in data.get((kind, policy, style), {}):
+                        continue  # not recorded under --streams registered
+                    old = data[(kind, policy, style)][seed]["tables"]
+                    assert [bytes(t.astype(np.uint8)).hex() for t in old] == tables, (seed, kind, style, policy)
+                    data[(kind, policy, style)][seed]["refit"] = True
+        assert all(v.get("refit") for runs in data.values() for v in runs.values()), "a stream was not refitted"
     cells = {}
     for (kind, policy, style), runs in sorted(data.items()):
         vals = list(runs.values())
@@ -171,6 +186,8 @@ def summarize(path, design=None, deep=False, board=False):
         spec = json.loads(Path(design).read_text())
         rows = []
         for c in spec["contrasts"]:
+            if meta["design"] not in c.get("designs", (meta["design"],)):
+                continue
             for kind in c.get("kinds", meta["kinds"]):
                 r = contrast(data, kind, tuple(c["a"]), tuple(c["b"]))
                 rows.append(dict(name=c["name"], family=c["family"], **r))
@@ -192,9 +209,10 @@ def main():
     ap.add_argument("records", type=Path)
     ap.add_argument("--design", type=Path, default=None)
     ap.add_argument("--deep", action="store_true")
+    ap.add_argument("--workers", type=int, default=1, help="processes of the --deep refit")
     ap.add_argument("--board", action="store_true")
     args = ap.parse_args()
-    out, _ = summarize(args.records, args.design, args.deep, args.board)
+    out, _ = summarize(args.records, args.design, args.deep, args.board, args.workers)
     json.dump(out, sys.stdout, indent=1, sort_keys=True)
     sys.stdout.write("\n")
 
