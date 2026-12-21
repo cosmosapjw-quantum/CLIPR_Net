@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from clipr_net import policies
+from clipr_net import policies, release
 
 ROOT = Path(__file__).resolve().parents[1]
 NODES = ROOT / "production" / "nodes"
@@ -119,3 +119,47 @@ def test_summaries_are_recomputed_from_the_raw_records():
 def test_stored_checks_are_judged_again(script, record):
     done = run(script, "--judge", STUDY / record)
     assert done.returncode == 0, (done.stdout[-1000:], done.stderr[-2000:])
+
+
+def test_quoted_numbers_follow_from_the_records():
+    """P10. The statements that the independent audit found misquoted, derived again from the records."""
+    flat = lambda path: " ".join(path.read_text().split())
+    readme, notes, notes_ko = flat(STUDY / "README.md"), flat(ROOT / "docs/release_1.0.0.md"), \
+        flat(ROOT / "docs/release_1.0.0_ko.md")
+    cells = json.loads((STUDY / "confirm_capped.json").read_text())["cells"]
+    calls = lambda kind, policy: cells[f"{kind}/{policy}/mlp"]["calls"]
+    shares = [100 * calls("mixed", p) / calls("mixed", "fresh") for p in ("ttl", "forever", "reuse")]
+    low, high = round(min(shares)), round(max(shares))
+    assert f"they pay for {low} % to {high} % of its calls" in readme
+    assert f"with {low} % to {high} % of the paid calls" in notes and f"유료 호출은 {low}–{high} %만" in notes_ko
+    # The random control asks for as many contexts as the gate and pays for more calls.
+    assert (f"{calls('mixed', 'random'):.1f} against {calls('mixed', 'fresh'):.1f} per stream on `mixed`, "
+            f"{calls('mux', 'random'):.1f} against {calls('mux', 'fresh'):.1f} on `mux`") in readme
+    gain = lambda kind, policy: cells[f"{kind}/{policy}/mlp"]["expected"] - cells[f"{kind}/direct/mlp"]["expected"]
+    assert (f"gain {gain('mixed', 'proxy'):.1f} and {gain('mixed', 'guard'):.1f} points on `mixed` and lose "
+            f"{-gain('mux', 'proxy'):.1f} and {-gain('mux', 'guard'):.1f} points on `mux`") in readme
+    # Policies without a request counter are shown as absent, not as zero calls.
+    for policy in ("direct", "always", "cv"):
+        assert f"| `{policy}` | {cells[f'mixed/{policy}/mlp']['expected']:.2f} |" in readme
+        assert re.search(rf"^\| `{policy}` \|[^\n]*\| - \| - \|$", (STUDY / "README.md").read_text(), re.M), policy
+    # Selective execution: partial selections against the dense pass, per device.
+    def partial(name):
+        rows = json.loads(lzma.open(STUDY / name).read())["rows"]
+        p50 = {(r["shape"], r["batch"], r["select"]): r["p50_ms"] for r in rows if r["phase"] == "total" and r["mode"] == "infer"}
+        return {k: v / p50[k[:2] + ("dense",)] for k, v in p50.items() if k[2] in ("0.0625", "0.25", "0.5")}
+    cpu, gpu = partial("cost_cpu.json.xz"), partial("cost_cuda.json.xz")
+    assert all(v > 1 for k, v in gpu.items() if k[0] != "9x9 board")  # every small-board one
+    sixteenth = [v for k, v in cpu.items() if k[2] == "0.0625"]
+    board = {name: why for name, why, _ in release.RESEARCH}["board"]
+    for part in (f"slower than the dense pass in {sum(v > 1 for v in gpu.values())} of {len(gpu)} measured "
+                 "configurations, every small-board one among them",
+                 f"saved time in {sum(v < 1 for v in cpu.values())} of {len(cpu)}",
+                 f"still cost {round(100 * min(sixteenth))} % to {round(100 * max(sixteenth))} % of the dense pass"):
+        assert part in board and part in notes, part
+    # The memo of the search study: fewer network evaluations at equal simulations.
+    effort = json.loads(lzma.open(STUDY / "search_check.json.xz").read())["effort"]
+    fewer = {(net, memo): 100 * (1 - effort[f"search32+memo-{memo}/{net}"]["forwards"] / effort[f"search32/{net}"]["forwards"])
+             for net in ("full", "cnn") for memo in ("game", "match")}
+    assert (f"relational `full` network: {fewer['full', 'game']:.1f} % and {fewer['full', 'match']:.1f} %; "
+            f"convolutional `cnn` network: {fewer['cnn', 'game']:.1f} % and {fewer['cnn', 'match']:.1f} %") in readme
+
