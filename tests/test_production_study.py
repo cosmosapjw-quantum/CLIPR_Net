@@ -203,3 +203,25 @@ def test_runner_and_audit_end_to_end(tmp_path):
     order = [(z["kind"], z["style"], z["seed"], z["policy"]) for z in raw]
     assert order == sorted(order)
     assert all(isinstance(r.get("head_us", 0), int) for z in raw for r in z["rows"])
+    # A record from a host whose arithmetic rounds differently: one table entry of one stream differs
+    # from the refit. The strict audit stops; the drift report names the stream and prices the entry.
+    import lzma
+
+    from clipr_net.world import block, world
+
+    victim = next(z for z in raw if (z["kind"], z["style"], z["policy"]) == ("mixed", "mlp", "direct"))
+    table = np.frombuffer(bytes.fromhex(victim["rows"][3]["table"]), dtype=np.uint8).astype(np.int64)
+    table[5] = (table[5] + 1) % 5
+    victim["rows"][3].update(table=table.astype("uint8").tobytes().hex(),
+                             hits=block(victim["seed"], 3, table, *world(victim["seed"], "mixed"))[2])
+    other = tmp_path / "other_host.xz"
+    with lzma.open(other, "xt") as f:
+        f.write("\n".join(json.dumps(z) for z in (meta, *raw)) + "\n")
+    with pytest.raises(AssertionError):
+        audit.summarize(other, deep=True)
+    out, _ = audit.summarize(other, deep=True, drift=True)
+    assert not out["deep"] and out["refit"]["identical"] == out["streams"] - 1
+    (gap,) = out["refit"]["differing"]
+    assert (gap["seed"], gap["kind"], gap["style"], gap["policy"], gap["blocks"], gap["entries"]) == (
+        8701, "mixed", "mlp", "direct", [3], 1)
+    assert abs(gap["score_gap"]) < 0.5

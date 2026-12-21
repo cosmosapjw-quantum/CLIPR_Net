@@ -197,9 +197,15 @@ def test_real_engine_same_position_and_safe_path(tmp_path):
         with pytest.raises(QuartzError) as e:
             q.move("tictactoe", board=WON, player=-1)
         assert e.value.code == "terminal_state" and q.alive
-        memo = QuartzMemo(q, verify=1.0, digest=lambda key: key[-1:])  # crowded slots, every hit asked again
+        memo = QuartzMemo(q, verify=1.0)  # every hit is asked again and must repeat the stored move
         player = QuartzPlayer(q, ttt, memo=memo, iters=64, seed=7)
-        for _ in range(2):
+        for _ in range(2):  # the second round replays the first and is served from the memo
             for first, second in ((player, lowest(ttt.game)), (lowest(ttt.game), player)):
                 play_game(ttt.game, first, second)
         assert memo.stats["verified"] > 0 and memo.stats["hits"] == memo.stats["verified"]
+        crowded = QuartzMemo(q, digest=lambda key: b"one slot")  # two positions in one slot stay apart
+        for cells in ((0, 4, 8), (0, 4, 2), (0, 4, 8)):
+            move, answer = crowded.move("tictactoe", iters=64, seed=7, **ttt.position(position(ttt, *cells)))
+            assert answer is not None and move == q.move("tictactoe", iters=64, seed=7,
+                                                         **ttt.position(position(ttt, *cells)))["move"]
+        assert crowded.stats["collisions"] == 2 and crowded.stats["hits"] == 0

@@ -1,6 +1,6 @@
 """Independent evaluation of the production comparison from its raw records.
 
-    python studies/production/audit.py RECORDS.xz [--design design.json] [--deep] [--workers N] [--board]
+    python studies/production/audit.py RECORDS.xz [--design design.json] [--deep [--drift]] [--workers N] [--board]
 
 The audit is the only place where simulator truth is read. For every stream it
 
@@ -12,7 +12,11 @@ The audit is the only place where simulator truth is read. For every stream it
 
 ``expected`` is the mean of the realized score given the context tape and the
 probe design, taken over the outcome draws only. Contrasts are paired by seed.
-``--deep`` refits every stream of a fixed design and compares all tables.
+``--deep`` refits every stream of a fixed design and compares all tables; a
+difference stops the audit. Floating-point kernels differ between processors
+and builds, so on another host a close decision can come out differently.
+``--drift`` reports such differences instead of stopping: which streams, how
+many table entries, and what they change in the expected score.
 ``--board`` prints the ranking of all policy and style pairs (exploratory).
 For records of the design and the seeds named by ``decision`` in the design
 file, the registered release rule is applied and its outcome is part of the
@@ -179,7 +183,7 @@ def _refit(cell):
                                for rec in run.fixed_streams(seed, kind, style, steps)]
 
 
-def summarize(path, design=None, deep=False, board=False, workers=1):
+def summarize(path, design=None, deep=False, board=False, workers=1, drift=False):
     meta, raw = load(path)
     data = defaultdict(dict)
     for z in raw:
@@ -189,15 +193,26 @@ def summarize(path, design=None, deep=False, board=False, workers=1):
     if deep:
         assert meta["design"] == "fixed"
         cells = sorted({(z["seed"], z["kind"], z["style"], meta["steps"]) for z in raw})
+        differing = []
         with get_context("spawn").Pool(workers) as pool:
             for seed, kind, style, records in pool.imap_unordered(_refit, cells):
                 for policy, tables in records:
                     if seed not in data.get((kind, policy, style), {}):
                         continue  # not recorded under --streams registered
                     old = data[(kind, policy, style)][seed]["tables"]
-                    assert [bytes(t.astype(np.uint8)).hex() for t in old] == tables, (seed, kind, style, policy)
                     data[(kind, policy, style)][seed]["refit"] = True
+                    if [bytes(t.astype(np.uint8)).hex() for t in old] == tables:
+                        continue
+                    assert drift, (seed, kind, style, policy)
+                    new = [np.frombuffer(bytes.fromhex(t), dtype=np.uint8).astype(np.int64) for t in tables]
+                    differing.append(dict(
+                        seed=seed, kind=kind, style=style, policy=policy,
+                        blocks=[b for b, (a, c) in enumerate(zip(old, new)) if not np.array_equal(a, c)],
+                        entries=int(sum((a != c).sum() for a, c in zip(old, new))),
+                        score_gap=(sum(units(seed, kind, new)) - sum(units(seed, kind, old))) * UNIT,
+                    ))
         assert all(v.get("refit") for runs in data.values() for v in runs.values()), "a stream was not refitted"
+        deep = not differing
     cells = {}
     for (kind, policy, style), runs in sorted(data.items()):
         vals = list(runs.values())
@@ -211,6 +226,9 @@ def summarize(path, design=None, deep=False, board=False, workers=1):
             late_blocks=sum(v["late"] for v in vals), withdrawn=sum(v["withdrawn"] for v in vals),
         )
     out = dict(meta=meta, streams=len(raw), hits_replayed=len(raw), deep=bool(deep), cells=cells)
+    if drift:
+        differing.sort(key=lambda d: (d["kind"], d["style"], d["policy"], d["seed"]))
+        out["refit"] = dict(streams=len(raw), identical=len(raw) - len(differing), differing=differing)
     if design:
         spec = json.loads(Path(design).read_text())
         rows = []
@@ -241,10 +259,13 @@ def main():
     ap.add_argument("records", type=Path)
     ap.add_argument("--design", type=Path, default=None)
     ap.add_argument("--deep", action="store_true")
+    ap.add_argument("--drift", action="store_true", help="with --deep: report differing refits instead of stopping")
     ap.add_argument("--workers", type=int, default=1, help="processes of the --deep refit")
     ap.add_argument("--board", action="store_true")
     args = ap.parse_args()
-    out, _ = summarize(args.records, args.design, args.deep, args.board, args.workers)
+    if args.drift and not args.deep:
+        ap.error("--drift needs --deep")
+    out, _ = summarize(args.records, args.design, args.deep, args.board, args.workers, args.drift)
     json.dump(out, sys.stdout, indent=1, sort_keys=True)
     sys.stdout.write("\n")
 
