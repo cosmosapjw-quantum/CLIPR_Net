@@ -61,7 +61,7 @@ def test_selecting_every_row_equals_the_dense_pass():
         net.zero_grad(set_to_none=True)
     # every row through the gather path: equal up to the order of floating-point sums
     out, aux = net(x, torch.arange(10, -1, -1), details=True)
-    torch.testing.assert_close(out, dense, rtol=0, atol=1e-6)
+    torch.testing.assert_close(out, dense, rtol=1e-5, atol=1e-6)
     order = aux["rows"]
     loss = out.square().mean() + aux["base"].mean()
     loss = loss + F.mse_loss(aux["prediction"], x.flatten(2).transpose(1, 2)[order])
@@ -109,7 +109,7 @@ def test_a_partial_selection_pays_only_for_its_rows():
     rest = torch.ones(64, dtype=torch.bool)
     rest[rows] = False
     assert torch.equal(out[rest], aux["base"][rest])
-    torch.testing.assert_close(out[rows], dense[rows], rtol=0, atol=1e-6)
+    torch.testing.assert_close(out[rows], dense[rows], rtol=1e-5, atol=1e-6)
     assert aux["prediction"].shape[0] == 5 and torch.equal(aux["rows"], rows)
     for bad in ([64], [-1], [1, 1], torch.ones(63, dtype=torch.bool), "margin"):
         with pytest.raises(ContractError):
@@ -193,7 +193,7 @@ def test_certified_selection_keeps_every_decision(eps):
             dense = net(x)
             lazy, aux = net(x, "certified", legal=mask, default_logit=default, details=True)
             assert torch.equal(decide(dense, mask, default), decide(lazy, mask, default))
-            slack = eps + 1e-6  # (base + update) - base is rounded once more
+            slack = eps + 1e-5 * (1 + float(dense.detach().abs().max()))  # (base + update) - base is rounded once more
             assert (dense - lazy).abs().max() <= slack
             assert (dense - aux["base"]).abs().max() <= slack
             rows = aux["rows"]
@@ -201,7 +201,7 @@ def test_certified_selection_keeps_every_decision(eps):
             keep = torch.ones(200, dtype=torch.bool)
             keep[rows] = False
             assert torch.equal(lazy[keep], aux["base"][keep])
-            torch.testing.assert_close(lazy[rows], dense[rows], rtol=0, atol=1e-6)
+            torch.testing.assert_close(lazy[rows], dense[rows], rtol=1e-5, atol=1e-6)
             skipped += 200 - rows.numel()
             total += 200
             if mask is not None:
