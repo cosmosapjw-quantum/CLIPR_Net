@@ -8,7 +8,8 @@ Nothing of the 0.3.0 interface was removed or changed.
 * `clipr_net.decision`, `world`, `experiment`, `locked`, `reuse`, `model`: no
   line of these modules changed.
 * `clipr demo`, `clipr study`, `clipr locked`, `clipr reuse`, with the same
-  options and the same output for a given seed.
+  options. For a given seed they give the same tables, hits and diagnostics as
+  under 0.3.0; only measured times differ from run to run.
 * Every archived record under `studies/` and `results/` replays as before
   (`sha256sum --quiet -c SHA256SUMS`, `python studies/reuse/check.py`).
 
@@ -46,9 +47,12 @@ pytest for the tests (extra `test`).
 install of the earlier artifact:
 
 ```bash
-python -m pip install --force-reinstall packages/v0.3.0/clipr_net-0.3.0-py3-none-any.whl
+python -m pip install --force-reinstall --no-deps packages/v0.3.0/clipr_net-0.3.0-py3-none-any.whl
 python -c "import clipr_net; print(clipr_net.__version__)"   # 0.3.0
 clipr reuse --mode reuse --kind mixed --steps 2 --seed 8501   # as before
 ```
 
-The tag `v0.3.0` and its artifacts under `packages/v0.3.0/` are unchanged.
+`--no-deps` leaves NumPy and PyTorch as they are; both releases need the same
+two. After the step back no 1.0.0 module remains and `clipr stream` is no
+longer a command. The tag `v0.3.0` and its artifacts under `packages/v0.3.0/`
+are unchanged.

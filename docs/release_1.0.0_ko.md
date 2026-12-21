@@ -65,7 +65,7 @@ python studies/production/quartz_check.py --judge studies/production/quartz_chec
 ## 0.3.0으로 되돌리기
 
 ```bash
-python -m pip install --force-reinstall packages/v0.3.0/clipr_net-0.3.0-py3-none-any.whl
+python -m pip install --force-reinstall --no-deps packages/v0.3.0/clipr_net-0.3.0-py3-none-any.whl
 ```
 
 태그 `v0.3.0`은 그대로이며 1.0.0은 0.3.0의 연구 모듈 여섯 개(`decision`, `world`, `experiment`, `locked`, `reuse`, `model`)를 한 줄도 바꾸지 않았다. 자세한 내용은 [migration.md](migration.md)에 있다.

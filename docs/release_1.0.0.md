@@ -130,7 +130,7 @@ differs from the release files or a tracked file from the checksum list.
 ## Going back to 0.3.0
 
 ```bash
-python -m pip install --force-reinstall packages/v0.3.0/clipr_net-0.3.0-py3-none-any.whl
+python -m pip install --force-reinstall --no-deps packages/v0.3.0/clipr_net-0.3.0-py3-none-any.whl
 ```
 
 The tag `v0.3.0` is unchanged, and the six research modules of 0.3.0 were not
