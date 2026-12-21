@@ -9,7 +9,8 @@ position can be solved. For each way that the server can serve the script asks
 
 * every reachable position that is not finished, as a raw board, twice, with
   the round-trip time of each first request as seen by the client;
-* a sample of positions again through two different move orders;
+* every seventh position again as a move list, in the order that first reached
+  it and in another order of the same moves;
 * the 72 two-ply openings as games against exact minimax, from both sides.
 
 It then runs every position twice through a memo whose slots are crowded on
@@ -117,7 +118,9 @@ def judge(record):
         out[way] = dict(
             positions=len(states), legal=int(legal), sound=int(sound),
             repeat_differs=sum(a != b for a, b in zip(first, second, strict=True)),
-            orders_asked=len(data["orders"]), order_differs=sum(int(first[i]) != m for i, m in data["orders"]),
+            orders_asked=len(data["orders"]),
+            board_vs_history_differs=sum(int(first[i]) != same for i, same, _ in data["orders"]),
+            order_differs=sum(same != other for _, same, other in data["orders"]),
             games=len(data["games"]), games_kept=int(kept),
         )
     later = record["ways"].get("direct after attaching")
@@ -180,7 +183,8 @@ def main():
             for i, (_, line) in enumerate(positions):
                 new = other_order(line) if i % 7 == 0 else None
                 if new is not None:
-                    orders.append([i, int(q.move(TTT.name, way=way, moves=new, retries=RETRIES, **control)["move"])])
+                    orders.append([i] + [int(q.move(TTT.name, way=way, moves=list(history), retries=RETRIES, **control)["move"])
+                                         for history in (line, new)])
             player = QuartzPlayer(q, TTT, way=way, retries=RETRIES, **control)
             games = []
             for start_state in openings():
