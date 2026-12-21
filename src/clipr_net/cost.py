@@ -13,7 +13,7 @@ that the unmeasured path pays one attribute lookup per phase.
 
 from __future__ import annotations
 
-import resource
+import sys
 import time
 from collections import defaultdict
 
@@ -29,8 +29,17 @@ def percentile(sorted_values, q):
 
 
 def peak_memory(device=None):
-    """Process high-water RSS in bytes and, on CUDA, the allocator's peak."""
-    out = {"rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024}
+    """Process high-water RSS in bytes and, on CUDA, the allocator's peak.
+
+    ``rss_bytes`` is ``None`` on a platform without the ``resource`` module."""
+    try:  # imported here: the meter, and every module that takes one, must import where the probe cannot run
+        import resource
+    except ImportError:
+        rss = None
+    else:
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        rss = peak if sys.platform == "darwin" else peak * 1024  # bytes on macOS, kibibytes on Linux
+    out = {"rss_bytes": rss}
     if device is not None and str(device).startswith("cuda"):
         import torch
 

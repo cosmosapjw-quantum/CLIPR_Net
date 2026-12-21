@@ -21,7 +21,7 @@ SUPPORTED = (
     ("board", "Board model with a direct path and a relational branch that can be skipped per row; "
               "certified selection keeps every decision of the dense pass", "P3"),
     ("gate, cache", "Decision-value arithmetic, mismatch monitor and exact memo of identical outputs", "P4"),
-    ("cost", "Phase meter for selective execution (POSIX)", "P5"),
+    ("cost", "Phase meter for selective execution", "P5"),
     ("stream, policies", f"Six-bit stream runner; default policy {DEFAULT!r} with style {DEFAULT_STYLE!r}", "P6"),
     ("games, search", "Game interface and deterministic PUCT with memoized evaluation; "
                       "verified on the 8-site ring and on tic-tac-toe", "P7"),
@@ -44,7 +44,7 @@ RESEARCH = (
 NOT_SUPPORTED = (
     "QUARTZ lanes other than tictactoe: no position mapping is shipped",
     "QUARTZ server versions other than 1.3.0 with API 1.1: not tested",
-    "clipr_net.quartz and clipr_net.cost on Windows: they use POSIX interfaces",
+    "Platforms other than Linux on x86-64: not tested; clipr_net.quartz needs POSIX pipes",
     "Bit-identical refits across processors or PyTorch builds: exact on the host that produced a record; "
     "elsewhere a close decision of a long relational fit can differ",
     "Any claim of playing strength or of a general advantage of selective recovery",

@@ -1,30 +1,81 @@
 # CLIPR-Net
 
-**Conceptual Latent Interaction Processing and Reconstruction Network** · research code · v0.3.0
+**Conceptual Latent Interaction Processing and Reconstruction Network** · v1.0.0
 
-Can a learner predict when recovering a relation will change its decision for the better? This release implements a finite-context test in PyTorch and two game studies. Each decision reveals just the chosen outcome, after a delay. No policy sees the outcomes of actions it did not take.
+Can a learner predict when recovering a relation will change its decision for the better? Each decision reveals just the chosen outcome, after a delay. No policy sees the outcomes of actions it did not take. Release 1.0.0 puts a checked interface around that research code: a stream contract with an enforced information boundary, an exactly-once feedback ledger, a board model whose relational branch can be skipped per row, an exact memo, a game-search adapter and a client of the QUARTZ engine.
 
-[교차 적합과 관계 복원](docs/locked_ko.md) · [Original study](docs/results_ko.md) · [Experiment protocol](docs/protocol.md) · [Paired estimates](results/summary.txt) · [License](LICENSE)
+**The selective gate is not the default.** The comparison registered for this release ran 128 unseen seeds under a common CPU-time budget. On the primary task the gate scored 0.035 points below the cheap score alone (95 % interval [−0.054, −0.015]); on the second task it scored 1.083 points below the direct table. By the rule fixed in advance, the default is the direct table, and every gated or reusing policy is a research feature that has to be requested.
+
+[Release notes](docs/release_1.0.0.md) · [Interfaces](docs/api.md) · [Moving from 0.3](docs/migration.md) · [Production study](studies/production/README.md) · [Node records](production/README.md) · [Changelog](CHANGELOG.md) · [License](LICENSE)
 
 ## Install
 
-Python 3.10 or newer is required. The experiments used Python 3.12. Install a matching PyTorch build for your platform, especially for the optional CUDA study. To install the library from a checkout and run a small fixed-update experiment, use the following commands.
+Python 3.10 or newer with NumPy and PyTorch. Install a PyTorch build that matches your platform first if you need a particular one. The package is distributed as release files, not through a package index.
+
+```bash
+python -m pip install clipr_net-1.0.0-py3-none-any.whl    # from the release page or packages/v1.0.0/
+clipr check      # ten checks of the installed copy; exit status 1 on failure
+clipr info       # defaults, support table, environment
+clipr stream     # one stream with the release default
+```
+
+From a checkout, with the studies and the tests:
 
 ```bash
 git clone https://github.com/cosmosapjw-quantum/CLIPR_Net.git
 cd CLIPR_Net
-git checkout v0.3.0
+git checkout v1.0.0
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install '.[study,test]'
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-clipr reuse --mode reuse --kind mixed --steps 12 > reuse.json
-clipr locked --style full --mode adjust --steps 6 > locked.json
-clipr demo --mode Value --seed 1700 --steps 8
+sha256sum --quiet -c SHA256SUMS
 python -m pytest -q
 ```
 
-The wheel installs the estimator, simulator, eight policies and CLI. The source checkout also contains experiments, numerical inputs and logs for independent verification. To build both distribution formats, install the Python package `build` and run `python -m build`.
+## Use
+
+```python
+from clipr_net import stream
+
+plain = stream.run(seed=9300, kind="mixed", blocks=4)    # direct table, multilayer perceptron
+print(plain["score"], plain["fallbacks"])
+
+# A gated policy is a research feature: it runs only when asked for.
+gated = stream.run(seed=9300, kind="mixed", policy="guard", blocks=4, research=True)
+```
+
+The [examples](examples) run as they are: `stream_default.py`, `selective_board.py` (the relational branch on the rows whose decision it could change), `search_memo.py` (a search that pays for each distinct position once) and `ledger_feedback.py` (late, repeated and foreign responses).
+
+| Module | What it gives |
+|---|---|
+| `contract`, `sixbit` | Tick stream with an enforced information boundary; the six-bit simulator on that interface |
+| `ledger` | Exactly-once feedback with expiry, reset generations and crash recovery |
+| `board` | Direct path and a relational branch that can be skipped per row |
+| `gate`, `cache` | Exact decision-value arithmetic, mismatch monitor, memo of identical outputs |
+| `cost` | Phase meter for selective execution |
+| `stream`, `policies` | Six-bit stream runner with the release default |
+| `games`, `search` | Game interface and deterministic PUCT with memoized evaluation |
+| `quartz` | Client of the QUARTZ server (API 1.x, lane `tictactoe`) |
+
+"Supported" means a stable interface whose stated property was verified. It is not a claim that a feature improves a learner; the [release notes](docs/release_1.0.0.md) list what is a research feature and what is not supported.
+
+## Reproduce the decision
+
+```bash
+python studies/production/audit.py studies/production/confirm_capped.xz --design studies/production/design.json --board \
+  | cmp - studies/production/confirm_capped.json
+python studies/production/search_check.py --judge studies/production/search_check.json.xz
+python studies/production/quartz_check.py --judge studies/production/quartz_check.json.xz
+```
+
+The protocol, the decision rule and the seeds were committed before the confirmatory data existed ([protocol](studies/production/PROTOCOL.md)). Negative results are part of the record.
+
+## Research record of the 0.x releases
+
+The sections below describe the studies of releases 0.1 to 0.3. Their commands and records are unchanged. To build both distribution formats, install the Python package `build` and run `python -m build`.
+
+- [교차 적합과 관계 복원](docs/locked_ko.md) · [Original study](docs/results_ko.md) · [Experiment protocol](docs/protocol.md) · [Paired estimates](results/summary.txt)
 
 ## Before reconstruction
 
@@ -42,7 +93,7 @@ python studies/qreuse/test_qreuse.py
 (cd studies/azreuse && python verify.py --all)
 ```
 
-The wheel contains the reusable predictor and six-bit simulator. Full evidence and game scripts live in the source checkout. This is a research release.
+The wheel contains the reusable predictor and six-bit simulator. Full evidence and game scripts live in the source checkout.
 
 ## Locked policy evaluation
 

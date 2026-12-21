@@ -73,7 +73,7 @@
   },
   "observations": [
     "The fixed-update refits replay bit-exactly on two different CPU vendors and two PyTorch 2.11.0 builds.",
-    "The transport result (command order AB versus BA) cited in the private report has no executable test in v0.3.0.",
+    "The transport result (command order AB versus BA) has no executable test in v0.3.0.",
     "The exact memory checks (seven.py, sensor.py) are scripts compared with cmp and are not collected by pytest.",
     "The third-edition source manuscript was not found on the hosts; statements about it rest on the integrated report and the reproduction code, not on a direct reading of the source."
   ],

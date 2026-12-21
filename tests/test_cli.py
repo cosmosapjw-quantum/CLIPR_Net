@@ -68,3 +68,15 @@ def test_import_is_light_and_needs_no_research_dependency():
             + "".join(f"import clipr_net.{name}\n" for name in names) + "print('ok')")
     blocked = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert blocked.stdout.strip() == "ok", blocked.stderr
+
+
+def test_modules_import_without_the_posix_resource_module():
+    # The meter once imported ``resource`` at module level, so the board and the search could not be imported
+    # on a platform without it. Only the memory probe needs that module.
+    names = sorted(name for _, name, _ in pkgutil.iter_modules(clipr_net.__path__))
+    code = ("import sys\nsys.modules['resource'] = None\n" + "".join(f"import clipr_net.{name}\n" for name in names)
+            + "from clipr_net.cost import Meter, peak_memory\nmeter = Meter()\n"
+            + "with meter.phase('p', 3):\n    pass\n"
+            + "print(peak_memory()['rss_bytes'], meter.summary()['p']['rows'])")
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert done.stdout.split() == ["None", "3"], done.stderr

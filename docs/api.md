@@ -1,0 +1,205 @@
+# Interfaces, types and shapes
+
+Release 1.0.0. Every module is imported as `clipr_net.<name>`. `import clipr_net`
+loads NumPy only; modules that fit or evaluate a network import PyTorch when
+they are used. Errors of use raise `clipr_net.contract.ContractError`, a
+`ValueError`.
+
+Notation: `n` rows of a batch, `A` actions, `C x H x W` an input of `C` planes
+on an `H` by `W` board.
+
+## contract: the stream and its information boundary
+
+| Object | Type and shape |
+|---|---|
+| `StreamContract(actions, delay, input_shape, input_dtype="float32", input_low=-1.0, input_high=1.0, default_action=None, default_mean=None)` | frozen description of a stream: `A`, the delay of feedback in ticks, the shape and range of a context |
+| `Choice(action, propensity=1.0, population="deploy", key=None)` | what a controller commits at one tick. `propensity` is the probability, fixed before the tick, with which this action was to be taken at this position |
+| `Feedback(issue, tick, release, action, propensity, population, bit, key)` | the single bit of the chosen action, delivered at tick `release = tick + delay` |
+| `Environment` | `context(tick) -> (context, legal)` with `context` of `input_shape` and `legal` a boolean vector of length `A`; `read(tick, action) -> 0 or 1` |
+| `Controller` | `act(tick, context, legal) -> Choice`; `observe(feedback)`; `digest() -> str`, a hash of everything the controller has learned |
+| `run_stream(env, controller, ticks, checkpoints=(), on_issue=None, on_release=None) -> StreamLog` | the only driver. It checks every context, legal set and choice, delivers feedback at its release tick and returns the auditor's log |
+| `StreamLog` | `action` (ticks, int64), `propensity` (ticks, float64), `bit` (ticks, int8), `population` (list of str), `digests` (tick to controller digest); `hits()`; `decision_hash(upto=None)` |
+| `TapeEnvironment(contract, contexts, uniform, probability, legal=None)` | exogenous tapes: `contexts` (ticks x input_shape), `uniform` (ticks), `probability` (ticks x A), `legal` (ticks x A, bool). A read is `uniform[t] < probability[t, a]` |
+| `leak_check(make_env, make_controller, ticks, checkpoints, seed=0) -> dict` | reruns the stream with every unreleased uniform, the law of every unselected action and every future context changed; decisions, propensities, populations and the controller digest up to each checkpoint must not move. Raises `LeakError` |
+
+A controller receives nothing but `context`, `legal` and released `Feedback`.
+The log, the tapes and the response law belong to the auditor.
+
+## sixbit: the archived simulator on that interface
+
+`CONTRACT` (5 actions, delay 8, context in {-1, +1}^6, default action 0 with
+mean 0.60). `environment(seed, kind, blocks=16) -> (TapeEnvironment, slots)`
+with `slots` of shape blocks x 4 x 128, the probe positions inside each block.
+`BlockTableController(learner, slots)` commits one table per block;
+`learner(x, y)` receives the released probes of the finished block, both of
+shape 4 x 128 (`x` context indices 0..63, `y` bits), and returns a table of 64
+actions in 0..4. `decode(context) -> int` maps a context to its index.
+
+## ledger: exactly-once feedback
+
+`Ledger(scope, lifetime, capacity=65536, journal=None, sync=False, limit=200000)`
+
+| Call | Result |
+|---|---|
+| `issue(tick, action, propensity=1.0, population="deploy", key=None, model="", delay=0) -> Receipt` | records the read; the response is due at `tick + delay` |
+| `resolve(receipt, bit, tick) -> (outcome, Feedback or None)` | `outcome` is `applied`, or the reason for refusing: `duplicate`, `closed`, `early`, `late`, `stale` (issued before a reset), `foreign` (another scope), `unknown`, `cancelled` |
+| `cancel(receipt, tick)`, `sweep(tick)`, `reset(tick)` | withdraw an issue, censor what has expired, start a new generation |
+| `check()`, `state()`, `digest()` | conservation `issued == open + applied + withdrawn + censored`; counters; hash of the state |
+| `compact()`, `close()`, `Ledger.recover(journal)` | bound the journal; recover after a crash. A torn last line is cut and `torn` is set; earlier damage raises `LedgerCorrupt` |
+
+A late or missing response is censored by the time rule alone, never counted
+as a wrong answer. `issue` raises `LedgerFull` when `capacity` issues are
+unresolved.
+
+## board: direct path and skippable relational branch
+
+`BoardConfig(in_channels, height, width, outputs, hidden=12, roles=4, trunk="cnn", residual=True, relational=True, wiring="dag", votes=True, binding=True, alin=True, neighbors="top2", hr=True, crs=True, lc=True, bound=None, seed=17)`.
+Each switch removes one component. `BoardConfig.legacy(in_channels, height,
+width, outputs, style)` gives the configuration of a research style (`mlp`, `cnn`, `plain`, `full`, `chain`,
+`flat`, `unbound`, `nohr`); for those, parameters, outputs and gradients equal
+`clipr_net.model.CliprBoard`.
+
+`RelationalBoard(config)` is a `torch.nn.Module`.
+
+| Call | Shapes |
+|---|---|
+| `forward(x, select=None, legal=None, default_logit=None, details=False, meter=NULL, dense_above=None)` | `x`: n x C x H x W float. Returns logits n x outputs, and with `details=True` also a dictionary with `base` (direct logits, n x outputs), `rows` (selected rows) and the intermediate tensors of the branch |
+| `select` | `None`: every row. Row indices (int, each at most once) or a boolean mask of length n: only those rows pay for the branch; the others keep their direct logits. `"certified"`: the rows returned by `uncertain` |
+| `uncertain(base, legal=None, default_logit=None)` | needs `bound`. Rows whose winning output could change under an update in [-bound, bound]. `legal`: n x outputs bool. `default_logit`: a fixed alternative that receives no update |
+| `paid()` | the modules that belong to the branch only |
+| `fallbacks` | count of rows whose non-finite update was replaced by the direct logits |
+
+A non-finite logit on the direct path raises `NumericalError`. `decide(logits,
+legal=None, default_logit=None)` returns the chosen index per row; with a
+default, index 0 is the default and ties go to it. `sfl_loss(logits, aux,
+index, label, grid=None, base_weight=0.25, hr_weight=0.10)` is the fit loss on
+read addresses: `index` (outputs x m) holds the row of each read and `label`
+its bit.
+
+Guarantees: ordered full selection is bitwise the dense pass; an empty
+selection calls no module of the branch; with `bound`, certified selection
+gives the decision of the dense pass on every row and logits within `bound` of
+it. Training with skipped rows is not dense training.
+
+## gate: exact decision-value arithmetic
+
+All functions accept `fractions.Fraction` and return exact values for exact
+inputs.
+
+| Function | Meaning |
+|---|---|
+| `pregate(delta, z, weight=None)` | value of deciding from the full record, value of the best rule that reads only `z`, and their difference, the regret of the cheap rule |
+| `information_value(delta, z, w, weight=None)` | the most a reader of `z` should pay to also read `w` |
+| `plan(intervals)` | choice among plans from prior intervals of their net value, or `None` when they are not separated, with a regret bound per plan |
+| `call_probability(gain, price, temperature)` | logistic call rule with its limits at temperature 0 and infinity |
+| `backward(kernels, payoff)`, `transport_radius(eps, values)`, `transport_verdict(estimate, radius)` | value of a sequence of commands under reference kernels, the radius under bounded deviation, and the verdict `reuse`, `direct` or `undetermined` |
+| `hoeffding_radius(n, tests, alpha=0.05, pending=0)`, `safe_horizon(net, drift, mass, cap=64)` | simultaneous radius for predeclared means; steps a gain survives under a stated drift bound |
+| `MismatchMonitor(tolerance, alpha=0.05, lam=None, window=32, alarm=None)` | licence to reuse decisions: `add(mismatch)`, `upper()`, `state` in `probation`, `licensed`, `withdrawn` |
+
+## cache: identical outputs and licensed reuse
+
+`state_key(*parts) -> bytes` builds a canonical key from arrays, bytes, strings
+and integers; shape and dtype are part of it.
+
+`ExactMemo(capacity=65536, verify=0.0, seed=0, digest=None, same=...)`:
+`evaluate(version, keys, compute) -> list`. `compute(rows)` is called at most
+once per call with the positions of the distinct keys that are not stored. The
+full key is stored, so two keys with the same `digest` never share an output.
+With `verify`, that share of hits is recomputed; a difference empties the memo
+and raises `CacheCorrupt`. A hit is the output of the same version on the same
+input: decisions with and without the memo are the same.
+
+`TransferReuse(monitor=None, consent=False, audit_rate=0.1, seed=0, capacity=65536, relicense="never")`:
+`decide(key, tick, version, compute, lifetime) -> (decision, how)` with `how` in
+`paid`, `same`, `transfer`, `audit`. Reuse across versions is a transplant, not
+a memo: it is off without `consent`, needs a licence from audits on the
+selected population and is withdrawn on an alarm.
+
+## cost: phase meter
+
+`Meter(device=None, keep=100000)`: `with meter.phase(name, rows): ...`;
+`summary(deadline_ms=None)` returns per phase calls, rows, wall and CPU time,
+p50, p95, p99, maximum and, with a deadline, the overruns. On a CUDA device it
+synchronizes at phase boundaries and charges that to the phase `sync`. `NULL`
+is a meter that does nothing. `peak_memory(device=None)` reports the high-water
+resident set in bytes, or `None` on a platform without the `resource` module.
+
+## policies and stream: the six-bit stream with the release default
+
+`policies.DEFAULT == "direct"`, `policies.DEFAULT_STYLE == "mlp"`,
+`policies.RESEARCH`: the nine other policies. `Policy(name, seed).table(scores,
+x, y, t) -> (table, diagnostics)` with `scores` of shape 4 x 64 (estimated
+means of the four arms on the 64 contexts) and `x`, `y` as in `sixbit`.
+
+`stream.run(seed, kind="mixed", policy="direct", style="mlp", steps=12, blocks=16, research=False, strict=False, chooser=None) -> dict`
+with `hits`, `score` (100 x hits / reads - 0.25), `block_hits`, `tables` (hex,
+one per block), `fallbacks` and `decisions` (hash of the committed stream).
+Anything but the default needs `research=True`. `chooser` is a policy of the
+caller with the same `table` method. A failing policy leaves the direct table
+and a failing fit the default action, each with an entry in `fallbacks`;
+`strict=True` raises instead.
+
+## games and search
+
+A game provides `actions`, `shape`, `initial()`, `legal(state) -> bool vector`,
+`play(state, action) -> state`, `outcome(state)` (`None`, or +1, 0, -1 for the
+player to move), `encode(state) -> float32 C x H x W` from the mover's point of
+view, and `key(state) -> bytes`. States are immutable and hashable.
+`MNK(rows=3, cols=3, k=3)` and `Ring(sites=8)` implement it. `solve(game)`
+returns exact values by exhaustive search. `play_game(game, first, second,
+state=None)` returns the result for the first player and the moves; an illegal
+move raises.
+
+An evaluator maps a state to `(prior over actions, value)`.
+`NetEvaluator(game, net, version, memo=None, device="cpu", meter=NULL)` wraps a network
+whose output is 1 x (actions + 1): policy logits, then one value logit. Illegal
+actions get prior 0; a non-finite output is replaced by the uniform legal prior
+and value 0 and counted in `fallbacks`. `Search(game, evaluator, c_puct=1.5,
+clock=time.perf_counter).run(state, simulations=None, seconds=None, prior=None)
+-> Result` with `action`, `visits`, `value`, `simulations`, `evaluations`. The
+search is deterministic for a simulation count; ties go to the lowest action.
+`Search.player(...)` and `greedy(evaluator)` give players for `play_game`;
+`TableEvaluator(prior, value, index)` reads priors and values from tables.
+
+## quartz: client of the QUARTZ server
+
+`QuartzServer(binary, args=("--server",), env=None, cwd=None, timeout=30.0)`
+starts the server as a child process and checks that it speaks API 1.x.
+
+| Call | Meaning |
+|---|---|
+| `move(game, way="direct", board=None, player=None, moves=None, fallback=False, retries=0, **control) -> dict` | the server's response plus `clipr_way`, `clipr_retries` and, after a fallback, `clipr_fallback_from`. `control` passes contract fields such as `iters`, `seed`, `budget_us` |
+| `way` | `direct`: baseline search. `cpu`: production controller, no GPU evaluator. `gpu`: GPU evaluator, no neural CPU observer. `both`: evaluator and observer. A response that the server reports as another way raises `QuartzError("way_mismatch")` |
+| `configure(lane, **fields)` | `configure_prod` of the server |
+| `request(message) -> dict` | one JSON object in, one out |
+| `identity` | name, version, API and SHA-256 of the binary |
+
+`QuartzError(code, message)` carries the server's `error_code`.
+`QuartzUnavailable` means no usable server: `no_binary`, `no_handshake`,
+`api_mismatch`, `timeout`, `server_exited`, `bad_response`. After a timeout or a
+malformed response the process is stopped, so a late answer cannot be read as
+the answer to a later request.
+
+`QuartzMemo(server, ..., retries=0).move(game, way, board, player, **control) ->
+(move, response or None)` memoizes answers to raw-board requests under the full
+request and the identity of the binary. `QuartzPlayer(server, mapping, way,
+fallback, retries, memo, **control)` is a player for `play_game`; an answer that
+is illegal in the CLIPR rules raises. `TicTacToe()` maps `MNK(3, 3, 3)` to the
+lane `tictactoe`. The client reads the server's pipe with `select` and needs a
+POSIX system.
+
+## release and selfcheck
+
+`release.describe() -> dict`: version, defaults, the support table and the
+running environment. `selfcheck.run(names=None) -> list` of `{name, ok, detail,
+seconds}`; `ok` is `None` for a check that cannot run here.
+
+## Command line
+
+```text
+clipr stream [--policy direct] [--style mlp] [--kind mixed] [--seed 9200] [--steps 12] [--blocks 16]
+             [--research] [--strict] [--tables]
+clipr info
+clipr check
+clipr demo | study | locked | reuse        research commands of the 0.x releases
+```
