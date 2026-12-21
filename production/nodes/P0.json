@@ -1,0 +1,83 @@
+{
+  "node": "P0",
+  "title": "Baseline at research tag v0.3.0",
+  "purpose": "Establish that the remote, both local copies and an independent clean clone agree on the v0.3.0 commit and tree, that the archived records replay, and what hardware is available before any change is made.",
+  "failure_conditions": [
+    "remote main or tag v0.3.0 differs from the recorded commit or tree",
+    "any tracked file fails SHA256SUMS",
+    "the installed v0.3.0 wheel fails any of the 37 tests",
+    "any of the 280 + 96 + 280 reuse records, the qreuse audit or the exact memory checks fails to replay",
+    "uncommitted changes or a concurrent process inside the checkout"
+  ],
+  "input": {
+    "tag": "v0.3.0",
+    "commit": "7bf3fee0f1205554d902b4fe6a933cc2b75b1ccc",
+    "tree": "19d5a7276fd9975c2f90a4b0100581338b5df261",
+    "remote_main": "7bf3fee0f1205554d902b4fe6a933cc2b75b1ccc"
+  },
+  "environments": [
+    {
+      "host": "workstation (Ryzen 9 5900X, 24 threads, RTX 3070 8 GB, CUDA available)",
+      "python": "3.12.13",
+      "torch": "2.11.0+cu128",
+      "numpy": "2.4.4",
+      "scipy": "1.18.0",
+      "pytest": "9.1.1",
+      "note": "overlay environment on an existing interpreter; the base environment was not modified"
+    },
+    {
+      "host": "independent clean clone (2 x Xeon 2.30 GHz, CPU only)",
+      "python": "3.12.3",
+      "torch": "2.11.0+cu130",
+      "numpy": "2.4.4",
+      "scipy": "1.18.1",
+      "pytest": "9.2.0"
+    },
+    {
+      "host": "backup host (2 cores, 3 GiB RAM)",
+      "note": "integrity checks only: tree, tag, SHA256SUMS, bundle"
+    }
+  ],
+  "commands": [
+    "git ls-remote origin HEAD refs/heads/main 'refs/tags/*'",
+    "git rev-parse 'v0.3.0^{tree}'",
+    "sha256sum -c SHA256SUMS --quiet",
+    "export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1",
+    "python -m pip install --no-deps packages/v0.3.0/clipr_net-0.3.0-py3-none-any.whl",
+    "clipr reuse --kind mixed --style full --mode reuse --seed 8501 --steps 2",
+    "python -m pytest -q tests studies/early/test_early.py studies/certify/test_validity.py studies/qlock/test_lock.py studies/qreuse/test_qreuse.py",
+    "python studies/reuse/check.py",
+    "python studies/reuse/check.py --host --deep",
+    "python studies/qreuse/audit.py | cmp - studies/qreuse/summary.json",
+    "(cd studies/memorycheck && python seven.py | cmp - exact.json && python sensor.py | cmp - sensor.json)",
+    "python studies/certify/validity.py | cmp - studies/certify/summary.json"
+  ],
+  "seeds": {"smoke": [8501], "archived": "8301-8308, 8501-8508 (reuse); see each study"},
+  "results": {
+    "remote_equals_recorded_commit": true,
+    "tree_equal_on_remote_workstation_backup_and_clean_clone": true,
+    "sha256sums_entries": 142,
+    "sha256sums_failures": 0,
+    "tests_passed": 37,
+    "tests_failed": 0,
+    "reuse_records": {"timed": 280, "fixed": 96, "capped": 280},
+    "deep_refit_fixed_streams_exact": {"workstation": true, "clean_clone": true},
+    "smoke_hits_seed_8501": 39056,
+    "smoke_check_vector": [461, 92, 50, 1146744, 7, -143360, 0, 0],
+    "smoke_identical_across_hosts": true,
+    "qreuse_audit_byte_identical": true,
+    "memorycheck_byte_identical": true,
+    "certify_byte_identical": true,
+    "working_tree_clean_after_checks": true,
+    "concurrent_processes_in_checkout": 0
+  },
+  "observations": [
+    "The fixed-update refits replay bit-exactly on two different CPU vendors and two PyTorch 2.11.0 builds.",
+    "The transport result (command order AB versus BA) cited in the private report has no executable test in v0.3.0.",
+    "The exact memory checks (seven.py, sensor.py) are scripts compared with cmp and are not collected by pytest.",
+    "The third-edition source manuscript was not found on the hosts; statements about it rest on the integrated report and the reproduction code, not on a direct reading of the source."
+  ],
+  "status": "passed",
+  "next": ["P1"],
+  "utc": "2026-12-21T06:32:17Z"
+}
