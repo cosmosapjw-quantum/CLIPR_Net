@@ -1,0 +1,87 @@
+{
+  "candidate": "1.0.1rc1",
+  "source": "812f722bba38185ac7d731409fc5e186cef4c70c",
+  "base": "3837f1a4973ff1bf9a562841c97f3d452407ea61",
+  "status": "untagged candidate; independent release review pending",
+  "platform": "Linux CPU, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, pytest 9.1.1",
+  "quartz_sha256": "74c6882644d14d675276d51bcfad08e5b6b5219ea131218ee19edfc49f745a8a",
+  "quartz_scope": "real server handshake, legal requests and unavailable GPU evaluator fallback; simulated faults, no GPU strength claim",
+  "test_command": "QUARTZ_BIN=<verified> PYTHONPATH=<installed wheel> python -m pytest -q -p no:cacheprovider --tb=short -rs $(git ls-files 'tests/test*.py')",
+  "pytest": "271 passed, 26 subtests passed in 126.88s (0:02:06)",
+  "build": "tools/build_release.py --verify packages/v1.0.1rc1 (setuptools 84.2.1, zlib 1.3.2)",
+  "byte_identical": [
+    "wheel",
+    "sdist"
+  ],
+  "member_identical": [
+    "wheel",
+    "sdist"
+  ],
+  "check_order": [
+    "wheel",
+    "sdist",
+    "old",
+    "wheel"
+  ],
+  "check_method": "uv pip install --no-deps to distinct empty targets, shared dependencies, outside the repository. Old target is 1.0.0. No in-place migration tested.",
+  "cli_check": {
+    "wheel": {
+      "passed": 10,
+      "failed": [],
+      "skipped": []
+    },
+    "sdist": {
+      "passed": 10,
+      "failed": [],
+      "skipped": []
+    },
+    "old": {
+      "passed": 10,
+      "failed": [],
+      "skipped": []
+    }
+  },
+  "joint_command": "python studies/joint/screen.py",
+  "joint_exploratory": {
+    "constant_high_128": {
+      "accepted": 0,
+      "mean_terms": 5.984375
+    },
+    "constant_high_512": {
+      "accepted": 0,
+      "mean_terms": 4.953125
+    },
+    "fair_128": {
+      "accepted": 0,
+      "mean_terms": 7.078125
+    },
+    "fair_512": {
+      "accepted": 0,
+      "mean_terms": 6.953125
+    },
+    "legacy_cutoff_128": 0.23744717603148205,
+    "mux_128": {
+      "accepted": 6,
+      "mean_terms": 6.796875
+    },
+    "mux_512": {
+      "accepted": 64,
+      "mean_terms": 4.421875
+    },
+    "runs_per_cell": 64,
+    "single_128": {
+      "accepted": 0,
+      "mean_terms": 5.703125
+    },
+    "single_512": {
+      "accepted": 0,
+      "mean_terms": 4.234375
+    }
+  },
+  "dag": 27,
+  "limitations": [
+    "No new P6 training or independent confirmation",
+    "GPU deployment and CPU observer intervention remain study targets",
+    "No production promotion from these passing tests"
+  ]
+}
