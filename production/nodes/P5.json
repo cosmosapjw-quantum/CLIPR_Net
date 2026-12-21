@@ -13,12 +13,13 @@
     "export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1",
     "python -m pytest -q tests/test_cost.py",
     "taskset -c CORE python studies/production/cost.py cost_cpu.json --device cpu --reps 200 --warm 20",
-    "taskset -c CORE python studies/production/cost.py cost_cuda.json --device cuda --reps 200 --warm 30"
+    "taskset -c CORE python studies/production/cost.py cost_cuda.json --device cuda --reps 200 --warm 30",
+    "xz -9e cost_cpu.json cost_cuda.json"
   ],
   "environment": {"cpu": "Ryzen 9 5900X, one pinned logical processor", "gpu": "GeForce RTX 3070 8 GB", "python": "3.12.13", "torch": "2.11.0+cu128", "numpy": "2.4.4"},
   "evidence": [
-    {"path": "studies/production/cost_cpu.json", "sha256": "a1a6f7f8fa49abedbab7ff064e48f37f2015f703e935f0005675b2809f0cf5f3", "records": 582},
-    {"path": "studies/production/cost_cuda.json", "sha256": "4d0f6845de79adebbbc008041ef2b9069048e3d04e0bee366884b2ddbc48df4b", "records": 885}
+    {"path": "studies/production/cost_cpu.json.xz", "sha256": "de7563370e2e86447b880db381120d89176a308bcefb7765c4641bd3f8e46f47", "sha256_json": "a1a6f7f8fa49abedbab7ff064e48f37f2015f703e935f0005675b2809f0cf5f3", "records": 582},
+    {"path": "studies/production/cost_cuda.json.xz", "sha256": "2d9a6bd7157275accd1ed9d6aed9efeec8fcd2023ee4e44e93847d470d97cd8d", "sha256_json": "4d0f6845de79adebbbc008041ef2b9069048e3d04e0bee366884b2ddbc48df4b", "records": 885}
   ],
   "results": {
     "unit": "median milliseconds per call over 200 repetitions after warm-up",
