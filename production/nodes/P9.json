@@ -1,0 +1,271 @@
+{
+ "node": "P9",
+ "title": "Release candidate",
+ "purpose": "Separate the installed package from research-only dependencies; document the command line, the interface with types and shapes, the migration from 0.3, the licence, the changelog and examples; build the wheel and the source distribution. Verify clean installs for each supported Python and PyTorch combination, the contents of both release files, and the return to the direct path when an optional feature fails.",
+ "failure_conditions": [
+  "importing the package or passing `clipr check` needs SciPy, Matplotlib or pytest",
+  "a clean install of any listed combination fails a command, an example or a test",
+  "the source distribution misses a source file, ships a file that is not in the commit, or differs from the commit",
+  "a second build of the recorded commit gives different members",
+  "a failing research policy, fit or engine request does not leave the direct path, or is not recorded",
+  "the checksum list misses a tracked file or disagrees with one",
+  "the documented way back to 0.3.0 leaves a module of 1.0.0 behind or changes legacy results"
+ ],
+ "input": {
+  "depends_on": [
+   "P7",
+   "P8"
+  ],
+  "candidate_commit": "73039ca2457a8ec1bc59db93c13fd473428bc92d",
+  "release_files_commit": "0066850f64cc0a8903f71bc169672937c21b5035"
+ },
+ "commands": [
+  "python tools/build_release.py 73039ca",
+  "python tools/build_release.py --verify packages/v1.0.0",
+  "bash tools/install_check.sh LABEL PYTHON TORCH NUMPY",
+  "PINS='torch==2.11.0 numpy==2.4.4' bash tools/rollback_drill.sh",
+  "bash tools/checksums.sh",
+  "python -m pytest -q",
+  "workstation: tracked tests with QUARTZ_BIN set, then audit.py --deep on confirm_fixed.xz and audit.py on confirm_capped.xz compared byte for byte with the committed summaries"
+ ],
+ "environment": {
+  "build": "x86_64 Linux, Python 3.12.3 (zlib 1.3.1.zlib-ng), uv 0.11.32 (x86_64-unknown-linux-gnu), setuptools 84.2.1",
+  "install_matrix": "x86_64 Linux, 2 CPU cores, no GPU; interpreters from the system and from uv; PyTorch and NumPy from PyPI",
+  "workstation": "Ryzen 9 5900X, GeForce RTX 3070, Python 3.12.13, torch 2.11.0+cu128, numpy 2.4.4, scipy 1.18.0; host shared with other jobs"
+ },
+ "evidence": [
+  {
+   "path": "packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl",
+   "sha256": "f9da3ce71aeff0218ba873319f125403a2888852e8dffae8d90dea8cbe952e29",
+   "bytes": 68241
+  },
+  {
+   "path": "packages/v1.0.0/clipr_net-1.0.0.tar.gz",
+   "sha256": "09ad15a5eaca5fe70fb50486716569ef2a67548efaaebada8c69dcc6a844617c",
+   "bytes": 126187
+  },
+  {
+   "path": "packages/v1.0.0/BUILD.json",
+   "sha256": "863471d7bb8ab12feefca493a7658b9768a48be157aafbd49feabdfcb5f1c1b1"
+  },
+  {
+   "path": "packages/v1.0.0/SHA256SUMS",
+   "sha256": "2617f6652abb485875aeb15ae24b9d6da40044fdbd5ad854fd33132d25f1388a"
+  }
+ ],
+ "results": {
+  "build": {
+   "commit": "73039ca2457a8ec1bc59db93c13fd473428bc92d",
+   "source_date_epoch": 1797844407,
+   "modules": 22,
+   "source_files": 58,
+   "rebuild_of_the_same_commit": "identical bytes and identical members",
+   "wheel_contents": "clipr_net/*.py and dist-info only; every module equal to the commit",
+   "source_distribution_contents": "LICENSE, README.md, CHANGELOG.md, MANIFEST.in, pyproject.toml, src, tests, docs, examples; every file equal to the commit"
+  },
+  "clean_installs": [
+   {
+    "python": "3.10.20",
+    "torch": "2.2.2",
+    "numpy": "1.26.4",
+    "research_dependencies_absent": {
+     "scipy": true,
+     "matplotlib": true,
+     "pytest": true
+    },
+    "wheel_install": true,
+    "clipr_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "research_gate_refused_with_status_2": true,
+    "examples_ok": 4,
+    "source_distribution_tests": "134 passed, 23 skipped",
+    "source_distribution_install_and_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "log_end": "END 2026-12-21T09:23:39Z PASSED"
+   },
+   {
+    "python": "3.11.18",
+    "torch": "2.6.0",
+    "numpy": "2.0.2",
+    "research_dependencies_absent": {
+     "scipy": true,
+     "matplotlib": true,
+     "pytest": true
+    },
+    "wheel_install": true,
+    "clipr_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "research_gate_refused_with_status_2": true,
+    "examples_ok": 4,
+    "source_distribution_tests": "134 passed, 23 skipped",
+    "source_distribution_install_and_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "log_end": "END 2026-12-21T09:25:21Z PASSED"
+   },
+   {
+    "python": "3.12.3",
+    "torch": "2.11.0",
+    "numpy": "2.4.4",
+    "research_dependencies_absent": {
+     "scipy": true,
+     "matplotlib": true,
+     "pytest": true
+    },
+    "wheel_install": true,
+    "clipr_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "research_gate_refused_with_status_2": true,
+    "examples_ok": 4,
+    "source_distribution_tests": "134 passed, 23 skipped",
+    "source_distribution_install_and_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "log_end": "END 2026-12-21T09:16:41Z PASSED"
+   },
+   {
+    "python": "3.13.18",
+    "torch": "2.16.0",
+    "numpy": "2.5.5",
+    "research_dependencies_absent": {
+     "scipy": true,
+     "matplotlib": true,
+     "pytest": true
+    },
+    "wheel_install": true,
+    "clipr_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "research_gate_refused_with_status_2": true,
+    "examples_ok": 4,
+    "source_distribution_tests": "134 passed, 23 skipped",
+    "source_distribution_install_and_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "log_end": "END 2026-12-21T09:27:31Z PASSED"
+   },
+   {
+    "python": "3.14.6",
+    "torch": "2.16.0",
+    "numpy": "2.5.5",
+    "research_dependencies_absent": {
+     "scipy": true,
+     "matplotlib": true,
+     "pytest": true
+    },
+    "wheel_install": true,
+    "clipr_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "research_gate_refused_with_status_2": true,
+    "examples_ok": 4,
+    "source_distribution_tests": "134 passed, 23 skipped",
+    "source_distribution_install_and_check": {
+     "passed": 9,
+     "failed": [],
+     "skipped": [
+      "quartz client"
+     ]
+    },
+    "log_end": "END 2026-12-21T09:29:52Z PASSED"
+   }
+  ],
+  "rollback_drill": {
+   "python": "3.12.3",
+   "torch": "2.11.0",
+   "numpy": "2.4.4",
+   "steps": [
+    "A version: 1.0.0",
+    "B version: 0.3.0",
+    "B modules of 1.0.0 left: []",
+    "B legacy command, times aside: identical",
+    "B newer command status: 2",
+    "C version: 1.0.0",
+    "C check status: 0",
+    "{\"passed\": 9, \"failed\": [], \"skipped\": [\"quartz client\"]}",
+    "C stream output after the round trip: identical"
+   ],
+   "outcome": "END 2026-12-21T09:14:45Z PASSED"
+  },
+  "regression": {
+   "workstation_at_0066850": "157 passed, including the real QUARTZ 1.3.0 binary; exact refit of the 3840 fixed-design streams rc 0; both confirmatory summaries byte-identical to the committed ones",
+   "sandbox_at_0066850": "156 passed, 1 skipped (QUARTZ_BIN not set)"
+  },
+  "safe_path": [
+   "stream.run: a research policy that raises or returns no valid table leaves the direct table for that block; a fit that fails or gives non-finite scores leaves the default action; each event is listed in fallbacks; strict=True raises instead (tests/test_stream.py, clipr check 'safe path')",
+   "board: a non-finite update on a selected row falls back to the direct logits and is counted; a non-finite direct path raises (tests/test_board.py)",
+   "quartz: with fallback=True a refusal evaluator_not_loaded or a failure evaluator_call_failed is answered by the direct search and marked clipr_fallback_from; a timeout, an exit or a malformed answer stops the server process (tests/test_quartz.py with the stand-in and with the real binary)"
+  ],
+  "resource_limits": [
+   "ledger: issuing beyond `capacity` unresolved receipts raises LedgerFull; the journal is compacted under `limit` lines with the state preserved (tests/test_ledger.py)",
+   "memo: at most `capacity` entries, oldest evicted first (tests/test_cache.py)",
+   "quartz: every request has a timeout; a hung server is stopped (tests/test_quartz.py, fault 'hang' at 0.5 s)",
+   "peak resident memory of the CPU cost study 1052 MB, of the CUDA cost study 1886 MB with 824 MB in the CUDA allocator (P5)",
+   "workstation disk: 119 GB free, below the 250 GB floor; git research admit returned 75, so only small writes were made there"
+  ],
+  "documents": [
+   "README.md",
+   "CHANGELOG.md",
+   "LICENSE (MIT)",
+   "docs/api.md",
+   "docs/migration.md",
+   "docs/release_1.0.0.md",
+   "docs/release_1.0.0_ko.md",
+   "production/README.md",
+   "studies/production/README.md",
+   "examples/ (4 programs, each ends with its own check; tests/test_examples.py)"
+  ]
+ },
+ "findings": [
+  "Every listed combination installs the wheel without SciPy, Matplotlib or pytest, passes `clipr check` and runs the examples and the tests of the source distribution.",
+  "Under a relative PYTHONPATH with an older release installed, the example tests imported 0.3.0. The test now passes the absolute location of the package under test.",
+  "uv chose the newest interpreter it found for the build; after Python 3.14 with another zlib was installed, the same commit gave wheels with equal members and different compressed bytes. The build now runs in its own interpreter and records it in BUILD.json.",
+  "A forced reinstall of 0.3.0 without --no-deps also reinstalls NumPy and PyTorch; the documented command now has --no-deps. After the step back the legacy command gives the same tables, hits and diagnostics as under 1.0.0; only measured times differ."
+ ],
+ "scope": "Linux on x86-64 only. The install matrix ran without a GPU; CUDA was exercised on the workstation. The QUARTZ adapter's real-binary test needs QUARTZ_BIN and ran on the workstation. No package was published to a registry.",
+ "status": "passed",
+ "next": [
+  "P10"
+ ],
+ "utc": "2026-12-21T09:33:38Z"
+}
