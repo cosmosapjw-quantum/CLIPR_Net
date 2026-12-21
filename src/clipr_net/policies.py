@@ -1,8 +1,15 @@
-"""Block policies of the production comparison, on the six-bit stream.
+"""Block policies on the six-bit stream, and the default that the release rule chose.
 
 Every policy maps the direct network's scores and the released probes of the
 finished block to the action table of the next block. The seven policies of
 the archived study are executed by the archived code. Four are new.
+
+``DEFAULT`` is the direct table. The registered comparison
+(``studies/production/PROTOCOL.md``, seeds 9001 to 9128) did not show the
+gate ahead of the strongest simple control on the primary task, and showed it
+behind the direct table on the second task. Every other policy is a research
+feature: it is available, it is never chosen for the caller, and
+:func:`clipr_net.stream.run` asks for ``research=True`` before it runs one.
 
 forever   keep every paid answer for the rest of the stream
 random    pay for as many contexts as the gate asked for, drawn at random
@@ -19,16 +26,21 @@ from __future__ import annotations
 
 import numpy as np
 
-from clipr_net.cache import TransferReuse
-from clipr_net.decision import BASE, action, advantage, proposal, recover
-from clipr_net.gate import MismatchMonitor
-from clipr_net.locked import boundary
-from clipr_net.reuse import Bank, conditional
+from .cache import TransferReuse
+from .decision import BASE, action, advantage, proposal, recover
+from .gate import MismatchMonitor
+from .locked import boundary
+from .reuse import Bank, conditional
+
+__all__ = ["ALPHA", "ARCHIVED", "AUDIT_RATE", "DEFAULT", "DEFAULT_STYLE", "NEW", "RESEARCH", "SINGLE_FIT", "TOLERANCE",
+           "Policy", "requests"]
 
 ARCHIVED = ("direct", "always", "proxy", "fresh", "ttl", "reuse")
 NEW = ("forever", "random", "licensed", "guard")
 SINGLE_FIT = ARCHIVED + NEW
 TOLERANCE, AUDIT_RATE, ALPHA = 0.10, 0.25, 0.05  # licence parameters, fixed in PROTOCOL.md
+DEFAULT, DEFAULT_STYLE = "direct", "mlp"  # outcome of the registered release rule
+RESEARCH = tuple(name for name in SINGLE_FIT if name != DEFAULT)
 
 
 def requests(candidate, ask, now):
