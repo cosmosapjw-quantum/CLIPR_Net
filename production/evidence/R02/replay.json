@@ -43,11 +43,11 @@
   },
   "generator": "tests/test_r02_replay.py",
   "inputs": {
-    "src/clipr_net/contract.py": "c8f251971a4dcb0694913bfd16933a56fe36cea8421be52fd509de0a2637317b",
+    "src/clipr_net/contract.py": "c960848347314042b7e13595f07ac5f54e843dd78ecd453966c86c5384915b8d",
     "src/clipr_net/ledger.py": "6a984b9882c565b11992f43f45be26f5a31660aa14b12ed6bc6a922cddf84449",
     "src/clipr_net/sixbit.py": "60bbe53c57c85876219aff2f9fe9f0134e3a480a9f172b52b822c03549a6a2c2",
     "src/clipr_net/stream.py": "d5aa652a66c8d06f08f5f6cae8bb95eec0c2a99c06c31641f63c4752701d9daf",
-    "tests/test_r02_replay.py": "8afe095f8d9533569eae07c5914e875f68334be2cb49b25e3e8ff55812977457"
+    "tests/test_r02_replay.py": "fbd93901f20e4f6d17452ab56874afbe65788dea41e8b61d478377104e6e387f"
   },
   "ledger": {
     "damage": {

@@ -18,7 +18,9 @@ Conventions that the scenario definitions leave open:
 * faults: ``families.<name>.cases`` counts runs, so the five non-constructor families add up to ``cases``
   (two variants per fault point); a constructor fault point is one run;
 * duplicate applications: every application of an issue beyond its first, counting the recovered applied
-  set and the re-offers.
+  set and the re-offers;
+* resume: a probe that returns, or raises anything other than ContractError, is not a refusal, and a first
+  stream that does not raise its stated exception fails its case.
 """
 
 from __future__ import annotations
@@ -734,16 +736,112 @@ def _twice(path, raw):
     return seen[0] == seen[1] and seen[0][1] == raw
 
 
-def resume(directory, tapes, plain, compacted):
+RESTART_TICKS = (0, 5)  # a failure before the first read, and one after five reads
+RESTART_KINDS = ("on_issue", "controller", "illegal")
+RESTART_ERRORS = dict(on_issue=OSError, controller=RuntimeError, illegal=ContractError)
+
+
+def _refused_by_contract(probe):
+    """True iff ``probe()`` raises ContractError; a return or any other exception is not a refusal."""
+    try:
+        probe()
+    except ContractError:
+        return True
+    except Exception:
+        return False
+    return False
+
+
+def _battery(env, tapes, s):
+    """Battery Refused(env, s) probe by probe: six ContractError refusals, then the unchanged read count s."""
+    legal = tapes["legal"]
+    a = int(np.flatnonzero(legal[s - 1])[0])
+    b = int(np.flatnonzero(legal[s])[0]) if s < LO else 0
+    probes = (lambda: env.context(0), lambda: env.context(s), lambda: env.read(s - 1, a), lambda: env.read(s, b),
+              lambda: run_stream(env, Honest(), 0), lambda: run_stream(env, Honest(), 1))
+    outcome = [_refused_by_contract(probe) for probe in probes]
+    return outcome + [env._next == s]
+
+
+def _refused(env, tapes, s):
+    return all(_battery(env, tapes, s))
+
+
+def _reusable(env, tapes, reference):
+    """Reusable(env): unread, serves context 0 and a full stream equal to the reference run, then is refused."""
+    if env._next != 0:
+        return False
+    try:
+        env.context(0)
+        log = run_stream(env, Honest(), LO)
+    except Exception:
+        return False
+    return (env._next == LO and np.array_equal(log.action, reference.action)
+            and np.array_equal(log.bit, reference.bit) and _refused(env, tapes, LO))
+
+
+class FailingHonest:
+    """A wrapper around H that fails at tick ``k`` without calling ``H.act`` there; the rest goes to H."""
+
+    def __init__(self, kind, k, legal):
+        self.inner, self.kind, self.k = Honest(), kind, k
+        missing = np.flatnonzero(~legal[k])
+        # The lowest action not legal at tick k, or the first action outside the space if all are legal.
+        self.illegal = int(missing[0]) if len(missing) else CO.actions
+
+    def act(self, tick, context, legal):
+        if tick == self.k:
+            if self.kind == "controller":
+                raise RuntimeError("simulated controller failure")
+            return Choice(self.illegal)
+        return self.inner.act(tick, context, legal)
+
+    def observe(self, feedback):
+        self.inner.observe(feedback)
+
+    def digest(self):
+        return self.inner.digest()
+
+
+def _failed_stream(tapes, kind, k):
+    """A fresh environment after a 64-tick stream that failed at tick ``k`` as stated, else None."""
+    env, controller, hook = tape_env(tapes), Honest(), None
+    if kind == "on_issue":
+        def hook(issue, tick, choice):
+            if tick == k:
+                raise OSError("simulated record failure")
+    else:
+        controller = FailingHonest(kind, k, tapes["legal"])
+    try:
+        run_stream(env, controller, LO, on_issue=hook)
+    except RESTART_ERRORS[kind]:
+        return env
+    except Exception:
+        return None
+    return None
+
+
+def restart_cases(tapes):
+    """The eight resume probe cases; each is True iff the environment behaves as the F1 rule states."""
+    reference = run_stream(tape_env(tapes), Honest(), LO)
     env = tape_env(tapes)
     run_stream(env, Honest(), LO)
-    action = int(np.flatnonzero(tapes["legal"][LO - 1])[0])
-    refused = 0
-    for attempt in (lambda: env.context(0), lambda: env.read(LO - 1, action), lambda: run_stream(env, Honest(), 1)):
-        try:
-            attempt()
-        except ContractError:
-            refused += 1
+    cases = [_refused(env, tapes, LO)]  # 1: a completed stream
+    for k in RESTART_TICKS:  # 2-4: failures before the first read; 5-7: failures after five reads
+        for kind in RESTART_KINDS:
+            env = _failed_stream(tapes, kind, k)
+            if env is None or env._next != k:
+                cases.append(False)
+            else:
+                cases.append(_reusable(env, tapes, reference) if k == 0 else _refused(env, tapes, k))
+    env = tape_env(tapes)  # 8: a 0-tick stream
+    log = run_stream(env, Honest(), 0)
+    cases.append(len(log.action) == 0 and env._next == 0 and _reusable(env, tapes, reference))
+    return cases
+
+
+def resume(directory, tapes, plain, compacted):
+    restart = restart_cases(tapes)
     closed = Ledger("r02-resume", 2, journal=directory / "closed.jsonl")
     receipt = closed.issue(0, 0, delay=2)
     closed.close()
@@ -757,7 +855,7 @@ def resume(directory, tapes, plain, compacted):
     failed_terminal = injected and _terminal(failed, Receipt("r02-resume", 0, 0), "recover")
     failed.close()
     return dict(
-        environment_restart_refused=refused == 3 and env._next == LO,
+        environment_restart_refused=len(restart) == 8 and all(restart),
         closed_ledger_terminal=_terminal(closed, receipt, "closed"),
         failed_ledger_terminal=bool(failed_terminal),
         recover_idempotent=(_twice(directory / "twice-u.jsonl", plain)

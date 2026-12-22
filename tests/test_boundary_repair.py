@@ -899,3 +899,140 @@ def test_r02_guard_d2_11_existing_journal_is_never_touched(tmp_path):
     with pytest.raises(FileExistsError):
         Ledger("s", 1, journal=path)
     assert path.read_bytes() == b"precious\n"
+
+
+# F1 (Amendment 1): a TapeEnvironment ends once a stream that read from it returns or raises.
+
+
+def _r02_f1_tape(n=12):
+    """Action 1 is illegal at every tick; the bit of action 0 is 1 below tick n / 2."""
+    legal = np.zeros((n, 2), dtype=bool)
+    legal[:, 0] = True
+    return TapeEnvironment(StreamContract(2, 1, (1,)), np.zeros((n, 1), dtype=np.float32), np.arange(n) / n,
+                           np.full((n, 2), 0.5), legal)
+
+
+def _r02_f1_failing(kind, k):
+    """``(controller, on_issue, on_release, (error, match))`` for a stream that fails at tick k after k reads."""
+    if kind == "on_issue":
+        def on_issue(issue, tick, choice):
+            if tick == k:
+                raise OSError("simulated record failure")
+
+        return Controller(), on_issue, None, (OSError, "simulated record failure")
+    if kind == "on_release":
+        if k < 1:
+            raise ValueError("a release at tick k needs an issue at tick k - 1")
+
+        def on_release(feedback):
+            if feedback.issue == k - 1:  # released at tick k because the delay is 1
+                raise OSError("simulated record failure")
+
+        return Controller(), None, on_release, (OSError, "simulated record failure")
+    if kind == "raise":
+        class Raise(Controller):
+            def act(self, tick, context, legal):
+                if tick == k:
+                    raise RuntimeError("simulated controller failure")
+                return super().act(tick, context, legal)
+
+        return Raise(), None, None, (RuntimeError, "simulated controller failure")
+    if kind == "illegal":
+        class Illegal(Controller):
+            def act(self, tick, context, legal):
+                choice = super().act(tick, context, legal)
+                return Choice(1) if tick == k else choice
+
+        return Illegal(), None, None, (ContractError, "illegal action")
+    raise ValueError(f"unknown failure kind {kind!r}")
+
+
+def _r02_f1_assert_ended(env, n, new_streams=(0, 1, 12)):
+    """Every context, every read and every new stream is refused, and the read count does not change."""
+    reads = env._next
+    for t in range(n + 1):
+        with pytest.raises(ContractError, match="contexts are served once"):
+            env.context(t)
+        with pytest.raises(ContractError, match="one read per tick"):
+            env.read(t, 0)
+    for m in new_streams:
+        with pytest.raises(ContractError, match="contexts are served once"):
+            run_stream(env, Controller(), m)
+    assert env._next == reads
+
+
+@pytest.mark.parametrize("kind", ["on_issue", "raise", "illegal", "on_release"])
+@pytest.mark.parametrize("tick", [1, 5])
+def test_r02_f1_failed_stream_ends_the_environment(tick, kind):
+    env = _r02_f1_tape()
+    controller, on_issue, on_release, (error, match) = _r02_f1_failing(kind, tick)
+    with pytest.raises(error, match=match):
+        run_stream(env, controller, 12, on_issue=on_issue, on_release=on_release)
+    assert env._next == tick
+    _r02_f1_assert_ended(env, 12)
+
+
+def test_r02_f1_returned_stream_ends_the_environment():
+    env = _r02_f1_tape()
+    log = run_stream(env, Controller(), 5)
+    assert len(log.action) == 5 and env._next == 5
+    _r02_f1_assert_ended(env, 12)
+
+
+def test_r02_f1_zero_tick_stream_after_the_end_is_refused():
+    env = _r02_f1_tape()
+    run_stream(env, Controller(), 12)
+    assert env._next == 12
+    with pytest.raises(ContractError, match="contexts are served once"):
+        run_stream(env, Controller(), 0)
+    assert env._next == 12
+
+
+def test_r02_guard_f1_completed_stream_is_refused():
+    env = _r02_f1_tape()
+    run_stream(env, Controller(), 12)
+    _r02_f1_assert_ended(env, 12, new_streams=(1, 12))
+
+
+@pytest.mark.parametrize("kind", ["on_issue", "raise", "illegal"])
+def test_r02_guard_f1_pre_read_failure_leaves_the_environment_reusable(kind):
+    env = _r02_f1_tape()
+    controller, on_issue, on_release, (error, match) = _r02_f1_failing(kind, 0)
+    with pytest.raises(error, match=match):
+        run_stream(env, controller, 12, on_issue=on_issue, on_release=on_release)
+    assert env._next == 0
+    context, legal = env.context(0)
+    assert context.tolist() == [0.0] and legal.tolist() == [True, False]
+    log = run_stream(env, Controller(), 12)
+    assert env._next == 12
+    reference = run_stream(_r02_f1_tape(), Controller(), 12)
+    assert reference.action.tolist() == [0] * 12 and reference.bit.tolist() == [1] * 6 + [0] * 6
+    assert log.action.tolist() == reference.action.tolist() and log.bit.tolist() == reference.bit.tolist()
+
+
+def test_r02_guard_f1_zero_tick_stream_leaves_the_environment_reusable():
+    env = _r02_f1_tape()
+    log0 = run_stream(env, Controller(), 0)
+    assert len(log0.action) == 0 and env._next == 0
+    context, legal = env.context(0)
+    assert context.tolist() == [0.0] and legal.tolist() == [True, False]
+    assert run_stream(env, Controller(), 12).hits() == 6
+    assert env._next == 12
+
+
+def test_r02_guard_f1_custom_environment_is_not_ended():
+    class Custom:
+        contract = StreamContract(2, 1, (1,))
+
+        def context(self, tick):
+            return np.zeros(1, dtype=np.float32), np.array([True, False])
+
+        def read(self, tick, action):
+            return 1
+
+    custom = Custom()
+    for _ in range(2):
+        assert run_stream(custom, Controller(), 3).hits() == 3
+    context, legal = custom.context(0)
+    assert context.tolist() == [0.0] and legal.tolist() == [True, False]
+    assert vars(custom) == {}  # run_stream sets nothing on a custom environment

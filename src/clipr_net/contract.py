@@ -244,55 +244,69 @@ def run_stream(env, controller, ticks, *, checkpoints=(), on_issue=None, on_rele
     feedback whose record failed is never observed: the exception propagates
     and the controller never runs ahead of the record. A read must return a
     single bit, a 0-dimensional value equal to 0 or 1.
+
+    Once a stream has read from a TapeEnvironment, the environment is ended
+    when run_stream returns or raises; context, read and run_stream then raise
+    ContractError. A stream that returns or fails before its first read leaves
+    it unread and reusable.
     """
     contract = env.contract
     if isinstance(ticks, bool) or not isinstance(ticks, int) or ticks < 0:
         raise ContractError("ticks must be a nonnegative integer")
-    marks = set(int(c) for c in checkpoints)
-    action = np.zeros(ticks, dtype=np.int64)
-    propensity = np.ones(ticks, dtype=np.float64)
-    bit = np.zeros(ticks, dtype=np.int8)
-    population = []
-    pending = deque()
-    log = StreamLog(contract, action, propensity, bit, population)
-    for tick in range(ticks):
-        while pending and pending[0].release <= tick:
-            fb = pending.popleft()
-            if on_release is not None:
-                on_release(fb)  # record first: a failed record is never observed
-            controller.observe(fb)
-        context, legal = env.context(tick)
-        context = contract.check_context(context)
-        # A custom environment can expose a view of a whole tape. Retain a
-        # separate legal snapshot even if a controller overwrites its argument.
-        legal = contract.check_legal(legal).copy()
-        choice = controller.act(tick, context.copy(), legal.copy())
-        contract.check_choice(choice, legal)
-        if on_issue is not None:
-            on_issue(tick, tick, choice)
-        outcome = env.read(tick, int(choice.action))
-        if not _one_bit(outcome):
-            raise ContractError("a read must return one bit")
-        action[tick] = choice.action
-        propensity[tick] = choice.propensity
-        bit[tick] = outcome
-        population.append(choice.population)
-        log.keys.append(choice.key)
-        pending.append(
-            Feedback(
-                issue=tick,
-                tick=tick,
-                release=tick + contract.delay,
-                action=int(choice.action),
-                propensity=float(choice.propensity),
-                population=choice.population,
-                bit=int(outcome),
-                key=choice.key,
+    tape = isinstance(env, TapeEnvironment)
+    if tape and env._ended:
+        raise ContractError("contexts are served once, in order")
+    try:
+        marks = set(int(c) for c in checkpoints)
+        action = np.zeros(ticks, dtype=np.int64)
+        propensity = np.ones(ticks, dtype=np.float64)
+        bit = np.zeros(ticks, dtype=np.int8)
+        population = []
+        pending = deque()
+        log = StreamLog(contract, action, propensity, bit, population)
+        for tick in range(ticks):
+            while pending and pending[0].release <= tick:
+                fb = pending.popleft()
+                if on_release is not None:
+                    on_release(fb)  # record first: a failed record is never observed
+                controller.observe(fb)
+            context, legal = env.context(tick)
+            context = contract.check_context(context)
+            # A custom environment can expose a view of a whole tape. Retain a
+            # separate legal snapshot even if a controller overwrites its argument.
+            legal = contract.check_legal(legal).copy()
+            choice = controller.act(tick, context.copy(), legal.copy())
+            contract.check_choice(choice, legal)
+            if on_issue is not None:
+                on_issue(tick, tick, choice)
+            outcome = env.read(tick, int(choice.action))
+            if not _one_bit(outcome):
+                raise ContractError("a read must return one bit")
+            action[tick] = choice.action
+            propensity[tick] = choice.propensity
+            bit[tick] = outcome
+            population.append(choice.population)
+            log.keys.append(choice.key)
+            pending.append(
+                Feedback(
+                    issue=tick,
+                    tick=tick,
+                    release=tick + contract.delay,
+                    action=int(choice.action),
+                    propensity=float(choice.propensity),
+                    population=choice.population,
+                    bit=int(outcome),
+                    key=choice.key,
+                )
             )
-        )
-        if tick in marks:
-            log.digests[tick] = controller.digest()
-    return log
+            if tick in marks:
+                log.digests[tick] = controller.digest()
+        return log
+    finally:
+        # A read consumed tape state: the stream cannot be resumed outside this
+        # driver and its record hooks. An unread environment is left untouched.
+        if tape and env._next > 0:
+            env._ended = True
 
 
 class TapeEnvironment:
@@ -301,6 +315,11 @@ class TapeEnvironment:
     ``probability[t, a]`` is the success probability of action ``a`` at tick
     ``t``. The bit of the selected action is ``uniform[t] < probability[t, a]``.
     Outcomes of other actions are never materialized.
+
+    Once a stream has read from a TapeEnvironment, the environment is ended
+    when run_stream returns or raises; context, read and run_stream then raise
+    ContractError. A stream that returns or fails before its first read leaves
+    it unread and reusable.
     """
 
     def __init__(self, contract, contexts, uniform, probability, legal=None):
@@ -327,17 +346,18 @@ class TapeEnvironment:
         self._contexts, self._uniform = contexts.copy(), uniform.copy()
         self._probability, self._legal = probability.copy(), legal.copy()
         self._next = 0
+        self._ended = False  # set only by run_stream, after a stream that read from this environment
 
     def __len__(self):
         return len(self._uniform)
 
     def context(self, tick):
-        if tick != self._next or tick >= len(self):
+        if self._ended or tick != self._next or tick >= len(self):
             raise ContractError("contexts are served once, in order")
         return self._contexts[tick].copy(), self._legal[tick].copy()
 
     def read(self, tick, action):
-        if tick != self._next or tick >= len(self):
+        if self._ended or tick != self._next or tick >= len(self):
             raise ContractError("one read per tick, in order")
         self.contract.check_choice(Choice(action), self._legal[tick])
         bit = int(self._uniform[tick] < self._probability[tick, action])
