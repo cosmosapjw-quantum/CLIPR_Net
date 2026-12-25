@@ -43,7 +43,7 @@
       "src/clipr_net/__init__.py": "40dc9c0f7dc681261164049af103cac728f702eca1f57097322b2cc0c1ceab39",
       "src/clipr_net/release.py": "aeb67b1f06a39699c6d3247399ebbf87bef802149d9192a8b3436c9131b6143a",
       "tests/conftest.py": "c233d1893a8b1bece7275a28ed2ab41708f3ca795012587e4f47f25be18f15a8",
-      "tests/test_cli.py": "ead60d3fcd146408e7c875282a17734076efee819856b8ddb2cad02bf5366",
+      "tests/test_cli.py": "ead60d3fcd146408e7c875282a17734076efee98e819856b8ddb2cad02bf5366",
       "tests/test_cuda.py": "57eb640c7705e193798c124ed63289953ecd2ef531241c6567a0c06c324233cc",
       "docs/release_1.0.0_ko.md": "4d0d3d3e3d7ee35cec175f8edc4a59af3b1828932edbdabb352c1c3155f62ed8",
       "docs/corrections_ko.md": "0d0e577ba3338906c72349cd879e11b29c395b4b9ea0f63a665372aca08c97a4",
