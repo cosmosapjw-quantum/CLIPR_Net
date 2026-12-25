@@ -294,11 +294,37 @@ class MismatchMonitor:
         self.lam = min(1.0, 4 * tolerance) if lam is None else float(lam)
         if not 0 < self.lam <= 8:
             raise ContractError("lam must lie in (0, 8]")
-        if alarm is None:  # smallest count that Binomial(window, tolerance) reaches w.p. <= alpha
-            tail, alarm = 1.0, 0
-            while tail > alpha:
-                tail -= math.comb(window, alarm) * tolerance**alarm * (1 - tolerance) ** (window - alarm)
-                alarm += 1
+        if alarm is None:
+            # Smallest c in 1..w+1 with P(Bin(w, tol) >= c) <= alpha, evaluated exactly
+            # in integers. A Fraction is kept as is; other numbers are read as their
+            # shortest decimal via repr(float(x)). Requires w * q.bit_length() <= 131072
+            # and alpha denominator bit_length <= 131072; otherwise pass alarm explicitly.
+            alarm_size_limit = 1 << 17
+            if not isinstance(window, numbers.Integral) or isinstance(window, bool):
+                raise ContractError("window must be an integer when alarm is not given")
+            w = int(window)
+            tol = tolerance if isinstance(tolerance, Fraction) else Fraction(repr(float(tolerance)))
+            alp = alpha if isinstance(alpha, Fraction) else Fraction(repr(float(alpha)))
+            if not (0 < tol < 1 and 0 < alp < 1):
+                raise ContractError("tolerance and alpha in (0, 1), window positive")
+            p, q = tol.numerator, tol.denominator
+            r = q - p
+            num, den = alp.numerator, alp.denominator
+            d = q.bit_length()
+            if w * d > alarm_size_limit or den.bit_length() > alarm_size_limit:
+                raise ContractError(
+                    f"alarm must be given explicitly when size exceeds {alarm_size_limit}"
+                )
+            threshold = (num * pow(q, w)) // den
+            term = pow(p, w)
+            tail = term
+            alarm = w + 1
+            k = w
+            while tail <= threshold:
+                alarm = k
+                term = term * k * r // ((w - k + 1) * p)
+                tail += term
+                k -= 1
         self.alarm = int(alarm)
         self.epoch = -1
         self.reset()

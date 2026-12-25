@@ -148,13 +148,32 @@ class GuardReentry:
                     gain=gain, radius=radius, lower_net=lower)
 
     def finish(self):
-        """Close all prespecified ticks or refuse. No early successful stopping."""
+        """Close all prespecified ticks or refuse. No early successful stopping.
+
+        A complete epoch with a positive net lower bound opens the first unused
+        scope audit-{epoch}-{start}[.k]; a refused reset is recorded under
+        `refused`.
+        """
         result = self.evidence()
         if self._prefix != self._size:
             raise ContractError("incomplete interval, wait for all bits or abort")
         result["reset"] = result["lower_net"] > 0
+        result["next_scope"] = None
+        result["refused"] = None
         if result["reset"]:
-            self._policy.reset_guard(scope=f"audit-{self._epoch}-{self._start}")
+            base = f"audit-{self._epoch}-{self._start}"
+            name = base
+            suffix = 1
+            while name in self._policy._scopes:
+                name = f"{base}.{suffix}"
+                suffix += 1
+            try:
+                self._policy.reset_guard(scope=name)
+            except ContractError as exc:
+                result["reset"] = False
+                result["refused"] = str(exc)
+            else:
+                result["next_scope"] = name
         return self._close(result)
 
     def abort(self):

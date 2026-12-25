@@ -149,19 +149,31 @@ class Policy:
         # deployed, and both of its tables were committed before those probes.
         # boundary() is a time-uniform radius on the running sum of the errors
         # of the per-block contrasts, so crossing it means a cumulative loss.
+        pending = False
+        total = self.total
+        cumulative = self.mass
         if self.previous is not None and not self.withdrawn:
             gain, mass = advantage(self.previous[0], self.previous[1], x, y)
-            self.total += gain
-            self.mass += mass
-            if self.total < -boundary(self.mass, x.shape[1]):
+            total = self.total + gain
+            cumulative = self.mass + mass
+            try:
+                radius = boundary(cumulative, x.shape[1])
+            except ValueError as exc:
+                raise ContractError(f"guard probe block: {exc}") from exc
+            if total < -radius:
+                self.total, self.mass = total, cumulative
                 self.withdrawn = True
                 self.bank = Bank()
                 self.previous = None
+            else:
+                pending = True
         if self.withdrawn:
             return d, dict(active=0, requests=0, calls=0, hits=0, age=0, h=0, arms=0,
                            rho=None, storage=0, withdrawn=True, contrast=self.total,
                            scope=self.guard_scope)
         chosen, meta, _ = self.bank.apply(scores, x, y, t, "reuse")
+        if pending:
+            self.total, self.mass = total, cumulative
         meta = dict(meta, withdrawn=False, contrast=self.total, scope=self.guard_scope)
         self.previous = (d.copy(), chosen.copy())
         return chosen, meta

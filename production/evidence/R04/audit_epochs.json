@@ -1,0 +1,524 @@
+{
+  "criteria": {
+    "alpha_never_returned": true,
+    "audits_metered_separately": true,
+    "coins_balanced": true,
+    "compound_reentry": true,
+    "failed_epochs_keep_direct": true,
+    "interim_positive_not_enough": true,
+    "licence_criterion_unchanged": true,
+    "null_false_entries_within_bound": true,
+    "opposite_sign_and_cost_only_rejected": true,
+    "rejections_leave_state": true,
+    "reset_only_on_complete_positive": true,
+    "single_read_per_tick": true,
+    "zero_ordinary_paid_calls_from_withdrawal": true
+  },
+  "cycles": [
+    {
+      "blocks": [
+        {
+          "block": 1,
+          "calls": 1,
+          "contrast": 0.0,
+          "hits": 0,
+          "reconstructions": 1,
+          "withdrawn": false
+        },
+        {
+          "block": 2,
+          "calls": 0,
+          "contrast": -0.15,
+          "hits": 1,
+          "reconstructions": 0,
+          "withdrawn": false
+        },
+        {
+          "block": 3,
+          "calls": 0,
+          "contrast": -0.3,
+          "hits": 0,
+          "reconstructions": 0,
+          "withdrawn": true
+        }
+      ],
+      "cycle": 1,
+      "withdrawal_block": 3
+    },
+    {
+      "blocks": [
+        {
+          "block": 268,
+          "calls": 1,
+          "contrast": 0.0,
+          "hits": 0,
+          "reconstructions": 1,
+          "withdrawn": false
+        },
+        {
+          "block": 269,
+          "calls": 0,
+          "contrast": -0.15,
+          "hits": 1,
+          "reconstructions": 0,
+          "withdrawn": false
+        },
+        {
+          "block": 270,
+          "calls": 0,
+          "contrast": -0.3,
+          "hits": 0,
+          "reconstructions": 0,
+          "withdrawn": true
+        }
+      ],
+      "cycle": 2,
+      "withdrawal_block": 270
+    },
+    {
+      "blocks": [
+        {
+          "block": 337,
+          "calls": 1,
+          "contrast": 0.0,
+          "hits": 0,
+          "reconstructions": 1,
+          "withdrawn": false
+        },
+        {
+          "block": 338,
+          "calls": 0,
+          "contrast": -0.15,
+          "hits": 1,
+          "reconstructions": 0,
+          "withdrawn": false
+        },
+        {
+          "block": 339,
+          "calls": 0,
+          "contrast": -0.3,
+          "hits": 0,
+          "reconstructions": 0,
+          "withdrawn": true
+        }
+      ],
+      "cycle": 3,
+      "withdrawal_block": 339
+    }
+  ],
+  "epochs": [
+    {
+      "aborted": false,
+      "alpha_spent_after": 0.025,
+      "audit_cost": 0.02,
+      "audit_reads_after": 64,
+      "case": "opposite_sign",
+      "cost": 0.05,
+      "delay": 2,
+      "differing": 64,
+      "epoch": 1,
+      "epoch_alpha": 0.025,
+      "finish_refused": false,
+      "first_positive_prefix": null,
+      "gain": -1.0,
+      "gain_minus_radius": -1.612937338951,
+      "issued": 64,
+      "lower_net": -1.682937338951,
+      "next_scope": null,
+      "ordinary_paid_calls": 0,
+      "outcome": "failed",
+      "prefix": 64,
+      "radius": 0.612937338951,
+      "reconstructions": 0,
+      "refused": null,
+      "rejected": {
+        "duplicate_response": 0,
+        "late_response": 0,
+        "repeated_issue": 0,
+        "stale_ticket": 0
+      },
+      "rejection_messages": {
+        "duplicate_response": [],
+        "late_response": [],
+        "repeated_issue": [],
+        "stale_ticket": []
+      },
+      "rejections_left_state": true,
+      "reset": false,
+      "responses": 64,
+      "scope": "initial",
+      "single_read": true,
+      "size": 64,
+      "start": 4,
+      "treatments_1": 34,
+      "withdrawn_after": true
+    },
+    {
+      "aborted": false,
+      "alpha_spent_after": 0.033333333333,
+      "audit_cost": 0.02,
+      "audit_reads_after": 128,
+      "case": "cost_only",
+      "cost": 0.9,
+      "delay": 2,
+      "differing": 64,
+      "epoch": 2,
+      "epoch_alpha": 0.008333333333,
+      "finish_refused": false,
+      "first_positive_prefix": null,
+      "gain": 1.0,
+      "gain_minus_radius": 0.359668979745,
+      "issued": 64,
+      "lower_net": -0.560331020255,
+      "next_scope": null,
+      "ordinary_paid_calls": 0,
+      "outcome": "failed",
+      "prefix": 64,
+      "radius": 0.640331020255,
+      "reconstructions": 0,
+      "refused": null,
+      "rejected": {
+        "duplicate_response": 0,
+        "late_response": 0,
+        "repeated_issue": 0,
+        "stale_ticket": 0
+      },
+      "rejection_messages": {
+        "duplicate_response": [],
+        "late_response": [],
+        "repeated_issue": [],
+        "stale_ticket": []
+      },
+      "rejections_left_state": true,
+      "reset": false,
+      "responses": 64,
+      "scope": "initial",
+      "single_read": true,
+      "size": 64,
+      "start": 70,
+      "treatments_1": 38,
+      "withdrawn_after": true
+    },
+    {
+      "aborted": true,
+      "alpha_spent_after": 0.0375,
+      "audit_cost": 0.02,
+      "audit_reads_after": 192,
+      "case": "missing_bit",
+      "cost": 0.05,
+      "delay": 2,
+      "differing": 64,
+      "epoch": 3,
+      "epoch_alpha": 0.004166666667,
+      "finish_refused": true,
+      "first_positive_prefix": 29,
+      "gain": 1.0,
+      "gain_minus_radius": 0.197407623879,
+      "issued": 64,
+      "lower_net": 0.127407623879,
+      "next_scope": null,
+      "ordinary_paid_calls": 0,
+      "outcome": "censored",
+      "prefix": 40,
+      "radius": 0.802592376121,
+      "reconstructions": 0,
+      "refused": null,
+      "rejected": {
+        "duplicate_response": 0,
+        "late_response": 1,
+        "repeated_issue": 0,
+        "stale_ticket": 0
+      },
+      "rejection_messages": {
+        "duplicate_response": [],
+        "late_response": [
+          "invalid or mistimed response"
+        ],
+        "repeated_issue": [],
+        "stale_ticket": []
+      },
+      "rejections_left_state": true,
+      "reset": false,
+      "responses": 63,
+      "scope": "initial",
+      "single_read": true,
+      "size": 64,
+      "start": 136,
+      "treatments_1": 37,
+      "withdrawn_after": true
+    },
+    {
+      "aborted": false,
+      "alpha_spent_after": 0.04,
+      "audit_cost": 0.02,
+      "audit_reads_after": 256,
+      "case": "duplicates_then_pass",
+      "cost": 0.05,
+      "delay": 2,
+      "differing": 64,
+      "epoch": 4,
+      "epoch_alpha": 0.0025,
+      "finish_refused": false,
+      "first_positive_prefix": 30,
+      "gain": 1.0,
+      "gain_minus_radius": 0.330935006418,
+      "issued": 64,
+      "lower_net": 0.260935006418,
+      "next_scope": "audit-4-202",
+      "ordinary_paid_calls": 0,
+      "outcome": "reset",
+      "prefix": 64,
+      "radius": 0.669064993582,
+      "reconstructions": 0,
+      "refused": null,
+      "rejected": {
+        "duplicate_response": 1,
+        "late_response": 0,
+        "repeated_issue": 1,
+        "stale_ticket": 1
+      },
+      "rejection_messages": {
+        "duplicate_response": [
+          "stale, foreign or duplicate response"
+        ],
+        "late_response": [],
+        "repeated_issue": [
+          "one issue per reserved tick, in order"
+        ],
+        "stale_ticket": [
+          "invalid or mistimed response"
+        ]
+      },
+      "rejections_left_state": true,
+      "reset": true,
+      "responses": 64,
+      "scope": "initial",
+      "single_read": true,
+      "size": 64,
+      "start": 202,
+      "treatments_1": 27,
+      "withdrawn_after": false
+    },
+    {
+      "aborted": false,
+      "alpha_spent_after": 0.041666666667,
+      "audit_cost": 0.02,
+      "audit_reads_after": 320,
+      "case": "compound_reentry",
+      "cost": 0.05,
+      "delay": 2,
+      "differing": 64,
+      "epoch": 5,
+      "epoch_alpha": 0.001666666667,
+      "finish_refused": false,
+      "first_positive_prefix": 31,
+      "gain": 1.0,
+      "gain_minus_radius": 0.321532056568,
+      "issued": 64,
+      "lower_net": 0.251532056568,
+      "next_scope": "audit-5-271",
+      "ordinary_paid_calls": 0,
+      "outcome": "reset",
+      "prefix": 64,
+      "radius": 0.678467943432,
+      "reconstructions": 0,
+      "refused": null,
+      "rejected": {
+        "duplicate_response": 0,
+        "late_response": 0,
+        "repeated_issue": 0,
+        "stale_ticket": 1
+      },
+      "rejection_messages": {
+        "duplicate_response": [],
+        "late_response": [],
+        "repeated_issue": [],
+        "stale_ticket": [
+          "invalid or mistimed response"
+        ]
+      },
+      "rejections_left_state": true,
+      "reset": true,
+      "responses": 64,
+      "scope": "audit-4-202",
+      "single_read": true,
+      "size": 64,
+      "start": 271,
+      "treatments_1": 30,
+      "withdrawn_after": false
+    }
+  ],
+  "generator": "tests/test_r04_audit_epochs.py",
+  "inputs": {
+    "alpha": 0.05,
+    "arms": {
+      "challenger": 1,
+      "direct": 0
+    },
+    "audit_cost": 0.02,
+    "delay": 2,
+    "deviated_contexts": [
+      4,
+      12,
+      14,
+      16,
+      18,
+      22,
+      30,
+      32,
+      36,
+      38,
+      40,
+      48,
+      50,
+      54,
+      56,
+      60
+    ],
+    "epoch_costs": {
+      "compound_reentry": 0.05,
+      "cost_only": 0.9,
+      "duplicates_then_pass": 0.05,
+      "missing_bit": 0.05,
+      "opposite_sign": 0.05
+    },
+    "epoch_size": 64,
+    "high_score": 0.9,
+    "null": {
+      "design_seed_base": 30000,
+      "environment_seed": 40000,
+      "max_epochs": 4,
+      "owners": 200
+    },
+    "other_score": 0.5,
+    "owner_seed": 2004,
+    "policy": "guard",
+    "policy_seed": 4,
+    "probes_per_arm": 128
+  },
+  "licence": {
+    "alarm": 7,
+    "alpha": 0.05,
+    "analytic_clean_audits_needed": 150,
+    "clean_audits_needed": 150,
+    "lam": 0.4,
+    "state_after_149": "probation",
+    "state_after_150": "licensed",
+    "tolerance": 0.1,
+    "window": 32
+  },
+  "node": "R04",
+  "null": {
+    "audit_cost": 0.0,
+    "cost": 0.0,
+    "delay": 2,
+    "epochs_run": 800,
+    "false_resets": 0,
+    "max_epochs": 4,
+    "owners": 200,
+    "reject_at": 22,
+    "size": 64
+  },
+  "phases": [
+    {
+      "first_block": 1,
+      "last_block": 3,
+      "ordinary_paid_calls": 1,
+      "phase": "cycle-1",
+      "reconstructions": 1,
+      "scope_at_end": "initial",
+      "scope_at_start": "initial",
+      "withdrawn_blocks": 1
+    },
+    {
+      "first_block": 4,
+      "last_block": 69,
+      "ordinary_paid_calls": 0,
+      "phase": "epoch-1",
+      "reconstructions": 0,
+      "scope_at_end": "initial",
+      "scope_at_start": "initial",
+      "withdrawn_blocks": 66
+    },
+    {
+      "first_block": 70,
+      "last_block": 135,
+      "ordinary_paid_calls": 0,
+      "phase": "epoch-2",
+      "reconstructions": 0,
+      "scope_at_end": "initial",
+      "scope_at_start": "initial",
+      "withdrawn_blocks": 66
+    },
+    {
+      "first_block": 136,
+      "last_block": 201,
+      "ordinary_paid_calls": 0,
+      "phase": "epoch-3",
+      "reconstructions": 0,
+      "scope_at_end": "initial",
+      "scope_at_start": "initial",
+      "withdrawn_blocks": 66
+    },
+    {
+      "first_block": 202,
+      "last_block": 267,
+      "ordinary_paid_calls": 0,
+      "phase": "epoch-4",
+      "reconstructions": 0,
+      "scope_at_end": "audit-4-202",
+      "scope_at_start": "initial",
+      "withdrawn_blocks": 66
+    },
+    {
+      "first_block": 268,
+      "last_block": 270,
+      "ordinary_paid_calls": 1,
+      "phase": "cycle-2",
+      "reconstructions": 1,
+      "scope_at_end": "audit-4-202",
+      "scope_at_start": "audit-4-202",
+      "withdrawn_blocks": 1
+    },
+    {
+      "first_block": 271,
+      "last_block": 336,
+      "ordinary_paid_calls": 0,
+      "phase": "epoch-5",
+      "reconstructions": 0,
+      "scope_at_end": "audit-5-271",
+      "scope_at_start": "audit-4-202",
+      "withdrawn_blocks": 66
+    },
+    {
+      "first_block": 337,
+      "last_block": 339,
+      "ordinary_paid_calls": 1,
+      "phase": "cycle-3",
+      "reconstructions": 1,
+      "scope_at_end": "audit-5-271",
+      "scope_at_start": "audit-5-271",
+      "withdrawn_blocks": 1
+    }
+  ],
+  "schema": "clipr-net/r04-audit-epochs/1",
+  "totals": {
+    "alpha_spent": 0.041666666667,
+    "audit_cost": 6.4,
+    "audit_reads": 320,
+    "blocks": 339,
+    "coin_region": [
+      131,
+      189
+    ],
+    "epochs": 5,
+    "ordinary_paid_calls": 3,
+    "ordinary_paid_calls_while_withdrawn": 0,
+    "reconstructions": 3,
+    "reconstructions_while_withdrawn": 0,
+    "resets": 2,
+    "treatments_1": 166,
+    "withdrawals": 3
+  },
+  "verdict": "PASS"
+}
