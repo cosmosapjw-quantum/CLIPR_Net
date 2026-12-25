@@ -16,9 +16,10 @@ search     PUCT with memoized evaluation
 quartz     client of the QUARTZ server
 reentry    opt-in randomized audits of a withdrawn guard
 release    support table
+joint      research-only two-arm probe/release DTOs, commitments, and MEI helpers
 """
 
 from .decision import action, advantage, estimate, proposal, radius, recover
 
 __all__ = ["action", "proposal", "recover", "advantage", "estimate", "radius"]
-__version__ = "1.0.1"
+__version__ = "1.1.0.dev0"

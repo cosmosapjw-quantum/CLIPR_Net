@@ -44,6 +44,12 @@ fields. Public-safe baseline identities are in [identity.json](identity.json).
 | R05 | [nodes/R05.json](nodes/R05.json) | `passed` | `IMPLEMENTATION_VERIFIED` | [verification_1.0.1rc2.json](verification_1.0.1rc2.json), [evidence/R05/device-record.json](evidence/R05/device-record.json), [evidence/R05/recount_summary.json](evidence/R05/recount_summary.json), [evidence/R05/search_check_summary.json](evidence/R05/search_check_summary.json); `1.0.1rc2`, E1–E8, `tests/conftest.py`, `tests/test_cuda.py` (18/18 CUDA) |
 | R06 | [nodes/R06.json](nodes/R06.json) | `blocked` | `IMPLEMENTATION_VERIFIED` | [release-1.0.1.json](release-1.0.1.json); `1.0.1` candidate built/verified and branch pushed, public `v1.0.1` tag and GitHub Release held before tag pending second-host backup restore verification |
 
+## Joint weak-term discovery records (J01–J08)
+
+| Node | Record | Status | Verdict class | Key evidence |
+|---|---|---|---|---|
+| J01 | [nodes/J01.json](nodes/J01.json) | `passed` | `IMPLEMENTATION_VERIFIED` | [evidence/J01/protocol.json](evidence/J01/protocol.json) (`980a34f3`, 23,463 B, 2x byte-identical); `1.1.0.dev0`, `clipr_net.joint` DTOs/commitments/MEI, 9 generator families, `P1`–`P5` matched pairs, `RC-0`–`RC-4` leak audit, `C0`–`C6` disjoint 25-entry seed registry |
+
 ## Resume or repeat
 
 A new session starts from the records, not from memory:

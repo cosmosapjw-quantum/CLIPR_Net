@@ -1,0 +1,137 @@
+{
+  "node": "J01",
+  "title": "Joint weak-term problem registration, strict two-arm DTOs, 9 generator families, RC-0..RC-4 leak checks, and C0-C6 disjoint seed registry",
+  "purpose": "Open the 1.1.0.dev0 joint-discovery line by isolating two-arm observation DTOs and pre-readout propensity commitments from generator truth, implementing all 9 registered generator families plus code-aligned matched control pairs, verifying fixed-step leak-audit detectors RC-0..RC-4, and locking a compact deterministic protocol.json with a C0-C6 disjoint seed registry.",
+  "problem_and_hypothesis": "Earlier discovery prototypes could accidentally couple learners to generator-private effect magnitudes (c=0.175), non-public metadata, change points, or reused seeds, and single-arm screening collapsed under shared nuisance terms or non-uniform context support. Isolating TwoArmProbeDTO(tick, context_bits, chosen_arm, propensity) and TwoArmReleaseDTO(tick, reward_bit) with SHA-256 (scope, generation, tick) propensity commitments, public-whitelist exact-binomial MEI design, 9 generator families, code-aligned matched pairs P1-P5, fixed-step RC-0..RC-4 leak detectors, and disjoint 5-word SeedSequence roots establishes a clean, auditable boundary for J02-J08 without altering default direct/mlp behavior.",
+  "motivation_link": "Enforces design principles 1 (public claims bound to verified evidence), 4 (fail-closed validation), 7 (no generator signs, masks, roles, change points, or unread outcomes enter learners), 8 (separate reconstruction residual rho_M from decision loss), 10 (keep direct/mlp default unchanged), and 11 (preserve negative results and prior records unmodified).",
+  "failure_conditions": [
+    "any DTO validator accepting extra keys, generator truths, unread outcomes, extreme/missing propensities, mismatched commitments, or out-of-order releases",
+    "any generator-private parameter entering the MEI design function or RC-0 failing bit-identical invariance",
+    "any structural false alarm > 0 in clean RC-1..RC-4 checks or planted-leak detection power < 0.90 at registered sample sizes",
+    "any C0-C6 seed registry failure or collision with v1.0.0 seeds (including 9001..9128, 8611) or prior theory roots/pools",
+    "default policy drifting from direct/mlp, frozen files modified, or host-local identifiers leaking into tracked files"
+  ],
+  "input": {
+    "depends_on": [
+      "R06"
+    ],
+    "base_commit": "6a31b8807e1fb1d3a39afeae7e31e24355384690",
+    "base_tree": "243ea2821f4f77dc761c1a044b00f34d54884770",
+    "data_sha256": {
+      "pyproject.toml": "f18b86b0dd68ba49ed8fdf8f6ac4fbdfd9cf0e53514604a27dead1b61995b92a",
+      "src/clipr_net/__init__.py": "3adce5ecb6ba56f4c908e91b4c690c5d37d08c49501397ef0a5a31780b778fee",
+      "src/clipr_net/joint.py": "f955280550a7deb83760ac71f24462d8e2e133190b3c2082942537f4512afa75",
+      "studies/joint/generators.py": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+      "tests/test_cli.py": "431641d2a65a313b12f7a6c2730b34cba0cb34adb54068b63b8073526117e358",
+      "tests/test_joint_generators.py": "2a505da2589b3d6338ccb2d5fcf149359d0e0648d2a06d474eb65473ea2d5181",
+      "CHANGELOG.md": "662b3dfea9c066178a1fe40a53d8ac2288c67a43258a9456a672a236a825d73b",
+      "production/README.md": "df6b597b298e0c2107d44c7c337b96a5797563bf29c58adfc1f12532b2057433",
+      "production/evidence/J01/protocol.json": "980a34f333d3ff751e4c19897315cfb425eaa387497920aedcfabe1d40cf60fc"
+    }
+  },
+  "definitions_and_premises": "All 24 conservative design defaults are registered: fixed pi=1/2, two-arm D3 centered HT estimator (width 2, exact binomial; Hajek auxiliary), r_bar=1/2 across both H=4096 (MEI=0.2442) and H=65536 (MEI=0.0964) plus net-horizon H_eff sensitivity (0.2622), R1 primary with R2 strict lower bound, partial confounding MDE>MEI marked unidentified, code-aligned residual rho_M, learner-seeded random tie-breaking, RC-3/RC-4 audit-only twins (never performance claims) with fixed steps and no wall-clock cutoff, RAM cap 256 MiB, 3rd-order d<=64, 2nd-order d<=128, 120s fail-closed wall limit, I1 proposal + I2 post-stratification, rank-sum with energy control, minimax B_c proportional to M_c, and explicit 5-word SeedSequence entropy with C0-C6 checks.",
+  "derivation_or_counterexamples": "Pure-Python exact-binomial regularized incomplete beta reproduces MEI values exactly: H=4096 gives c_exact=0.2442 (n_disc=753, n_ver=197), net-horizon H_eff=3281 gives 0.2622 (n_disc=648, n_ver=167), and H=65536 gives 0.0964 (n_disc=4792, n_ver=1203). Exact Fraction evaluation aligned with decision.recover/action verifies P1-P4 matched pairs (P1/P2: rho2=9/400, loss=1/80, err=1/4; P3/P4: rho2=147/1600, loss=7/80, err=1/4; P4 is the coordinate-automorphism pair u<->v for pipeline equivalence) and P5 contrast (rho2=1/100 equal, loss 0 vs 1/40). Under G11b, FWL marks (u, a) unidentified (complete_confounding); under G11a at n=64, MDE>MEI marks unidentified.",
+  "implementation": "Bumped version in pyproject.toml, src/clipr_net/__init__.py, and tests/test_cli.py to 1.1.0.dev0 (CHANGELOG.md updated under Unreleased (1.1.0.dev0)); left policies.DEFAULT='direct' and DEFAULT_STYLE='mlp' unchanged and preserved lightweight import clipr_net (no torch import). Added research-only src/clipr_net/joint.py (DTOs, SHA-256 commitment hashing bound to (scope, generation, tick), TwoArmStreamGuard, centered HT helper, exact-binomial MEI design, resource caps), studies/joint/generators.py (9 families, G26 matched pairs, FWL screening, random tie-break, fixed-step RC-0..RC-4 leak audit, C0-C6 seed verifier, deterministic --out protocol builder), production/evidence/J01/protocol.json (23,463 B, 2x byte-identical), and tests/test_joint_generators.py.",
+  "commands": [
+    "PYTHONPATH=src:. .venv/bin/python -B -m studies.joint.generators --out production/evidence/J01/protocol.json --exclusion-json <external-seed-exclusion.json>",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_joint_generators.py tests/test_cli.py tests/test_joint_screen.py tests/test_roadmap.py tests/test_production_records.py tests/test_contract.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_release_artifacts.py"
+  ],
+  "regression_tests": [
+    "tests/test_joint_generators.py, tests/test_cli.py, tests/test_joint_screen.py, tests/test_roadmap.py, tests/test_production_records.py, tests/test_contract.py: 40 passed, 26 subtests passed (0 failed, 157.83s).",
+    "Re-ran test_protocol_json_and_disjoint_seed_registry after hygiene cleanup in tests/test_joint_generators.py: 1 passed in 2.19s."
+  ],
+  "independent_controls": "Exact-binomial tails cross-checked against scipy.stats.binom (abs tol 1e-12); exact Fraction matched-pair evaluator cross-checked against clipr_net.decision.recover and action; negative controls verify C1 (<5 words), C4 (9001, 8611), C5 (duplicate pools), C6 (confirm/dev root overlap), forbidden DTO keys, subclass smuggling, extreme/missing propensities, tampered commitments, and out-of-order releases; 2x independent protocol.json generation verified byte-identical.",
+  "seeds_and_splits": "Disjoint C0-C6 5-word SeedSequence registry (NumPy 2.4.4, PCG64) with root words dev=117430211, confirm=117430229, theory=117430237 (25 entries, 25 distinct pools). Checked against 4,670 excluded roots (including v1.0.0 9001..9128, 8611, 8201..8508, 8601..8632, 8701..8702, 1700..1711, 901..904, 1250..1257, 86250..86257, 731250..731257, and prior theory roots) and 42,507 excluded traced stream pools (exclusion_sha256_of_content=881e926613d91778c2ae77755d43e248fbc09d4ed469f9e4add77c7fa4a14c28).",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, SciPy 1.18.0, CPU-only (CUDA_VISIBLE_DEVICES='', single-threaded BLAS/OMP)"
+  },
+  "compute_cost": "CPU single-thread only; protocol.json 2x generation ~43s total; targeted pytest suite 157.83s; evidence footprint 23,463 bytes (<5 MiB).",
+  "evidence": [
+    {
+      "path": "production/evidence/J01/protocol.json",
+      "sha256": "980a34f333d3ff751e4c19897315cfb425eaa387497920aedcfabe1d40cf60fc"
+    },
+    {
+      "path": "src/clipr_net/joint.py",
+      "sha256": "f955280550a7deb83760ac71f24462d8e2e133190b3c2082942537f4512afa75"
+    },
+    {
+      "path": "studies/joint/generators.py",
+      "sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295"
+    },
+    {
+      "path": "tests/test_joint_generators.py",
+      "sha256": "2a505da2589b3d6338ccb2d5fcf149359d0e0648d2a06d474eb65473ea2d5181"
+    }
+  ],
+  "results": {
+    "version": "1.1.0.dev0",
+    "default_policy": "direct/mlp",
+    "protocol_bytes": 23463,
+    "protocol_2x_byte_identical": true,
+    "mei_h4096": {
+      "c_exact": 0.2442,
+      "n_disc": 753,
+      "n_ver": 197
+    },
+    "mei_h4096_net": {
+      "c_exact": 0.2622,
+      "n_disc": 648,
+      "n_ver": 167,
+      "H_effective": 3281
+    },
+    "mei_h65536": {
+      "c_exact": 0.0964,
+      "n_disc": 4792,
+      "n_ver": 1203
+    },
+    "leak_audit": {
+      "none_s0": {"rc1": 0.0, "rc2": 0.0, "rc3": 0.0, "rc4": 0.0},
+      "mask_s0.03": {"rc1": 1.0},
+      "unread_s0.01": {"rc2": 0.99},
+      "label_s0.1": {"rc1": 1.0, "rc3": 0.99},
+      "cp_s0.1_c24_R400": {"rc4": 0.935},
+      "cp_s0.3_c7_R400": {"rc4": 0.9}
+    },
+    "rc0_invariance": {
+      "identical": true,
+      "sha256": "bb85ca303940fd4a7f86bf33cf5cf555736dcc793a2673a296937235d27c1101"
+    },
+    "seed_registry_check": {
+      "ok": true,
+      "n_entries": 25,
+      "n_distinct_pools": 25,
+      "excluded_roots": 4670,
+      "excluded_pools": 42507
+    }
+  },
+  "failures_and_uncertainty": [
+    "Initial RC-4 draft placed resets across the full stream with a +1-tick decoy shift and reached only 0.48-0.515 power; switching to a no-reset decoy with a tail observation window (and R=400 for cp checks) resolved truncation and yielded 0.935 (s=0.1, C=24) and 0.900 (s=0.3, C=7).",
+    "At single-block horizon H=4096 (MEI=0.2442), Delta coefficients <= 7/40 lie below MEI; such misses are expected by design and not failures. Only H=65536 (MEI=0.0964) covers 7/40 and 3/20.",
+    "Only P4 (E, G) satisfies pipeline-level automorphism equivalence; P1-P3 are exact population-level matched controls.",
+    "RC-3 and RC-4 twins are restricted to leak auditing only and must never be cited as performance results."
+  ],
+  "findings": [
+    "All 9 generator families, matched pairs P1-P5, strict two-arm DTOs/commitments, exact-binomial MEI design, fixed-step RC-0..RC-4 leak checks, and C0-C6 disjoint seed registry passed verification.",
+    "No existing v1.0.x frozen artifacts, release packages, or default direct/mlp behavior were modified."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Strict DTO purity and commitments fail closed; all 9 generator families and matched pairs P1-P5 implemented; RC-0..RC-4 yield 0 structural false alarms and >=0.90 leak detection power at registered settings; C0-C6 seed registry disjoint from prior seeds; protocol.json compact and deterministic",
+    "observed": "DTOs/commitments/MEI/resource caps fail closed; 9 families and P1-P5 verified exactly; clean FA=0.000 across RC-1..RC-4; planted leak power rc1=1.000 (mask 0.03), rc2=0.990 (unread 0.01), rc3=0.990 (label 0.1), rc4=0.935 (cp 0.1, C=24, R=400) and 0.900 (cp 0.3, C=7, R=400); C0-C6 passed (25/25 pools disjoint from 4,670 roots and 42,507 pools); protocol.json is 23,463 B and 2x byte-identical",
+    "verdict": "PASS"
+  },
+  "scope": "Research-only J01 registration for 1.1.0.dev0. Leaves frozen P*.json, R*.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and the 3 untracked host-local files untouched. Does not implement J02 screening or J03-J05 experiments.",
+  "verdict_class": "IMPLEMENTATION_VERIFIED",
+  "status": "passed",
+  "outcome": "J01 registered two-arm DTOs, commitments, MEI design, 9 generator families, matched pairs P1-P5, fixed-step leak checks RC-0..RC-4, and a C0-C6 disjoint seed registry in production/evidence/J01/protocol.json.",
+  "next": [
+    "J02",
+    "J03"
+  ],
+  "utc": "2026-12-25T14:02:21Z"
+}

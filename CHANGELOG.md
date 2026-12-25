@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased (1.1.0.dev0)
+
+Research-only joint-problem registration (`J01`); default policy stays
+`direct`/`mlp` and all existing v1.0.x stable interfaces remain unchanged.
+
+* Bump development version to `1.1.0.dev0` in `pyproject.toml`,
+  `src/clipr_net/__init__.py`, and `tests/test_cli.py`.
+* Add research-only `src/clipr_net/joint.py` defining strict
+  `TwoArmProbeDTO(tick, context_bits, chosen_arm, propensity)`,
+  `TwoArmReleaseDTO(tick, reward_bit)` released in issue order,
+  `(scope, generation, tick)` propensity commitment hashing, fail-closed
+  validators, pure-Python exact-binomial MEI design helpers (public whitelist
+  only), and resource-limit guards (`256 MiB`, 3rd-order `d<=64`, 2nd-order
+  `d<=128`, `120 s`).
+* Add `studies/joint/generators.py` implementing all 9 generator families
+  (unary-only, null/fair-noise, shared-nuisance partial overlap, pure XOR,
+  6-bit context branch, role-exchange, delayed sign reversal and
+  disappearance/reappearance, non-uniform context support with FWL screening,
+  and large-`d` correlated sparse interactions plus `SEP4`/`SEP6`/`ADD8`/`MUX`),
+  code-aligned matched control pairs (`P1`–`P5`), learner-seeded random tie
+  breaking, and fixed-step leak-audit checks (`RC-0`–`RC-4`).
+* Register the disjoint `C0`–`C6` seed protocol in
+  `production/evidence/J01/protocol.json`, add `tests/test_joint_generators.py`,
+  and record node status in `production/nodes/J01.json`.
+
 ## 1.0.1 (2026-12-25)
 
 Corrective release finalizing `1.0.1rc2` (consolidating R01–R05). No

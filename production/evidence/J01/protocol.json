@@ -1,0 +1,926 @@
+{
+  "conservative_defaults": {
+    "auxiliary_estimator": "hajek",
+    "delta_fa": 0.05,
+    "delta_miss": 0.05,
+    "fixed_pi": 0.5,
+    "horizons": [
+      4096,
+      65536
+    ],
+    "ht_width": 2.0,
+    "leak_audit_twins": "RC-3_RC-4_audit_only_fixed_steps",
+    "max_d_order2": 128,
+    "max_d_order3": 64,
+    "max_wall_seconds": 120.0,
+    "partial_confounding_rule": "mde_gt_mei_unidentified",
+    "propensity_policy": "fixed_uniform",
+    "r_bar": 0.5,
+    "ram_cap_bytes": 268435456,
+    "residual_definition": "code_aligned_rho_M",
+    "screen_statistic": "rank_sum_with_energy_control",
+    "seed_registry": "explicit_5word_entropy_C0_to_C6",
+    "stratification": "I1_proposal_and_I2_post_stratification",
+    "tie_break": "learner_seeded_uniform_random",
+    "two_arm_estimator": "D3_centered_ht_exact_binomial",
+    "value_rule": "R1_primary_R2_strict_lower_bound",
+    "width_allocation": "minimax_proportional_to_M_c"
+  },
+  "default_policy": "direct/mlp",
+  "generator_families": {
+    "context_branch": [
+      "G05",
+      "G09b"
+    ],
+    "large_d": [
+      "LD",
+      "SEP4",
+      "SEP6",
+      "ADD8",
+      "MUX"
+    ],
+    "nonstationary": [
+      "G07",
+      "G08"
+    ],
+    "nonuniform_support": [
+      "G11a",
+      "G11b",
+      "N4a"
+    ],
+    "null": [
+      "G02a",
+      "G02b",
+      "N2d",
+      "N3",
+      "N3c"
+    ],
+    "role_exchange": [
+      "G06"
+    ],
+    "shared_nuisance": [
+      "G03",
+      "G03h"
+    ],
+    "unary": [
+      "G01",
+      "G10a",
+      "G10b"
+    ],
+    "xor": [
+      "G04",
+      "G09a"
+    ]
+  },
+  "large_d_grid": {
+    "dimensions": [
+      16,
+      32,
+      64,
+      128
+    ],
+    "laws": [
+      "iid",
+      "markov_sym",
+      "markov_bias",
+      "latent"
+    ],
+    "relations": [
+      "mux1",
+      "mux2",
+      "sep4"
+    ],
+    "separation_d16": [
+      "SEP4",
+      "SEP6",
+      "ADD8",
+      "MUX"
+    ]
+  },
+  "leak_audit_summary": {
+    "cp_s0.1_c24": {
+      "audit_only_twins": true,
+      "fixed_steps_no_wall_clock": true,
+      "leak": "cp",
+      "rc1_decoy": 0.2325,
+      "rc2_unread": 0.0,
+      "rc3_delay_twin": 0.2325,
+      "rc4_multicp_twin": 0.935,
+      "replicates": 400,
+      "steps": 2048,
+      "strength": 0.1
+    },
+    "cp_s0.3_c7": {
+      "audit_only_twins": true,
+      "fixed_steps_no_wall_clock": true,
+      "leak": "cp",
+      "rc1_decoy": 0.48,
+      "rc2_unread": 0.0,
+      "rc3_delay_twin": 0.48,
+      "rc4_multicp_twin": 0.9,
+      "replicates": 400,
+      "steps": 2048,
+      "strength": 0.3
+    },
+    "label_s0.1": {
+      "audit_only_twins": true,
+      "fixed_steps_no_wall_clock": true,
+      "leak": "label",
+      "rc1_decoy": 1.0,
+      "rc2_unread": 0.0,
+      "rc3_delay_twin": 0.99,
+      "rc4_multicp_twin": 0.0,
+      "replicates": 200,
+      "steps": 2048,
+      "strength": 0.1
+    },
+    "mask_s0.03": {
+      "audit_only_twins": true,
+      "fixed_steps_no_wall_clock": true,
+      "leak": "mask",
+      "rc1_decoy": 1.0,
+      "rc2_unread": 0.0,
+      "rc3_delay_twin": 0.0,
+      "rc4_multicp_twin": 0.0,
+      "replicates": 200,
+      "steps": 2048,
+      "strength": 0.03
+    },
+    "none_s0": {
+      "audit_only_twins": true,
+      "fixed_steps_no_wall_clock": true,
+      "leak": "none",
+      "rc1_decoy": 0.0,
+      "rc2_unread": 0.0,
+      "rc3_delay_twin": 0.0,
+      "rc4_multicp_twin": 0.0,
+      "replicates": 64,
+      "steps": 1024,
+      "strength": 0.0
+    },
+    "unread_s0.01": {
+      "audit_only_twins": true,
+      "fixed_steps_no_wall_clock": true,
+      "leak": "unread",
+      "rc1_decoy": 0.0,
+      "rc2_unread": 0.99,
+      "rc3_delay_twin": 0.0,
+      "rc4_multicp_twin": 0.0,
+      "replicates": 200,
+      "steps": 2048,
+      "strength": 0.01
+    }
+  },
+  "matched_control_pairs": {
+    "P1": {
+      "A": {
+        "err": "1/4",
+        "loss": "1/80",
+        "mask": 2,
+        "rho2": "9/400",
+        "tied_masks": [
+          2
+        ]
+      },
+      "B": {
+        "err": "1/4",
+        "loss": "1/80",
+        "mask": 2,
+        "rho2": "9/400",
+        "tied_masks": [
+          2
+        ]
+      },
+      "err_equal": true,
+      "loss_equal": true,
+      "members": [
+        "A",
+        "B"
+      ],
+      "pipeline_automorphism_pair": false,
+      "rho2_equal": true
+    },
+    "P2": {
+      "C": {
+        "err": "1/4",
+        "loss": "1/80",
+        "mask": 2,
+        "rho2": "9/400",
+        "tied_masks": [
+          2
+        ]
+      },
+      "D": {
+        "err": "1/4",
+        "loss": "1/80",
+        "mask": 2,
+        "rho2": "9/400",
+        "tied_masks": [
+          2
+        ]
+      },
+      "err_equal": true,
+      "loss_equal": true,
+      "members": [
+        "C",
+        "D"
+      ],
+      "pipeline_automorphism_pair": false,
+      "rho2_equal": true
+    },
+    "P3": {
+      "E": {
+        "err": "1/4",
+        "loss": "7/80",
+        "mask": 2,
+        "rho2": "147/1600",
+        "tied_masks": [
+          2,
+          8,
+          34,
+          40
+        ]
+      },
+      "F": {
+        "err": "1/4",
+        "loss": "7/80",
+        "mask": 2,
+        "rho2": "147/1600",
+        "tied_masks": [
+          2,
+          8,
+          35,
+          41
+        ]
+      },
+      "err_equal": true,
+      "loss_equal": true,
+      "members": [
+        "E",
+        "F"
+      ],
+      "pipeline_automorphism_pair": false,
+      "rho2_equal": true
+    },
+    "P4": {
+      "E": {
+        "err": "1/4",
+        "loss": "7/80",
+        "mask": 2,
+        "rho2": "147/1600",
+        "tied_masks": [
+          2,
+          8,
+          34,
+          40
+        ]
+      },
+      "G": {
+        "err": "1/4",
+        "loss": "7/80",
+        "mask": 2,
+        "rho2": "147/1600",
+        "tied_masks": [
+          2,
+          8,
+          34,
+          40
+        ]
+      },
+      "err_equal": true,
+      "loss_equal": true,
+      "members": [
+        "E",
+        "G"
+      ],
+      "pipeline_automorphism_pair": true,
+      "rho2_equal": true
+    },
+    "P5": {
+      "H": {
+        "err": "0",
+        "loss": "0",
+        "mask": 2,
+        "rho2": "1/100",
+        "tied_masks": [
+          2
+        ]
+      },
+      "K": {
+        "err": "1/4",
+        "loss": "1/40",
+        "mask": 2,
+        "rho2": "1/100",
+        "tied_masks": [
+          2,
+          12
+        ]
+      },
+      "err_equal": false,
+      "loss_equal": false,
+      "members": [
+        "H",
+        "K"
+      ],
+      "pipeline_automorphism_pair": false,
+      "rho2_equal": true
+    }
+  },
+  "mei_regimes": {
+    "H_4096_M_57_rbar_0.5": {
+      "H_effective": 4096,
+      "H_registered": 4096,
+      "c_closed_hoeffding": 0.28043820922995577,
+      "c_exact": 0.2442,
+      "kappa_disc": 61.85544577558789,
+      "kappa_ver": 23.965858188431927,
+      "n_disc_exact": 753,
+      "n_ver_exact": 197,
+      "net_horizon": false,
+      "threshold": 0.1221
+    },
+    "H_4096_net_M_57_rbar_0.5": {
+      "H_effective": 3281,
+      "H_registered": 4096,
+      "c_closed_hoeffding": 0.28043820922995577,
+      "c_exact": 0.2622,
+      "kappa_disc": 61.85544577558789,
+      "kappa_ver": 23.965858188431927,
+      "n_disc_exact": 648,
+      "n_ver_exact": 167,
+      "net_horizon": true,
+      "threshold": 0.1311
+    },
+    "H_65536_M_57_rbar_0.5": {
+      "H_effective": 65536,
+      "H_registered": 65536,
+      "c_closed_hoeffding": 0.11129197708592747,
+      "c_exact": 0.0964,
+      "kappa_disc": 61.85544577558789,
+      "kappa_ver": 23.965858188431927,
+      "n_disc_exact": 4792,
+      "n_ver_exact": 1203,
+      "net_horizon": false,
+      "threshold": 0.0482
+    }
+  },
+  "modules": {
+    "src/clipr_net/joint.py": "f955280550a7deb83760ac71f24462d8e2e133190b3c2082942537f4512afa75",
+    "studies/joint/generators.py": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295"
+  },
+  "node": "J01",
+  "public_design_fields": [
+    "C0",
+    "H",
+    "M",
+    "d",
+    "delta_fa",
+    "delta_miss",
+    "lam_tau",
+    "r_bar"
+  ],
+  "rc0_invariance": {
+    "identical": true,
+    "sha256": "bb85ca303940fd4a7f86bf33cf5cf555736dcc793a2673a296937235d27c1101"
+  },
+  "research_only": true,
+  "resource_limits": {
+    "max_d_order2": 128,
+    "max_d_order3": 64,
+    "max_ram_bytes": 268435456,
+    "max_wall_seconds": 120.0
+  },
+  "schema": "clipr-net/j01-protocol/1",
+  "seed_registry": {
+    "bit_generator": "PCG64",
+    "derivation_rule": "np.random.SeedSequence([root, 1101, family_index, split_code, stream_index])",
+    "entries": [
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430211,
+          1101,
+          1,
+          1,
+          1
+        ],
+        "id": "J01-dev-unary",
+        "node": "J01",
+        "purpose": "J01 dev stream for unary",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430211,
+          1101,
+          2,
+          1,
+          1
+        ],
+        "id": "J01-dev-null",
+        "node": "J01",
+        "purpose": "J01 dev stream for null",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430211,
+          1101,
+          3,
+          1,
+          1
+        ],
+        "id": "J01-dev-shared_nuisance",
+        "node": "J01",
+        "purpose": "J01 dev stream for shared_nuisance",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430211,
+          1101,
+          4,
+          1,
+          1
+        ],
+        "id": "J01-dev-xor",
+        "node": "J01",
+        "purpose": "J01 dev stream for xor",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430211,
+          1101,
+          5,
+          1,
+          1
+        ],
+        "id": "J01-dev-context_branch",
+        "node": "J01",
+        "purpose": "J01 dev stream for context_branch",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430211,
+          1101,
+          6,
+          1,
+          1
+        ],
+        "id": "J01-dev-role_exchange",
+        "node": "J01",
+        "purpose": "J01 dev stream for role_exchange",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430211,
+          1101,
+          7,
+          1,
+          1
+        ],
+        "id": "J01-dev-nonstationary",
+        "node": "J01",
+        "purpose": "J01 dev stream for nonstationary",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430211,
+          1101,
+          8,
+          1,
+          1
+        ],
+        "id": "J01-dev-nonuniform_support",
+        "node": "J01",
+        "purpose": "J01 dev stream for nonuniform_support",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430211,
+          1101,
+          9,
+          1,
+          1
+        ],
+        "id": "J01-dev-large_d",
+        "node": "J01",
+        "purpose": "J01 dev stream for large_d",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430211,
+          1101,
+          10,
+          1,
+          1
+        ],
+        "id": "J01-dev-matched_pairs",
+        "node": "J01",
+        "purpose": "J01 dev stream for matched_pairs",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430211,
+          1101,
+          11,
+          1,
+          1
+        ],
+        "id": "J01-dev-leak_audit",
+        "node": "J01",
+        "purpose": "J01 dev stream for leak_audit",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430229,
+          1101,
+          1,
+          2,
+          1
+        ],
+        "id": "J01-confirm-unary",
+        "node": "J01",
+        "purpose": "J01 confirm stream for unary",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430229,
+          1101,
+          2,
+          2,
+          1
+        ],
+        "id": "J01-confirm-null",
+        "node": "J01",
+        "purpose": "J01 confirm stream for null",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430229,
+          1101,
+          3,
+          2,
+          1
+        ],
+        "id": "J01-confirm-shared_nuisance",
+        "node": "J01",
+        "purpose": "J01 confirm stream for shared_nuisance",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430229,
+          1101,
+          4,
+          2,
+          1
+        ],
+        "id": "J01-confirm-xor",
+        "node": "J01",
+        "purpose": "J01 confirm stream for xor",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430229,
+          1101,
+          5,
+          2,
+          1
+        ],
+        "id": "J01-confirm-context_branch",
+        "node": "J01",
+        "purpose": "J01 confirm stream for context_branch",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430229,
+          1101,
+          6,
+          2,
+          1
+        ],
+        "id": "J01-confirm-role_exchange",
+        "node": "J01",
+        "purpose": "J01 confirm stream for role_exchange",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430229,
+          1101,
+          7,
+          2,
+          1
+        ],
+        "id": "J01-confirm-nonstationary",
+        "node": "J01",
+        "purpose": "J01 confirm stream for nonstationary",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430229,
+          1101,
+          8,
+          2,
+          1
+        ],
+        "id": "J01-confirm-nonuniform_support",
+        "node": "J01",
+        "purpose": "J01 confirm stream for nonuniform_support",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430229,
+          1101,
+          9,
+          2,
+          1
+        ],
+        "id": "J01-confirm-large_d",
+        "node": "J01",
+        "purpose": "J01 confirm stream for large_d",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430229,
+          1101,
+          10,
+          2,
+          1
+        ],
+        "id": "J01-confirm-matched_pairs",
+        "node": "J01",
+        "purpose": "J01 confirm stream for matched_pairs",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430229,
+          1101,
+          11,
+          2,
+          1
+        ],
+        "id": "J01-confirm-leak_audit",
+        "node": "J01",
+        "purpose": "J01 confirm stream for leak_audit",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430237,
+          1101,
+          1,
+          3,
+          1
+        ],
+        "id": "J01-theory-mei_check",
+        "node": "J01",
+        "purpose": "J01 theory stream for mei_check",
+        "spawn_key": [],
+        "split": "theory"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430237,
+          1101,
+          2,
+          3,
+          1
+        ],
+        "id": "J01-theory-exact_rational",
+        "node": "J01",
+        "purpose": "J01 theory stream for exact_rational",
+        "spawn_key": [],
+        "split": "theory"
+      },
+      {
+        "consumer": "studies/joint/generators.py",
+        "consumer_sha256": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430237,
+          1101,
+          3,
+          3,
+          1
+        ],
+        "id": "J01-theory-leak_audit_rc0_to_rc4",
+        "node": "J01",
+        "purpose": "J01 theory stream for leak_audit_rc0_to_rc4",
+        "spawn_key": [],
+        "split": "theory"
+      }
+    ],
+    "excluded_counts": {
+      "pools": 42507,
+      "roots": 4670
+    },
+    "excluded_ranges": [
+      {
+        "end": 9128,
+        "label": "v1.0.0 confirmatory",
+        "start": 9001
+      },
+      {
+        "end": 8632,
+        "label": "v1.0.0 pilot",
+        "start": 8601
+      },
+      {
+        "end": 8611,
+        "label": "v1.0.0 leak test",
+        "start": 8611
+      },
+      {
+        "end": 8508,
+        "label": "v1.0.0 development",
+        "start": 8201
+      },
+      {
+        "label": "v1.0.0 development singletons",
+        "values": [
+          1700,
+          8150,
+          8701,
+          8702
+        ]
+      },
+      {
+        "end": 904,
+        "label": "v1.0.0 qreuse training",
+        "start": 901
+      },
+      {
+        "end": 1711,
+        "label": "v1.0.0 paired protocol",
+        "start": 1700
+      },
+      {
+        "end": 1257,
+        "label": "v1.0.0 azlock trained players",
+        "start": 1250
+      },
+      {
+        "end": 86257,
+        "label": "v1.0.0 azlock alloc tape",
+        "start": 86250
+      },
+      {
+        "end": 731257,
+        "label": "v1.0.0 azlock test tape",
+        "start": 731250
+      },
+      {
+        "label": "prework theory roots",
+        "values": [
+          4806117,
+          778899,
+          88334477,
+          88334499,
+          99441122,
+          20261222,
+          2026122201,
+          2026122203,
+          2026122204,
+          2026122205
+        ]
+      }
+    ],
+    "exclusion_sha256_of_content": "881e926613d91778c2ae77755d43e248fbc09d4ed469f9e4add77c7fa4a14c28",
+    "format": "clipr-seed-registration/1",
+    "numpy_version": "2.4.4",
+    "root_seeds": {
+      "confirm": 117430229,
+      "dev": 117430211,
+      "theory": 117430237
+    }
+  },
+  "seed_registry_check": {
+    "failures": [],
+    "n_distinct_pools": 25,
+    "n_entries": 25,
+    "ok": true,
+    "split_roots": {
+      "confirm": [
+        117430229
+      ],
+      "dev": [
+        117430211
+      ],
+      "theory": [
+        117430237
+      ]
+    }
+  },
+  "version": "1.1.0.dev0"
+}
