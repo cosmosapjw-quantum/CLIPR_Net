@@ -1,0 +1,247 @@
+{
+  "node": "J07",
+  "title": "Independent confirmation and reduction test on locked unopened 160-slot J07 seed pool",
+  "purpose": "Add research-only studies/joint/confirm.py and tests/test_joint_confirm.py executing the exact locked J06 protocol (production/evidence/J06/lock.json) on the previously unopened 160-slot J07 confirmation pool (128 main CPU seeds + 32 CUDA confirmation seeds) without altering lock.json, thresholds, knobs, stopping rules, or policies.DEFAULT='direct'/DEFAULT_STYLE='mlp'. Report equal-compute and equal-wall-time matrices separately, full proposal-cost included vs excluded matrices, sign perturbation checks, Holm-Bonferroni adjusted p-values, paired and stratum-DEFF-adjusted CIs, compact deterministic raw.xz, and honest superiority/safety/net-cost verdicts including negative outcomes.",
+  "problem_and_hypothesis": "Pilot gains can overstate performance or mask cost, cluster correlation, or sign artifacts. Running the locked J06 protocol once with fixed n=128 (zero optional stopping, zero seed substitution) separates joint discovery + reentry against unary plug-in, strongest equal-compute direct MLP, and low-cost proxy baselines under both equal-compute and equal-wall-time regimes and with proposal costs included or excluded.",
+  "motivation_link": "Satisfies J07 requirements in production/roadmap.json ('complete registered matrix, independent recount, honest negative/ambiguous reporting') using the exact locked protocol from J06 commit 2db171c7d9df9ba7a483ba95402812bd30e0c0c4 while preserving direct/mlp as the default policy.",
+  "failure_conditions": [
+    "modifying lock.json, J06 seeds, delta_min, non-inferiority margin, Holm alpha, stopping rules, or policies.DEFAULT='direct'/DEFAULT_STYLE='mlp'",
+    "any missing or mismatched SHA-256 hash across lock.json, raw.xz, decompressed raw JSON, or independent recount of contrasts.json",
+    "any fallback rate > 0.02, any ordinary paid call while withdrawn, or any seed overlap with J01-J06 pilot pools",
+    "hiding negative or ambiguous contrasts, ignoring the equal-compute tolerance rule, or promoting direct/mlp replacement under an underpowered_exploratory lock"
+  ],
+  "input": {
+    "depends_on": [
+      "J06"
+    ],
+    "base_commit": "2db171c7d9df9ba7a483ba95402812bd30e0c0c4",
+    "base_tree": "d9cff2248618192258a1cc27c7672e100947d145",
+    "data_sha256": {
+      "production/evidence/J06/lock.json": "54252f69c2689371b4f3fde54116dc5922a876cb897dc950bd001d1042f304ce",
+      "production/evidence/J06/pilot.json": "7845128a2ed27c0ece0749f18de9bd5b5ebb5ee411350a26f337157be57e77ef",
+      "studies/joint/confirm.py": "4b66d307256c070790372fbd0882962543493993cdfec452e66e6df726d726b2",
+      "tests/test_joint_confirm.py": "d4a204f47d37e53c37517b8ab99940639eca4c4fee0bc26657fe4fdeb5074afe",
+      "production/evidence/J07/raw.xz": "7a13d416df09600cf8accd8f2bfb23ff2bfac02b1bbd74bef278ac54435f196a",
+      "production/evidence/J07/contrasts.json": "75dad4a3ce1d1b033e69de3fb90b5f0d520bb99ea5e54b75e81c3badc9f2fc9f",
+      "production/README.md": "82c1edb19c74102f9345ed1609b6fbb8b43de2f26c8f3135d2107d4099b38944"
+    }
+  },
+  "definitions_and_premises": "Exact locked parameters from J06 lock.json: blocks=12, T_per_block=4096 (eval_reads=49,152), r_bar=0.50, lam_tau=0.0, lam_ms=0.008272, fixed_pi=0.50, delay_ticks=8, equal_wall_time_deadline_ms=108.85, delta_min_pct=0.6025 pp, non_inferiority_margin_pct=0.25 pp, Holm primary family k=3 (one-sided upper paired Student-t, alpha=0.05), safety co-primary on mux (n=43, alpha=0.05, lower bound > -0.25 pp), Holm secondary family k=9 (two-sided paired Student-t, alpha=0.05). Proposal-cost separation evaluates net_gain_pct (proposal excluded), hit_rate_pct, net_score_j05, proposal_included_cpu_pct (candidate_construction + relation_screening + graph_construction + cross_fitting), proposal_and_reentry_cpu_pct (adding revalidation + switching + memory_maintenance + controller), throughput_adjusted_gain_pct (outer_cpu_ms), wall_adjusted_gain_pct (outer_wall_ms), and proposal_key_surcharged_net_gain_pct (charging paid + g_uniq). Sign perturbation checks use deterministic first 8 seeds per stratum (n=24) across 5 focal arms under full_flip (1-p for non-base arms) and unary-preserving interaction_flip (exact OLS projection onto [1, X_0..X_5] with uniform residual scaling to keep probabilities in [0, 1], max unary drift 2.22e-16).",
+  "derivation_or_counterexamples": "On 128 unopened main CPU seeds, joint_discovery_reentry (mean net_gain_pct=63.740%, paid=4.7, proposal_cpu_ms=7.68 ms) clears best_unary (62.030%, paid=0.0) by +1.7101 pp (95% CI [+1.3835, +2.0367], stratum-DEFF-adjusted [+0.4561, +2.9642], DEFF=11.630, p_holm=0.0, p_vs_delta_min=2.88e-10, 103W/25L; mixed=+1.879, mux=+2.622 43W/0L, reverse=+0.603). However, it loses decisively to direct_reinvest_steps (64.871%, paid=0.0) by -1.1309 pp (95% CI [-1.3017, -0.9602], DEFF-adj [-1.7747, -0.4872], p_holm=1.0, 19W/109L; mixed=-1.235, mux=-1.589 0W/43L, reverse=-0.555) and to cheap_proxy (65.416%, paid=0.0) by -1.6763 pp (95% CI [-2.0839, -1.2686], DEFF-adj [-4.1337, +0.7812], p_holm=1.0, 37W/91L; mixed=-2.621 0W/43L, mux=+0.392 35W/8L, reverse=-2.826). Safety NI on mux (n=43) passes narrowly (-0.1744 pp, sd=0.2531, lb95_1s=-0.2393 > -0.25, p=0.0284, 10W/27L), though its two-sided 95% CI [-0.2523, -0.0965] lies strictly below zero. Charging proposal CPU, proposal+reentry overhead, full outer CPU, or proposal-key surcharge leaves every sign and Holm decision unchanged. Equal-compute gate matched 11/15 arms (4 unmatched: direct_mlp, direct_reinvest_steps, direct_reinvest_earlystop, random_same_unique_keys), canceling efficiency verdict to cost_curve_only per locked tolerance rule. Equal-wall-time gate matched 1/15 arms (joint_discovery only; joint_discovery_reentry rel_q90=+0.1284 > 0.10). Secondary Holm family (k=9) rejects all 9 contrasts: joint_reentry beats direct_mlp (+0.1237 pp, p_holm=0.000329) and always_reconstruct (+0.9773 pp, p_holm=8.85e-06), but loses to all 7 remaining controls (joint_discovery -0.0789, random_same_contexts -0.7501, random_same_unique_keys -0.5379, fixed_threshold -0.8718, reuse -1.1959, cross_fitted_predictor -0.8346, guard -0.9335). CUDA slice (32 independent confirm_cuda seeds) replicates the exact primary sign pattern (+1.9958, -1.1576, -1.5352 pp). Sign perturbation (n=24) confirms full-flip symmetry (delta-of-diff joint vs unary +0.0471 pp, p=0.8475) and significant attenuation under interaction_flip (-0.5540 pp, p=0.0117).",
+  "implementation": "Added studies/joint/confirm.py (fail-closed lock/pool/disjointness verification, equal-compute CPU 128x15 matrix, separate equal-wall-time CPU 128x15 matrix at 108.85 ms, 24x5x2 sign perturbation reduction checks, 32x15 CUDA confirmation slice with CUBLAS_WORKSPACE_CONFIG=:4096:8, deterministic raw.xz writer, and independent recount analyzer), generated production/evidence/J07/{raw.xz,contrasts.json}, and added tests/test_joint_confirm.py.",
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src:. .venv/bin/python -B -m studies.joint.confirm --build-evidence production/evidence/J07 --device both --cuda-blocks 12",
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' PYTHONPATH=src:. .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_joint_confirm.py tests/test_joint_pilot.py tests/test_roadmap.py tests/test_production_records.py tests/test_contract.py tests/test_cli.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07"
+  ],
+  "regression_tests": [
+    "tests/test_joint_confirm.py, tests/test_joint_pilot.py, tests/test_roadmap.py, tests/test_production_records.py, tests/test_contract.py, tests/test_cli.py: 35 passed, 26 subtests passed in 68.05s (0 failed)."
+  ],
+  "independent_controls": "Fail-closed SHA-256 verification of all 14 locked files in lock.json plus canonical confirm_analysis_spec_sha256; disjointness re-audit against J01-J06 confirming zero overlap; raw.xz compressed/decompressed digest binding; full independent recount_and_verify matching stored contrasts.json canonically byte-for-byte; independent direct calculation of joint_reentry_vs_best_unary mean and SD from raw counts; independent 32-seed CUDA slice; full_flip and unary-preserving interaction_flip sign perturbations.",
+  "seeds_and_splits": "Previously unopened J07 confirmation pool from J06 lock.json (scope 1107, confirm root=117430811, confirm_cuda root=117430829): 128 main CPU confirmation slots (11072001..11072128; 43 mixed, 43 mux, 42 reverse) + 32 CUDA confirmation slots (11072201..11072232; 11 mixed, 11 mux, 10 reverse). Sign perturbations run on the first 8 slots per stratum (n=24) of confirm. Zero overlap with J01-J06 or v1.0.0 excluded ranges; zero seed substitution.",
+  "environment": {
+    "workstation": "Linux x86_64, CPU single-threaded BLAS/OMP + NVIDIA GeForce RTX 3070 Ti (CUDA, CUBLAS_WORKSPACE_CONFIG=:4096:8), Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, SciPy 1.18.0"
+  },
+  "compute_cost": "563.788s total (equal_compute_cpu 185.08s, equal_wall_time_cpu 181.628s, sign_perturbation_cpu 29.779s, cuda_confirm_slice 166.502s); evidence footprint 742,129 B total (raw.xz 311,340 B < 5 MiB; contrasts.json 430,789 B).",
+  "evidence": [
+    {
+      "path": "production/evidence/J07/raw.xz",
+      "sha256": "7a13d416df09600cf8accd8f2bfb23ff2bfac02b1bbd74bef278ac54435f196a",
+      "sha256_json": "77cd7647154b022a9789fa8c8d42cdd3214a6b1e1e361d9761b171f72c9ce705"
+    },
+    {
+      "path": "production/evidence/J07/contrasts.json",
+      "sha256": "75dad4a3ce1d1b033e69de3fb90b5f0d520bb99ea5e54b75e81c3badc9f2fc9f"
+    },
+    {
+      "path": "studies/joint/confirm.py",
+      "sha256": "4b66d307256c070790372fbd0882962543493993cdfec452e66e6df726d726b2"
+    },
+    {
+      "path": "tests/test_joint_confirm.py",
+      "sha256": "d4a204f47d37e53c37517b8ab99940639eca4c4fee0bc26657fe4fdeb5074afe"
+    },
+    {
+      "path": "production/README.md",
+      "sha256": "82c1edb19c74102f9345ed1609b6fbb8b43de2f26c8f3135d2107d4099b38944"
+    }
+  ],
+  "results": {
+    "version": "1.1.0.dev0",
+    "default_policy": "direct/mlp",
+    "default_policy_modified": false,
+    "promote_default": false,
+    "design_status": "underpowered_exploratory",
+    "total_runs": 4560,
+    "total_fallbacks": 0,
+    "failure_rate": 0.0,
+    "total_ordinary_paid_while_withdrawn": 0,
+    "raw_xz_bytes": 311340,
+    "raw_json_bytes": 3510406,
+    "contrasts_bytes": 430789,
+    "efficiency_verdict": "canceled_cost_curve_only",
+    "verdicts": {
+      "superiority": "NEGATIVE",
+      "safety": "PASS",
+      "net_cost": "NEGATIVE"
+    },
+    "equal_compute_gate_cpu": {
+      "matched_count": 11,
+      "total_arms": 15,
+      "reference_median_ms": 99.7726,
+      "unmatched_arms": [
+        "direct_mlp",
+        "direct_reinvest_steps",
+        "direct_reinvest_earlystop",
+        "random_same_unique_keys"
+      ]
+    },
+    "equal_wall_time_gate_cpu": {
+      "matched_count": 1,
+      "total_arms": 15,
+      "reference_median_ms": 92.9694,
+      "deadline_ms": 108.85
+    },
+    "primary_equal_compute_net_gain_pct": {
+      "joint_reentry_vs_best_unary": {
+        "mean": 1.710121,
+        "sd": 1.8673,
+        "ci95_two_sided": [
+          1.383525,
+          2.036717
+        ],
+        "ci95_cluster_two_sided": [
+          0.456087,
+          2.964155
+        ],
+        "deff_stratum": 11.63,
+        "p_holm": 0.0,
+        "p_vs_delta_min": 2.88e-10,
+        "wins": 103,
+        "losses": 25,
+        "verdict": "POSITIVE_CLEAR_MEI"
+      },
+      "joint_reentry_vs_direct_reinvest": {
+        "mean": -1.130939,
+        "sd": 0.9763,
+        "ci95_two_sided": [
+          -1.301693,
+          -0.960184
+        ],
+        "ci95_cluster_two_sided": [
+          -1.77467,
+          -0.487207
+        ],
+        "deff_stratum": 11.305,
+        "p_holm": 1.0,
+        "wins": 19,
+        "losses": 109,
+        "verdict": "NEGATIVE"
+      },
+      "joint_reentry_vs_cheap_proxy": {
+        "mean": -1.676265,
+        "sd": 2.3307,
+        "ci95_two_sided": [
+          -2.083921,
+          -1.26861
+        ],
+        "ci95_cluster_two_sided": [
+          -4.133745,
+          0.781214
+        ],
+        "deff_stratum": 21.45,
+        "p_holm": 1.0,
+        "wins": 37,
+        "losses": 91,
+        "verdict": "NEGATIVE"
+      }
+    },
+    "safety_mux_net_gain_pct": {
+      "n": 43,
+      "mean": -0.174376,
+      "sd": 0.2531,
+      "lower_bound_95_one_sided": -0.2393,
+      "ci95_two_sided": [
+        -0.252274,
+        -0.096478
+      ],
+      "margin_pct": 0.25,
+      "p_raw": 0.0284,
+      "non_inferior_pass": true
+    },
+    "proposal_cost_sensitivity_primary_means": {
+      "proposal_excluded_net_gain_pct": [
+        1.710121,
+        -1.130939,
+        -1.676265
+      ],
+      "proposal_included_cpu_pct": [
+        1.710002,
+        -1.131068,
+        -1.676356
+      ],
+      "proposal_and_reentry_cpu_pct": [
+        1.709956,
+        -1.131113,
+        -1.676401
+      ],
+      "throughput_adjusted_gain_pct": [
+        1.71009,
+        -1.130826,
+        -1.67629
+      ],
+      "proposal_key_surcharged_net_gain_pct": [
+        1.682123,
+        -1.158937,
+        -1.704264
+      ]
+    },
+    "sign_perturbation_dod_joint_vs_unary": {
+      "n_seeds": 24,
+      "full_flip_mean": 0.047133,
+      "full_flip_p": 0.847495,
+      "interaction_flip_mean": -0.554021,
+      "interaction_flip_p": 0.01165
+    },
+    "cuda_confirm_slice": {
+      "n_seeds": 32,
+      "primary_net_gain_pct": [
+        1.9958,
+        -1.1576,
+        -1.5352
+      ],
+      "safety_mux_n": 11,
+      "safety_mux_mean": -0.1528,
+      "safety_mux_lb95_1s": -0.3192,
+      "safety_mux_pass": false
+    }
+  },
+  "failures_and_uncertainty": [
+    "NEGATIVE primary superiority and net-cost result: joint_discovery_reentry beats best_unary (+1.7101 pp) and slightly beats unadjusted direct_mlp (+0.1237 pp overall, though worse on mux at -0.1744 pp) and always_reconstruct (+0.9773 pp), but loses decisively to direct_reinvest_steps (-1.1309 pp), cheap_proxy (-1.6763 pp), and all 7 other strong controls (reuse -1.1959, guard -0.9335, fixed_threshold -0.8718, cross_fitted_predictor -0.8346, random_same_contexts -0.7501, random_same_unique_keys -0.5379, joint_discovery -0.0789).",
+    "Equal-compute gate matched 11/15 arms on confirmation seeds (direct_mlp, direct_reinvest_steps, direct_reinvest_earlystop, and random_same_unique_keys fell outside +-5% med / +-10% q90), triggering the locked cost_curve_only efficiency rule; equal-wall-time gate matched 1/15 arms (joint_discovery only; joint_discovery_reentry q90 exceeded 1.10x its own median by 2.84%).",
+    "J06 locked design_status as underpowered_exploratory (promotion_allowed=false); CPU mux safety non-inferiority cleared -0.25 pp narrowly (lb95_1s=-0.2393), while the two-sided CI [-0.2523, -0.0965] shows real mux degradation vs direct_mlp and the n=11 CUDA mux slice did not clear -0.25 pp (lb95_1s=-0.3192).",
+    "Locked code discrepancy disclosed: lock.json model_policy_configs.bundle_m records 1 from J06 tuning, whereas locked studies/joint/bench.py (_joint_screen_and_test) hardcodes m=2 and discards bundle_bonus before cross-fitting (no effect on hits or paid_calls; screening time matches J06 pilot verbatim). Also bench.py logs equal-wall-time overruns without aborting block updates.",
+    "Timing milliseconds are host-specific measurements on one workstation; counts, paired accuracy differences, CIs, Holm p-values, and raw JSON digests reproduce deterministically."
+  ],
+  "findings": [
+    "Executing the exact locked J06 protocol on all 160 unopened J07 slots (4,560 runs, 0 fallbacks, 0 ordinary paid calls while withdrawn) yields a clean, decisive NEGATIVE_RESULT for promoting joint_discovery_reentry over direct_reinvest_steps or cheap_proxy.",
+    "Joint discovery + reentry clearly outperforms unary Walsh plug-in (+1.7101 pp overall; 43W/0L on mux) and responds to interaction-residual sign flipping (p=0.0117) while preserving full-flip symmetry (p=0.8475), confirming it captures genuine interaction signal — yet conservative Bonferroni gating (4.7 paid calls) and 7.68 ms proposal overhead leave it behind cheap_proxy (-1.6763 pp) and step-reinvested direct MLP (-1.1309 pp).",
+    "The 32-seed independent CUDA confirmation slice replicates the exact primary sign pattern (+1.9958, -1.1576, -1.5352 pp). policies.DEFAULT remains 'direct' and DEFAULT_STYLE remains 'mlp'; joint selection remains strictly an experimental option for J08."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Execute the complete locked J06 protocol on unopened J07 confirmation seeds separating equal-compute and equal-wall-time, proposal cost included vs excluded, sign perturbation, and joint vs unary / direct_reinvest / cheap controls; emit compact raw.xz (<5 MiB) and contrasts.json with independent recount and honest verdicts including negative or ambiguous outcomes; keep policies.DEFAULT='direct' unless all criteria unambiguously clear on a promotable lock.",
+    "observed": "4,560/4,560 runs complete (0 fallbacks, 0 ordinary paid while withdrawn, raw.xz=311,340 B, exact independent recount verified); primary superiority NEGATIVE (vs best_unary +1.7101 pp PASS, vs direct_reinvest -1.1309 pp NEGATIVE, vs cheap_proxy -1.6763 pp NEGATIVE), safety PASS on CPU mux (-0.1744 pp, lb95_1s=-0.2393 > -0.25) / FAIL on n=11 CUDA mux, net_cost NEGATIVE, efficiency canceled_cost_curve_only (11/15 eq-compute matched); policies.DEFAULT kept at 'direct'/'mlp'.",
+    "verdict": "NEGATIVE_RESULT_VALID_CONFIRMATION"
+  },
+  "scope": "Research-only J07 independent confirmation and reduction test for 1.1.0.dev0. Leaves frozen P*.json, R*.json, J01-J06.json, lock.json, pilot.json, power.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and the 3 untracked host-local files untouched.",
+  "verdict_class": "NEGATIVE_RESULT",
+  "status": "passed",
+  "outcome": "J07 added studies/joint/confirm.py, production/evidence/J07/{raw.xz,contrasts.json} (742,129 B total), tests/test_joint_confirm.py, and updated production/README.md. Independent execution of the locked J06 protocol on all 160 unopened J07 seeds (4,560 runs, 0 fallbacks, 0 ordinary paid calls while withdrawn) returned a clear, reproducible NEGATIVE_RESULT: joint_discovery_reentry beat best_unary (+1.7101 pp) but lost decisively to direct_reinvest_steps (-1.1309 pp) and cheap_proxy (-1.6763 pp) across proposal-excluded, proposal-included, throughput-adjusted, equal-wall-time, and CUDA regimes. Default policy stays direct/mlp; J08 may proceed with joint selection restricted to an experimental option.",
+  "next": [
+    "J08"
+  ],
+  "utc": "2026-12-25T15:38:07Z"
+}
