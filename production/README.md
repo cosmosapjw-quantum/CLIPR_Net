@@ -29,7 +29,7 @@ P0 baseline -> P1 contract -> P2 ledger ----> P4 conditional tests --\
 | `scope` | what the evidence does not cover |
 | `status`, `next`, `utc` | `passed`, `blocked` or `failed`; the nodes that may start |
 
-## Corrective release records (R01–R05)
+## Corrective release records (R01–R06)
 
 Records for [docs/roadmap_v1.3.0_ko.md](../docs/roadmap_v1.3.0_ko.md) follow
 the same required fields plus `verdict_class` and the per-node provenance
@@ -42,6 +42,7 @@ fields. Public-safe baseline identities are in [identity.json](identity.json).
 | R03 | [nodes/R03.json](nodes/R03.json) | `passed` | `IMPLEMENTATION_VERIFIED` | commits `d7a67a9`, `def07a8`, `165dc38`; exec (217/217 + CUDA 2/2), quartz (141/141 + B8 byte-exact + live GPU), cost (187/187 CUDA + judge rc=0) |
 | R04 | [nodes/R04.json](nodes/R04.json) | `passed` | `IMPLEMENTATION_VERIFIED` | commit `f025ff4`, [evidence/R04/audit_epochs.json](evidence/R04/audit_epochs.json) (`4b79cdd1`); 13/13 criteria PASS, 93/93 independent checks, 29/29 regressions (23 failed on base) |
 | R05 | [nodes/R05.json](nodes/R05.json) | `passed` | `IMPLEMENTATION_VERIFIED` | [verification_1.0.1rc2.json](verification_1.0.1rc2.json), [evidence/R05/device-record.json](evidence/R05/device-record.json), [evidence/R05/recount_summary.json](evidence/R05/recount_summary.json), [evidence/R05/search_check_summary.json](evidence/R05/search_check_summary.json); `1.0.1rc2`, E1–E8, `tests/conftest.py`, `tests/test_cuda.py` (18/18 CUDA) |
+| R06 | [nodes/R06.json](nodes/R06.json) | `blocked` | `IMPLEMENTATION_VERIFIED` | [release-1.0.1.json](release-1.0.1.json); `1.0.1` candidate built/verified and branch pushed, public `v1.0.1` tag and GitHub Release held before tag pending second-host backup restore verification |
 
 ## Resume or repeat
 

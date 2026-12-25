@@ -29,7 +29,7 @@ def test_self_checks_pass():
 
 def test_support_table_matches_the_package():
     info = release.describe()
-    assert info["version"] == clipr_net.__version__ == "1.0.1rc2"
+    assert info["version"] == clipr_net.__version__ == "1.0.1"
     assert info["default"] == dict(policy=policies.DEFAULT, style=policies.DEFAULT_STYLE)
     assert info["research_policies"] == list(policies.RESEARCH)
     modules = {name for _, name, _ in pkgutil.iter_modules(clipr_net.__path__)}

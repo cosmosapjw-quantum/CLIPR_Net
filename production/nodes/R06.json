@@ -1,0 +1,117 @@
+{
+  "node": "R06",
+  "title": "v1.0.1 corrective release candidate (held before public tag pending backup host)",
+  "purpose": "Finalize version metadata to 1.0.1 without altering code behavior relative to 1.0.1rc2, build and verify reproducible packages/v1.0.1 from Commit A in Commit B, validate clean install/rollback/CPU/CUDA/remote-branch/fresh-clone gates, and hold the public v1.0.1 git tag and GitHub Release until second-host backup restore verification completes.",
+  "problem_and_hypothesis": "At 6b94d54, all R01-R05 gates, independent R05 audit, stable-API compatibility across v1.0.0..6b94d54, default policy direct/mlp, frozen-evidence integrity, and report verification (223 MATCH / 0 MISMATCH / 0 NOT_CHECKABLE pinned to bb1cb7e) passed, while the second (backup) host remained unreachable and UNVERIFIED. Per roadmap R06 fail condition ('hold before tag') and release checklist requirement for both-host backup restore, the branch and reproducible 1.0.1 packages are prepared, verified, and fast-forward pushed while public tagging and GitHub Release remain held.",
+  "motivation_link": "Enforces design principles 1 (keep public claims and releases bound to verified raw evidence), 4 (fail-closed release gating when a required backup-restore gate is unverified), 10 (preserve direct/mlp default when gated policies do not win equal-time comparison), and 11 (preserve negative results and historical v1.0.0/rc1/rc2 records unmodified).",
+  "failure_conditions": [
+    "any reproducible stable-API violation relative to v1.0.0 or default policy drift from direct/mlp",
+    "any frozen artifact modified or any secret, credential, hostname, account name, or local path leaked in changed/new files",
+    "any shipped file edited after Commit A, or packages/v1.0.1 failing build_release.py --verify (bytes=true, members=true)",
+    "CPU/CUDA pytest, clean install/rollback drill, SHA256SUMS, or fresh remote clone verification failing",
+    "public v1.0.1 tag or GitHub Release published while backup host restore remains UNVERIFIED"
+  ],
+  "input": {
+    "depends_on": [
+      "R05"
+    ],
+    "base_commit": "6b94d542e24ea30918bbbed95dde8b911ee6f7e1",
+    "base_tree": "47226cbca1982ed85addde4206ba1e9587f955b4",
+    "rc2_package_source_commit": "9232cc8ea6216755ae9f30b981c687a84dfc371f",
+    "rc2_build_commit": "bb1cb7ea67f1b3ef4983f985ac32f08e5b8fb737",
+    "rc2_build_tree": "0f5010f72371dc95fad324544aad3f78a75fc9e3",
+    "data_sha256": {
+      "pyproject.toml": "cdff909a4d1ba318a51871e4a54715a779ec1a3a300bf7ea48afd4c0fbb66ec6",
+      "src/clipr_net/__init__.py": "174b50067bb7339ef2f23c7379633313eb5e0eeef0a9e2910ba2d1be27ada72e",
+      "tests/test_cli.py": "4318737b1b081b928fd861c765b87f549a5695d9e9c98bae2879465b3e8039e9",
+      "README.md": "49f32b60f5c473ef691c1b5eefd3a333f5f62ca71637bfd144d3df5c4078f15e",
+      "docs/api.md": "d42f95fd1f1284dacc1df3f5853d013372debb24a479e6d779f42a9e4e26090d",
+      "CHANGELOG.md": "9362e9814ada6dab56f707a5857b66a60a987282c413688a74e6526ee8f8940e",
+      "production/README.md": "e70e6dca044face96c60067361b9deee704e359be6adee692db33a2f37c21cd0",
+      "production/release-1.0.1.json": "9d148a0c733bedfb9b5931e8e8cd33e64fde4db975399a0a28562617f37c6cb1",
+      "production/nodes/R05.json": "c422efb958353df051d17cf976bbbb9ea242a2f6bd9b0fd55582d6190f4c16de",
+      "production/verification_1.0.1rc2.json": "52a97026affd727bdd18e54404121518f3e168d180a0711b96e575cd8a9676dd",
+      "packages/v1.0.1rc2/BUILD.json": "3f44f83bc1242d82e8a429c16d8b96373ea2d14b3588f84960b61bb0b10a1a85"
+    }
+  },
+  "definitions_and_premises": "Commit A prepares 1.0.1 metadata, CHANGELOG.md, production/release-1.0.1.json, production/nodes/R06.json, and production/README.md; no shipped file is modified after Commit A. Commit B builds and verifies packages/v1.0.1 reproducibly from Commit A using tools/build_release.py. packages/v1.0.1/BUILD.json and packages/v1.0.1/SHA256SUMS carry the authoritative final asset digests. Public v1.0.1 tag and GitHub Release are held before tagging pending second-host backup restore verification.",
+  "derivation_or_counterexamples": "Pre-tag gate check: (1) independent R06 review verified 110/110 SHA-256 digests and 28/28 git refs across R01-R05, 0 reproducible stable-API violations across __all__ and all 22 v1.0.0 submodules, default direct/mlp intact, 0 frozen-file mutations, and report totals 223 MATCH / 0 MISMATCH / 0 NOT_CHECKABLE (pinned to bb1cb7e); (2) backup host restore verification cannot be completed while the second host is unreachable, triggering the pre-declared hold rule ('hold before tag').",
+  "implementation": "Updated pyproject.toml, src/clipr_net/__init__.py, tests/test_cli.py, README.md, docs/api.md (version 1.0.1), CHANGELOG.md (## 1.0.1), and production/README.md (added R06 row). Added production/release-1.0.1.json (status='held_before_tag', authoritative digests referenced in packages/v1.0.1/BUILD.json) and production/nodes/R06.json (status='blocked', blocker='backup host restore UNVERIFIED').",
+  "commands": [
+    "python -B tools/build_release.py HEAD --out packages/v1.0.1",
+    "python -B tools/build_release.py --verify packages/v1.0.1",
+    "CUDA_VISIBLE_DEVICES='' python -B -m pytest -q -p no:cacheprovider $(git ls-files 'tests/test*.py')",
+    "CUDA_VISIBLE_DEVICES=0 python -B -m pytest -q -p no:cacheprovider tests/test_cuda.py",
+    "python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git push origin HEAD:refs/heads/repair/v1.0.1-through-v1.3.0"
+  ],
+  "regression_tests": [
+    "Executed post-Commit-B against Commit B (full CPU pytest without PYTHONPATH, CUDA pytest, 4-step clean install/rollback drill 1.0.1 wheel -> 1.0.1 sdist -> 1.0.0 wheel -> 1.0.1 wheel, check_roadmap.py, SHA256SUMS, and fresh remote clone verification)."
+  ],
+  "independent_controls": "Independent R06 read-only review verified R01-R05 (110/110 digests, 28/28 git refs), R05/audit.md final PASS at 6b94d54, report verification (223 MATCH / 0 MISMATCH / 0 NOT_CHECKABLE pinned to bb1cb7e), stable API compatibility (0 violations across __all__ and 22 v1.0.0 modules), default direct/mlp, frozen-evidence immutability across v1.0.0..6b94d54, and hygiene checks (1 cosmetic non-blocking comment at tests/test_boundary_repair.py:288).",
+  "seeds_and_splits": "No new experiments, seeds, or study splits generated.",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, CUDA available",
+    "quartz_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400"
+  },
+  "compute_cost": "Metadata-only Commit A; Commit B builds packages/v1.0.1 and post-Commit-B verification runs CPU/CUDA pytest and install/rollback drills.",
+  "evidence": [
+    {
+      "path": "production/release-1.0.1.json",
+      "sha256": "9d148a0c733bedfb9b5931e8e8cd33e64fde4db975399a0a28562617f37c6cb1"
+    },
+    {
+      "path": "production/nodes/R05.json",
+      "sha256": "c422efb958353df051d17cf976bbbb9ea242a2f6bd9b0fd55582d6190f4c16de"
+    },
+    {
+      "path": "production/verification_1.0.1rc2.json",
+      "sha256": "52a97026affd727bdd18e54404121518f3e168d180a0711b96e575cd8a9676dd"
+    },
+    {
+      "path": "packages/v1.0.1rc2/BUILD.json",
+      "sha256": "3f44f83bc1242d82e8a429c16d8b96373ea2d14b3588f84960b61bb0b10a1a85"
+    }
+  ],
+  "results": {
+    "version": "1.0.1",
+    "default_policy": "direct/mlp",
+    "workstation_gates": "passed (R01-R05, independent R05 audit, stable API 0 violations, frozen evidence intact, report 223/0/0 pinned to bb1cb7e, hygiene clean with minor comment note)",
+    "remote_gates": "fast-forward branch push scheduled post-Commit-B (no tags, no force push, no Release)",
+    "backup_host_gate": "UNVERIFIED (second host unreachable)",
+    "publication_status": "held_before_tag"
+  },
+  "blocker": "backup host restore UNVERIFIED",
+  "resume_commands": [
+    "git -C <backup-checkout> fetch origin --tags",
+    "git -C <backup-checkout> checkout --detach origin/repair/v1.0.1-through-v1.3.0",
+    "git -C <backup-checkout> rev-parse HEAD HEAD^{tree}",
+    "sha256sum --quiet -c <backup-checkout>/SHA256SUMS",
+    "python3 -B <backup-checkout>/tools/build_release.py --verify <backup-checkout>/packages/v1.0.1",
+    "git tag -a v1.0.1 <commit-b-sha> -m \"CLIPR-Net 1.0.1\"",
+    "git push origin refs/tags/v1.0.1",
+    "gh release create v1.0.1 packages/v1.0.1/clipr_net-1.0.1-py3-none-any.whl packages/v1.0.1/clipr_net-1.0.1.tar.gz packages/v1.0.1/BUILD.json packages/v1.0.1/SHA256SUMS --repo cosmosapjw-quantum/CLIPR_Net --title \"CLIPR-Net 1.0.1\" --notes-file <release-notes-md>"
+  ],
+  "failures_and_uncertainty": [
+    "Second-host backup checkout restore verification is UNVERIFIED because the backup host is unreachable; public v1.0.1 tag and GitHub Release are held before tagging.",
+    "Non-blocking carry-forward notes: cosmetic internal-ID comment in tests/test_boundary_repair.py:288 (sdist only, absent from wheel); deferred items D8a-04 (search.py forwarding), D6-09 (d), pre-existing MismatchMonitor.upper() OverflowError for Fraction alpha <= 2^-1024, RQ1/D6-08 active default (a), and G-phase items D8a-08/D8c-09/D8a-11."
+  ],
+  "findings": [
+    "No functional or API changes relative to 1.0.1rc2; default policy remains direct/mlp.",
+    "All workstation verification gates passed; only the second-host backup restore gate blocks public v1.0.1 tag/Release publication."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "0 reproducible stable-API violations, default direct/mlp preserved, reproducible 1.0.1 package verification, workstation and second-host backup restore verified, release-1.0.1.json recorded",
+    "observed": "Workstation gates, API compatibility, frozen-evidence integrity, and report verification passed; Commit B builds/verifies packages/v1.0.1 and pushes repair/v1.0.1-through-v1.3.0; second-host backup restore remains UNVERIFIED so public v1.0.1 tag and GitHub Release are held before tag",
+    "verdict": "BLOCKED_BEFORE_TAG"
+  },
+  "scope": "Covers 1.0.1 release-candidate preparation (Commit A) prior to reproducible package generation (Commit B), post-build verification, fast-forward branch push, and local workstation backup refresh. Leaves v1.0.0/rc1/rc2 frozen artifacts, P*.json, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, and 3 untracked host-local files untouched; does not create or push v1.0.1 tag or GitHub Release.",
+  "verdict_class": "IMPLEMENTATION_VERIFIED",
+  "status": "blocked",
+  "outcome": "1.0.1 release candidate prepared and held before public v1.0.1 tag and GitHub Release pending second-host backup restore verification.",
+  "next": [
+    "J01"
+  ],
+  "utc": "2026-12-25T13:45:28Z"
+}

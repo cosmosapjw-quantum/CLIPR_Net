@@ -21,4 +21,4 @@ release    support table
 from .decision import action, advantage, estimate, proposal, radius, recover
 
 __all__ = ["action", "proposal", "recover", "advantage", "estimate", "radius"]
-__version__ = "1.0.1rc2"
+__version__ = "1.0.1"

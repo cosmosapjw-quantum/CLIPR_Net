@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.1 (2026-12-25)
+
+Corrective release finalizing `1.0.1rc2` (consolidating R01–R05). No
+functional or API changes relative to `1.0.1rc2`; the default policy stays
+`direct`/`mlp`.
+
+* Bump package version from `1.0.1rc2` to `1.0.1` in `pyproject.toml`,
+  `src/clipr_net/__init__.py`, `tests/test_cli.py`, `README.md`, and
+  `docs/api.md`.
+* Record release-candidate gate status in `production/release-1.0.1.json` and
+  `production/nodes/R06.json`, with `packages/v1.0.1` built reproducibly from
+  Commit A in Commit B.
+* **Tag / GitHub Release hold:** all workstation, API-compatibility,
+  frozen-evidence, and package checks passed; creation of the public `v1.0.1`
+  annotated tag and GitHub Release is held before tagging pending second-host
+  backup restore verification.
+
 ## 1.0.1rc2 (2026-12-25)
 
 Corrective release candidate consolidating R02, R03, R04, and R05. Package

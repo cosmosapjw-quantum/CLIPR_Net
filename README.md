@@ -1,6 +1,6 @@
 # CLIPR-Net
 
-**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.0.1rc2 (untagged corrective candidate)
+**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.0.1 (release candidate; tag held pending second-host backup verification)
 
 [Audit corrections](docs/corrections_ko.md) · [Research plan to v1.3.0](docs/roadmap_v1.3.0_ko.md)
 
