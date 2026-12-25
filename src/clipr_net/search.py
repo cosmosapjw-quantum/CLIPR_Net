@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 import time
 from dataclasses import dataclass
-from numbers import Integral, Real
+from numbers import Complex, Integral, Real
 
 import numpy as np
 
@@ -29,6 +29,24 @@ from .contract import ContractError
 from .cost import NULL
 
 __all__ = ["NetEvaluator", "Result", "Search", "TableEvaluator", "greedy"]
+
+
+def _is_real_candidate(x):
+    if isinstance(x, (str, bytes, bytearray, memoryview)):
+        return False
+    kind = type(x)
+    if not (hasattr(kind, "__float__") or hasattr(kind, "__index__")):
+        return False
+    return not (isinstance(x, Complex) and not isinstance(x, Real))
+
+
+def _is_finite_real(x):
+    if not _is_real_candidate(x):
+        return False
+    try:
+        return math.isfinite(x)
+    except (TypeError, ValueError, OverflowError):
+        return False
 
 
 @dataclass(frozen=True)
@@ -59,17 +77,35 @@ class NetEvaluator:
     net       maps a float tensor ``1 x C x H x W`` to ``1 x (actions + 1)`` logits
     version   name of the weights; part of every memo key
     memo      optional :class:`clipr_net.cache.ExactMemo`
+    device    target device; ``None`` (default) follows ``net``'s first
+              parameter device, falling back to ``"cpu"`` when parameterless
 
-    A non-finite network output is replaced by the uniform prior over legal
-    actions and value 0, and counted in ``fallbacks``.
+    The memo trusts ``version``: weights changed in place under the same
+    version, or a network sampled in training mode, are served from the memo;
+    give new weights a new version. A non-finite network output is replaced by
+    the uniform prior over legal actions and value 0, and counted in
+    ``fallbacks``.
     """
 
-    def __init__(self, game, net, version, memo=None, device="cpu", meter=NULL):
+    def __init__(self, game, net, version, memo=None, device=None, meter=NULL):
         import torch
 
         self._torch = torch
         self.game, self.net, self.version, self.memo = game, net, str(version), memo
-        self.device, self.meter = torch.device(device), meter
+        if device is None:
+            params = getattr(net, "parameters", None)
+            if callable(params):
+                try:
+                    first = next(params())
+                except StopIteration:
+                    resolved = torch.device("cpu")
+                else:
+                    resolved = torch.device(first.device)
+            else:
+                resolved = torch.device("cpu")
+        else:
+            resolved = torch.device(device)
+        self.device, self.meter = resolved, meter
         self.requests = self.forwards = self.fallbacks = 0
 
     def _forward(self, state, legal):
@@ -135,7 +171,7 @@ class Search:
 
     def __init__(self, game, evaluator, c_puct=1.5, clock=time.perf_counter):
         if not (isinstance(c_puct, Real) and not isinstance(c_puct, bool)
-                and math.isfinite(c_puct) and c_puct > 0):
+                and _is_finite_real(c_puct) and c_puct > 0):
             raise ContractError("c_puct must be positive and finite")
         self.game, self.evaluator, self.c, self.clock = game, evaluator, float(c_puct), clock
         self.simulations = self.evaluations = self.calls = 0
@@ -148,16 +184,28 @@ class Search:
         legal = [int(a) for a in np.flatnonzero(self.game.legal(state))]
         if not legal:
             raise ContractError("no legal action in a state that is not terminal")
-        weights = [float(p) for p in prior]
+        try:
+            iterator = iter(prior)
+        except TypeError as error:
+            raise ContractError("provide one finite nonnegative prior weight per action") from error
+        weights = []
+        for p in iterator:
+            if not _is_real_candidate(p):
+                raise ContractError("provide one finite nonnegative prior weight per action")
+            try:
+                weights.append(float(p))
+            except (TypeError, ValueError, OverflowError) as error:
+                raise ContractError("provide one finite nonnegative prior weight per action") from error
         if len(weights) != self.game.actions or any(not math.isfinite(p) or p < 0 for p in weights):
             raise ContractError("provide one finite nonnegative prior weight per action")
-        if value is not None and not math.isfinite(value):
+        if value is not None and not _is_finite_real(value):
             raise ContractError("the evaluator must return a finite value")
         return _Node(state, weights, legal), value
 
     def run(self, state, simulations=None, seconds=None, prior=None):
         """Use a positive simulation count or a positive, finite soft time budget.
 
+        Invalid arguments raise :class:`ContractError` and change no counter.
         Charge root evaluation inside the deadline. An already started root or
         simulation can overrun. On root expiry, return the legal prior argmax
         with zero visits. Time spent computing a caller's prior is external.
@@ -168,7 +216,7 @@ class Search:
                                         or isinstance(simulations, bool) or simulations <= 0):
             raise ContractError("simulations must be a positive integer")
         if seconds is not None and (not isinstance(seconds, Real) or isinstance(seconds, bool)
-                                    or not math.isfinite(seconds) or seconds <= 0):
+                                    or not _is_finite_real(seconds) or seconds <= 0):
             raise ContractError("seconds must be positive and finite")
         deadline = None if seconds is None else self.clock() + seconds
         if deadline is not None and not math.isfinite(deadline):
@@ -177,9 +225,9 @@ class Search:
             raise ContractError("cannot search from a finished game")
         game = self.game
         before = self.evaluations
+        root, value = self._node(state, prior)
         if prior is not None:
             self.evaluations += 1  # the caller paid for this prior; count it as the root evaluation
-        root, value = self._node(state, prior)
         root_value = 0.0 if value is None else value
         done = 0
         while True:

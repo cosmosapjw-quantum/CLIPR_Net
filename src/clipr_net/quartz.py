@@ -22,8 +22,14 @@ again before any fallback, and the result counts the repeats in
 ``clipr_retries``.
 
 Each single-client server has a configuration generation. A timed move has
-one outer wall deadline across all attempts. The deadline bounds admission
-and response acceptance, subject to OS scheduling and process cleanup.
+one outer wall deadline covering the full ``budget_us`` plus
+``TRANSPORT_SLACK_NS`` (5 ms IPC/scheduling slack) across all attempts. The
+deadline bounds admission and response acceptance, subject to OS scheduling
+and process cleanup. ``budget_exhausted`` is a :class:`QuartzError` when no
+time is left or the answer arrives late (server stays up), and a
+:class:`QuartzUnavailable` when the deadline passes while waiting (server
+stopped). Output beyond one line per request stops the server with
+``bad_response``.
 """
 
 from __future__ import annotations
@@ -34,19 +40,39 @@ import math
 import os
 import select
 import subprocess
+import threading
 import time
-from numbers import Integral
+from numbers import Complex, Integral, Real
 
 from .cache import ExactMemo, state_key
 from .contract import ContractError
 from .games import MNK
 
-__all__ = ["WAYS", "QuartzError", "QuartzMemo", "QuartzPlayer", "QuartzServer", "QuartzUnavailable", "TicTacToe",
-           "observed_way"]
+__all__ = ["TRANSPORT_SLACK_NS", "WAYS", "QuartzError", "QuartzMemo", "QuartzPlayer", "QuartzServer",
+           "QuartzUnavailable", "TicTacToe", "observed_way"]
 
 WAYS = ("direct", "cpu", "gpu", "both")
+TRANSPORT_SLACK_NS = 5_000_000
 _BUDGET = ("budget_us", "budget_scope", "budget_reserve_us", "hard_budget")
 _NO_EVALUATOR = ("evaluator_not_loaded", "evaluator_call_failed")
+
+
+def _stat_key(st):
+    return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
+
+
+def _is_finite_real(x):
+    if isinstance(x, (str, bytes, bytearray, memoryview)):
+        return False
+    kind = type(x)
+    if not (hasattr(kind, "__float__") or hasattr(kind, "__index__")):
+        return False
+    if isinstance(x, Complex) and not isinstance(x, Real):
+        return False
+    try:
+        return math.isfinite(x)
+    except (TypeError, ValueError, OverflowError):
+        return False
 
 
 def _position(board, player):
@@ -71,14 +97,25 @@ class QuartzError(RuntimeError):
 
 
 class QuartzUnavailable(QuartzError):
-    """No usable server: missing binary, wrong API, dead process or a timeout."""
+    """No usable server: missing binary, a binary replaced while starting, wrong API, dead process or a timeout."""
 
 
 def observed_way(response):
-    """The way a move response was produced, read from the server's own fields."""
-    if response.get("controller_mode") in ("baseline", "legacy"):
+    """The way a move response was produced, or ``None`` if it does not state one.
+
+    ``"gpu"`` and ``"both"`` attest lane configuration (``evaluator_loaded`` and
+    ``observer_sha256``), not a live GPU worker RPC: warm server cache hits still
+    report ``evaluator_loaded=True`` and ``gpu_blocks=1`` after a worker exits.
+    """
+    mode = response.get("controller_mode")
+    if not isinstance(mode, str):
+        return None
+    if mode in ("baseline", "legacy"):
         return "direct"
-    if not response.get("evaluator_loaded"):
+    loaded = response.get("evaluator_loaded")
+    if type(loaded) is not bool:
+        return None
+    if not loaded:
         return "cpu"
     return "both" if response.get("observer_sha256") else "gpu"
 
@@ -86,20 +123,41 @@ def observed_way(response):
 class QuartzServer:
     """One child process of ``mcts_demo --server``. Use as a context manager.
 
-    binary   path of the executable
-    timeout  seconds to wait for one response. After a timeout the process is
-             killed, so a late answer cannot be read as the answer to a later
-             request.
+    binary   path of the executable. A relative path is resolved against the
+             caller's working directory when the server is created (not
+             ``cwd``, not ``PATH``); an unreadable binary raises ``no_binary``.
+             A binary that changes while starting stops the server with
+             ``binary_changed``.
+    timeout  real number in ``(0, threading.TIMEOUT_MAX]`` giving seconds to
+             wait for one response. After a timeout the process is killed, so
+             a late answer cannot be read as the answer to a later request.
     cwd      working directory of the child; give a scratch directory to keep
              anything the server writes out of other trees
     """
 
     def __init__(self, binary, *, args=("--server",), env=None, cwd=None, timeout=30.0):
         self.binary = os.fspath(binary)
-        if not (os.path.isfile(self.binary) and os.access(self.binary, os.X_OK)):
+        if os.path.isabs(self.binary):
+            self._path = self.binary
+        else:
+            try:
+                base_dir = os.getcwdb() if isinstance(self.binary, bytes) else os.getcwd()
+            except OSError as error:
+                raise QuartzUnavailable("no_binary", str(error)) from error
+            self._path = os.path.join(base_dir, self.binary)
+        if not (os.path.isfile(self._path) and os.access(self._path, os.X_OK)):
             raise QuartzUnavailable("no_binary", f"{self.binary} is not an executable file")
-        if not (math.isfinite(timeout) and timeout > 0):
+        if not (_is_finite_real(timeout) and 0 < timeout <= threading.TIMEOUT_MAX):
             raise ContractError("timeout must be positive and finite")
+        try:
+            digest = hashlib.sha256()
+            with open(self._path, "rb") as f:
+                s0 = _stat_key(os.fstat(f.fileno()))
+                for chunk in iter(lambda: f.read(1 << 20), b""):
+                    digest.update(chunk)
+            binary_sha = digest.hexdigest()
+        except OSError as error:
+            raise QuartzUnavailable("no_binary", str(error)) from error
         self.timeout = float(timeout)
         self.requests = 0
         self._buffer = b""
@@ -108,8 +166,9 @@ class QuartzServer:
         self._worker_ids = {}
         self._deadline_ns = None
         try:
-            self._proc = subprocess.Popen([self.binary, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                          stderr=subprocess.DEVNULL, env=env, cwd=cwd, bufsize=0)
+            self._proc = subprocess.Popen([self.binary, *args], executable=self._path, stdin=subprocess.PIPE,
+                                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env, cwd=cwd,
+                                          bufsize=0)
         except OSError as error:
             raise QuartzUnavailable("no_binary", str(error)) from error
         try:
@@ -121,6 +180,15 @@ class QuartzServer:
         if not api.startswith("1."):
             self.close(kill=True)
             raise QuartzUnavailable("api_mismatch", f"server speaks API {api!r}; this adapter speaks 1.x")
+        try:
+            s1 = _stat_key(os.stat(self._path))
+        except OSError as error:
+            self.close(kill=True)
+            raise QuartzUnavailable("binary_changed", str(error)) from error
+        if s1 != s0:
+            self.close(kill=True)
+            raise QuartzUnavailable("binary_changed", f"{self.binary} changed while starting")
+        self._identity = f"{self.info.get('name')}/{self.info.get('version')}/api{self.info.get('api_version')}/{binary_sha}"
 
     def __enter__(self):
         return self
@@ -134,14 +202,7 @@ class QuartzServer:
 
     @property
     def identity(self):
-        """Name, version, API and SHA-256 of the binary."""
-        if self._identity is None:
-            digest = hashlib.sha256()
-            with open(self.binary, "rb") as f:
-                for chunk in iter(lambda: f.read(1 << 20), b""):
-                    digest.update(chunk)
-            info = self.info
-            self._identity = f"{info.get('name')}/{info.get('version')}/api{info.get('api_version')}/{digest.hexdigest()}"
+        """Name, version, API and SHA-256 of the binary as started."""
         return self._identity
 
     @property
@@ -175,6 +236,9 @@ class QuartzServer:
                 raise QuartzUnavailable("server_exited", "the server closed its output")
             self._buffer += chunk
         line, _, self._buffer = self._buffer.partition(b"\n")
+        if self._buffer:
+            self.close(kill=True)
+            raise QuartzUnavailable("bad_response", "unexpected output after response line")
         return line
 
     def request(self, message):
@@ -187,6 +251,21 @@ class QuartzServer:
             data = json.dumps(message, separators=(",", ":"), allow_nan=False).encode() + b"\n"
         except (TypeError, ValueError) as error:
             raise ContractError(f"request is not strict JSON: {error}") from error
+        if self._buffer:
+            self.close(kill=True)
+            raise QuartzUnavailable("bad_response", "unexpected output before request")
+        try:
+            out_fd = self._proc.stdout.fileno()
+            ready, _, _ = select.select([out_fd], [], [], 0)
+            if ready:
+                extra = os.read(out_fd, 65536)
+                self.close(kill=True)
+                if not extra:
+                    raise QuartzUnavailable("server_exited", "the server closed its output")
+                raise QuartzUnavailable("bad_response", "unexpected output before request")
+        except (OSError, ValueError) as error:
+            self.close(kill=True)
+            raise QuartzUnavailable("server_exited", str(error)) from error
         if message.get("cmd") == "configure_prod":
             # Even a failed attempt could have changed a worker before failing.
             self._generation += 1
@@ -214,7 +293,7 @@ class QuartzServer:
             raise QuartzError(out.get("error_code", "error"), str(out.get("error", "")))
         if message.get("cmd", "move") in ("move", "search") and observed_way(out) != "direct":
             lane = message.get("game")
-            ids = (out.get("evaluator_sha256"), out.get("observer_sha256"))
+            ids = (out.get("evaluator_sha256"), out.get("observer_sha256"), out.get("weights_digest"))
             if isinstance(lane, str):
                 if self._worker_ids.get(lane, ids) != ids:
                     self._generation += 1
@@ -222,14 +301,38 @@ class QuartzServer:
         return out
 
     def configure(self, lane, **fields):
-        """``configure_prod`` for one lane: attach or detach evaluator and observer."""
+        """``configure_prod`` for one lane: attach or detach evaluator and observer.
+
+        On the 1.3.0 server, omitted fields or ``None`` preserve the existing
+        attachment; only ``gpu_spec=""``/``"none"`` detaches the evaluator and
+        only ``observer_path=""`` detaches the observer. ``require_evaluator``
+        stays sticky ``True`` until explicitly set ``False``. The reply echoes
+        the request rather than effective lane state, so verify attachment with
+        a move probe instead of the reply.
+        """
         return self.request({"cmd": "configure_prod", "lane": lane, **fields})
 
     def move(self, game, *, way="direct", board=None, player=None, moves=None, fallback=False, retries=0, **control):
         """Ask for a move. All attempts spend the same wall-clock budget.
 
-        Baseline cannot enforce a production hard budget. For soft fallback
-        the adapter enforces the remaining deadline outside the baseline.
+        Sets ``controller_mode`` (``baseline`` for direct, default
+        ``quartz_prod`` otherwise) and ``require_evaluator``, sends remaining
+        allowance as ``budget_us``, and drops budget fields,
+        ``require_evaluator``, and ``evaluator`` on fallback; other control
+        fields are passed on as given. Only ``budget_us``, ``budget_scope``,
+        ``budget_reserve_us``, and ``hard_budget`` make a call timed, and each
+        requires ``budget_us``.
+
+        The outer deadline covers the full ``budget_us`` plus
+        ``TRANSPORT_SLACK_NS`` (5 ms IPC/scheduling slack, even when
+        ``budget_reserve_us == 0``); ``budget_reserve_us`` is server time inside
+        ``budget_us`` and is neither subtracted from the deadline nor added back
+        on retries. A budget too large for a floating-point outer deadline
+        raises ``ContractError``. On a stalled GPU worker, QUARTZ waits through
+        ``MANDATORY_ROOT_POLL_GRACE_NS173`` (78.25 ms) before returning typed
+        ``evaluator_call_failed``; if that exceeds the outer deadline (or
+        ``timeout`` for untimed calls), the server is stopped with
+        ``QuartzUnavailable`` and ``retries``/``fallback`` do not run.
         """
         start = time.monotonic_ns()
         if way not in WAYS:
@@ -241,7 +344,8 @@ class QuartzServer:
         hard = control.get("hard_budget", False)
         if type(hard) is not bool:
             raise ContractError("hard_budget must be boolean")
-        deadline = None
+        budget_deadline_ns = None
+        outer_deadline_ns = None
         if any(k in control for k in _BUDGET):
             budget = control.get("budget_us")
             reserve = control.get("budget_reserve_us", 0)
@@ -249,7 +353,13 @@ class QuartzServer:
                 raise ContractError("budget_us must be a positive integer above the nonnegative reserve")
             if hard and way == "direct":
                 raise ContractError("baseline cannot enforce a hard production budget")
-            deadline = start + (budget - reserve) * 1000
+            span = budget * 1000 + TRANSPORT_SLACK_NS
+            try:
+                float(span)
+            except OverflowError as error:
+                raise ContractError("budget_us is too large for a deadline") from error
+            budget_deadline_ns = start + budget * 1000
+            outer_deadline_ns = budget_deadline_ns + TRANSPORT_SLACK_NS
         if "controller_mode" in control and way == "direct":
             raise ContractError("the direct way fixes controller_mode")
         if way != "direct" and control.get("controller_mode") in ("baseline", "legacy"):
@@ -263,27 +373,29 @@ class QuartzServer:
             board, player = _position(board, player)
             request.update(board=board, player=player)
         if moves is not None:
-            request["moves"] = list(moves)
+            try:
+                request["moves"] = list(moves)
+            except TypeError as error:
+                raise ContractError("move list must be an iterable") from error
         request.update(control)
         if way == "direct":
             request["controller_mode"] = "baseline"
         else:
             request.setdefault("controller_mode", "quartz_prod")
             request["require_evaluator"] = way != "cpu"
+
         def send(payload):
-            if deadline is None:
+            if budget_deadline_ns is None:
                 return self.request(payload)
-            left = (deadline - time.monotonic_ns()) // 1000
+            left = (budget_deadline_ns - time.monotonic_ns()) // 1000
             if left <= 0:
                 raise QuartzError("budget_exhausted", "no time left for another attempt")
-            self._deadline_ns = deadline
+            self._deadline_ns = outer_deadline_ns
             try:
-                # Production subtracts its own reserve. Baseline has none.
-                allowance = left + payload.get("budget_reserve_us", 0)
-                response = self.request({**payload, "budget_us": allowance})
+                response = self.request({**payload, "budget_us": left})
             finally:
                 self._deadline_ns = None
-            if time.monotonic_ns() >= deadline:
+            if time.monotonic_ns() >= outer_deadline_ns:
                 raise QuartzError("budget_exhausted", "late response discarded")
             return response
 
@@ -308,7 +420,9 @@ class QuartzServer:
                 break
         seen = observed_way(out)
         if seen != way:
-            raise QuartzError("way_mismatch", f"asked for {way}, the server answered as {seen}")
+            detail = (f"asked for {way}, the server did not state its way" if seen is None
+                      else f"asked for {way}, the server answered as {seen}")
+            raise QuartzError("way_mismatch", detail)
         if not isinstance(out.get("move"), int) or isinstance(out.get("move"), bool):
             raise QuartzError("bad_response", "the response has no integer move")
         out["clipr_way"], out["clipr_retries"] = way, repeats
@@ -357,9 +471,17 @@ class QuartzMemo:
     and empties the memo. ``digest`` is passed to the underlying
     :class:`clipr_net.cache.ExactMemo`: full keys are stored, so two positions
     with the same digest never share an answer.
+    retries belong to the memo; passing ``retries`` to ``move`` raises. After
+    an out-of-band worker swap, ``verify=0`` serves stale entries and
+    ``verify=1`` re-queries the server, whose own cache can still serve
+    pre-swap roots without raising :class:`clipr_net.cache.CacheCorrupt`
+    (uncached roots fail closed on digest mismatch). Call ``configure()``
+    (ideally with ``clear_cache=True``) on deployment swaps.
     """
 
     def __init__(self, server, capacity=65536, verify=0.0, seed=0, digest=None, retries=0):
+        if type(retries) is not int or retries < 0:
+            raise ContractError("retries is a nonnegative integer")
         self.server, self.retries = server, retries
         self.memo = ExactMemo(capacity, verify, seed, digest)
 
@@ -374,6 +496,8 @@ class QuartzMemo:
             raise QuartzUnavailable("server_exited", "the server is not running")
         if control.get("fallback"):
             raise ContractError("memoized requests cannot fall back")
+        if "retries" in control:
+            raise ContractError("retries belong to the memo")
         board, player = _position(board, player)
         try:
             key = state_key(way, game, json.dumps(board), player,
@@ -400,7 +524,8 @@ class QuartzPlayer:
     """A player for :func:`clipr_net.games.play_game` whose moves come from the server.
 
     An answer that is illegal in the CLIPR rules raises; it is never replaced.
-    ``ways`` counts the answers by the way that produced them.
+    ``ways`` counts the answers by the way that produced them. With a memo,
+    retries belong to the memo and a different nonzero ``retries`` raises.
     """
 
     def __init__(self, server, mapping, *, way="direct", fallback=False, retries=0, memo=None, **control):
@@ -408,6 +533,8 @@ class QuartzPlayer:
             raise ContractError("a memo stores one way per key; do not combine it with fallback")
         if memo is not None and memo.server is not server:
             raise ContractError("a memo belongs to one live server")
+        if memo is not None and (type(retries) is not int or retries not in (0, memo.retries)):
+            raise ContractError("retries of a memoized player must be 0 or match memo.retries")
         self.server, self.mapping, self.way, self.fallback = server, mapping, way, fallback
         self.retries, self.memo, self.control = retries, memo, control
         self.ways = dict.fromkeys(WAYS, 0)

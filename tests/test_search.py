@@ -208,3 +208,39 @@ def test_a_faulty_network_falls_back_to_legal_uniform_play():
 
     with pytest.raises(ContractError):
         NetEvaluator(game, Short(), "short")(game.initial())
+
+
+def test_net_evaluator_default_device_follows_network():
+    import inspect
+
+    game = MNK()
+    sig = inspect.signature(NetEvaluator.__init__)
+    assert sig.parameters["device"].default is None
+
+    class Empty(torch.nn.Module):
+        def forward(self, x):
+            return torch.zeros(1, 10)
+
+    assert NetEvaluator(game, Empty(), "empty").device == torch.device("cpu")
+    assert NetEvaluator(game, lambda x: torch.zeros(1, 10), "fn").device == torch.device("cpu")
+
+    class MetaNet(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.w = torch.nn.Parameter(torch.zeros(1, device="meta"))
+
+        def forward(self, x):
+            return torch.zeros(1, 10)
+
+    assert NetEvaluator(game, MetaNet(), "meta").device == torch.device("meta")
+    assert NetEvaluator(game, MetaNet(), "meta", device="cpu").device == torch.device("cpu")
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA required")
+def test_net_evaluator_default_device_cuda():
+    game = MNK()
+    net = network(game).cuda()
+    ev = NetEvaluator(game, net, "w_cuda")
+    assert ev.device.type == "cuda"
+    prior, value = ev(game.initial())
+    assert prior.shape == (game.actions,) and np.isfinite(value)

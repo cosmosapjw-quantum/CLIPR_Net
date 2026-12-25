@@ -16,6 +16,8 @@ exhaustive search and serves as an evaluator that is independent of any network.
 
 from __future__ import annotations
 
+from numbers import Integral
+
 import numpy as np
 
 from .contract import ContractError
@@ -154,7 +156,9 @@ def play_game(game, first, second, state=None, limit=10000):
     """Play one game. ``first`` and ``second`` map a state to an action.
 
     Returns the result for the first player (+1, 0, -1) and the list of moves.
-    An illegal move raises; it is never replaced by a legal one.
+    An action must be an integer (``int`` or NumPy integer scalar, not
+    ``bool``; 0-d arrays and tensor scalars are refused) in range and legal;
+    otherwise :class:`ContractError` is raised without coercion.
     """
     state = game.initial() if state is None else state
     players, moves = (first, second), []
@@ -162,8 +166,12 @@ def play_game(game, first, second, state=None, limit=10000):
         result = game.outcome(state)
         if result is not None:
             return (result if ply % 2 == 0 else -result), moves
-        action = int(players[ply % 2](state))
-        if not game.legal(state)[action]:
+        action = players[ply % 2](state)
+        if not isinstance(action, Integral) or isinstance(action, bool):
+            raise ContractError(f"non-integer action {action!r} at ply {ply}")
+        action = int(action)
+        legal = game.legal(state)
+        if not 0 <= action < len(legal) or not legal[action]:
             raise ContractError(f"illegal action {action} at ply {ply}")
         moves.append(action)
         state = game.play(state, action)
