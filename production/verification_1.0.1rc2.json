@@ -1,0 +1,118 @@
+{
+  "candidate": "1.0.1rc2",
+  "base": "00db4012790f50f8d832a9449a8e138ed58e4a0e",
+  "base_tree": "2c742f06796eb9c0582d945ff4f70b8e568bd56a",
+  "status": "untagged corrective candidate; Commit B package build follows Commit A",
+  "platform": {
+    "os": "Linux x86_64",
+    "python": "3.12.13",
+    "torch": "2.11.0+cu128",
+    "numpy": "2.4.4",
+    "pytest": "9.1.1",
+    "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
+    "gpu_pci_bus_id": "00000000:08:00.0",
+    "gpu_compute_capability": "8.6",
+    "gpu_multiprocessor_count": 48,
+    "gpu_total_memory_bytes": 8236695552,
+    "driver_version": "620.73.04",
+    "cuda_runtime": "12.8",
+    "cudnn_version": 91900,
+    "source": "production/evidence/R05/device-record.json and clipr_net.release.describe()['environment']"
+  },
+  "quartz": {
+    "server_name": "quartz-mcts",
+    "server_version": "1.3.0",
+    "api_version": "1.1",
+    "binary_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+    "scope": "Real server handshake, direct/cpu moves, reserve-window warm checks on tictactoe and gomoku15_omok (8000/1250 and 8000/0, 0 kills); full GPU/both verification cited in production/evidence/R05/device-record.json."
+  },
+  "conftest_guard": {
+    "path": "tests/conftest.py",
+    "behavior": "Unless CLIPR_TEST_INSTALLED=1, prepends <repo_root>/src to sys.path and PYTHONPATH before importing clipr_net, asserts clipr_net.__file__ is inside <repo_root>/src, verifies pyproject.toml version equality, and prints clipr_net version and path in the pytest header."
+  },
+  "test_runs": {
+    "cuda_suite": {
+      "command": "CUDA_VISIBLE_DEVICES=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 QUARTZ_BIN=<rc-v13-binary> python -m pytest -v -rs -p no:cacheprovider tests/test_cuda.py",
+      "summary": "18 passed in 3.57s",
+      "skipped_by_reason": {}
+    },
+    "cli_records_roadmap_cpu": {
+      "command": "unset PYTHONPATH; CUDA_VISIBLE_DEVICES='' QUARTZ_BIN=<rc-v13-binary> python -m pytest -q -rs -p no:cacheprovider tests/test_cli.py tests/test_production_records.py tests/test_roadmap.py",
+      "summary": "18 passed, 26 subtests passed in 58.87s",
+      "skipped_by_reason": {}
+    },
+    "repair_suites_cpu": {
+      "command": "unset PYTHONPATH; CUDA_VISIBLE_DEVICES='' python -m pytest -q -rs -p no:cacheprovider tests/test_gate_repair.py tests/test_study_repair.py tests/test_board_repair.py tests/test_games_repair.py tests/test_r03_cost.py tests/test_r04_repair.py tests/test_r04_audit_epochs.py",
+      "summary": "390 passed, 7 skipped, 1 warning in 21.91s",
+      "skipped_by_reason": {
+        "CUDA unavailable / needs CUDA": 6,
+        "set QUARTZ_BIN to a QUARTZ server binary": 1
+      },
+      "warning": "PyTorch UserWarning: Sparse invariant checks are implicitly disabled (tests/test_gate_repair.py:267)"
+    },
+    "remaining_tracked_cpu": {
+      "command": "unset PYTHONPATH; CUDA_VISIBLE_DEVICES='' QUARTZ_BIN=<rc-v13-binary> python -m pytest -q -rs -p no:cacheprovider tests/test_board.py tests/test_cache.py tests/test_contract.py tests/test_cost.py tests/test_decision.py tests/test_examples.py tests/test_gate.py tests/test_joint_screen.py tests/test_ledger.py tests/test_locked.py tests/test_quartz.py tests/test_reentry.py tests/test_reuse.py tests/test_search.py tests/test_stream.py tests/test_production_study.py tests/test_r02_replay.py",
+      "summary": "154 passed, 1 skipped in 178.72s",
+      "skipped_by_reason": {
+        "CUDA required (tests/test_search.py:239)": 1
+      }
+    }
+  },
+  "evidence": {
+    "device_record": {
+      "path": "production/evidence/R05/device-record.json",
+      "sha256": "a4c0ae36781c8948a93134a37efd9ecdbbf37d91d9305c01c391acf565d1e4f9"
+    },
+    "recount_summary": {
+      "path": "production/evidence/R05/recount_summary.json",
+      "sha256": "1bee2181b303eed29e79f89a712c80154942168023d1ce6d972be72189bba467"
+    },
+    "search_check_summary": {
+      "path": "production/evidence/R05/search_check_summary.json",
+      "sha256": "fe114f52e06d890193bd72b159205ba3d3dbbad01ba6d313982e9c97a0497a39"
+    }
+  },
+  "errata_status": {
+    "E1": "fixed in docs/release_1.0.0_ko.md (12 vs 36 updates per fit; 15 fits, 180 vs 540 updates per stream)",
+    "E2": "fixed in docs/corrections_ko.md (95=61+34 / 52=33+19 mux capped guard calls, 12->36 updates per fit, capped mlp fresh-relative mean-call ratios 21.44-41.78% mixed / 82.34-98.81% mux)",
+    "E3": "fixed in README.md (0.007 -> 0.006 from results/clock.csv mixed 280 ms paired 95% interval [-0.737125, 0.006483])",
+    "E4": "fixed in README.md (removed unrecorded Ryzen 9 5900X host-pinning claim)",
+    "E5": "fixed in docs/api.md (Release 1.0.1rc2 header; Meter signature and configure_prod detach/sticky/echo semantics verified)",
+    "E6": "fixed in studies/production/README.md (qualified 95/52 as capped P6 design, all on mux)",
+    "E7": "documented in rc1_record_gaps below; frozen production/verification_1.0.1rc1.json left unmodified",
+    "E8": "applied in R03 (docs/corrections_ko.md line 13: information and backward checks qualified vs 1.0.1rc1)"
+  },
+  "rc1_record_gaps": {
+    "frozen_file": "production/verification_1.0.1rc1.json",
+    "gaps": [
+      {
+        "field": "platform",
+        "status": "UNSUPPORTED",
+        "detail": "Saved rc1 test logs did not print torch, NumPy, or pytest versions; build receipt recorded Python 3.12.13 only."
+      },
+      {
+        "field": "quartz_sha256",
+        "status": "NOT_CHECKABLE",
+        "detail": "Binary 74c6882644d14d675276d51bcfad08e5b6b5219ea131218ee19edfc49f745a8a is no longer present on disk; current binary is 09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400."
+      },
+      {
+        "field": "byte_identical / member_identical",
+        "status": "UNSUPPORTED",
+        "detail": "build_release.py --verify JSON stdout was not archived for rc1 (file digests matched BUILD.json and SHA256SUMS)."
+      },
+      {
+        "field": "check_order",
+        "status": "UNSUPPORTED",
+        "detail": "Only three CLI check outputs existed (no fourth wheel output) and archived log timestamps lacked ordering resolution."
+      }
+    ]
+  },
+  "build_and_release_note": "packages/v1.0.1rc2 is built and verified strictly from Commit A in Commit B (build_release.py HEAD --out packages/v1.0.1rc2 and --verify packages/v1.0.1rc2). No shipped file may be edited after Commit A.",
+  "limitations": [
+    "No new P6 confirmatory training run; E1-E3 recount frozen archives verbatim",
+    "Fresh search_check.py CPU run verifies non-zero policy/full (1493/1493) and policy/cnn (1484/1484) evaluations and --judge agreement; frozen search_check.json.xz retains legacy zero counters",
+    "No wheel/sdist multi-version dependency matrix (Python 3.10-3.14) or live rollback drill run inside this Commit A record",
+    "Host prequential .venv _base_env.pth issue and stale clipr-net 0.3.0 remain documented host-level items; tests/conftest.py protects checkout pytest runs",
+    "No production promotion; default policy remains direct/mlp"
+  ]
+}

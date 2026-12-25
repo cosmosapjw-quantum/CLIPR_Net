@@ -8,7 +8,9 @@ a learner better.
 
 from __future__ import annotations
 
+import os
 import platform
+import subprocess
 
 from .policies import DEFAULT, DEFAULT_STYLE
 from .policies import RESEARCH as RESEARCH_POLICIES
@@ -47,16 +49,59 @@ NOT_SUPPORTED = (
     "QUARTZ server versions other than 1.3.0 with API 1.1: not tested",
     "Platforms other than Linux on x86-64: not tested; clipr_net.quartz needs POSIX pipes",
     "Bit-identical refits across processors or PyTorch builds: exact on the host that produced a record; "
-    "elsewhere a close decision of a long relational fit can differ",
+    "on CUDA, deterministic refits require torch.use_deterministic_algorithms(True) and "
+    "CUBLAS_WORKSPACE_CONFIG=:4096:8 set before CUDA initialization (cudnn.deterministic alone is "
+    "insufficient for relational configurations with ALIN); elsewhere a close decision of a long relational "
+    "fit can differ",
     "Any claim of playing strength or of a general advantage of selective recovery",
 )
+
+
+def _query_nvidia_smi(uuid):
+    """Best-effort PCI bus ID and driver version for the active CUDA device."""
+    cmd = ["nvidia-smi", "--query-gpu=pci.bus_id,driver_version", "--format=csv,noheader"]
+    if uuid is not None:
+        cmd.extend(["-i", f"GPU-{uuid}"])
+    try:
+        done = subprocess.run(cmd, capture_output=True, text=True, timeout=2, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None, None
+    if done.returncode != 0:
+        return None, None
+    lines = [line.strip() for line in done.stdout.splitlines() if line.strip()]
+    if not lines:
+        return None, None
+    if uuid is None and len(lines) != 1:
+        return None, None
+    parts = [part.strip() for part in lines[0].split(",", 1)]
+    if len(parts) != 2:
+        return None, None
+    return parts[0] or None, parts[1] or None
 
 
 def describe():
     """Version, defaults, support table and the environment that is running."""
     from . import __version__
 
-    env = dict(python=platform.python_version(), platform=platform.system())
+    env = dict(
+        python=platform.python_version(),
+        platform=platform.system(),
+        cublas_workspace_config=os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+        load_average=list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
+        gpu_name=None,
+        gpu_pci_bus_id=None,
+        gpu_total_memory_bytes=None,
+        gpu_compute_capability=None,
+        gpu_multiprocessor_count=None,
+        driver_version=None,
+        cuda_runtime=None,
+        cudnn_version=None,
+        cudnn_conv_fp32_precision=None,
+        matmul_fp32_precision=None,
+        cudnn_deterministic=None,
+        cudnn_benchmark=None,
+        deterministic_algorithms=None,
+    )
     try:
         import numpy
 
@@ -65,10 +110,40 @@ def describe():
         env["numpy"] = None
     try:
         import torch
-
-        env.update(torch=str(torch.__version__), cuda=bool(torch.cuda.is_available()))
     except ImportError:  # pragma: no cover - torch is a hard dependency
         env.update(torch=None, cuda=False)
+    else:
+        cuda_ok = bool(torch.cuda.is_available())
+        env.update(torch=str(torch.__version__), cuda=cuda_ok)
+        # Avoid legacy torch.backends.cudnn.allow_tf32: reading it after setting
+        # cudnn.conv.fp32_precision raises RuntimeError in PyTorch 2.11.
+        cudnn = getattr(torch.backends, "cudnn", None)
+        cudnn_conv = getattr(cudnn, "conv", None)
+        matmul = getattr(getattr(torch.backends, "cuda", None), "matmul", None)
+        env["cudnn_conv_fp32_precision"] = getattr(cudnn_conv, "fp32_precision", None)
+        env["matmul_fp32_precision"] = getattr(matmul, "fp32_precision", None)
+        if cudnn is not None:
+            det = getattr(cudnn, "deterministic", None)
+            bench = getattr(cudnn, "benchmark", None)
+            env["cudnn_deterministic"] = None if det is None else bool(det)
+            env["cudnn_benchmark"] = None if bench is None else bool(bench)
+        det_alg = getattr(torch, "are_deterministic_algorithms_enabled", None)
+        if callable(det_alg):
+            env["deterministic_algorithms"] = bool(det_alg())
+        if cuda_ok:
+            env["cuda_runtime"] = getattr(getattr(torch, "version", None), "cuda", None)
+            ver_fn = getattr(cudnn, "version", None) if cudnn is not None else None
+            env["cudnn_version"] = ver_fn() if callable(ver_fn) else None
+            idx = torch.cuda.current_device()
+            props = torch.cuda.get_device_properties(idx)
+            env["gpu_name"] = str(props.name)
+            env["gpu_total_memory_bytes"] = int(props.total_memory)
+            env["gpu_compute_capability"] = f"{props.major}.{props.minor}"
+            env["gpu_multiprocessor_count"] = int(props.multi_processor_count)
+            uuid = getattr(props, "uuid", None)
+            pci_bus_id, driver_version = _query_nvidia_smi(uuid)
+            env["gpu_pci_bus_id"] = pci_bus_id
+            env["driver_version"] = driver_version
     return dict(
         version=__version__,
         default=dict(policy=DEFAULT, style=DEFAULT_STYLE),

@@ -1,7 +1,6 @@
 # Interfaces, types and shapes
 
-Source candidate 1.0.1rc2 (package `__version__` stays `1.0.1rc1` and default
-policy stays `direct`/`mlp` until the `1.0.1rc2` rebuild). Every module is
+Release 1.0.1rc2. Default policy stays `direct`/`mlp`. Every module is
 imported as `clipr_net.<name>`. `import clipr_net`
 loads NumPy only; modules that fit or evaluate a network import PyTorch when
 they are used. Errors of use raise `clipr_net.contract.ContractError`, a

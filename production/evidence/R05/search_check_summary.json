@@ -1,0 +1,98 @@
+{
+  "schema": "clipr-net/r05-search-check-summary/1",
+  "meta": {
+    "python": "3.12.13",
+    "torch": "2.11.0+cu128",
+    "numpy": "2.4.4",
+    "device": "cpu",
+    "random_streams": 3,
+    "steps": 400,
+    "positions": 4520,
+    "train_positions": 2260,
+    "simulations": 32,
+    "deterministic_algorithms": false,
+    "cudnn_deterministic": false,
+    "cudnn_benchmark": false,
+    "matmul_fp32_precision": "none",
+    "cudnn_conv_fp32_precision": "tf32"
+  },
+  "fresh_effort": {
+    "policy/full": {
+      "tested_moves": 1493,
+      "simulations": 0,
+      "forwards": 1493,
+      "requests": 1493
+    },
+    "search32/full": {
+      "tested_moves": 1484,
+      "simulations": 47488,
+      "forwards": 16544,
+      "requests": 16544
+    },
+    "search32+memo-game/full": {
+      "tested_moves": 1484,
+      "simulations": 47488,
+      "forwards": 14151,
+      "requests": 16544
+    },
+    "search32+memo-match/full": {
+      "tested_moves": 1484,
+      "simulations": 47488,
+      "forwards": 2755,
+      "requests": 16544
+    },
+    "policy/cnn": {
+      "tested_moves": 1484,
+      "simulations": 0,
+      "forwards": 1484,
+      "requests": 1484
+    },
+    "search32/cnn": {
+      "tested_moves": 1472,
+      "simulations": 47104,
+      "forwards": 17191,
+      "requests": 17191
+    },
+    "search32+memo-game/cnn": {
+      "tested_moves": 1472,
+      "simulations": 47104,
+      "forwards": 14714,
+      "requests": 17191
+    },
+    "search32+memo-match/cnn": {
+      "tested_moves": 1472,
+      "simulations": 47104,
+      "forwards": 2792,
+      "requests": 17191
+    },
+    "time/full": {
+      "tested_moves": 1479,
+      "simulations": 2478583,
+      "forwards": 11523,
+      "requests": 11523
+    },
+    "time+memo-match/full": {
+      "tested_moves": 1479,
+      "simulations": 4070050,
+      "forwards": 3525,
+      "requests": 36000
+    },
+    "time/cnn": {
+      "tested_moves": 1461,
+      "simulations": 3385015,
+      "forwards": 26569,
+      "requests": 26569
+    },
+    "time+memo-match/cnn": {
+      "tested_moves": 1472,
+      "simulations": 4501644,
+      "forwards": 3759,
+      "requests": 52605
+    }
+  },
+  "fresh_policy_evals_nonzero": true,
+  "fresh_judge_matches_summary": true,
+  "frozen_judge_ok": true,
+  "fresh_raw_sha256": "4e8862f6a5f369dafa43addb8ab1640772a603132b107c43becbbc18645d8eb6",
+  "fresh_raw_bytes": 64708
+}

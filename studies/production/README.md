@@ -2,8 +2,8 @@
 
 **Correction to the archived study.** P7 policy-only evaluator zeros mean
 unmeasured. The fixed 12 versus 36 step comparison has unequal training
-costs. Withdrawal in P6 suppressed output but left 95 paid calls on flagged
-blocks (52 after the first flagged block, both styles combined). The new
+costs. Withdrawal in the capped P6 design suppressed output but left 95 paid calls on flagged
+blocks (52 after the first flagged block, both styles combined, all on mux). The new
 implementation stops work. Use the tagged v1.0.0 runtime for historical policy
 replay. The corrected registration validator accepts the original confirmatory
 archive only with its complete locked design, controls and identity.

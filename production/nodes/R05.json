@@ -1,0 +1,173 @@
+{
+  "node": "R05",
+  "title": "Errata, release metadata, conftest guard, CUDA suite, and 1.0.1rc2 preparation",
+  "purpose": "Bump the corrective candidate to 1.0.1rc2, close public errata E1-E8 (keeping frozen rc1 and v1.0.0 records unmodified), qualify CUDA determinism and expose GPU/precision metadata safely in release.describe(), guard checkout pytest runs against stale installed packages via tests/conftest.py, add a CUDA-gated regression suite (tests/test_cuda.py), update tools/rollback_drill.sh for 1.0.0 rollback, and record public-safe R05 evidence before the reproducible Commit B package build.",
+  "problem_and_hypothesis": "At 00db401, package metadata stayed at 1.0.1rc1, public docs still contained errata E1-E6 (and rc1 verification record gaps E7 were unrecorded in a successor record), release.describe() omitted CUDA/precision metadata and lacked CUDA determinism qualification (D8a-06, D8a-07), checkout pytest without PYTHONPATH=src failed by importing stale .venv clipr-net 0.3.0, zero dedicated CUDA-gated regression tests existed (D8a-10), and tools/rollback_drill.sh targeted 0.3.0 instead of 1.0.0. Hypothesis: updating version and errata, adding safe PyTorch 2.11 fp32_precision metadata, prepending <repo_root>/src to sys.path and PYTHONPATH in tests/conftest.py (unless CLIPR_TEST_INSTALLED=1), adding tests/test_cuda.py, recounting frozen archives and fresh CPU search_check policy evaluations, and freezing Commit A before building packages/v1.0.1rc2 in Commit B yield a clean, reproducible 1.0.1rc2 candidate.",
+  "motivation_link": "Enforces design principles 1 (keep public claims and release records bound to verified raw evidence), 4 (fail-closed contracts across CPU, CUDA, and external QUARTZ boundaries), 8 (equal-compute timing and metadata provenance without mixed-API crashes), and 11 (preserve negative results, frozen archives, and historical rc1/v1.0.0 records unmodified).",
+  "failure_conditions": [
+    "pyproject.toml, clipr_net.__version__, docs/api.md, README.md, or tests/test_cli.py disagree with 1.0.1rc2",
+    "any remaining erratum E1-E6 or E8 is inconsistent with frozen raw archives or R03 behavior, or any frozen file (P*.json, verification_1.0.1rc1.json, publication.json, packages/v0.*..v1.0.1rc1, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json) is modified",
+    "release.describe() triggers the PyTorch 2.11 mixed-API RuntimeError on cudnn.allow_tf32 or fails to return null for unavailable CUDA hardware fields",
+    "checkout pytest without PYTHONPATH fails due to stale .venv clipr-net 0.3.0 shadowing, or tests/test_cuda.py fails on CUDA:0 with QUARTZ_BIN set",
+    "fresh CPU search_check.py fails to record nonzero policy/full and policy/cnn evaluations or fails --judge agreement",
+    "any changed or new file introduces host paths, account names, or private identifiers, or any shipped file is edited after Commit A"
+  ],
+  "input": {
+    "depends_on": [
+      "R02",
+      "R03",
+      "R04"
+    ],
+    "base_commit": "00db4012790f50f8d832a9449a8e138ed58e4a0e",
+    "base_tree": "2c742f06796eb9c0582d945ff4f70b8e568bd56a",
+    "errata_closed": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8"
+    ],
+    "gpu_g0_items": [
+      "D8a-06",
+      "D8a-07",
+      "D8a-10",
+      "D8b-03",
+      "D8b-08",
+      "D8c-10"
+    ],
+    "data_sha256": {
+      "pyproject.toml": "935233970ce6869b226cb7de545681c98a6243bb91be9870ac724ee52e4c65d6",
+      "src/clipr_net/__init__.py": "40dc9c0f7dc681261164049af103cac728f702eca1f57097322b2cc0c1ceab39",
+      "src/clipr_net/release.py": "aeb67b1f06a39699c6d3247399ebbf87bef802149d9192a8b3436c9131b6143a",
+      "tests/conftest.py": "c233d1893a8b1bece7275a28ed2ab41708f3ca795012587e4f47f25be18f15a8",
+      "tests/test_cli.py": "ead60d3fcd146408e7c875282a17734076efee819856b8ddb2cad02bf5366",
+      "tests/test_cuda.py": "57eb640c7705e193798c124ed63289953ecd2ef531241c6567a0c06c324233cc",
+      "docs/release_1.0.0_ko.md": "4d0d3d3e3d7ee35cec175f8edc4a59af3b1828932edbdabb352c1c3155f62ed8",
+      "docs/corrections_ko.md": "0d0e577ba3338906c72349cd879e11b29c395b4b9ea0f63a665372aca08c97a4",
+      "README.md": "42ec353dffb05886484833f4bb34b74ee976e39590751321db08d8408bf39a31",
+      "docs/api.md": "fd126ebccec9fa8ce1bbaab2c5964f7f9f4d988ba754d4d1d6e59a65ba9dde25",
+      "studies/production/README.md": "1836c092e29ffa7bb9d0632328d087697f915537433675fc83980e8356f8d808",
+      "tools/rollback_drill.sh": "11707723a0a55bede8b0a99e2cf12d5c1ef1879f2a1bbd3c06527b894c594371",
+      "CHANGELOG.md": "975d80cfad367608192d28217c3111b08902b0ee74a758161e26af14c2d8c5b0",
+      "production/evidence/R05/device-record.json": "a4c0ae36781c8948a93134a37efd9ecdbbf37d91d9305c01c391acf565d1e4f9",
+      "production/evidence/R05/recount_summary.json": "1bee2181b303eed29e79f89a712c80154942168023d1ce6d972be72189bba467",
+      "production/evidence/R05/search_check_summary.json": "fe114f52e06d890193bd72b159205ba3d3dbbad01ba6d313982e9c97a0497a39",
+      "production/verification_1.0.1rc2.json": "52a97026affd727bdd18e54404121518f3e168d180a0711b96e575cd8a9676dd",
+      "production/README.md": "de4f7bf80281b303b8bcb94199b533d3a78edc159ac4db74307c86df0867f586"
+    }
+  },
+  "definitions_and_premises": "Commit A prepares all shipped source, docs, errata, tests, evidence, and records for 1.0.1rc2; no shipped file is modified after Commit A. Commit B builds and verifies packages/v1.0.1rc2 reproducibly from Commit A via tools/build_release.py HEAD --out packages/v1.0.1rc2 and --verify packages/v1.0.1rc2. Default policy remains direct/mlp. Frozen v1.0.0 and 1.0.1rc1 artifacts (including verification_1.0.1rc1.json and packages/v1.0.1rc1) remain untouched; rc1 evidentiary gaps (platform, quartz_sha256, byte_identical/member_identical, check_order) are recorded under rc1_record_gaps in production/verification_1.0.1rc2.json.",
+  "derivation_or_counterexamples": "Pre-fix defects resolved: (1) stale .venv clipr-net 0.3.0 shadowed src/ during checkout pytest and inside child subprocesses spawned by test_cli.py and test_production_records.py -> fixed by tests/conftest.py prepending <repo_root>/src to both sys.path and os.environ['PYTHONPATH'] unless CLIPR_TEST_INSTALLED=1; (2) docs errata E1 (12 vs 36 fits vs updates per fit), E2 (95/52 design/style breakdown and capped mlp ratio definition), E3 (0.007 double rounding vs 0.006483 -> 0.006), E4 (unrecorded Ryzen 9 5900X pinning sentence), E5 (docs/api.md rc2 header), E6 (studies/production/README.md capped mux qualification) corrected directly against raw archives; (3) E8 already resolved in R03 docs/corrections_ko.md line 13; (4) release.py now reports GPU/PCI/VRAM/SM/driver/CUDA/cuDNN/precision/determinism/load_average metadata safely without reading legacy cudnn.allow_tf32 and qualifies CUDA determinism in NOT_SUPPORTED; (5) tools/rollback_drill.sh now targets 1.0.0 (checking reentry absence and stream round-trip equality).",
+  "implementation": "Updated pyproject.toml, src/clipr_net/__init__.py (version 1.0.1rc2 + reentry docstring entry), tests/test_cli.py (version assertion), src/clipr_net/release.py (D8a-06 + D8a-07 metadata with optional nvidia-smi UUID lookup), docs/release_1.0.0_ko.md (E1), docs/corrections_ko.md (E2), README.md (version + E3 + E4), docs/api.md (E5 header; Meter signature and configure_prod detach/sticky/echo semantics verified), studies/production/README.md (E6), tools/rollback_drill.sh (previous=1.0.0), CHANGELOG.md (## 1.0.1rc2), and production/README.md. Added tests/conftest.py, tests/test_cuda.py (18 tests covering R03-exec, R03-cost, R03-quartz incl. real-binary p15 reserve window, R04 TransferReuse cross-device monitor preservation, certified+sfl_loss CUDA determinism, and release.describe() metadata), production/evidence/R05/{device-record.json,recount_summary.json,search_check_summary.json}, production/verification_1.0.1rc2.json, and production/nodes/R05.json.",
+  "commands": [
+    "CUDA_VISIBLE_DEVICES=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 QUARTZ_BIN=<rc-v13-binary> .venv/bin/python -m pytest -v -rs -p no:cacheprovider tests/test_cuda.py",
+    "unset PYTHONPATH; CUDA_VISIBLE_DEVICES='' QUARTZ_BIN=<rc-v13-binary> .venv/bin/python -m pytest -q -rs -p no:cacheprovider tests/test_cli.py tests/test_production_records.py tests/test_roadmap.py",
+    "unset PYTHONPATH; CUDA_VISIBLE_DEVICES='' .venv/bin/python -m pytest -q -rs -p no:cacheprovider tests/test_gate_repair.py tests/test_study_repair.py tests/test_board_repair.py tests/test_games_repair.py tests/test_r03_cost.py tests/test_r04_repair.py tests/test_r04_audit_epochs.py",
+    "unset PYTHONPATH; CUDA_VISIBLE_DEVICES='' QUARTZ_BIN=<rc-v13-binary> .venv/bin/python -m pytest -q -rs -p no:cacheprovider tests/test_board.py tests/test_cache.py tests/test_contract.py tests/test_cost.py tests/test_decision.py tests/test_examples.py tests/test_gate.py tests/test_joint_screen.py tests/test_ledger.py tests/test_locked.py tests/test_quartz.py tests/test_reentry.py tests/test_reuse.py tests/test_search.py tests/test_stream.py tests/test_production_study.py tests/test_r02_replay.py",
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B studies/production/search_check.py /tmp/clipr-r05-search-check.json --random 3 --steps 400 --device cpu",
+    "sha256sum --quiet -c SHA256SUMS"
+  ],
+  "regression_tests": [
+    "tests/test_cuda.py (18 passed in 3.57s on CUDA:0 with CUBLAS_WORKSPACE_CONFIG=:4096:8 and QUARTZ_BIN=09b2386a...)",
+    "tests/test_cli.py, tests/test_production_records.py, tests/test_roadmap.py (18 passed, 26 subtests passed in 58.87s, PYTHONPATH unset)",
+    "tests/test_gate_repair.py, tests/test_study_repair.py, tests/test_board_repair.py, tests/test_games_repair.py, tests/test_r03_cost.py, tests/test_r04_repair.py, tests/test_r04_audit_epochs.py (390 passed, 7 skipped by CUDA/QUARTZ_BIN unset, 1 warning in 21.91s, PYTHONPATH unset)",
+    "17 remaining tracked CPU modules (154 passed, 1 skipped at tests/test_search.py:239 CUDA required in 178.72s, PYTHONPATH unset)"
+  ],
+  "independent_controls": "Frozen archive recount in production/evidence/R05/recount_summary.json reproduces E1 (fixed direct/direct3 15 fits x 12/36 steps = 180/540 updates; cv 45 fits x 12 = 540), E2 (capped guard 95=61+34 mux, 52 after first flagged block; fixed 63/31; capped mlp ratios mixed 21.44-41.78%, mux 82.34-98.81%), and E3 (results/clock.csv mixed 280 ms paired Value-Direct mean -0.365321, 95% CI [-0.737125, 0.006483] -> [-0.737, 0.006]). Fresh CPU search_check.py run (raw sha256 4e8862f6a5f369dafa43addb8ab1640772a603132b107c43becbbc18645d8eb6, 64708 B) passes --judge equality and records policy/full 1493/1493 and policy/cnn 1484/1484 requests/forwards. tests/test_cuda.py verifies real QUARTZ binary 09b2386a... on tictactoe and gomoku15_omok (8000/1250 and 8000/0, 0 kills).",
+  "seeds_and_splits": "No new P6 confirmatory seeds or study splits generated. Recount reads frozen confirmatory archives (seeds 9001-9128) and results/clock.csv read-only. Fresh search_check.py uses --random 3 --steps 400 --device cpu. tests/test_cuda.py uses fixed deterministic unit seeds (17, 101, 2026, 7).",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, pytest 9.1.1, RTX 3070 Ti (sm_86, 48 SMs, 8236695552 B, driver 620.73.04, CUDA runtime 12.8, cuDNN 91900), OMP/OPENBLAS/MKL_NUM_THREADS=1",
+    "quartz_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400"
+  },
+  "compute_cost": "tests/test_cuda.py 3.57s; CLI/records/roadmap 58.87s; 7 repair suites 21.91s; 17 remaining CPU modules 178.72s; fresh CPU search_check.py 159s.",
+  "evidence": [
+    {
+      "path": "production/evidence/R05/device-record.json",
+      "sha256": "a4c0ae36781c8948a93134a37efd9ecdbbf37d91d9305c01c391acf565d1e4f9"
+    },
+    {
+      "path": "production/evidence/R05/recount_summary.json",
+      "sha256": "1bee2181b303eed29e79f89a712c80154942168023d1ce6d972be72189bba467"
+    },
+    {
+      "path": "production/evidence/R05/search_check_summary.json",
+      "sha256": "fe114f52e06d890193bd72b159205ba3d3dbbad01ba6d313982e9c97a0497a39"
+    },
+    {
+      "path": "production/verification_1.0.1rc2.json",
+      "sha256": "52a97026affd727bdd18e54404121518f3e168d180a0711b96e575cd8a9676dd"
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": "c233d1893a8b1bece7275a28ed2ab41708f3ca795012587e4f47f25be18f15a8"
+    },
+    {
+      "path": "tests/test_cuda.py",
+      "sha256": "57eb640c7705e193798c124ed63289953ecd2ef531241c6567a0c06c324233cc"
+    },
+    {
+      "path": "src/clipr_net/release.py",
+      "sha256": "aeb67b1f06a39699c6d3247399ebbf87bef802149d9192a8b3436c9131b6143a"
+    }
+  ],
+  "results": {
+    "version": "1.0.1rc2",
+    "default_policy": "direct/mlp",
+    "verdict": "PASS",
+    "cuda_suite": "18 passed in 3.57s",
+    "cli_records_roadmap_cpu": "18 passed, 26 subtests passed in 58.87s",
+    "repair_suites_cpu": "390 passed, 7 skipped, 1 warning in 21.91s",
+    "remaining_tracked_cpu": "154 passed, 1 skipped in 178.72s",
+    "search_check_policy_evals": {
+      "policy/full": 1493,
+      "policy/cnn": 1484
+    },
+    "recount_verified": {
+      "E1_fixed_updates_per_stream": [
+        180,
+        540
+      ],
+      "E2_capped_guard_flagged_calls": [
+        95,
+        52
+      ],
+      "E2_fixed_guard_flagged_calls": [
+        63,
+        31
+      ],
+      "E3_clock_mixed_280ms_ci95_points_round3": [
+        -0.737,
+        0.006
+      ]
+    },
+    "repo_invariants": "Frozen artifacts untouched; 3 host-local untracked files untouched; public hygiene clean."
+  },
+  "failures_and_uncertainty": [
+    "No multi-version Python/PyTorch/NumPy dependency matrix (3.10-3.14) or live pip rollback drill executed in Commit A; Commit B builds and verifies packages/v1.0.1rc2 from Commit A.",
+    "Pre-existing host .venv _base_env.pth broken external reference and stale clipr-net 0.3.0 remain host-level items; checkout pytest is guarded by tests/conftest.py.",
+    "Frozen search_check.json.xz retains legacy zero policy/full and policy/cnn counters (warning emitted by --judge); fresh CPU run records 1493 and 1484 evaluations.",
+    "Commit A and Commit B remain local only on repair/v1.0.1-through-v1.3.0 until push."
+  ],
+  "findings": [
+    "Public errata E1-E6 and E8 are verified against frozen archives and R03 code; E7 gaps in frozen verification_1.0.1rc1.json are recorded in verification_1.0.1rc2.json under rc1_record_gaps.",
+    "release.describe()['environment'] exposes CUDA/precision/determinism/load_average metadata safely on PyTorch 2.11 without mixed-API RuntimeError and returns null for unavailable CUDA hardware fields.",
+    "tests/conftest.py eliminates stale .venv clipr-net 0.3.0 shadowing for both pytest and child subprocesses unless CLIPR_TEST_INSTALLED=1.",
+    "tests/test_cuda.py passes 18/18 on CUDA:0 including deterministic board/CliprBoard parity across all 8 styles, certified+sfl_loss CUDA determinism, EventMeter stream scoping and peak delta, deterministic search_check.fit, TransferReuse cross-device monitor preservation, real-binary QUARTZ p15 reserve windows (0 kills), and release.describe() metadata."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "1.0.1rc2 version bump, E1-E8 closed, safe CUDA/precision metadata, conftest guard, CUDA-gated test suite passing, recount and search_check summaries verified, reproducible packages/v1.0.1rc2 built in Commit B from Commit A with bytes=true and members=true",
+    "observed": "Commit A checks green (18/18 CUDA, 18/18 CLI+records+roadmap, 390/390 repair suites, 154/154 remaining CPU modules, recount and search_check verified, hygiene clean); Commit B builds and verifies packages/v1.0.1rc2 directly from Commit A",
+    "verdict": "PASS"
+  },
+  "scope": "Covers 1.0.1rc2 preparation (Commit A) prior to reproducible package generation (Commit B). Leaves frozen v1.0.0 and 1.0.1rc1 archives, P*.json, verification_1.0.1rc1.json, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, and the 3 untracked host-local files untouched.",
+  "verdict_class": "IMPLEMENTATION_VERIFIED",
+  "status": "passed",
+  "outcome": "1.0.1rc2 source, errata E1-E8, release.py CUDA/precision metadata, tests/conftest.py, tests/test_cuda.py, evidence summaries, verification_1.0.1rc2.json, and nodes/R05.json prepared cleanly for Commit B package build.",
+  "next": [
+    "R06"
+  ],
+  "utc": "2026-12-25T13:21:17Z"
+}

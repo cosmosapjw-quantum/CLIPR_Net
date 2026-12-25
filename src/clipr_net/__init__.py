@@ -14,10 +14,11 @@ stream     six-bit stream runner
 games      game interface, tic-tac-toe family and the ring game
 search     PUCT with memoized evaluation
 quartz     client of the QUARTZ server
+reentry    opt-in randomized audits of a withdrawn guard
 release    support table
 """
 
 from .decision import action, advantage, estimate, proposal, radius, recover
 
 __all__ = ["action", "proposal", "recover", "advantage", "estimate", "radius"]
-__version__ = "1.0.1rc1"
+__version__ = "1.0.1rc2"

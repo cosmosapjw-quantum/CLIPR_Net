@@ -5,10 +5,10 @@
 #   PINS="torch==2.11.0 numpy==2.4.4" bash tools/rollback_drill.sh     # with chosen dependency versions
 #
 # Checks: the step back leaves no module of the newer release; a legacy command gives the same tables, hits
-# and diagnostics under both releases (measured times aside); the newer commands are gone after the step back
-# and work again, with the same output, after the step forward. Writes OUT/rollback/log.txt.
+# and diagnostics under both releases (measured times aside); the round trip keeps stream output identical.
+# Writes OUT/rollback/log.txt.
 set -uo pipefail
-previous=0.3.0
+previous=1.0.0
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/pyproject.toml")
 new=$root/packages/v$version/clipr_net-$version-py3-none-any.whl
@@ -39,7 +39,7 @@ legacy legacy_new.json
 expect "B version" "$previous" "$(installed)"
 expect "B modules of $version left" "[]" "$("$P" -c "
 import importlib.util as u
-print([m for m in ('stream', 'board', 'ledger', 'contract', 'quartz', 'policies') if u.find_spec('clipr_net.' + m)])")"
+print([m for m in ('reentry',) if u.find_spec('clipr_net.' + m)])")"
 legacy legacy_old.json
 expect "B legacy command, times aside" "identical" "$("$P" - <<'PY'
 import json
@@ -51,8 +51,8 @@ a, b = (strip(json.load(open(name))) for name in ("legacy_new.json", "legacy_old
 print("identical" if a == b and len(a["rows"]) == 16 else "different")
 PY
 )"
-"$C" stream --blocks 1 >/dev/null 2>stream_old.err
-expect "B newer command status" "2" "$?"
+"$C" stream --blocks 2 --seed 9200 --tables >stream_old.json || bad=1
+expect "B stream output vs $version" "identical" "$(cmp -s stream_before.json stream_old.json && echo identical || echo different)"
 
 # Forward again.
 "$P" -m pip install -q --force-reinstall --no-deps "$new" || bad=1

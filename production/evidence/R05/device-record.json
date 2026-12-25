@@ -1,0 +1,230 @@
+{
+  "schema_version": "clipr-net.device-record.v1",
+  "public_safe": true,
+  "host_label": "workstation",
+  "commit_under_test": "2700396",
+  "clipr_net_version": "1.0.1rc1",
+  "recorded_at_local": "2026-12-25",
+  "environment": {
+    "os_platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "python": "3.12.13",
+    "numpy": "2.4.4",
+    "scipy": "1.18.0",
+    "pytest": "9.1.1",
+    "torch": "2.11.0+cu128",
+    "torch_git": "70d99e998b4955e0049d13a98d77ae1b14db1f45",
+    "torch_cuda_build": "12.8",
+    "cuda_runtime_version_compiled": 12080,
+    "cudnn_available": true,
+    "cudnn_version": 91900,
+    "gpu_model": "NVIDIA GeForce RTX 3070 Ti",
+    "gpu_pci_bus_id": "00000000:08:00.0",
+    "gpu_compute_capability": "8.6",
+    "gpu_multiprocessors": 48,
+    "gpu_total_memory_bytes": 8236695552,
+    "gpu_memory_mib": 8192,
+    "gpu_max_sm_clock_mhz": 2100,
+    "gpu_power_limit_w": 330.0,
+    "driver_version": "620.73.04",
+    "cuda_visible_devices": "0",
+    "device_count": 1,
+    "num_threads": 1,
+    "known_env_issue": "Pre-existing prequential venv _base_env.pth points to a deleted external venv directory; Dec 25 read-only verification used the matching-version quartz v1.3 venv site-packages (torch 2.11.0+cu128, numpy 2.4.4, python 3.12.13)."
+  },
+  "dec22_audit_environment_delta": {
+    "recorded_at_local": "2026-12-22",
+    "gpu_model": "NVIDIA GeForce RTX 3070",
+    "gpu_multiprocessors": 46,
+    "gpu_max_sm_clock_mhz": 2160,
+    "gpu_power_limit_w": 220.0,
+    "os_platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "same_across_dates": [
+      "gpu_pci_bus_id",
+      "gpu_total_memory_bytes",
+      "gpu_compute_capability",
+      "driver_version",
+      "torch_cuda_build",
+      "torch",
+      "cudnn_version",
+      "python",
+      "numpy",
+      "tf32_and_determinism_flags"
+    ],
+    "comparison_class": "class-3 (ratios/invariants only across different GPU SKUs)"
+  },
+  "tf32_and_determinism_flags": {
+    "torch.backends.cuda.matmul.allow_tf32": false,
+    "torch.backends.cudnn.allow_tf32": true,
+    "torch.backends.cudnn.benchmark": false,
+    "torch.backends.cudnn.deterministic": false,
+    "torch.backends.cudnn.enabled": true,
+    "torch.get_float32_matmul_precision": "highest",
+    "torch.are_deterministic_algorithms_enabled": false,
+    "torch.is_deterministic_algorithms_warn_only_enabled": false,
+    "torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction": true,
+    "torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction": true,
+    "torch.backends.fp32_precision": "none",
+    "torch.backends.cuda.matmul.fp32_precision": "none",
+    "torch.backends.cudnn.fp32_precision": "none",
+    "torch.backends.cudnn.conv.fp32_precision": "tf32",
+    "torch.backends.cudnn.rnn.fp32_precision": "tf32",
+    "torch.backends.mkldnn.fp32_precision": "none",
+    "CUBLAS_WORKSPACE_CONFIG": null,
+    "notes": [
+      "Legacy torch.backends.cudnn.allow_tf32 = False still disables TF32 conv in torch 2.11 (9x9 direct max |CUDA-CPU| 1.042e-05 default vs 8.941e-08 off).",
+      "Mixed-API caveat: reading torch.backends.cudnn.allow_tf32 after setting torch.backends.cudnn.conv.fp32_precision = 'ieee' raises RuntimeError in torch 2.11."
+    ]
+  },
+  "cuda_pytest_counts": {
+    "full_suite_cuda_visible_dec22_rtx3070": {
+      "collected": 359,
+      "passed": 357,
+      "skipped": 2,
+      "failed": 0,
+      "subtests_passed": 26,
+      "wall_seconds": 468.35,
+      "skip_reason": "tests/test_release_artifacts.py requires .git checkout (absent in frozen export)",
+      "host_load_start": [41.71, 42.02, 40.18],
+      "cuda_tensor_tests_present": 0
+    },
+    "quartz_real_binary_dec22_rtx3070": {
+      "files": ["tests/test_quartz.py", "tests/test_games_repair.py"],
+      "passed": 46,
+      "failed": 0,
+      "wall_seconds": 1.58
+    },
+    "quartz_real_binary_dec25_rtx3070ti": {
+      "files": ["tests/test_quartz.py", "tests/test_games_repair.py"],
+      "passed": 46,
+      "failed": 0,
+      "wall_seconds": 2.04,
+      "host_load_start": 17.45,
+      "host_load_end": 17.58
+    }
+  },
+  "quartz_verification": {
+    "server_name": "quartz-mcts",
+    "server_version": "1.3.0",
+    "api_version": "1.1",
+    "binary_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+    "p8_recorded_binary_present_on_disk": false,
+    "p8_judged_results_match_exact": true,
+    "af_unix_max_path_bytes": 108,
+    "gpu_vs_both_identical": {
+      "tictactoe_40x4": "160/160",
+      "gomoku15_omok_iters64_seed7": "8/8"
+    },
+    "quartz_check_tictactoe_dec25_rtx3070ti": {
+      "iters": 64,
+      "seed": 7,
+      "total_wall_seconds": 38.83,
+      "host_load_start": 11.07,
+      "host_load_end": 10.13,
+      "ways": {
+        "direct": {
+          "requests": 19715,
+          "seconds": 7.283,
+          "retried_of_first_two_passes": 0,
+          "memo_hits": 4520,
+          "memo_corrupt": false,
+          "round_trip_ms": { "p50": 0.3107, "p95": 0.4594, "p99": 0.5392, "max": 2.146, "mean": 0.3318, "server_mean": null }
+        },
+        "cpu": {
+          "requests": 19731,
+          "seconds": 4.072,
+          "retried_of_first_two_passes": 0,
+          "memo_hits": 4520,
+          "memo_corrupt": false,
+          "round_trip_ms": { "p50": 0.0917, "p95": 0.4022, "p99": 0.5245, "max": 3.4461, "mean": 0.1805, "server_mean": 0.1175 }
+        },
+        "gpu": {
+          "requests": 19741,
+          "seconds": 10.208,
+          "retried_of_first_two_passes": 1,
+          "memo_hits": 4520,
+          "memo_corrupt": false,
+          "round_trip_ms": { "p50": 0.1044, "p95": 1.4797, "p99": 1.8788, "max": 3.7791, "mean": 0.6024, "server_mean": 0.5257 }
+        },
+        "both": {
+          "requests": 19741,
+          "seconds": 9.305,
+          "retried_of_first_two_passes": 1,
+          "memo_hits": 4520,
+          "memo_corrupt": false,
+          "round_trip_ms": { "p50": 0.0992, "p95": 1.2183, "p99": 1.4932, "max": 4.6493, "mean": 0.5217, "server_mean": 0.4483 }
+        },
+        "direct_after_attaching": {
+          "requests": 19715,
+          "seconds": 7.244,
+          "retried_of_first_two_passes": 0,
+          "memo_hits": 4520,
+          "memo_corrupt": false,
+          "round_trip_ms": { "p50": 0.3178, "p95": 0.4787, "p99": 0.5713, "max": 2.581, "mean": 0.3471, "server_mean": null }
+        }
+      }
+    },
+    "p07_200_positions_latency_ms_dec22_rtx3070": {
+      "positions": 200,
+      "searched_positions": 83,
+      "host_load": [10.08, 22.61, 32.91],
+      "untimed_iters64": {
+        "direct": { "all_p50_p95_p99": [0.32, 0.57, 2.14], "searched_p50_p95_p99": [0.32, 0.57, 2.14], "kills": 0 },
+        "cpu":    { "all_p50_p95_p99": [0.08, 0.33, 2.35], "searched_p50_p95_p99": [0.25, 0.48, 3.72], "kills": 0 },
+        "gpu":    { "all_p50_p95_p99": [0.07, 1.70, 2.60], "searched_p50_p95_p99": [1.15, 1.98, 6.09], "kills": 0 },
+        "both":   { "all_p50_p95_p99": [0.07, 1.59, 3.96], "searched_p50_p95_p99": [1.13, 2.34, 4.87], "kills": 0 }
+      },
+      "p8_8000_1250_hard_iters64": {
+        "direct": { "all_p50_p95_p99": [0.30, 0.43, 1.18], "searched_p50_p95_p99": [0.30, 0.43, 1.18], "kills": 0 },
+        "cpu":    { "all_p50_p95_p99": [0.07, 0.85, 3.51], "searched_p50_p95_p99": [0.44, 1.39, 3.73], "kills": 0 },
+        "gpu":    { "all_p50_p95_p99": [0.10, 2.77, 4.40], "searched_p50_p95_p99": [1.45, 3.40, 4.47], "kills": 0 },
+        "both":   { "all_p50_p95_p99": [0.10, 2.69, 4.12], "searched_p50_p95_p99": [1.46, 3.82, 4.76], "kills": 0 }
+      }
+    }
+  },
+  "reduced_cost_summary": {
+    "comparison_class": "class-3 vs frozen cost_cuda.json.xz (RTX 3070, reps=200, warm=30)",
+    "live_gpu": "NVIDIA GeForce RTX 3070 Ti",
+    "live_config": { "kind": "cuda", "threads": 1, "reps": 5, "warm": 2, "batches": [1, 64], "host_load_range": [15.54, 18.03] },
+    "live_rows": 309,
+    "live_modes": { "infer": 180, "copy": 12, "memo": 69, "train": 48 },
+    "ratios_vs_frozen": {
+      "direct_model_over_dense": { "live": [0.161, 0.242], "frozen": [0.218, 0.230] },
+      "zero_over_dense": { "live": [0.183, 0.310], "frozen": [0.232, 0.245] },
+      "frozen_partial_excl_cert_0_slower_than_dense": "30/36",
+      "frozen_partial_incl_cert_slower_than_dense": "45/51",
+      "frozen_9x9_025_over_dense_by_batch": { "64": 1.103, "256": 0.745, "1024": 0.469 },
+      "9x9_b1_certified_over_dense_3x_median": { "live_poc04": 1.148, "live_indep": 1.212, "live_indep_range": [0.929, 1.449], "frozen": 1.138 },
+      "sixbit_b64_train_025_over_dense_3x_median": { "live_poc04": 1.101, "live_indep": 0.970, "live_range_all_trials": [0.891, 1.448], "frozen": 1.040 }
+    },
+    "spin_wait_cpu_over_wall": {
+      "live_infer_n33": [0.9779, 1.0056],
+      "frozen_infer_n96": [1.0000, 1.0015]
+    },
+    "peak_memory_cuda_bytes": {
+      "behavior": "run-cumulative (attached to phase='update'; 6 live, 15 frozen rows)",
+      "live_reduced_range": [18359296, 84680192],
+      "frozen_max_bytes": 823604736,
+      "frozen_p5_mb_label": 824
+    },
+    "p5_copy_9x9_b1024_note": "P5.json values (0.168, 0.083 ms) match p50_ms (0.1681, 0.0834), not mean_ms (0.1754, 0.0895).",
+    "overhead_baselines_us_indep_3x_rtx3070ti": {
+      "host_load_range": [16.26, 16.37],
+      "sync_empty_p50_range": [2.58, 4.38],
+      "event_pair_sync_p50_range": [16.64, 25.78],
+      "meter_cpu_empty_p50_range": [2.94, 3.38],
+      "meter_cuda_empty_p50_range": [12.88, 13.91],
+      "tiny_add_async_p50_range": [4.45, 4.51]
+    }
+  },
+  "gpu_g0_summary": {
+    "confirmed_total": 30,
+    "major": 1,
+    "minor": 15,
+    "info": 14,
+    "refuted": 0,
+    "unclear_verdicts": 0,
+    "wave1_full_duplicates": 5,
+    "wave1_partial_duplicates": 1,
+    "cross_wave_confirmed": ["D3-01 on cuda:0"]
+  }
+}

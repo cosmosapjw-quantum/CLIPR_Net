@@ -1,10 +1,55 @@
 # Changelog
 
-## Unreleased (1.0.1rc2 candidate)
+## 1.0.1rc2 (2026-12-25)
 
-Observation boundary and delayed-ledger hardening (R02). Package version stays
-`1.0.1rc1` and the default policy stays `direct`/`mlp` until the `1.0.1rc2`
-rebuild (R05).
+Corrective release candidate consolidating R02, R03, R04, and R05. Package
+version is bumped to `1.0.1rc2`; the default policy stays `direct`/`mlp`.
+
+Release preparation, errata, metadata, and CUDA test suite (R05).
+
+* Bump package version to `1.0.1rc2` in `pyproject.toml`,
+  `src/clipr_net/__init__.py`, `docs/api.md`, `README.md`, and
+  `tests/test_cli.py`; add `reentry` to `clipr_net.__init__` module list.
+* Apply remaining public errata E1–E6 (E8 was applied in R03; E7 gaps in the
+  frozen `production/verification_1.0.1rc1.json` are documented under
+  `rc1_record_gaps` in `production/verification_1.0.1rc2.json`):
+  * `docs/release_1.0.0_ko.md` (E1): clarify `12` vs `36` updates per fit
+    (`15` fits, `180` vs `540` updates per stream) on the fixed design.
+  * `docs/corrections_ko.md` (E2): add design, neural-style breakdown, and
+    mean-ratio definitions for `95`/`52` flagged-block calls (`mlp` 61/33,
+    `full` 34/19, all `mux`), `12`/`36` updates per fit, and `21.44–41.78%`
+    / `82.34–98.81%` fresh-relative call ratios.
+  * `README.md` (E3, E4): fix double-rounded upper interval bound
+    `0.007 -> 0.006` (`results/clock.csv` mixed 280 ms paired 95% interval
+    `[-0.737125, 0.006483]`) and remove unrecorded Ryzen 9 5900X host-pinning
+    claim.
+  * `docs/api.md` (E5): update header to `Release 1.0.1rc2.` (with `Meter`
+    signature and `configure_prod` detach/sticky/echo semantics verified).
+  * `studies/production/README.md` (E6): qualify `95`/`52` flagged-block calls
+    as the capped P6 design, all on `mux`.
+* Update `src/clipr_net/release.py` (`D8a-06`, `D8a-07`): qualify CUDA
+  determinism requirements (`torch.use_deterministic_algorithms(True)` and
+  `CUBLAS_WORKSPACE_CONFIG=:4096:8`) in `NOT_SUPPORTED`, and extend
+  `describe()["environment"]` with GPU/PCI/VRAM/SM/driver/CUDA/cuDNN/precision/
+  determinism/`load_average` fields (returning `null` for unavailable CUDA
+  hardware fields and never reading legacy `cudnn.allow_tf32` to avoid the
+  PyTorch 2.11 mixed-API `RuntimeError`).
+* Add `tests/conftest.py` import guard (unless `CLIPR_TEST_INSTALLED=1`,
+  prepends `<repo_root>/src` to `sys.path` and `PYTHONPATH`, asserts
+  `clipr_net.__file__` resolves inside `<repo_root>/src`, checks
+  `pyproject.toml` version equality, and prints the loaded copy in the pytest
+  report header).
+* Add CUDA-gated `tests/test_cuda.py` covering R03-exec, R03-cost, R03-quartz
+  (including real-binary `p15` reserve window when `QUARTZ_BIN` is set), R04
+  `TransferReuse` cross-device monitor preservation, `certified` + `sfl_loss`
+  CUDA determinism, and `release.describe()` CUDA/precision metadata.
+* Update `tools/rollback_drill.sh` to roll back against `1.0.0` (checking
+  `reentry` removal, legacy `reuse` parity, and `stream` round-trip equality).
+* Record public-safe `device-record.json`, recount summary, and CPU
+  `search_check` summary in `production/evidence/R05/`, alongside
+  `production/verification_1.0.1rc2.json` and `production/nodes/R05.json`.
+
+Observation boundary and delayed-ledger hardening (R02).
 
 * `leak_check` reruns each checkpoint twice on the same perturbation set: the
   existing fixed endpoint flip and an independent random redraw (also

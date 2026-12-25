@@ -1,6 +1,6 @@
 # CLIPR-Net
 
-**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.0.1rc1 (untagged corrective candidate)
+**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.0.1rc2 (untagged corrective candidate)
 
 [Audit corrections](docs/corrections_ko.md) · [Research plan to v1.3.0](docs/roadmap_v1.3.0_ko.md)
 
@@ -140,7 +140,7 @@ The two returned quantities are the estimated improvement per non-probe action a
 
 ### Original observations
 
-At a 280 ms wall-clock limit the Value policy scored 68.593, the full direct network 68.958 and the split-data direct network 66.633. Scores include an exploration charge. The paired Value minus Direct contrast was −0.365 points with a descriptive 95% interval of [−0.737, 0.007]. In a context-switching task, 24 of the 27 approved projections reduced expected reward. These experiments do not establish a general advantage for reconstruction.
+At a 280 ms wall-clock limit the Value policy scored 68.593, the full direct network 68.958 and the split-data direct network 66.633. Scores include an exploration charge. The paired Value minus Direct contrast was −0.365 points with a descriptive 95% interval of [−0.737, 0.006]. In a context-switching task, 24 of the 27 approved projections reduced expected reward. These experiments do not establish a general advantage for reconstruction.
 
 ### Original replay
 
@@ -161,7 +161,7 @@ python tools/replay.py .tmp/measure
 python tools/summarize.py .tmp/measure
 ```
 
-The timing runs use a common deadline, with no padding. The standalone sketch often uses only a small fraction of it. The original host used one pinned logical processor on a Ryzen 9 5900X. Other loads or platforms can change update counts and scores. For a replay with the audited host versions see [runtime metadata](results/runtime.json). The retrospective code uses environment probabilities after the run. It cannot influence the online policy. Nonidentical floating-point environments can change close decisions.
+The timing runs use a common deadline, with no padding. The standalone sketch often uses only a small fraction of it. The original runs used one thread (see the runtime metadata); the host CPU and any processor pinning were not recorded. Other loads or platforms can change update counts and scores. For a replay with the audited host versions see [runtime metadata](results/runtime.json). The retrospective code uses environment probabilities after the run. It cannot influence the online policy. Nonidentical floating-point environments can change close decisions.
 
 - [Ring game](studies/azvalue/README_KO.md) uses a frozen game player, 12 opening simulations, a learned allocation network and a two-block delay. The historical training logs under `studies/azopen/results` only check transfer discrepancies after evaluation. The bundled frozen arrays in `studies/azopen/engine` are required. Run the three scripts from `studies/azvalue` to train, enumerate and replay.
 - [Quartz study](studies/qgain/README.md) is an independent three-in-a-row adapter with a GPU pattern network and CPU feedback network. The recorded audit is CPU-only. A CUDA device is required to repeat training. This adapter does not run the full Quartz engine.
