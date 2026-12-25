@@ -1,0 +1,902 @@
+{
+  "censoring_stats": {
+    "applied": 205,
+    "censor_rate": 0.19455252918287938,
+    "censored": 50,
+    "complete_prefix_len": 0,
+    "issued": 257,
+    "max_observed_lag": 16,
+    "mean_observed_lag": 8.536585365853659,
+    "pending": 1,
+    "pending_rate": 0.0038910505836575876,
+    "rejected": {
+      "cancelled": 1,
+      "closed": 1,
+      "duplicate": 1,
+      "early": 1,
+      "foreign": 1,
+      "late": 50,
+      "stale": 1,
+      "unknown": 1
+    },
+    "withdrawn": 1
+  },
+  "completion_order_audit": {
+    "independent_delay_control": {
+      "alpha": 0.01,
+      "delay_diff_arm1_minus_arm0": 0.9134115777247995,
+      "delay_diff_y1_minus_y0": -0.59765625,
+      "flagged": false,
+      "mean_delay_y0": 7.875,
+      "mean_delay_y1": 7.27734375,
+      "n": 512,
+      "order_mismatch_rate": 0.939453125,
+      "p_arm_delay": 0.13237276606072804,
+      "p_outcome_delay": 0.32651061307581,
+      "z_arm_delay": 1.5048106454594599,
+      "z_outcome_delay": -0.9811665571246172
+    },
+    "outcome_dependent_biased": {
+      "alpha": 0.01,
+      "delay_diff_arm1_minus_arm0": -0.9377406931964032,
+      "delay_diff_y1_minus_y0": -31.26953125,
+      "flagged": true,
+      "mean_delay_y0": 32.26953125,
+      "mean_delay_y1": 1.0,
+      "n": 512,
+      "order_mismatch_rate": 0.990234375,
+      "p_arm_delay": 0.6898354296140331,
+      "p_outcome_delay": 1.760744635058355e-62,
+      "z_arm_delay": -0.39907841048134607,
+      "z_outcome_delay": -16.6823759263426
+    }
+  },
+  "conservative_defaults": {
+    "auxiliary_estimator": "hajek_snipw",
+    "estimator": "D3_centered_ht_exact_binomial",
+    "fixed_pi": 0.5,
+    "interim_mode": "worst_only",
+    "mei_H4096": 0.2442,
+    "mei_H65536": 0.0964,
+    "partial_confounding_rule": "mde_gt_mei_unidentified",
+    "r_bar": 0.5,
+    "value_rule": "R1_primary_R2_strict_lower_bound"
+  },
+  "cross_fitted_bayes_value_g05": {
+    "R2_defined": true,
+    "R2_penalty": 0.07581401855668377,
+    "R3_note": "realized_gain_only_not_oracle_bayes_value",
+    "V_hat_R1": 0.0859375,
+    "V_hat_R2_lb": 0.010123481443316235,
+    "empty_coarse_fallbacks": 0,
+    "empty_fine_fallbacks": 0,
+    "n_fold_a": 128,
+    "n_fold_b": 128,
+    "rule": "R1_primary_R2_strict_lower_bound",
+    "se_R1": 0.044405721247136,
+    "tie_tau": 0.5
+  },
+  "default_policy": "direct/mlp",
+  "ipw_d3_resolved": {
+    "all_fixed_pi_half": true,
+    "ess": 205.0,
+    "estimate": -0.08292682926829269,
+    "estimator": "D3_centered_ht_ipw",
+    "exact_binomial_p": 0.26373833548604175,
+    "hajek_auxiliary": {
+      "auxiliary_only": true,
+      "defined": true,
+      "estimate": -0.08519153802172674,
+      "n_arm0": 99,
+      "n_arm1": 106
+    },
+    "hoeffding_radius": 0.18970784866476667,
+    "n": 205,
+    "se": 0.06977285067356238,
+    "sum_inv_pi": 410.0,
+    "sum_inv_pi_sq": 820.0
+  },
+  "no_feedback_twin_comparison": {
+    "identical_pre_readout_commits": true,
+    "n_issued": 256,
+    "no_feedback_twin": {
+      "applied": 0,
+      "censored": 256,
+      "complete_prefix_len": 0,
+      "ope_interval_vacuous": {
+        "delta": 0.05,
+        "hi": 84882.34473378872,
+        "lo": -84882.34473378872,
+        "min_propensity": 1e-06,
+        "n": 256,
+        "radius": 84881.34473378872
+      },
+      "pending": 0,
+      "status": "NO_FEEDBACK_UNIDENTIFIED",
+      "worst_case_rejected": false
+    },
+    "real": {
+      "applied": 206,
+      "censored": 50,
+      "complete_prefix_len": 0,
+      "pending": 0
+    }
+  },
+  "node": "J03",
+  "ope_censoring_interval": {
+    "delta": 0.05,
+    "hi": 0.7947626894675774,
+    "lo": 0.25601856053242256,
+    "min_propensity": 0.5,
+    "n": 256,
+    "radius": 0.16976268946757744
+  },
+  "partial_confounding_mde_checks": {
+    "G05_v1.0_H4096": {
+      "base_c_exact": 0.2442,
+      "identifiable": true,
+      "mde_effective": 0.2442,
+      "mei": 0.2442,
+      "reason": "mde_within_mei",
+      "residual_second_moment": 1.0,
+      "status": "IDENTIFIABLE"
+    },
+    "G11a_v0.36_H4096": {
+      "base_c_exact": 0.2442,
+      "identifiable": false,
+      "mde_effective": 0.40700000000000003,
+      "mei": 0.2442,
+      "reason": "mde_gt_mei",
+      "residual_second_moment": 0.36,
+      "status": "UNIDENTIFIED"
+    },
+    "G11a_v0.36_H65536_vs_MEI4096": {
+      "base_c_exact": 0.0964,
+      "identifiable": true,
+      "mde_effective": 0.16066666666666668,
+      "mei": 0.2442,
+      "reason": "mde_within_mei",
+      "residual_second_moment": 0.36,
+      "status": "IDENTIFIABLE"
+    },
+    "G11a_v0.36_H65536_vs_MEI65536": {
+      "base_c_exact": 0.0964,
+      "identifiable": false,
+      "mde_effective": 0.16066666666666668,
+      "mei": 0.0964,
+      "reason": "mde_gt_mei",
+      "residual_second_moment": 0.36,
+      "status": "UNIDENTIFIED"
+    },
+    "G11b_v0.0_H4096": {
+      "identifiable": false,
+      "mde_effective": null,
+      "mei": 0.2442,
+      "reason": "zero_or_degenerate_residual_variance",
+      "residual_second_moment": 0.0,
+      "status": "UNIDENTIFIED"
+    },
+    "G11b_v0.0_H65536": {
+      "identifiable": false,
+      "mde_effective": null,
+      "mei": 0.0964,
+      "reason": "zero_or_degenerate_residual_variance",
+      "residual_second_moment": 0.0,
+      "status": "UNIDENTIFIED"
+    }
+  },
+  "prequential_cross_predict": {
+    "block_size": 32,
+    "blocks_count": 7,
+    "blocks_head": [
+      {
+        "block": 1,
+        "commitment_digest": "ce01d4f25a327ddee8f3a9ec6a7a55011b7d1a230b2db4deb861859b71af0a6e",
+        "eval_end_exclusive": 64,
+        "eval_first_tick": 32,
+        "eval_start": 32,
+        "future_fold_overlap": 0,
+        "mean_gamma": 0.0,
+        "pred_gamma_corr_num": -6.0,
+        "self_sample_overlap": 0,
+        "train_end_exclusive": 32
+      },
+      {
+        "block": 2,
+        "commitment_digest": "0d0723052e2efe4e925f95d48f89c7fc6015c067e2a63bb99d6b2f25fd5daecf",
+        "eval_end_exclusive": 96,
+        "eval_first_tick": 64,
+        "eval_start": 64,
+        "future_fold_overlap": 0,
+        "mean_gamma": -0.0625,
+        "pred_gamma_corr_num": 3.0,
+        "self_sample_overlap": 0,
+        "train_end_exclusive": 64
+      },
+      {
+        "block": 3,
+        "commitment_digest": "a618f5cac111d741098023b1efcee38f51245d69dd809602029b4dc7c4caee2a",
+        "eval_end_exclusive": 128,
+        "eval_first_tick": 96,
+        "eval_start": 96,
+        "future_fold_overlap": 0,
+        "mean_gamma": -0.125,
+        "pred_gamma_corr_num": -4.0,
+        "self_sample_overlap": 0,
+        "train_end_exclusive": 96
+      },
+      {
+        "block": 4,
+        "commitment_digest": "1c6172fa3ee43e347c6d20dc46e763118b7b5b89722a59cce193a573bd2a5a7a",
+        "eval_end_exclusive": 160,
+        "eval_first_tick": 128,
+        "eval_start": 128,
+        "future_fold_overlap": 0,
+        "mean_gamma": -0.0625,
+        "pred_gamma_corr_num": -4.0,
+        "self_sample_overlap": 0,
+        "train_end_exclusive": 128
+      }
+    ],
+    "future_fold_overlap": 0,
+    "generation": 1,
+    "mean_gamma": 0.026785714285714284,
+    "mean_signed_value": 0.033482142857142856,
+    "mode": "prefix_only",
+    "n_blocks_scored": 7,
+    "n_eval": 224,
+    "planted_future_flip_cutoff": 160,
+    "pre_cutoff_commitments_identical": true,
+    "scope": "j03-preq",
+    "self_sample_overlap": 0
+  },
+  "research_only": true,
+  "sample_events_head": [
+    {
+      "action": "d",
+      "arrival_tick": 20,
+      "context": 28,
+      "due": 1,
+      "expiry": 17,
+      "policy_hash": "5ea10180dd24503e8662245e808f50f0082ef7d12d7631f943e4d1d953246597",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "7a70d535a7276445fde725f8cc6c36a9f1d8412481595aa9e51337c9ebdd5059",
+      "score_commit": "96f1335a38c70e27404d6eefaae8cbd5bb638175a256fa755f739f3c1c3a96d6",
+      "status": "late",
+      "t": 0
+    },
+    {
+      "action": "d",
+      "arrival_tick": 2,
+      "context": 3,
+      "due": 2,
+      "expiry": 18,
+      "policy_hash": "190d22f650ed8dd9f46acbad3c6bdc76ae32e281409885f37d11ab5e4e7571e4",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "6eefa61a73a3a848c081fc22c6a0cfcad948173e9c154f6fa0ff095dcb9e32b3",
+      "score_commit": "af0949199a68e2cb3be89e071c20fe2bb350bef7a0ebfd2f191a4250c80f5fee",
+      "status": "applied",
+      "t": 1
+    },
+    {
+      "action": "c",
+      "arrival_tick": 9,
+      "context": 5,
+      "due": 3,
+      "expiry": 19,
+      "policy_hash": "27c489c113f5871af84f093ab113465dc809422120610b2581d5f3a84b05d463",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "2eedc9a4f671fd8274f212cafc277a1d4e26688b9928fe18d23e480917b27ab7",
+      "score_commit": "9cdd8c19e9bedbd6b46af8e1f06e72e4adb0ce5cc86f0737ffb450eb3d8a3f9a",
+      "status": "applied",
+      "t": 2
+    },
+    {
+      "action": "d",
+      "arrival_tick": 22,
+      "context": 36,
+      "due": 4,
+      "expiry": 20,
+      "policy_hash": "790f091abdb595eef8698cb6ad87cdbc7993a426382bc9bed097f2be43bf81a1",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "1f9fd577f86931d6ee4f23c7b3471bc27367c4590f05c61362f2d7052d995cab",
+      "score_commit": "91c615bfb91a215f77fe7fd0a43d6a977be7d727dad9f17b2616a28a72de09ae",
+      "status": "late",
+      "t": 3
+    },
+    {
+      "action": "d",
+      "arrival_tick": 23,
+      "context": 20,
+      "due": 5,
+      "expiry": 21,
+      "policy_hash": "7ba5ca75370cab8e752bdd87219013911dcb647cc06e2fc967a07df86316cd3d",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "b7adc8125018e84ea6eddc1b4a246c50523d6d227e100d4d9d2f53519329390a",
+      "score_commit": "f3ed6d6926da44f96965e8b5a6bdc5f2bba3c427fbc25b46f55ca0a0f25079ea",
+      "status": "late",
+      "t": 4
+    },
+    {
+      "action": "d",
+      "arrival_tick": 11,
+      "context": 34,
+      "due": 6,
+      "expiry": 22,
+      "policy_hash": "6064b75298db268120f6ebfe1f3d132df83ff3e8d25f05701d78e0a8ec4fdd6c",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "5c23532852b5068db1d15afef6e1c2e9c3cf83c923f103280527cd2781810b3a",
+      "score_commit": "42c5dbacd8ac7f45e4737d3c3e10de1c721058466a4b0f891e9979ff0f53ed2e",
+      "status": "cancelled",
+      "t": 5
+    },
+    {
+      "action": "c",
+      "arrival_tick": 21,
+      "context": 18,
+      "due": 7,
+      "expiry": 23,
+      "policy_hash": "ba78dbdeea344641974b051e1aa117a02047cb5423f91c88643c8212c1823a7b",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "f072615130a5ef7297de2f4bc67e86f6b0749596db320b56928c670b72d2cb46",
+      "score_commit": "d962665d174329f54b975b6b4b4fdcc99c9cb7eb15aa4afcf31d6032daaeb0fe",
+      "status": "applied",
+      "t": 6
+    },
+    {
+      "action": "d",
+      "arrival_tick": 13,
+      "context": 48,
+      "due": 8,
+      "expiry": 24,
+      "policy_hash": "aaa1c77ed729ec2748343ae3c10765645e6399099f9db541f77837a45c32c09b",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "edc3b3702408946b017fb88edc2dbbbbe0784d563cdc78c76c64e81e39a8c08f",
+      "score_commit": "ac1d822c742ce18b32c96be9725007ad02bc0f69c0491a20c550c2a6f3ee21b8",
+      "status": "applied",
+      "t": 7
+    },
+    {
+      "action": "d",
+      "arrival_tick": 22,
+      "context": 40,
+      "due": 9,
+      "expiry": 25,
+      "policy_hash": "d6b557eca045095d447dd259d361fda6dfbf18a940addb8d2e9772aa5568d17c",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "3db15820c7933b4208f96f570f71048a5abe147fd817e9c38b54b9d2c4c91180",
+      "score_commit": "4198014a7104e70fba92d2577c42587b015c7b128d4d83a5815526b51b15328c",
+      "status": "applied",
+      "t": 8
+    },
+    {
+      "action": "d",
+      "arrival_tick": 12,
+      "context": 16,
+      "due": 10,
+      "expiry": 26,
+      "policy_hash": "9bfccdfe8955cfd5e4fe671b927fb9c9a45dafa043448eff11792d17f4c4bdf7",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "d2b78051518287a63f85ef2bc4a6d993096639d47063de0180ab4499d5e7c8f9",
+      "score_commit": "9a646bbc855dba000a15ab53baf08ae26c73d19496136a2c89fa953c827876fa",
+      "status": "applied",
+      "t": 9
+    },
+    {
+      "action": "c",
+      "arrival_tick": 24,
+      "context": 9,
+      "due": 11,
+      "expiry": 27,
+      "policy_hash": "c4db807dccc5e91db2a15294625d71888446b4bd75552a1239155a3c58bc0ba9",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "ecf2ded6b87301e4d6160a6a0c9235dbc87b199aa3d9dd55b773b218302e038d",
+      "score_commit": "4a88babce20e79b770b1940144f7a45d8d53a6dde6f845e1976fdba2ae89d93c",
+      "status": "applied",
+      "t": 10
+    },
+    {
+      "action": "c",
+      "arrival_tick": 13,
+      "context": 28,
+      "due": 12,
+      "expiry": 28,
+      "policy_hash": "df10c374d3a24b1001c50e8d7110ec41148b5f596395361f50f23dc66190cee2",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "e1d1b5528df9e9090600dfe2bce9cdaeedce67af65717c94ef93f6fea040a8d9",
+      "score_commit": "13b8ccb776beb64ae7d30d0a64d43693b3f3385aa9c579a30a92ead375fb875b",
+      "status": "applied",
+      "t": 11
+    },
+    {
+      "action": "c",
+      "arrival_tick": 33,
+      "context": 20,
+      "due": 13,
+      "expiry": 29,
+      "policy_hash": "45d991c6e74d36f852adef5b70cd8819c66513b8b72ed448b7bbf8f66d519a57",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "c2ca94418ca6d72ad5cd3ab63ed971594d6442fe01babc515f9bddd7cccdc496",
+      "score_commit": "3e13a73fad8223789d800e22bfe452908177239844417e975e7392d8727de03e",
+      "status": "late",
+      "t": 12
+    },
+    {
+      "action": "d",
+      "arrival_tick": 28,
+      "context": 63,
+      "due": 14,
+      "expiry": 30,
+      "policy_hash": "71a0b07934351f40ce76da95a52796715dce4e5b52f0e5c0fbae5d5f2ecb5c77",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "67dfe7bb2427000f3ec8a224e8f9b1c2b93c54f26186562101bba20ffec6c7ec",
+      "score_commit": "a1a3580576593eb25c6d7f4246e17e31b90cd698f9101c968a22c7fc77ce6294",
+      "status": "applied",
+      "t": 13
+    },
+    {
+      "action": "c",
+      "arrival_tick": 28,
+      "context": 33,
+      "due": 15,
+      "expiry": 31,
+      "policy_hash": "4cba39cd1a28873433eede4b0b6d860f1a6b7d84fdae939449e46874a23c70b2",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "c578cfd39667aea13357a82e1be405f15f0fa1465cbcb0d4adb99662a5550b64",
+      "score_commit": "418230f9c2d3b3ad50583716342e63aef05352ce5cfb6d5aeb6da4496810da51",
+      "status": "applied",
+      "t": 14
+    },
+    {
+      "action": "d",
+      "arrival_tick": 28,
+      "context": 62,
+      "due": 16,
+      "expiry": 32,
+      "policy_hash": "3e866b45988c84c7f2567bdec13b26be118ed69bf3358f434c97513df141e4df",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "077b857104e8384a33073d5fe193ce88292bc210e9baf960878fe69c943b2482",
+      "score_commit": "b5d565a769507ff6cbcfa7350a638dae8524f0bec697fb0b1c018695f5daebe9",
+      "status": "applied",
+      "t": 15
+    },
+    {
+      "action": "d",
+      "arrival_tick": 36,
+      "context": 19,
+      "due": 17,
+      "expiry": 33,
+      "policy_hash": "8131b7a4be1b1880aeb8be30eccf683c9cee2d6aa7900edc8116af96f8ae96d0",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "727b78eaca1776f402b04975c7449cf6c9271be481d6ee544e456fd719a4703d",
+      "score_commit": "46bf9102fefc308a0470b6a2c110661dd39ebd42fcf17fabfe62cdca1466f60c",
+      "status": "late",
+      "t": 16
+    },
+    {
+      "action": "d",
+      "arrival_tick": 33,
+      "context": 51,
+      "due": 18,
+      "expiry": 34,
+      "policy_hash": "210b53796a8bebd8e175fc89de848b2769be2661f35de47efbab46c1fc57c790",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "86da9cace1723a1bf0ba2e41c72a06c741bd0396e332231d07a42f9720087cdf",
+      "score_commit": "58c90de84afb2ef8ad5a9861ded20b81ed13fd8e552098a8e3a9eaf908fd2b0f",
+      "status": "applied",
+      "t": 17
+    },
+    {
+      "action": "c",
+      "arrival_tick": 30,
+      "context": 27,
+      "due": 19,
+      "expiry": 35,
+      "policy_hash": "5cbc4cff0b060f801f54844714d4d55db583c0d6389827a7bb3bca22b41d50b4",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "fd0402559081434291d562b4e14e7dc2dcdc8966c8d601db89b6a29d555fc7d8",
+      "score_commit": "b37c492aec1dd74d62ac64bdeaf64f9d7bb2ce3e15f5e46f5ceee50bf81bc7e6",
+      "status": "applied",
+      "t": 18
+    },
+    {
+      "action": "c",
+      "arrival_tick": 27,
+      "context": 62,
+      "due": 20,
+      "expiry": 36,
+      "policy_hash": "65fadcfdb21b6b60c351869778b55ce8956686f62f2ff2db86f8e5fda3f9d643",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "a62eed67dc617cdcd2dc3f2a58a6fe253cf0f6906a8e2fe75a3684de074d983e",
+      "score_commit": "f7e83ca3e531282f67ef3d65e6fb9e3ead300b29acb62263b4c628ef6628df58",
+      "status": "applied",
+      "t": 19
+    },
+    {
+      "action": "d",
+      "arrival_tick": 21,
+      "context": 10,
+      "due": 21,
+      "expiry": 37,
+      "policy_hash": "b90d328c3c087ed92ed666a0ed2fdc1066648005d486114677179d224fbc0e12",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "6694b8a1963b7824bbbe027c7d5da7e81711a4724fcba7bd4633ec46a020f00a",
+      "score_commit": "3a4a110a7f99de280321554b3654908255486cc1bf472093bb6c0c8430e520fd",
+      "status": "applied",
+      "t": 20
+    },
+    {
+      "action": "d",
+      "arrival_tick": 30,
+      "context": 22,
+      "due": 22,
+      "expiry": 38,
+      "policy_hash": "e19219aa4391f6900e0dd213395bc0245aee4ca96809ad07e69e47fbe8d33a55",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "396b4c56011acacabb79ff068cd5e50b4050df050e4d6cf35f12bfa23b1c721c",
+      "score_commit": "ec96c199308ee545ac480e5a4e1cd239b3f07741230de18896629bbb6b04e836",
+      "status": "applied",
+      "t": 21
+    },
+    {
+      "action": "c",
+      "arrival_tick": 23,
+      "context": 55,
+      "due": 23,
+      "expiry": 39,
+      "policy_hash": "7f9f655806486914266171e9a39d18cbd27a2e1c344ef9d03dd6527e1b587673",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "4015dc786b076e156962817c787ba37ffa0674eda9b5346112df54ba9fe0d358",
+      "score_commit": "95fcfbc7cdffc747c1dee1aebd908ad0a6065cb603762fe9cf97c648dffa732d",
+      "status": "applied",
+      "t": 22
+    },
+    {
+      "action": "c",
+      "arrival_tick": 43,
+      "context": 41,
+      "due": 24,
+      "expiry": 40,
+      "policy_hash": "4a5c0cb71a7967a5bc033c22a4e36b61e24b86cba2316dbd2b8afbe61d2b8843",
+      "propensity": {
+        "c": 0.5,
+        "d": 0.5
+      },
+      "propensity_commit": "39766c6fdffa75a243133bedb4ba89dfe1263695b7ab0a966111bd2872acebc2",
+      "score_commit": "08992aeb238f706f92a5b39040d3486c1964e3a35f21f6da12aa19c86fe24a7b",
+      "status": "late",
+      "t": 23
+    }
+  ],
+  "sample_events_head_count": 24,
+  "schema": "clipr-j03-action-log/1",
+  "seed_registry": {
+    "bit_generator": "PCG64",
+    "derivation_rule": "explicit_5word_entropy_[root,1103,idx,split_code,1]",
+    "entries": [
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430417,
+          1103,
+          1,
+          1,
+          1
+        ],
+        "id": "J03-dev-action_log",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430417,
+          1103,
+          2,
+          1,
+          1
+        ],
+        "id": "J03-dev-prequential",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430417,
+          1103,
+          3,
+          1,
+          1
+        ],
+        "id": "J03-dev-completion_audit",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430417,
+          1103,
+          4,
+          1,
+          1
+        ],
+        "id": "J03-dev-null_coverage",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430417,
+          1103,
+          5,
+          1,
+          1
+        ],
+        "id": "J03-dev-delay_audit",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430417,
+          1103,
+          6,
+          1,
+          1
+        ],
+        "id": "J03-dev-power_check",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430421,
+          1103,
+          1,
+          2,
+          1
+        ],
+        "id": "J03-confirm-action_log",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430421,
+          1103,
+          2,
+          2,
+          1
+        ],
+        "id": "J03-confirm-prequential",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430421,
+          1103,
+          3,
+          2,
+          1
+        ],
+        "id": "J03-confirm-completion_audit",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430421,
+          1103,
+          4,
+          2,
+          1
+        ],
+        "id": "J03-confirm-null_coverage",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430421,
+          1103,
+          5,
+          2,
+          1
+        ],
+        "id": "J03-confirm-delay_audit",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430421,
+          1103,
+          6,
+          2,
+          1
+        ],
+        "id": "J03-confirm-power_check",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430429,
+          1103,
+          1,
+          3,
+          1
+        ],
+        "id": "J03-theory-r1_r2_exact",
+        "spawn_key": [],
+        "split": "theory"
+      },
+      {
+        "consumer": "studies/joint/identifiability.py",
+        "consumer_sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+        "entropy": [
+          117430429,
+          1103,
+          2,
+          3,
+          1
+        ],
+        "id": "J03-theory-delay_bounds",
+        "spawn_key": [],
+        "split": "theory"
+      }
+    ],
+    "format": "clipr-seed-registration/1",
+    "numpy_version": "2.4.4",
+    "root_seeds": {
+      "confirm": 117430421,
+      "dev": 117430417,
+      "theory": 117430429
+    }
+  },
+  "seed_registry_check": {
+    "failures": [],
+    "n_distinct_pools": 14,
+    "n_entries": 14,
+    "ok": true,
+    "split_roots": {
+      "confirm": [
+        117430421
+      ],
+      "dev": [
+        117430417
+      ],
+      "theory": [
+        117430429
+      ]
+    }
+  },
+  "snipw_d3_resolved": {
+    "auxiliary_only": true,
+    "defined": true,
+    "ess": 205.0,
+    "estimate": -0.08519153802172674,
+    "estimator": "D3_snipw_hajek",
+    "exact_law_available": false,
+    "mu_c": 0.49056603773584906,
+    "mu_d": 0.5757575757575758,
+    "n_c": 106,
+    "n_d": 99,
+    "sum_inv_pi": 410.0,
+    "sum_inv_pi_sq": 820.0
+  },
+  "support_lower_tail_check": {
+    "alpha": 0.05,
+    "flagged": false,
+    "k_c": 90,
+    "min_propensity": 0.5,
+    "mode": "binomial_lower_tail",
+    "n": 205,
+    "n_c": 106,
+    "n_d": 99
+  },
+  "version": "1.1.0.dev0",
+  "worst_case_interim": {
+    "k_plus": 94,
+    "k_threshold": 145,
+    "mode": "worst",
+    "n": 257,
+    "n_imputed_minus_one": 52,
+    "n_resolved": 205,
+    "rejected": false
+  }
+}

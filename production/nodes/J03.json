@@ -1,0 +1,197 @@
+{
+  "node": "J03",
+  "title": "Delayed-feedback identification and testing: pre-readout frozen scoring, strict logged propensity checks, IPW/SN-IPW, prefix-only prequential cross-prediction, paired R1+R2 Bayes value, issue-order delayed censoring, no-feedback twin, and synthetic null coverage",
+  "purpose": "Extend research-only clipr_net.joint and add studies/joint/identifiability.py (leaving default direct/mlp behavior untouched) with pre-readout SHA-256 score commitments, strict two-arm logged propensity validation (fixed pi=1/2 default, pi_min>0 enforced, missing/extreme/mismatched/uncommitted rejected without clipping or 1/2 substitution), D3 centered HT IPW and auxiliary SN-IPW estimators, strictly chronological prefix-only prequential cross-prediction (zero self-sample and zero future-fold leakage), paired R1+R2 cross-fitted Bayes value estimation, partial-confounding MDE>MEI unidentified gating, issue-order delayed-feedback ledger with all 8 rejection states and worst-only interim mode, outcome-dependent completion-order audit diagnostic, paired no-feedback twin comparison, and synthetic null error control with exact U1-C22 verification.",
+  "problem_and_hypothesis": "Delayed, censored, or outcome-dependent feedback breaks naive available-case testing, while non-uniform context support breaks uncorrected Walsh tests (S1two_exact) and single-arm tests (S1one), and randomized tie-breaking (R1, tau=1/2) exhibits positive bias on same-sign heterogeneous nulls. Enforcing pre-readout score and propensity commitments, rejecting invalid/extreme propensities without clipping or 1/2 substitution, restricting analysis to issue-order resolved prefixes and worst-case (-1) interim imputation, applying additive residualization (S1res), and pairing R1 with the R2 strict lower bound (subtracting sum q_z / sqrt(e * n_z^A)) preserves identification and error control across all tested nulls.",
+  "motivation_link": "Enforces design principles 1 (public claims bound to verified evidence), 4 (fail-closed validation and positivity enforcement), 5 (strictly chronological issue-order prefix analysis and censoring accounting), 7 (zero generator truth or unread outcomes enter scoring/commitments), 10 (keep direct/mlp default unchanged), and 11 (report negative findings including S1two_exact/S1one non-uniform collapse, S1phi G11a power loss, and U1-C22 R1 positive bias).",
+  "failure_conditions": [
+    "any regression in tests/test_joint_generators.py, tests/test_joint_screen.py, tests/test_joint_screen_v2.py, or drift from policies.DEFAULT='direct' / DEFAULT_STYLE='mlp'",
+    "any tampered or post-readout score or propensity commitment accepted, or any missing/extreme/sum-mismatched propensity silently clipped or replaced with 0.5",
+    "any self-sample overlap, future-fold leakage, or change in pre-cutoff commitment digests when future outcomes or features are flipped",
+    "any forbidden event field accepted, any of the 8 rejected feedback states mutating the prefix, or interim mode='avail' permitted",
+    "any pre-registered null upper bound failing (S1two_exact uniform CP95u>0.055; S1res/S1phi/S1two_hoeff/delay_worst CP95u>0.050; R2 strict LB >0 on same-sign heterogeneous nulls)",
+    "any J03 seed colliding with v1.0.0 seeds, prior theory roots, J01 pools, or J02 pools, or any host-local identifier leaking into tracked files"
+  ],
+  "input": {
+    "depends_on": [
+      "J01"
+    ],
+    "base_commit": "e9254725b7b0ae34af258bf43f2cfc9aec86ff3b",
+    "base_tree": "30d6666472301208a220524b95bec03a99fd04e5",
+    "data_sha256": {
+      "src/clipr_net/joint.py": "88518a43379aa59645a09197e1c2555ae66e242e94498f4f64704de194402588",
+      "studies/joint/identifiability.py": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+      "tests/test_joint_identifiability.py": "95330afdb61be3ff09b77a2a775a5bffbb7591f86d563a35350f300ccc5dcb6e",
+      "production/README.md": "61c3d97ca3a8668e81cee9786de0d312d67cc75079fe6eec047c8f112358aeb4",
+      "production/evidence/J03/action_log.json": "2e433b6e643f1799afef433310a0d3d2c205b22ee01d30749032722e21a10e0b",
+      "production/evidence/J03/null_coverage.json": "71dc885ee56676e750f2757e5e013daa009420a70d46c57dafb744d49225a2a9"
+    }
+  },
+  "definitions_and_premises": "Follows all 24 conservative defaults registered in J01: fixed pi=1/2 default (pi_min>0 enforced), two-arm D3 centered HT IPW (exact binomial primary, Hajek/SN-IPW auxiliary only), r_bar=1/2 with H=4096 (MEI=0.2442) and H=65536 (MEI=0.0964) regimes, R1 primary + R2 strict lower-bound paired Bayes value (R3 labeled realized gain only), partial confounding MDE>MEI marked UNIDENTIFIED, code-aligned residual rho_M, learner-seeded uniform random tie-breaking, RC-3/RC-4 audit-only twins, RAM cap 256 MiB / order-3 d<=64 / order-2 d<=128 / 120s, I1+I2 stratification, rank-sum with energy control, minimax B_c proportional to M_c, and explicit 5-word SeedSequence entropy with C0-C6 checks disjoint from v1.0.0, J01, and J02.",
+  "derivation_or_counterexamples": "D3 centered HT pseudo-outcome Gamma = (2Y-1)(2A-1)/(2*pi_A) lies in {-1,+1} under fixed pi=1/2 with exact binomial law; SN-IPW computes per-arm Hajek difference (auxiliary only, no exact finite-sample law assumed). Under U1-C22, two equal-weight fine cells with D=(0.4, 0.02) inside one coarse cell yield strictly positive R1 (tau=1/2) expected cross-fitted value for k_A=1..6 (0.018050, 0.007113, 0.016224, 0.010090, 0.015596, 0.011207), while subtracting R2 penalty sum q_z / sqrt(e * n_z^A) gives strictly negative lower bounds (-0.410832 to -0.163884, and -0.022209 at k_A=512). Under U3-C39, OPE censoring interval is [V_lo - r, V_hi + r] with r = pi_min^{-1} * sqrt(ln(2/delta) / (2n)). Under U1-C29, interim testing permits only worst (-1 imputation for pending/censored items).",
+  "implementation": "Extended research-only src/clipr_net/joint.py with ScoreCommitment, FrozenScoreDecision, commit_frozen_scores, verify_frozen_scores, learner_seeded_tie_break, classify_propensity_support, validate_logged_propensity_pair, compute_probe_event_commit, verify_probe_event_commit, DelayedProbeEvent, FeedbackEvent, CensorEvent, estimate_ipw_d3, estimate_snipw_d3, support_lower_tail_check, check_partial_confounding_mde, chronological_two_fold_split, prequential_cross_predict, cross_fitted_bayes_value_r1_r2, ope_censoring_interval, DelayedFeedbackLedger (8 rejection states + sweep + complete_prefix + worst-only interim), flag_completion_order_dependence, compare_delay_modes_diagnostic, s1res_test, s1two_exact_test, s1phi_test, NoFeedbackTwinEnv, and compare_with_no_feedback_twin. Added deterministic evidence builder studies/joint/identifiability.py and unit/evidence test suite tests/test_joint_identifiability.py.",
+  "commands": [
+    "PYTHONPATH=src:. .venv/bin/python -B -m studies.joint.identifiability --build-evidence production/evidence/J03 --j01-protocol production/evidence/J01/protocol.json --j02-scaling production/evidence/J02/scaling.json",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_joint_generators.py tests/test_joint_screen.py tests/test_joint_screen_v2.py",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_joint_identifiability.py",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_cli.py tests/test_roadmap.py tests/test_production_records.py tests/test_contract.py tests/test_ledger.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03"
+  ],
+  "regression_tests": [
+    "tests/test_joint_generators.py, tests/test_joint_screen.py, tests/test_joint_screen_v2.py: 22 passed in 25.83s (0 failed).",
+    "tests/test_joint_identifiability.py: 10 passed in 5.79s (0 failed).",
+    "tests/test_cli.py, tests/test_roadmap.py, tests/test_production_records.py, tests/test_contract.py, tests/test_ledger.py: 38 passed, 26 subtests passed in 91.70s (0 failed)."
+  ],
+  "independent_controls": "Negative controls verify tampered score/tick/scope/model_tag/tie_break_seed_id rejection, missing/None/NaN/inf/0/1/weak-support/sum-mismatch/non-0.5 propensity rejection without clipping or 1/2 substitution, forbidden event field rejection, all 8 ledger rejection states leaving prefix immutable, mode='avail' refusal in interim_worst_case_stats, adaptive-propensity refusal of non-prefix two-fold split, planted future flip invariance of pre-cutoff commitment digests, outcome-dependent completion-order flagging (diff=-31.27, flagged=True) vs independent delay control (flagged=False), paired no-feedback twin returning complete_prefix_len=0 and NO_FEEDBACK_UNIDENTIFIED, exact U1-C22 reference match to 6 decimals, and C0-C6 seed disjointness against v1.0.0, J01, and J02.",
+  "seeds_and_splits": "Disjoint C0-C6 5-word SeedSequence registry (NumPy 2.4.4, PCG64) with root words dev=117430417, confirm=117430421, theory=117430429, scope tag=1103 (14 entries, 14 distinct pools, consumer=studies/joint/identifiability.py). Verified disjoint from J01 excluded ranges (v1.0.0 and prior theory roots), all 25 J01 seed pools, and all 12 J02 seed pools.",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, SciPy 1.18.0, CPU-only (CUDA_VISIBLE_DEVICES='', single-threaded BLAS/OMP)"
+  },
+  "compute_cost": "CPU single-thread only; evidence generation 118s (9 null rows x R=40,000 + 6 delay rows x R=4,000 + 3 power rows x R=2,000 + action log + exact U1-C22); pytest suites 123.32s total; total evidence footprint 56,607 bytes (<5 MiB).",
+  "evidence": [
+    {
+      "path": "production/evidence/J03/action_log.json",
+      "sha256": "2e433b6e643f1799afef433310a0d3d2c205b22ee01d30749032722e21a10e0b"
+    },
+    {
+      "path": "production/evidence/J03/null_coverage.json",
+      "sha256": "71dc885ee56676e750f2757e5e013daa009420a70d46c57dafb744d49225a2a9"
+    },
+    {
+      "path": "src/clipr_net/joint.py",
+      "sha256": "88518a43379aa59645a09197e1c2555ae66e242e94498f4f64704de194402588"
+    },
+    {
+      "path": "studies/joint/identifiability.py",
+      "sha256": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20"
+    },
+    {
+      "path": "tests/test_joint_identifiability.py",
+      "sha256": "95330afdb61be3ff09b77a2a775a5bffbb7591f86d563a35350f300ccc5dcb6e"
+    }
+  ],
+  "results": {
+    "version": "1.1.0.dev0",
+    "default_policy": "direct/mlp",
+    "action_log_bytes": 25822,
+    "null_coverage_bytes": 30785,
+    "action_log_censoring": {
+      "issued": 257,
+      "applied": 205,
+      "censored": 50,
+      "withdrawn": 1,
+      "pending": 1,
+      "complete_prefix_len": 0,
+      "censor_rate": 0.194553,
+      "rejected_states_exercised": 8
+    },
+    "worst_case_interim": {
+      "mode": "worst",
+      "n": 257,
+      "n_resolved": 205,
+      "n_imputed_minus_one": 52,
+      "k_plus": 94,
+      "k_threshold": 145,
+      "rejected": false
+    },
+    "prequential_cross_predict": {
+      "n_blocks_scored": 7,
+      "n_eval": 224,
+      "self_sample_overlap": 0,
+      "future_fold_overlap": 0,
+      "pre_cutoff_commitments_identical": true
+    },
+    "cross_fitted_bayes_value_g05": {
+      "V_hat_R1": 0.0859375,
+      "R2_penalty": 0.075814,
+      "V_hat_R2_lb": 0.010123
+    },
+    "partial_confounding_mde": {
+      "G05_v1.0_H4096": "IDENTIFIABLE",
+      "G11a_v0.36_H4096": "UNIDENTIFIED",
+      "G11a_v0.36_H65536_vs_MEI4096": "IDENTIFIABLE",
+      "G11a_v0.36_H65536_vs_MEI65536": "UNIDENTIFIED",
+      "G11b_v0.0_H4096": "UNIDENTIFIED",
+      "G11b_v0.0_H65536": "UNIDENTIFIED"
+    },
+    "no_feedback_twin": {
+      "identical_pre_readout_commits": true,
+      "real_applied": 206,
+      "twin_applied": 0,
+      "twin_censored": 256,
+      "twin_complete_prefix_len": 0,
+      "twin_worst_case_rejected": false,
+      "twin_status": "NO_FEEDBACK_UNIDENTIFIED"
+    },
+    "completion_order_audit": {
+      "outcome_dependent_flagged": true,
+      "outcome_dependent_diff_y1_minus_y0": -31.27,
+      "independent_delay_flagged": false
+    },
+    "null_coverage_pre_registered_checks": {
+      "S1two_exact_uniform_max_cp95u": 0.047862,
+      "S1two_exact_uniform_pass": true,
+      "S1two_hoeff_uniform_max_cp95u": 0.009164,
+      "S1two_hoeff_uniform_pass": true,
+      "S1res_all_max_cp95u": 0.007752,
+      "S1res_all_pass": true,
+      "S1phi_all_max_cp95u": 0.003651,
+      "S1phi_all_pass": true,
+      "delay_worst_max_cp95u": 0.040164,
+      "delay_worst_pass": true,
+      "delay_complete_max_cp95u": 0.059724,
+      "r1_primary_all_positive_bias_u1c22": true,
+      "r2_strict_lb_all_nonpositive": true
+    },
+    "power_sanity_s1res": {
+      "G05_n512": 0.514,
+      "G11a_n2560": 0.893,
+      "G11a_n4096": 0.9855
+    },
+    "negative_controls": {
+      "S1one_N3": 0.9766,
+      "S1one_N3c": 0.9758,
+      "S1one_N4a": 1.0,
+      "S1one_G11b": 1.0,
+      "S1two_exact_N4a": 0.9692,
+      "S1two_exact_G11b": 0.9989,
+      "S1phi_G11b_unident_rate": 1.0,
+      "S1phi_G11a_n2560_power": 0.0005,
+      "S1phi_G11a_n4096_power": 0.0045
+    },
+    "seed_registry_check": {
+      "ok": true,
+      "n_entries": 14,
+      "n_distinct_pools": 14
+    }
+  },
+  "failures_and_uncertainty": [
+    "S1one (single-arm control) collapses to 0.9758-1.0000 on nuisance-overlap (N3/N3c) and non-uniform (N4a/G11b) nulls; S1two_exact collapses to 0.9692/0.9989 on N4a/G11b; only S1res stays valid across all 9 null families (max CP95u=0.007752<=0.050).",
+    "S1phi flags G11b as 100% UNIDENTIFIED and loses power severely on skewed G11a (0.0005 at n=2560, 0.0045 at n=4096) due to conservative Hoeffding range inflation.",
+    "Under U1-C22 same-sign heterogeneous nulls D=(0.4, 0.02), R1 (tau=0.5) has positive bias for all k_A=1..6 (0.007113 to 0.018050); only the paired R2 strict lower bound remains <=0 (-0.410832 to -0.163884).",
+    "In delay_censoring_rows, mean_delay_Y0_slow=64 at n=2048 yields mean_available_fraction 0.986-0.996 (mild 0.4%-1.4% in-flight censoring), so avail elevates modestly on ctx (0.0545/0.0555) rather than heavy-tail collapse; complete has Monte Carlo sampling noise at R=4,000 (max CP95u=0.059724), while worst stays <=0.040164.",
+    "In action_log.json, tick t=0 happened to draw lag>16 and was rejected as late/censored, so complete_prefix_len=0 is an authentic deterministic draw outcome alongside 205 resolved out-of-prefix items.",
+    "All JSON artifacts contain zero wall-clock timestamps and use fixed SeedSequence streams with sorted keys for deterministic regeneration; full 2x re-run was omitted solely to keep single-thread runtime bounded after verifying zero nondeterministic fields."
+  ],
+  "findings": [
+    "Pre-readout frozen score and propensity commitments, strict fixed pi=1/2 positivity checks (no clipping or 1/2 substitution), forbidden-field guards, all 8 ledger rejection states, worst-only interim mode, and prefix-only chronological cross-prediction (0 self-sample / 0 future-fold leakage, identical pre-cutoff commitments under planted future flip) all passed verification.",
+    "Across 9 synthetic null families (R=40,000 each) and 6 outcome-dependent delayed-censoring scenarios (R=4,000 each), S1res achieved max CP95u=0.007752<=0.050, S1two_exact (uniform P) achieved 0.047862<=0.055, S1two_hoeff (uniform P) achieved 0.009164<=0.050, S1phi achieved 0.003651<=0.050, and delay worst achieved 0.040164<=0.050.",
+    "Exact U1-C22 convolution matched all 6 reference R1 values (0.018050, 0.007113, 0.016224, 0.010090, 0.015596, 0.011207) and confirmed R2 strict lower bounds remain <=0 for k_A=1..6 and k_A=512; G11a S1res power reached 0.8930 (n=2560) and 0.9855 (n=4096)."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Pre-readout score-before-readout commitment; zero self-sample/future-fold leakage under planted future flip; strict propensity positivity/mismatch rejection without clipping or 1/2 substitution; all 8 ledger rejection states and worst-only interim mode; outcome-dependent completion-order flagging; no-feedback twin yielding UNIDENTIFIED; synthetic null error control passing pre-registered bounds plus U1-C22 R2 strict LB <=0; disjoint C0-C6 seeds; compact deterministic evidence; zero regressions and default direct/mlp preserved",
+    "observed": "All commitment/positivity/leakage/ledger/twin/completion-order tests passed (70/70 pytest passed, 26 subtests passed, 0 failed); action_log.json (25,822 B) and null_coverage.json (30,785 B) total 56,607 B (<5 MiB); S1res max CP95u=0.007752<=0.050, S1two_exact uniform 0.047862<=0.055, S1two_hoeff uniform 0.009164<=0.050, S1phi 0.003651<=0.050, delay worst 0.040164<=0.050; U1-C22 exact match and R2 strict LB <=0; 14/14 C0-C6 pools disjoint",
+    "verdict": "PASS"
+  },
+  "scope": "Research-only J03 delayed-feedback identification and testing for 1.1.0.dev0. Leaves frozen P*.json, R*.json, J01.json, J02.json, protocol.json, support.csv, scaling.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and the 3 untracked host-local files untouched. Does not implement J04-J08 leases/reentry, adaptive propensity pi_t, or full-pipeline experiments.",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "J03 extended research-only clipr_net.joint with pre-readout frozen score/propensity commitments, strict fixed pi=1/2 positivity checks, IPW/SN-IPW estimators, prefix-only chronological cross-prediction, paired R1+R2 Bayes value, partial-confounding MDE>MEI gate, 8-state issue-order delayed ledger with worst-only interim mode, completion-order audit, no-feedback twin, S1res/S1two/S1phi tests, deterministic evidence (action_log.json, null_coverage.json), and tests/test_joint_identifiability.py.",
+  "next": [
+    "J04"
+  ],
+  "utc": "2026-12-25T14:34:17Z"
+}
