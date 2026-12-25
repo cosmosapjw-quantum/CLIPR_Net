@@ -1,29 +1,67 @@
 # Changelog
 
-## Unreleased (1.1.0.dev0)
+## 1.1.0rc1 (2026-12-26)
 
-Research-only joint-problem registration (`J01`); default policy stays
-`direct`/`mlp` and all existing v1.0.x stable interfaces remain unchanged.
+Release candidate consolidating joint weak-term discovery work (`J01`–`J08`).
+The default policy remains `direct`/`mlp` and all existing `v1.0.x` stable
+interfaces remain unchanged; `joint` and `reentry` extensions stay
+research-only, and experimental stream policies remain gated by `research=True`.
 
-* Bump development version to `1.1.0.dev0` in `pyproject.toml`,
-  `src/clipr_net/__init__.py`, and `tests/test_cli.py`.
-* Add research-only `src/clipr_net/joint.py` defining strict
-  `TwoArmProbeDTO(tick, context_bits, chosen_arm, propensity)`,
+* Bump package version from `1.1.0.dev0` to `1.1.0rc1` in `pyproject.toml`,
+  `src/clipr_net/__init__.py`, `tests/test_cli.py`, `README.md`, and
+  `docs/api.md`.
+* Document research-only `joint` and `reentry` APIs in `docs/api.md` and
+  `src/clipr_net/release.py` (`tests/test_cli.py` record whitelist updated for
+  `R01`–`R06` and `J01`–`J08`).
+* `J01` (`1.1.0.dev0`): add research-only `src/clipr_net/joint.py` defining
+  strict `TwoArmProbeDTO(tick, context_bits, chosen_arm, propensity)`,
   `TwoArmReleaseDTO(tick, reward_bit)` released in issue order,
   `(scope, generation, tick)` propensity commitment hashing, fail-closed
   validators, pure-Python exact-binomial MEI design helpers (public whitelist
-  only), and resource-limit guards (`256 MiB`, 3rd-order `d<=64`, 2nd-order
-  `d<=128`, `120 s`).
-* Add `studies/joint/generators.py` implementing all 9 generator families
-  (unary-only, null/fair-noise, shared-nuisance partial overlap, pure XOR,
-  6-bit context branch, role-exchange, delayed sign reversal and
-  disappearance/reappearance, non-uniform context support with FWL screening,
-  and large-`d` correlated sparse interactions plus `SEP4`/`SEP6`/`ADD8`/`MUX`),
-  code-aligned matched control pairs (`P1`–`P5`), learner-seeded random tie
-  breaking, and fixed-step leak-audit checks (`RC-0`–`RC-4`).
-* Register the disjoint `C0`–`C6` seed protocol in
-  `production/evidence/J01/protocol.json`, add `tests/test_joint_generators.py`,
-  and record node status in `production/nodes/J01.json`.
+  only), resource-limit guards (`256 MiB`, 3rd-order `d<=64`, 2nd-order
+  `d<=128`, `120 s`), `studies/joint/generators.py` (9 generator families,
+  matched controls `P1`–`P5`, `RC-0`–`RC-4` leak audit), disjoint `C0`–`C6`
+  seed protocol (`production/evidence/J01/protocol.json`), and
+  `tests/test_joint_generators.py`.
+* `J02`: add D3 rank-sum/energy screening, post-stratification, signed/Count-Sketch
+  streaming (`d<=128` order-2, `d<=64` order-3), minimax budget allocation,
+  and equal-compute proposer interface (`production/evidence/J02/{support.csv,scaling.json}`).
+* `J03`: add pre-readout frozen score/propensity commitments, strict `pi=0.5`
+  positivity rejection, IPW/SN-IPW, chronological prefix-only prequential
+  cross-prediction, paired R1+R2 Bayes value, 8-state issue-order
+  `DelayedFeedbackLedger`, `NoFeedbackTwinEnv`, and `R=40,000` null coverage
+  (`production/evidence/J03/{action_log.json,null_coverage.json}`).
+* `J04`: add backwards-compatible research-only `reentry.py` extensions
+  (`PipeAlphaBudget`, `ELondTracker`, `PersistentErrorBudget` with atomic
+  hash-chained WAL and F1–F7 fault guards, `LeaseStateMachine`, exact
+  `149`/`150` clean-audit boundary) and 3-regime simulation
+  (`production/evidence/J04/{lease.csv,transitions.json}`).
+* `J05`: add 15-arm, 19-phase benchmark separating `cpu_ms`, `gpu_event_ms`,
+  and `wall_ms` ledgers, A6 vs A7 distinctness checks, and CUDA `EventMeter`
+  calibration (`production/evidence/J05/{budget.csv,trace.json,calibration.json}`).
+* `J06`: run balanced 12-seed PyTorch pilot (`bundle_m=1` recorded; `pi=0.50`
+  locked), exact Holm noncentral-t power analysis (`delta_min=0.6025 pp`,
+  `design_status="underpowered_exploratory"`, `promotion_allowed=false`), and
+  lock confirmation protocol plus unopened 160-slot J07 seed pool
+  (`production/evidence/J06/{pilot.json,power.json,lock.json}`).
+* `J07`: execute the locked J06 protocol on all 160 unopened confirmation seeds
+  (`4,560` runs, `0` fallbacks, `0` ordinary paid calls while withdrawn;
+  `production/evidence/J07/{raw.xz,contrasts.json}`). Independently recounted
+  (`9,774` checks, `0` failures; copied to
+  `production/evidence/J08/independent_recount.json`): `NEGATIVE_RESULT` —
+  `joint_discovery_reentry` beat `best_unary` (`+1.7101 pp`, `p_holm=0.0`,
+  clears MEI `0.6025 pp`), but lost to `direct_reinvest_steps` (`-1.1309 pp`,
+  `p_holm=1.0`) and `cheap_proxy` (`-1.6763 pp`, `p_holm=1.0`); CPU `mux`
+  safety NI `PASS` (`-0.1744 pp`, `lb95_1s=-0.2393 > -0.25`, `n=43`), CUDA
+  `mux` safety `FAIL` (`-0.1528 pp`, `lb95_1s=-0.3192`, `n=11`);
+  equal-compute gate `11/15` (`canceled_cost_curve_only`); `direct`/`mlp`
+  default retained (`promote_default=false`).
+* `J08`: record release-candidate gate status in `production/release-1.1.0.json`
+  and `production/nodes/J08.json`, with `packages/v1.1.0rc1` built reproducibly
+  from Commit A in Commit B.
+* **Tag / GitHub Release hold:** public `v1.1.0` tag and GitHub Release are
+  held before tagging pending publication approval and second-host backup
+  restore verification.
 
 ## 1.0.1 (2026-12-25)
 

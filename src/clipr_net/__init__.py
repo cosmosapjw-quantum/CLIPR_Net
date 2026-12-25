@@ -22,4 +22,4 @@ joint      research-only two-arm probe/release DTOs, commitments, and MEI helper
 from .decision import action, advantage, estimate, proposal, radius, recover
 
 __all__ = ["action", "proposal", "recover", "advantage", "estimate", "radius"]
-__version__ = "1.1.0.dev0"
+__version__ = "1.1.0rc1"

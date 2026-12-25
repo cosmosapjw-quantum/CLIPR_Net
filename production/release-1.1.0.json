@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "version": "1.1.0rc1",
+  "target_version": "1.1.0",
+  "tag": "v1.1.0",
+  "prerelease_tag_not_created": "v1.1.0rc1",
+  "repository": "https://github.com/cosmosapjw-quantum/CLIPR_Net",
+  "release_branch": "repair/v1.0.1-through-v1.3.0",
+  "status": "held_before_tag",
+  "hold_reason": "pending publication approval and second-host backup restore verification",
+  "j07_commit": "161e377875b3b37daa388b0f3bde7ea99ef86f16",
+  "j07_tree": "5f0947d95102d0d097f5e9f704812c61bfe53055",
+  "j06_lock_commit": "2db171c7d9df9ba7a483ba95402812bd30e0c0c4",
+  "j06_lock_tree": "d9cff2248618192258a1cc27c7672e100947d145",
+  "build_source_commit_note": "packages/v1.1.0rc1 is built reproducibly from Commit A (the commit introducing this file) in Commit B. No shipped file is modified after Commit A.",
+  "packages_dir": "packages/v1.1.0rc1",
+  "asset_digests_source": "packages/v1.1.0rc1/BUILD.json and packages/v1.1.0rc1/SHA256SUMS hold the authoritative final digests for clipr_net-1.1.0rc1-py3-none-any.whl and clipr_net-1.1.0rc1.tar.gz.",
+  "assets_expected": [
+    "packages/v1.1.0rc1/clipr_net-1.1.0rc1-py3-none-any.whl",
+    "packages/v1.1.0rc1/clipr_net-1.1.0rc1.tar.gz",
+    "packages/v1.1.0rc1/BUILD.json",
+    "packages/v1.1.0rc1/SHA256SUMS"
+  ],
+  "default_policy": {
+    "policy": "direct",
+    "style": "mlp"
+  },
+  "experimental_only_modules": [
+    "clipr_net.joint",
+    "clipr_net.reentry",
+    "stream policies other than 'direct' (gated by research=True)",
+    "network styles other than 'mlp' (gated by research=True)"
+  ],
+  "j07_verdict": {
+    "superiority": "NEGATIVE",
+    "safety_cpu_mux": "PASS",
+    "safety_cuda_mux": "FAIL",
+    "net_cost": "NEGATIVE",
+    "efficiency_verdict": "canceled_cost_curve_only",
+    "recommended_node_verdict_class": "NEGATIVE_RESULT",
+    "default_policy_decision": "keep_direct_mlp"
+  },
+  "independent_recount": {
+    "path": "production/evidence/J08/independent_recount.json",
+    "sha256": "95d2e5b936ad44e9d015caf7acc401a2171bca5d234ab78b8fe8b56311419d88",
+    "checks_executed": 9774,
+    "failure_count": 0,
+    "ok": true,
+    "imported_confirm_py": false,
+    "lock_sha256": "54252f69c2689371b4f3fde54116dc5922a876cb897dc950bd001d1042f304ce",
+    "raw_xz_sha256": "7a13d416df09600cf8accd8f2bfb23ff2bfac02b1bbd74bef278ac54435f196a",
+    "raw_json_sha256": "77cd7647154b022a9789fa8c8d42cdd3214a6b1e1e361d9761b171f72c9ce705",
+    "contrasts_json_sha256": "75dad4a3ce1d1b033e69de3fb90b5f0d520bb99ea5e54b75e81c3badc9f2fc9f"
+  },
+  "historical_v1_0_0": {
+    "tag": "v1.0.0",
+    "annotated_tag": "e95961a59e8ca8704c41ba94cd6803142685910c",
+    "release_commit": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+    "release_tree": "ee697d904c05e263f58f1c953f19a735bea69f38"
+  },
+  "gates": {
+    "predecessor_nodes_j01_to_j07": "passed (J07 verdict_class=NEGATIVE_RESULT)",
+    "independent_j07_recount": "passed (9774 checks, 0 failures, imported_confirm_py=false)",
+    "default_policy_direct_mlp": "passed (kept 'direct'/'mlp'; joint/reentry research-only)",
+    "frozen_evidence_intact": "passed (P*.json, R*.json, J01-J07, packages/v0.*..v1.0.1, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json untouched)",
+    "public_hygiene": "passed (0 secrets, host paths, account identifiers, or internal tags in tracked changes)",
+    "reproducible_build_and_install": "executed in Commit B and post-Commit-B verification steps",
+    "remote_branch_fast_forward": "pending push after Commit B verification (no tags, no force push, no Release)",
+    "workstation_backup": "refreshed after Commit B push",
+    "second_host_backup_restore": "UNVERIFIED (blocks public tagging and GitHub Release)",
+    "publication_approval": "PENDING (blocks public v1.1.0rc1 / v1.1.0 tag and GitHub Release)"
+  },
+  "open_notes_non_blocking": [
+    "J07 lock discrepancy disclosed: lock.json records bundle_m=1 while locked studies/joint/bench.py hardcodes m=2 and discards bundle_bonus before cross-fitting (no effect on hits or paid_calls).",
+    "J07 equal-wall-time overruns are logged by studies/joint/bench.py without aborting block updates; both regimes are reported separately.",
+    "J07 recount convention notes: non_inferior contrasts store t_stat = (mean + margin_pct) / se; p_raw_cluster_adjusted uses round(deff, 6) (<= 3.2e-8 vs unrounded DEFF); gate rel_q90_err uses ref_median denominator (11/15 invariant on equal_compute_cpu; on equal_wall_time_cpu 1/15 vs 10/15 and cuda_confirm_slice 0/15 vs 11/15 CPU / 0/15 vs 4/15 GPU the reference arm itself exceeds 1.10x its own median)."
+  ],
+  "resume_commands": [
+    "# 1. On the second (backup) host, fetch and verify the pushed Commit B release branch:",
+    "git -C <backup-checkout> fetch origin --tags",
+    "git -C <backup-checkout> checkout --detach origin/repair/v1.0.1-through-v1.3.0",
+    "git -C <backup-checkout> rev-parse HEAD HEAD^{tree}",
+    "sha256sum --quiet -c <backup-checkout>/SHA256SUMS",
+    "python3 -B <backup-checkout>/tools/build_release.py --verify <backup-checkout>/packages/v1.1.0rc1",
+    "# 2. Confirm exact match between workstation HEAD/tree, remote HEAD/tree, and backup host HEAD/tree.",
+    "# 3. Only after explicit publication approval and second-host backup restore verification, tag and publish prerelease v1.1.0rc1:",
+    "git tag -a v1.1.0rc1 <commit-b-sha> -m \"CLIPR-Net 1.1.0rc1 (research-only joint/reentry; default direct/mlp)\"",
+    "git push origin refs/tags/v1.1.0rc1",
+    "gh release create v1.1.0rc1 packages/v1.1.0rc1/clipr_net-1.1.0rc1-py3-none-any.whl packages/v1.1.0rc1/clipr_net-1.1.0rc1.tar.gz packages/v1.1.0rc1/BUILD.json packages/v1.1.0rc1/SHA256SUMS --repo cosmosapjw-quantum/CLIPR_Net --prerelease --title \"CLIPR-Net 1.1.0rc1\" --notes-file <release-notes-md>",
+    "# 4. For final v1.1.0 (only after explicit approval to finalize 1.1.0rc1 -> 1.1.0 without changing defaults):",
+    "# Bump version 1.1.0rc1 -> 1.1.0 in Commit A-final, rebuild packages/v1.1.0 in Commit B-final, re-verify, then:",
+    "git tag -a v1.1.0 <final-commit-b-sha> -m \"CLIPR-Net 1.1.0\"",
+    "git push origin refs/tags/v1.1.0",
+    "gh release create v1.1.0 packages/v1.1.0/clipr_net-1.1.0-py3-none-any.whl packages/v1.1.0/clipr_net-1.1.0.tar.gz packages/v1.1.0/BUILD.json packages/v1.1.0/SHA256SUMS --repo cosmosapjw-quantum/CLIPR_Net --title \"CLIPR-Net 1.1.0\" --notes-file <release-notes-final-md>"
+  ],
+  "utc": "2026-12-25T15:45:44Z"
+}

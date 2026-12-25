@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "clipr-net"
-version = "1.1.0.dev0"
+version = "1.1.0rc1"
 description = "Delayed single-read feedback, selective relational recovery and search adapters"
 readme = "README.md"
 requires-python = ">=3.10"

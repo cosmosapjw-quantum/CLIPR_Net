@@ -1,4 +1,4 @@
-"""Scope of the corrective candidate based on release 1.0.0, what it ships as a research feature, and what it does not claim.
+"""Scope of release candidate 1.1.0rc1, what it ships as a research feature, and what it does not claim.
 
 Each entry names the node record under ``production/nodes`` of the source
 checkout that holds its evidence. "Supported" means the interface is stable
@@ -42,6 +42,15 @@ RESEARCH = (
     ("board", "Selective execution as a speed-up. On a GPU a partial selection was slower than the dense pass in "
               "30 of 36 measured configurations, every small-board one among them; on the CPU it saved time in 25 of "
               "27, but a sixteenth of the rows still cost 27 % to 95 % of the dense pass.", "P5"),
+    ("reentry", "Opt-in randomized audits of a withdrawn guard (GuardReentry) plus research-only lease, "
+                "persistent hash-chained WAL error-budget, e-LOND, and LeaseStateMachine extensions. Unused by the "
+                "default direct/mlp path; GuardReentry itself has no persistence or multi-writer guarantee.", "J04"),
+    ("joint", "Research-only two-arm probe/release DTOs, propensity/score commitments, issue-order delayed ledger, "
+              "no-feedback twin, exact-binomial MEI design helpers, and streaming/screening utilities. Unused by the "
+              "default direct/mlp path; in the locked J07 confirmation (128 CPU, 32 CUDA, underpowered_exploratory "
+              "lock), joint_discovery_reentry beat best_unary (+1.7101 pp) but lost to direct_reinvest_steps "
+              "(-1.1309 pp) and cheap_proxy (-1.6763 pp), so direct/mlp remains the default and experimental "
+              "policies require research=True.", "J01, J02, J03, J07"),
 )
 
 NOT_SUPPORTED = (

@@ -1,0 +1,146 @@
+{
+  "node": "J08",
+  "title": "v1.1.0rc1 joint discovery release candidate (held before public v1.1.0 tag)",
+  "purpose": "Bump version metadata to 1.1.0rc1 without promoting experimental joint/reentry options over the default direct/mlp policy, document research-only joint and reentry APIs in docs/api.md and src/clipr_net/release.py, preserve the independent J07 recount at production/evidence/J08/independent_recount.json, record production/release-1.1.0.json held before tagging, build and verify reproducible packages/v1.1.0rc1 from Commit A in Commit B, and validate CPU/CUDA pytest, clean install/rollback, checksums, and fast-forward branch push.",
+  "problem_and_hypothesis": "In J07 (161e377875b3b37daa388b0f3bde7ea99ef86f16), the locked J06 protocol executed on 160 unopened seeds (4,560 runs, 0 fallbacks, 0 ordinary paid calls while withdrawn) returned a valid negative result: joint_discovery_reentry cleared best_unary (+1.7101 pp) but lost decisively to direct_reinvest_steps (-1.1309 pp) and cheap_proxy (-1.6763 pp) under an underpowered_exploratory lock, with CPU mux safety NI passing narrowly (-0.1744 pp, lb95_1s=-0.2393), CUDA mux safety failing (n=11, lb95_1s=-0.3192), and equal-compute gate matching 11/15 arms (canceled_cost_curve_only). Therefore policies.DEFAULT stays 'direct' and DEFAULT_STYLE stays 'mlp', joint and reentry remain experimental/research-only, and public v1.1.0 tagging and GitHub Release remain held pending publication approval and second-host backup restore verification.",
+  "motivation_link": "Satisfies roadmap J08 fail-rule semantics ('ship only verified measurement/proposal tools and keep direct/mlp as default') while recording the exact independent J07 recount, reproducible 1.1.0rc1 artifacts, and release-hold controls.",
+  "failure_conditions": [
+    "promoting joint_discovery_reentry or changing policies.DEFAULT='direct' / DEFAULT_STYLE='mlp' without J07 unambiguously clearing all three primary criteria on a promotable lock",
+    "modifying frozen P*.json, R*.json, J01-J07 records/evidence, packages/v0.*..v1.0.1, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, or the 3 untracked host-local files",
+    "any secret, credential, hostname, account identifier, local path, or internal tag leaked in tracked files",
+    "packages/v1.1.0rc1 failing build_release.py --verify (bytes=true, members=true), CPU/CUDA pytest, clean install/rollback drill, check_roadmap.py, or SHA256SUMS",
+    "creating or pushing public v1.1.0rc1 / v1.1.0 tags or GitHub Release before explicit publication approval and second-host backup restore verification"
+  ],
+  "input": {
+    "depends_on": [
+      "J07"
+    ],
+    "base_commit": "161e377875b3b37daa388b0f3bde7ea99ef86f16",
+    "base_tree": "5f0947d95102d0d097f5e9f704812c61bfe53055",
+    "j06_lock_commit": "2db171c7d9df9ba7a483ba95402812bd30e0c0c4",
+    "j06_lock_tree": "d9cff2248618192258a1cc27c7672e100947d145",
+    "data_sha256": {
+      "pyproject.toml": "fdd1724237afebe13c03006f126465994261921c5d53ec9f0f6ba98ac686ac2b",
+      "src/clipr_net/__init__.py": "f15a83f4c67f6ebc5f1acce235cf3ad859a48a61eae8750fe17d5e67cff696a8",
+      "src/clipr_net/release.py": "7997d1fc1ab443ff24c2b6b07ae5f11a12e1d2cc927e50539ee6d945fbb3ee80",
+      "tests/test_cli.py": "520992267b4f6880ed5f78d51a4d493aad314cf5c2de5210931b83908763afbd",
+      "README.md": "c2dafdb8118529686d83f472d7d6a5a44a92a0859daa3085f585695d47a66192",
+      "docs/api.md": "8882a66633b8ff0b7843b336c0541c627934f807a4c38723628135dcce649ac2",
+      "CHANGELOG.md": "f1b27766c0b5719a71b9f0b8b17115c64871c75bb5f9c690435bd55d675554c2",
+      "production/README.md": "968638b5c91a5c8df76d85b733464e1ddcbb5a989b436a21deab2139e18d40d6",
+      "production/release-1.1.0.json": "b252954ca2466dc78d6d1fb1fde1cac3ea2fa7cc5a6506c9034e35dfc28e5004",
+      "production/evidence/J08/independent_recount.json": "95d2e5b936ad44e9d015caf7acc401a2171bca5d234ab78b8fe8b56311419d88",
+      "production/nodes/J07.json": "651376c5a31d4e4fc863ad2fa6d1242ffae8efee6569e18c7967b8b14db31957",
+      "production/evidence/J07/raw.xz": "7a13d416df09600cf8accd8f2bfb23ff2bfac02b1bbd74bef278ac54435f196a",
+      "production/evidence/J07/contrasts.json": "75dad4a3ce1d1b033e69de3fb90b5f0d520bb99ea5e54b75e81c3badc9f2fc9f",
+      "production/evidence/J06/lock.json": "54252f69c2689371b4f3fde54116dc5922a876cb897dc950bd001d1042f304ce"
+    }
+  },
+  "definitions_and_premises": "Commit A prepares 1.1.0rc1 metadata, research-only joint/reentry documentation, CHANGELOG.md, production/evidence/J08/independent_recount.json, production/release-1.1.0.json, production/nodes/J08.json, and production/README.md; no shipped file is modified after Commit A. Commit B builds and verifies packages/v1.1.0rc1 reproducibly from Commit A using tools/build_release.py. Post-Commit-B verification executes full CPU pytest, CUDA pytest, clean install and v1.0.0 rollback drill, check_roadmap.py, SHA256SUMS verification, fast-forward branch push (no tags, no Release), and local workstation backup refresh.",
+  "derivation_or_counterexamples": "Independent recount of J07 (9,774 checks, 0 failures, ok=true, imported_confirm_py=false) reproduces contrasts.json and confirms the locked negative primary verdict: equal-compute CPU net_gain_pct vs best_unary +1.710121 pp (p_holm=1.97e-18, clears MEI 0.6025 pp), vs direct_reinvest_steps -1.130939 pp (p_holm=1.0), vs cheap_proxy -1.676265 pp (p_holm=1.0); CPU mux safety NI PASS (-0.174376 pp, lb95_1s=-0.239300 > -0.25, n=43; two-sided 95% CI [-0.252274, -0.096478]); CUDA slice (n=32) replicates sign pattern (+1.995786, -1.157633, -1.535225 pp) with mux safety FAIL (n=11, -0.152773 pp, lb95_1s=-0.319157); equal-compute gate 11/15 (canceled_cost_curve_only); equal-wall-time gate 1/15. Publication approval and second-host backup restore remain pending, holding public tags before tagging.",
+  "implementation": "Updated pyproject.toml, src/clipr_net/__init__.py, tests/test_cli.py, README.md, docs/api.md (version 1.1.0rc1; documented research-only joint and reentry APIs), src/clipr_net/release.py (added reentry and joint entries under RESEARCH; kept DEFAULT='direct' and DEFAULT_STYLE='mlp'), CHANGELOG.md (## 1.1.0rc1), and production/README.md (added J08 row). Added production/evidence/J08/independent_recount.json (repo-relative verified copy of J07 independent recount leaving J07 untouched), production/release-1.1.0.json (status='held_before_tag'), and production/nodes/J08.json (status='blocked', verdict_class='IMPLEMENTATION_VERIFIED'). Updated tests/test_cli.py record whitelist to include R01-R06 and J01-J08.",
+  "commands": [
+    "python -B tools/build_release.py HEAD --out packages/v1.1.0rc1",
+    "python -B tools/build_release.py --verify packages/v1.1.0rc1",
+    "CUDA_VISIBLE_DEVICES='' python -B -m pytest -q -p no:cacheprovider $(git ls-files 'tests/test*.py')",
+    "CUDA_VISIBLE_DEVICES=0 python -B -m pytest -q -p no:cacheprovider tests/test_cuda.py",
+    "bash tools/rollback_drill.sh",
+    "python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git push origin HEAD:refs/heads/repair/v1.0.1-through-v1.3.0"
+  ],
+  "regression_tests": [
+    "Scheduled post-Commit-B against Commit B: full CPU pytest, CUDA pytest, clean install + v1.0.0 rollback drill (clipr check 10/10), check_roadmap.py (ready: ['A01']), and sha256sum --quiet -c SHA256SUMS."
+  ],
+  "independent_controls": "Standalone J07 recount stored at production/evidence/J08/independent_recount.json (9,774 checks, 0 failures, ok=true, imported_confirm_py=false) binds lock.json, raw.xz, decompressed raw JSON, and contrasts.json SHA-256 digests directly; packages/v1.1.0rc1 verified via build_release.py --verify (bytes=true, members=true).",
+  "seeds_and_splits": "No new experiments, seeds, or study splits generated; cites J07's 160 unopened confirmation slots (128 main CPU + 32 CUDA).",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, SciPy 1.18.0, CUDA available"
+  },
+  "compute_cost": "Metadata/docs Commit A; Commit B builds packages/v1.1.0rc1 and post-Commit-B verification runs full CPU/CUDA pytest and install/rollback drills.",
+  "evidence": [
+    {
+      "path": "production/evidence/J08/independent_recount.json",
+      "sha256": "95d2e5b936ad44e9d015caf7acc401a2171bca5d234ab78b8fe8b56311419d88"
+    },
+    {
+      "path": "production/release-1.1.0.json",
+      "sha256": "b252954ca2466dc78d6d1fb1fde1cac3ea2fa7cc5a6506c9034e35dfc28e5004"
+    },
+    {
+      "path": "production/nodes/J07.json",
+      "sha256": "651376c5a31d4e4fc863ad2fa6d1242ffae8efee6569e18c7967b8b14db31957"
+    },
+    {
+      "path": "production/evidence/J07/raw.xz",
+      "sha256": "7a13d416df09600cf8accd8f2bfb23ff2bfac02b1bbd74bef278ac54435f196a",
+      "sha256_json": "77cd7647154b022a9789fa8c8d42cdd3214a6b1e1e361d9761b171f72c9ce705"
+    },
+    {
+      "path": "production/evidence/J07/contrasts.json",
+      "sha256": "75dad4a3ce1d1b033e69de3fb90b5f0d520bb99ea5e54b75e81c3badc9f2fc9f"
+    },
+    {
+      "path": "production/evidence/J06/lock.json",
+      "sha256": "54252f69c2689371b4f3fde54116dc5922a876cb897dc950bd001d1042f304ce"
+    }
+  ],
+  "results": {
+    "version": "1.1.0rc1",
+    "target_version": "1.1.0",
+    "default_policy": "direct/mlp",
+    "default_policy_modified": false,
+    "experimental_only_modules": [
+      "clipr_net.joint",
+      "clipr_net.reentry"
+    ],
+    "j07_verdict": {
+      "superiority": "NEGATIVE",
+      "safety_cpu_mux": "PASS",
+      "safety_cuda_mux": "FAIL",
+      "net_cost": "NEGATIVE",
+      "efficiency_verdict": "canceled_cost_curve_only",
+      "recommended_node_verdict_class": "NEGATIVE_RESULT",
+      "default_policy_decision": "keep_direct_mlp"
+    },
+    "recount_checks_executed": 9774,
+    "recount_failure_count": 0,
+    "publication_status": "held_before_tag",
+    "backup_host_gate": "UNVERIFIED",
+    "publication_approval_gate": "PENDING"
+  },
+  "blocker": "pending publication approval and backup host restore verification",
+  "resume_commands": [
+    "git -C <backup-checkout> fetch origin --tags",
+    "git -C <backup-checkout> checkout --detach origin/repair/v1.0.1-through-v1.3.0",
+    "git -C <backup-checkout> rev-parse HEAD HEAD^{tree}",
+    "sha256sum --quiet -c <backup-checkout>/SHA256SUMS",
+    "python3 -B <backup-checkout>/tools/build_release.py --verify <backup-checkout>/packages/v1.1.0rc1",
+    "git tag -a v1.1.0rc1 <commit-b-sha> -m \"CLIPR-Net 1.1.0rc1 (research-only joint/reentry; default direct/mlp)\"",
+    "git push origin refs/tags/v1.1.0rc1",
+    "gh release create v1.1.0rc1 packages/v1.1.0rc1/clipr_net-1.1.0rc1-py3-none-any.whl packages/v1.1.0rc1/clipr_net-1.1.0rc1.tar.gz packages/v1.1.0rc1/BUILD.json packages/v1.1.0rc1/SHA256SUMS --repo cosmosapjw-quantum/CLIPR_Net --prerelease --title \"CLIPR-Net 1.1.0rc1\" --notes-file <release-notes-md>"
+  ],
+  "failures_and_uncertainty": [
+    "Public v1.1.0rc1 / v1.1.0 tag and GitHub Release are held before tagging pending explicit publication approval and second-host backup restore verification.",
+    "J07 returned NEGATIVE_RESULT for promoting joint_discovery_reentry (lost to direct_reinvest_steps -1.1309 pp and cheap_proxy -1.6763 pp; CUDA mux safety FAIL on n=11; equal-compute gate 11/15 canceled_cost_curve_only; underpowered_exploratory lock).",
+    "Non-blocking recount convention notes and lock discrepancy (bundle_m=1 in lock.json vs hardcoded m=2 in bench.py; equal_wall_time overruns logged without aborting updates) are preserved verbatim in production/evidence/J08/independent_recount.json and production/release-1.1.0.json."
+  ],
+  "findings": [
+    "All J07 primary and secondary numbers are independently recounted (9,774 checks, 0 failures, ok=true, imported_confirm_py=false).",
+    "policies.DEFAULT stays 'direct' and DEFAULT_STYLE stays 'mlp'; joint and reentry are documented as research-only modules and experimental policies stay gated by research=True.",
+    "Commit A / Commit B release-candidate packaging prepares v1.1.0rc1 cleanly while holding public tags and GitHub Release."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Complete release-candidate procedure for 1.1.0rc1, preserve J07 negative confirmation honestly, keep direct/mlp as default (joint/reentry research-only), verify reproducible build/install/rollback/tests/checksums, hold public tag pending approval and backup host verification",
+    "observed": "1.1.0rc1 metadata, research-only API docs, verified J08 independent recount copy, and release-1.1.0.json recorded; Commit B builds/verifies packages/v1.1.0rc1 and pushes repair/v1.0.1-through-v1.3.0; public v1.1.0 tag and GitHub Release remain held pending publication approval and backup host restore verification",
+    "verdict": "BLOCKED_BEFORE_TAG"
+  },
+  "scope": "Covers 1.1.0rc1 release-candidate preparation (Commit A) prior to reproducible package generation (Commit B), post-Commit-B verification, fast-forward branch push, and local workstation backup refresh. Leaves frozen P*.json, R*.json, J01-J07.json, production/evidence/J01-J07, packages/v0.*..v1.0.1, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, and the 3 untracked host-local files untouched; does not create or push v1.1.0rc1 or v1.1.0 tags or GitHub Release.",
+  "verdict_class": "IMPLEMENTATION_VERIFIED",
+  "status": "blocked",
+  "outcome": "1.1.0rc1 release candidate prepared (direct/mlp retained; joint/reentry research-only; J07 NEGATIVE_RESULT recorded with verified independent recount) and held before public v1.1.0 tag and GitHub Release pending publication approval and second-host backup restore verification.",
+  "next": [
+    "A01"
+  ],
+  "utc": "2026-12-25T15:45:44Z"
+}

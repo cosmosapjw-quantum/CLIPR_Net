@@ -1,6 +1,6 @@
 # Interfaces, types and shapes
 
-Release 1.0.1. Default policy stays `direct`/`mlp`. Every module is
+Release 1.1.0rc1. Default policy stays `direct`/`mlp`. Every module is
 imported as `clipr_net.<name>`. `import clipr_net`
 loads NumPy only; modules that fit or evaluate a network import PyTorch when
 they are used. Errors of use raise `clipr_net.contract.ContractError`, a
@@ -269,6 +269,43 @@ A missing or late bit leaves the epoch incomplete, so `finish()` refuses and
 only `abort()` closes it (spending `epoch_alpha`). There is no persistence or
 multi-writer guarantee; controller restarts, forks, or raw `reset_guard` calls
 bypass cumulative error-budget guarantees.
+
+### Research-only lease, persistence, and error-budget extensions (`J04`)
+
+Unused by the default `direct`/`mlp` path and by `GuardReentry`.
+
+| Object / function | Contract |
+|---|---|
+| `PipeAlphaBudget(alpha_tot=0.05)` | stage-level alpha allocation (`reserve`, `snapshot`) |
+| `ELondTracker(alpha=0.05, *, min_theta=20.0)` | online e-LOND threshold tracker (`begin_epoch`, `close_epoch`) |
+| `PersistentErrorBudget(state_path, *, family_id, alpha_f=0.05, expected_generation=None, lock=True)` | atomic, hash-chained WAL (`WAL_SCHEMA`, `BUDGET_SCHEMA`, `K2_KEY_SCHEMA`, `FAMILY_SCHEMA`) with single-writer file lock and fail-closed F1–F7 fault guards (`begin`, `audit`, `bit`, `close_epoch`, `abort_epoch`, `register`, `snapshot`, `load_or_fail_withdrawn`, `close_handle`) |
+| `LeaseStateMachine(*, tolerance=0.1, lam=0.4, window=32, alarm=7, pilot_p0_max=0.01, initial_n_star=None, initial_alpha=0.05)` | separates ordinary calls, randomized re-audits, and reactivation (`begin_epoch`, `observe_audit`, `ordinary_decision`, `upper`); enforces zero ordinary paid calls while withdrawn or re-auditing and the exact `149`/`150` clean-audit boundary under default parameters |
+| Helpers | `compute_family_id`, `compute_k2_key`, `double_index_alpha`, `global_index_alpha`, `n_star_for_alpha`, `kkt_stage_allocation`, `elond_threshold`, `bernstein_cusum_threshold`, `l95_c_le`, `expected_audits_to_license`, `robustness_for_l_lo`, `order_statistic_interval` |
+
+## joint (research-only)
+
+Research-only two-arm observation DTOs, commitments, delayed-feedback ledger,
+MEI design helpers, and streaming/screening utilities (`J01`–`J03`, `J07`).
+Nothing in the default `direct`/`mlp` path imports or enables this module;
+all validators fail closed with `ContractError`, and experimental stream
+policies remain gated by `research=True`. On the locked `J07` confirmation
+(`underpowered_exploratory` lock, `128` CPU + `32` CUDA seeds),
+`joint_discovery_reentry` beat `best_unary` (`+1.7101 pp`) but lost to
+`direct_reinvest_steps` (`-1.1309 pp`) and `cheap_proxy` (`-1.6763 pp`), so
+`policies.DEFAULT` remains `"direct"` and `policies.DEFAULT_STYLE` remains
+`"mlp"`.
+
+| Object / constant | Contract |
+|---|---|
+| `TwoArmProbeDTO(tick, context_bits, chosen_arm, propensity)` | strict issued-probe record; forbids latent/oracle fields (`FORBIDDEN_PROPOSER_KEYS`) |
+| `TwoArmReleaseDTO(tick, reward_bit)` | strict released-reward record accepted only in ascending issue order |
+| `PropensityCommitment(scope, generation, tick, digest)` | SHA-256 commitment over `(scope, generation, tick, propensity)` using IEEE-754 hex float encoding (`PROPENSITY_COMMIT_SCHEMA`) |
+| `TwoArmStreamGuard(scope, generation=0, *, min_propensity=1e-6, require_fixed_pi=True)` | enforces probe/release boundary (`issue`, `release`) and strict `FIXED_PI = 0.5` positivity without clipping |
+| `ScoreCommitment(scope, generation, tick, model_tag, digest)`, `FrozenScoreDecision(commitment, selected_index, selected_sign, policy_hash)` | pre-readout frozen score commitments (`SCORE_COMMIT_SCHEMA`) |
+| `DelayedFeedbackLedger(scope, generation=0, *, min_propensity=1e-6, require_fixed_pi=True)` | 8-state issue-order delayed ledger with `worst`-only interim statistics (`issue`, `receive`, `cancel`, `sweep`, `complete_prefix`, `issue_order_resolved`, `interim_worst_case_stats`, `censoring_stats`) |
+| `NoFeedbackTwinEnv(scope, generation=0, *, require_fixed_pi=True)` | matched no-feedback control twin (`issue`, `advance_and_censor`) |
+| `PUBLIC_DESIGN_FIELDS`, `RESOURCE_LIMITS` | public MEI whitelist `['C0', 'H', 'M', 'd', 'delta_fa', 'delta_miss', 'lam_tau', 'r_bar']`; caps `max_ram_bytes = 268435456` (256 MiB), `max_d_order3 = 64`, `max_d_order2 = 128`, `max_wall_seconds = 120.0` |
+| Helpers | validation (`validate_*`, `verify_*`, `check_*`, `enforce_streaming_caps`), IPW/SN-IPW/Hajek/cross-prediction (`estimate_ipw_d3`, `estimate_snipw_d3`, `hajek_cell_difference`, `centered_ht_pseudo_outcome`, `prequential_cross_predict`, `cross_fitted_bayes_value_r1_r2`), exact-binomial tests and MEI (`compute_mei`, `exact_binomial_*`, `weighted_bonferroni_sample_size`, `s1res_test`, `s1two_exact_test`, `s1phi_test`), and allocation/support checks (`allocate_minimax_budget`, `equal_compute_proposer_comparison`, `classify_propensity_support`, `support_lower_tail_check`, `ope_censoring_interval`, `compare_with_no_feedback_twin`, `compare_delay_modes_diagnostic`) |
 
 ## games and search
 
