@@ -1,0 +1,167 @@
+{
+  "node": "J04",
+  "title": "Lease validity, withdrawal cost, persistent K2 error budget, and reactivation latency: clean 149/150 boundary, D1 separation, F1-F7 WAL guards, P-pipe/KKT/e-LOND, L_lo robustness, and order-statistic latency intervals",
+  "purpose": "Extend research-only clipr_net.reentry (keeping legacy GuardReentry/Trial and default direct/mlp untouched) and add studies/joint/lease.py with PersistentErrorBudget (fine K2 key, family ID F, atomic fsync snapshot + hash-chained WAL, non-blocking flock single-writer lock, monotonic generation CAS, F1-F7 fault guards), cumulative P-pipe alpha spending (alpha_tot=0.05, double-index and global-index n* tables, KKT cross-stage allocation), optional cumulative e-LOND (theta>=20 clamp preserving the 150-audit floor), fixed c=1/2 Bernstein horizon-corrected CUSUM helper h_B, pre-declared L_lo / C_<= L95 robustness calculator (pilot p0<=0.01 gate, NO_LICENSE_EXPOSURE refusal without lowering criteria), LeaseStateMachine D1 separation (zero ordinary paid calls while withdrawn), exact 149/150 clean-audit boundary verification against MismatchMonitor, and 3-regime J01 simulation reporting effective audits, post-license harm, and distribution-free order-statistic 95% switch/return latency intervals (RQ-18 I-a).",
+  "problem_and_hypothesis": "Per-epoch fixed alpha=0.05 resets do not control cumulative lifetime false-licensing error across repeated withdrawals and restarts, naive persistent counters are vulnerable to crash-refunds, replays, forked controllers, corrupted WALs, clock rollbacks, and K2 collisions (F1-F7), and unmonitored reuse after shift incurs stale post-license harm. Enforcing exact integer qualification (Y_n = n - 20k >= n*_e and rolling 32-window mismatches < 7), cumulative non-refunding WAL-persisted alpha spending keyed by (F, K2, j, e), strict D1 separation (zero ordinary paid calls while withdrawn), pilot p0<=0.01 and L95(q; n*)<=L_lo pre-checks, and reporting order-statistic 95% latency intervals preserves error control and auditable harm/latency accounting without lowering qualification criteria.",
+  "motivation_link": "Enforces RQ-15 (time-uniform union bound kept), RQ-16 (exhaustion + persistent counters + P-pipe alpha_tot=0.05, optional e-LOND theta>=20 clamp), RQ-17 (c_a=1, Q-fixed, declared L_lo, pilot p0<=0.01 gate), RQ-18 (G-a + I-a order-statistic 95% CI), RQ-19 (fine K2 key with zero generator truth), and RQ-20 (fixed c=1/2 Bernstein horizon-corrected CUSUM h_B), while preserving GuardReentry backwards compatibility and direct/mlp defaults.",
+  "failure_conditions": [
+    "any regression in untouched tests/test_reentry.py, tests/test_r04_repair.py, tests/test_r04_audit_epochs.py, or drift from policies.DEFAULT='direct' / DEFAULT_STYLE='mlp'",
+    "any clean-audit 149/150 boundary mismatch against MismatchMonitor (n=149 must remain unlicensed with U_149=0.1002639643 > 0.10; n=150 licensed with U_150=0.0999288712 <= 0.10)",
+    "any pre-qualification transition (Y_n < n*_e or rolling 32-window mismatches >= 7) or any ordinary paid call while withdrawn or re-auditing",
+    "any F1-F7 fault allowing refunded alpha, duplicate (kappa, j, e), duplicate audit issue, concurrent writer/stale generation, silent corrupt-WAL load, seed replay, clock rollback, or K2 key collision",
+    "any criterion lowering when pilot_p0 > 0.01 or L95(q; n*) > L_lo, or e-LOND dropping below theta=20 / n*=150",
+    "any J04 seed colliding with v1.0.0 excluded ranges, J01, J02, or J03 pools, or any host-local identifier leaking into tracked files"
+  ],
+  "input": {
+    "depends_on": [
+      "J02",
+      "J03"
+    ],
+    "base_commit": "8c9b4fdb0925585f8adfe27356f68b40b0dbb459",
+    "base_tree": "f160c866d63453587b4415837540b6360ea7a8d6",
+    "data_sha256": {
+      "src/clipr_net/reentry.py": "fc8d54ccf00a07e3c54a2423f4defa1e41c5ca2567a52f70cad6f4cba6910e61",
+      "studies/joint/lease.py": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+      "tests/test_joint_lease.py": "8ca23a9fa5054e25f78d9e4187f280f15aaf3f11497e543a77393301b5ff38ef",
+      "production/README.md": "4c515a6621693aa6d5f1f2a8e127d814a31cce6e69941de98b66335410374436",
+      "production/evidence/J04/lease.csv": "ed06001b2a25ed53c71dd316b60b44b5e5e2c2c9382aee5ca179d4243d32cef4",
+      "production/evidence/J04/transitions.json": "cb668a94438ac2d8591dbb76d388ce43dfd37489e9efc96b0b1aa8efcd8150d9"
+    }
+  },
+  "definitions_and_premises": "Defaults: tau=0.10, lam=0.4, window=32, alarm=7, alpha_tot=0.05, q=0.10, d_max=100, pilot_p0_max=0.01, c_a=1.0, g=0.0, and K2 fine relation key canonical_hash(ordered_observed_coord_indices, grammar_func_id, estimated_sign_and_role, reconstructor_version_hash) with zero generator-truth fields. Simulations reuse J01 six-bit worlds G05 (clean, p1=0.00), G08O (disappearance, p1=0.25), and G07B (reversal, p1=0.50) with FIFO issue-order delay=8, horizon H=12000, tau1=3000, tau2=5000, R=60 replicates per regime-policy cell (R=30 for pilot_p0 sensitivity), and TwoArmStreamGuard validation on representative traces.",
+  "derivation_or_counterexamples": "For lam=0.4, tol=0.10, MismatchMonitor upper <= 0.10 is algebraically equivalent to integer Y_n = n - 20k >= n*_e = ceil(50 * ln(1/alpha_e)). At alpha_e=0.05, U_149 = 0.1002639643 > 0.10 (probation) and U_150 = 0.0999288712 <= 0.10 (licensed). Double-index spending alpha_F/(j(j+1)e(e+1)) yields n*(1,1)=220, (1,2)=(2,1)=275, (2,2)=329, (1,10)=420, (10,10)=620, (100,100)=1072 (and 265 at alpha_F=0.02, (1,1)); global m=1,2,10,100,1000 yields 185, 240, 385, 611, 841. Under C_<= (G32), L95(q=0.10, n*=150)=1696 (C_<=1696, C_<=1697 for C_<), L95(0.20,150)=843, L95(0.25,150)=672, L95(1.0,150)=150. Wald mean audits n*/(1-20*p0) yields 187.5 (+25%) at (150, 0.01) and inf for p0>=0.05. Fixed c=1/2 Bernstein CUSUM gives h_B(0.5, 16000, 0.01, k=0.025)=290.47. Distribution-free order-statistic CI [X_(j), X_(k)] chooses shortest (k-j) (highest coverage tie-break) with P(j <= Bin(R, quantile) <= k-1) >= 0.95 and encodes right-censored runs as +inf.",
+  "implementation": "Extended research-only src/clipr_net/reentry.py (leaving GuardReentry and Trial intact) with compute_family_id, compute_k2_key, double_index_alpha, global_index_alpha, n_star_for_alpha, kkt_stage_allocation, PipeAlphaBudget, elond_threshold, ELondTracker, bernstein_cusum_threshold, l95_c_le, expected_audits_to_license, robustness_for_l_lo, order_statistic_interval, PersistentErrorBudget, and LeaseStateMachine. Added deterministic evidence builder studies/joint/lease.py and test suite tests/test_joint_lease.py.",
+  "commands": [
+    "PYTHONPATH=src:. .venv/bin/python -B -m studies.joint.lease --build-evidence production/evidence/J04 --j01-protocol production/evidence/J01/protocol.json --j02-scaling production/evidence/J02/scaling.json --j03-null production/evidence/J03/null_coverage.json",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_joint_lease.py tests/test_reentry.py tests/test_r04_repair.py tests/test_r04_audit_epochs.py tests/test_joint_identifiability.py tests/test_joint_generators.py",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_roadmap.py tests/test_contract.py tests/test_ledger.py tests/test_cli.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04"
+  ],
+  "regression_tests": [
+    "tests/test_joint_lease.py, tests/test_reentry.py, tests/test_r04_repair.py, tests/test_r04_audit_epochs.py, tests/test_joint_identifiability.py, tests/test_joint_generators.py: 65 passed in 32.34s (0 failed).",
+    "tests/test_roadmap.py, tests/test_contract.py, tests/test_ledger.py, tests/test_cli.py: 30 passed, 26 subtests passed in 45.64s (0 failed).",
+    "tests/test_production_records.py and tests/test_release_artifacts.py run after J04.json and SHA256SUMS staging."
+  ],
+  "independent_controls": "Bit-for-bit MismatchMonitor equivalence across n=1..150 and 12 mixed random sequences; untouched legacy GuardReentry keeping Bank.apply asleep while withdrawn; all F1-F7 real-file fault injections (crash before first coin without refund, mid-audit crash resume and duplicate refusal, flock single-writer lock + stale generation CAS, corrupt/truncated snapshot, truncated/flipped/dropped/missing WAL failing closed to withdrawn, seed_commit replay refusal, clock rollback refusal, K2 spec collision refusal); forbidden generator-truth field rejection in compute_k2_key and compute_family_id; pilot_p0 > 0.01 and L95 > L_lo returning NO_LICENSE_EXPOSURE without lowering n*; e-LOND rejecting min_theta < 20 and preserving n* >= 150; exact binomial verification of L95(0.10, 150)=1696 and order-statistic CI coverage >= 0.95 including +inf censoring; 2x byte-identical evidence regeneration.",
+  "seeds_and_splits": "Disjoint C0-C6 5-word SeedSequence registry (NumPy 2.4.4, PCG64) with root words dev=117430517, confirm=117430523, theory=117430531, scope tag=1104 (12 entries, 12 distinct pools, consumer=studies/joint/lease.py). Verified disjoint from J01 excluded ranges (v1.0.0 and prior theory roots), J01 (25 pools), J02 (12 pools), and J03 (14 pools).",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, SciPy 1.18.0, CPU-only (CUDA_VISIBLE_DEVICES='', single-threaded BLAS/OMP)"
+  },
+  "compute_cost": "CPU single-thread only; evidence generation 45.7s per run (verified 2x byte-identical in 86s total); pytest suites 77.98s + record/artifact checks; total evidence footprint 82,257 bytes (<5 MiB).",
+  "evidence": [
+    {
+      "path": "production/evidence/J04/lease.csv",
+      "sha256": "ed06001b2a25ed53c71dd316b60b44b5e5e2c2c9382aee5ca179d4243d32cef4"
+    },
+    {
+      "path": "production/evidence/J04/transitions.json",
+      "sha256": "cb668a94438ac2d8591dbb76d388ce43dfd37489e9efc96b0b1aa8efcd8150d9"
+    },
+    {
+      "path": "src/clipr_net/reentry.py",
+      "sha256": "fc8d54ccf00a07e3c54a2423f4defa1e41c5ca2567a52f70cad6f4cba6910e61"
+    },
+    {
+      "path": "studies/joint/lease.py",
+      "sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0"
+    },
+    {
+      "path": "tests/test_joint_lease.py",
+      "sha256": "8ca23a9fa5054e25f78d9e4187f280f15aaf3f11497e543a77393301b5ff38ef"
+    }
+  ],
+  "results": {
+    "version": "1.1.0.dev0",
+    "default_policy": "direct/mlp",
+    "lease_csv_bytes": 4441,
+    "transitions_json_bytes": 77816,
+    "clean_boundary": {
+      "n_149_upper": 0.1002639643,
+      "n_149_licensed": false,
+      "n_150_upper": 0.0999288712,
+      "n_150_licensed": true,
+      "alarm": 7,
+      "window": 32,
+      "matches_mismatch_monitor": true
+    },
+    "n_star_checks": {
+      "alpha_0_05": 150,
+      "double_1_1": 220,
+      "double_1_2": 275,
+      "double_2_2": 329,
+      "double_1_10": 420,
+      "double_10_10": 620,
+      "double_100_100": 1072,
+      "global_m1": 185,
+      "global_m2": 240,
+      "global_m10": 385,
+      "global_m100": 611,
+      "global_m1000": 841,
+      "p_pipe_alpha_0_02_1_1": 265,
+      "elond_min_theta": 20.0,
+      "elond_floor_n_star": 150
+    },
+    "l95_c_le_n150_q010": 1696,
+    "l95_c_lt_n150_q010": 1697,
+    "wald_mean_n150_p0_0_01": 187.5,
+    "bernstein_h_b_example": 290.467164,
+    "fault_injection_f1_f7_all_passed": true,
+    "pre_qual_transitions_total": 0,
+    "ordinary_paid_while_withdrawn_total": 0,
+    "wrongful_withdrawals_total": 0,
+    "regime_summary": {
+      "stable_fixed_alpha_150": {"active_fraction": 0.8736, "harm_steps": 0.0, "alpha_spent": 0.05},
+      "stable_exhaustion_global": {"active_fraction": 0.8444, "harm_steps": 0.0, "alpha_spent": 0.025},
+      "stable_exhaustion_double_index": {"active_fraction": 0.8144, "harm_steps": 0.0, "alpha_spent": 0.0125},
+      "stable_elond_clamped": {"active_fraction": 0.8159, "harm_steps": 0.0, "alpha_spent": 0.0125},
+      "transient_fixed_alpha_150": {"active_fraction": 0.5635, "harm_steps": 73.3, "harm_regret": 7.33, "switch_med": 259.0, "switch_ci95": [230.0, 303.0], "return_med": 2072.5, "return_ci95": [1904.0, 2139.0], "alpha_spent": 0.371667},
+      "transient_exhaustion_global": {"active_fraction": 0.368, "harm_steps": 72.05, "harm_regret": 7.205, "switch_med": 271.0, "switch_ci95": [242.0, 304.0], "return_med": 3955.0, "return_ci95": [3816.0, 4023.0], "alpha_spent": 0.043762},
+      "transient_exhaustion_double_index": {"active_fraction": 0.2996, "harm_steps": 59.35, "harm_regret": 5.935, "switch_med": 210.0, "switch_ci95": [175.0, 250.0], "return_med": 4464.0, "return_ci95": [4317.0, 4535.0], "alpha_spent": 0.022124},
+      "transient_elond_clamped": {"active_fraction": 0.3244, "harm_steps": 55.67, "harm_regret": 5.5667, "switch_med": 191.5, "switch_ci95": [168.0, 231.0], "return_med": 3986.5, "return_ci95": [3906.0, 4282.0], "alpha_spent": 0.031626},
+      "reversal_fixed_alpha_150": {"active_fraction": 0.1392, "harm_steps": 79.3, "harm_regret": 27.9283, "switch_med": 152.5, "switch_ci95": [132.0, 167.0], "alpha_spent": 3.220833},
+      "reversal_exhaustion_global": {"active_fraction": 0.1085, "harm_steps": 71.57, "harm_regret": 24.935, "switch_med": 132.5, "switch_ci95": [112.0, 143.0], "alpha_spent": 0.049248},
+      "reversal_exhaustion_double_index": {"active_fraction": 0.0777, "harm_steps": 53.05, "harm_regret": 18.4325, "switch_med": 92.5, "switch_ci95": [81.0, 103.0], "alpha_spent": 0.024619},
+      "reversal_elond_clamped": {"active_fraction": 0.0752, "harm_steps": 53.3, "harm_regret": 18.7083, "switch_med": 93.5, "switch_ci95": [81.0, 109.0], "alpha_spent": 0.036741}
+    },
+    "pilot_p0_gate": {
+      "p0_0_005": "OK",
+      "p0_0_010": "OK",
+      "p0_0_020": "NO_LICENSE_EXPOSURE",
+      "p0_0_050": "NO_LICENSE_EXPOSURE"
+    },
+    "seed_registry_check": {
+      "ok": true,
+      "n_entries": 12,
+      "n_distinct_pools": 12
+    }
+  },
+  "failures_and_uncertainty": [
+    "Per-epoch fixed_alpha_150 violates cumulative alpha=0.05 under repeated shifts (mean alpha_spent 0.371667 on transient disappearance+reappearance and 3.220833 on permanent reversal), confirming exhaustion is required for lifetime FWER.",
+    "Alpha exhaustion slows transient recovery substantially versus single-epoch NB predictions (return median 3955.0-4464.0 vs fresh-epoch n*_1/q+delay 1858-2208) because shift-phase alarms advance e and raise n*_e while carrying negative Y_n deficit across recovery.",
+    "Switch medians for exhaustion_double_index (210.0) and elond_clamped (191.5) fall below NB(7, p1*q)+delay (288.0) on G08O (and 92.5-93.5 vs 148.0 on G07B) because licensing later leaves smaller pre-shift Y_n slack above n*, triggering upper_exceeded earlier than the 7-in-32 alarm.",
+    "Simulation audits resolve binary mismatch indicators comparing the frozen G05 optimal rule against the current world decision rule with FIFO delay=8 while segregating reward regret accounting from controller observations; full-pipeline J05/J06 empirical reconstructor mismatch p0 remains to be measured under declared L_lo.",
+    "elond_clamped starts at n*(1,1)=220 (theta_{1,1}=80.0 with gamma_{1,1}=1/4, D_lock=0); the theta>=20 clamp floor corresponds to n*>=150 and activates only for large gamma*D_lock. Active-set post-withdrawal FDR remains unsupported by design.",
+    "All order-statistic CIs use shortest width with highest-coverage tie-break, so at R=50/200/400 a few (j,k) pairs shift by +1/+2 indices relative to smallest-j ties while preserving identical width and strictly higher exact coverage."
+  ],
+  "findings": [
+    "Exact clean-audit boundary reproduced bit-for-bit against MismatchMonitor(0.10, 0.05, lam=0.4, window=32, alarm=7): n=149 remains probation (U_149=0.1002639643>0.10) and n=150 transitions to licensed (U_150=0.0999288712<=0.10).",
+    "Across all 16 simulated regime-policy and pilot_p0 cells (600 replicates total), zero pre-qualification transitions, zero ordinary paid calls while withdrawn, and zero wrongful withdrawals occurred; pilot_p0>=0.02 refused licensing cleanly with NO_LICENSE_EXPOSURE.",
+    "PersistentErrorBudget passed all 7 fault-injection classes (F1-F7) with atomic fsync snapshot + hash-chained WAL, single-writer flock lock, monotonic generation CAS, non-refunding alpha spend, replay/rollback/collision rejection, and fail-closed withdrawn handling on WAL/snapshot corruption."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Backwards-compatible reentry.py keeping legacy GuardReentry/test_reentry/test_r04_repair passing untouched; exact 149/150 boundary without lowering criteria; zero pre-qualification transitions; zero ordinary paid calls while withdrawn; K2 persistent error-budget F1-F7 restart safety; P-pipe/KKT/e-LOND theta>=20 clamp and L_lo/pilot_p0 robustness; 3-regime J01 simulations reporting effective audits, post-license harm, and order-statistic 95% latency intervals; disjoint C0-C6 seeds; compact 2x deterministic evidence; clean hygiene and direct/mlp default preserved",
+    "observed": "All legacy and new checks passed (65/65 reentry/joint/J04 pytest + 30/30 roadmap/contract/ledger/cli pytest with 26 subtests, 0 failed); lease.csv (4,441 B) and transitions.json (77,816 B) total 82,257 B (<5 MiB) and reproduced 2x byte-identically; U_149=0.1002639643 vs U_150=0.0999288712 exact match; 7/7 F1-F7 checks passed; 0 pre-qual transitions and 0 ordinary paid calls while withdrawn; 12/12 C0-C6 seed pools disjoint",
+    "verdict": "PASS"
+  },
+  "scope": "Research-only J04 lease, withdrawal, persistence, and latency study for 1.1.0.dev0. Leaves frozen P*.json, R*.json, J01.json, J02.json, J03.json, protocol.json, support.csv, scaling.json, action_log.json, null_coverage.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and the 3 untracked host-local files untouched. Does not implement J05 equal-compute comparisons or J06-J08 pipeline integration.",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "J04 extended research-only clipr_net.reentry with backwards-compatible K2/F persistence (PersistentErrorBudget, atomic hash-chained WAL, flock/CAS, F1-F7 guards), P-pipe/KKT/e-LOND (theta>=20 clamp), L_lo/C_<= L95 robustness, Bernstein h_B, order-statistic 95% CI, and D1 LeaseStateMachine, plus studies/joint/lease.py, deterministic evidence (lease.csv, transitions.json), and tests/test_joint_lease.py.",
+  "next": [
+    "J06"
+  ],
+  "utc": "2026-12-25T14:52:54Z"
+}

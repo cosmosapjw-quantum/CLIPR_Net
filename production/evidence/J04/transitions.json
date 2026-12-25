@@ -1,0 +1,3069 @@
+{
+  "clean_boundary": {
+    "alarm": 7,
+    "alpha": 0.05,
+    "lam": 0.4,
+    "matches_mismatch_monitor": true,
+    "n_149": {
+      "licensed": false,
+      "state": "probation",
+      "upper": 0.1002639643,
+      "upper_gt_tolerance": true,
+      "y_stat": 149
+    },
+    "n_150": {
+      "licensed": true,
+      "state": "licensed",
+      "upper": 0.0999288712,
+      "upper_le_tolerance": true,
+      "y_stat": 150
+    },
+    "n_star": 150,
+    "tolerance": 0.1,
+    "window": 32
+  },
+  "default_policy": "direct/mlp",
+  "fault_injection_f1_f7": {
+    "all_passed": true,
+    "checks": {
+      "F1_begin_crash_no_refund": true,
+      "F2_mid_audit_resume": true,
+      "F3_lock_and_cas_refused": true,
+      "F4_corrupt_wal_withdrawn": true,
+      "F5_seed_replay_refused": true,
+      "F6_clock_rollback_refused": true,
+      "F7_key_collision_refused": true
+    }
+  },
+  "l_lo_robustness": {
+    "bernstein_cusum_example": {
+      "alpha": 0.01,
+      "c": 0.5,
+      "h_b": 290.472122,
+      "h_reg": 16000.0,
+      "k": 0.025,
+      "lambda_b": 0.04918,
+      "pi": 0.5
+    },
+    "l95_n_star_150": {
+      "0.02": {
+        "c_le": 8524,
+        "c_lt": 8525
+      },
+      "0.05": {
+        "c_le": 3403,
+        "c_lt": 3404
+      },
+      "0.1": {
+        "c_le": 1696,
+        "c_lt": 1697
+      },
+      "0.2": {
+        "c_le": 843,
+        "c_lt": 844
+      },
+      "0.25": {
+        "c_le": 672,
+        "c_lt": 673
+      },
+      "1.0": {
+        "c_le": 150,
+        "c_lt": 151
+      }
+    },
+    "p0_expected_audits": [
+      {
+        "n_star_150": {
+          "drift_per_audit": 1.0,
+          "exposure_increase_ratio": 1.0,
+          "n_star": 150,
+          "p0": 0.0,
+          "pilot_ok": true,
+          "wald_mean_audits": 150.0
+        },
+        "n_star_185": {
+          "drift_per_audit": 1.0,
+          "exposure_increase_ratio": 1.0,
+          "n_star": 185,
+          "p0": 0.0,
+          "pilot_ok": true,
+          "wald_mean_audits": 185.0
+        },
+        "p0": 0.0
+      },
+      {
+        "n_star_150": {
+          "drift_per_audit": 0.9,
+          "exposure_increase_ratio": 1.1111,
+          "n_star": 150,
+          "p0": 0.005,
+          "pilot_ok": true,
+          "wald_mean_audits": 166.6667
+        },
+        "n_star_185": {
+          "drift_per_audit": 0.9,
+          "exposure_increase_ratio": 1.1111,
+          "n_star": 185,
+          "p0": 0.005,
+          "pilot_ok": true,
+          "wald_mean_audits": 205.5556
+        },
+        "p0": 0.005
+      },
+      {
+        "n_star_150": {
+          "drift_per_audit": 0.8,
+          "exposure_increase_ratio": 1.25,
+          "n_star": 150,
+          "p0": 0.01,
+          "pilot_ok": true,
+          "wald_mean_audits": 187.5
+        },
+        "n_star_185": {
+          "drift_per_audit": 0.8,
+          "exposure_increase_ratio": 1.25,
+          "n_star": 185,
+          "p0": 0.01,
+          "pilot_ok": true,
+          "wald_mean_audits": 231.25
+        },
+        "p0": 0.01
+      },
+      {
+        "n_star_150": {
+          "drift_per_audit": 0.6,
+          "exposure_increase_ratio": 1.6667,
+          "n_star": 150,
+          "p0": 0.02,
+          "pilot_ok": false,
+          "wald_mean_audits": 250.0
+        },
+        "n_star_185": {
+          "drift_per_audit": 0.6,
+          "exposure_increase_ratio": 1.6667,
+          "n_star": 185,
+          "p0": 0.02,
+          "pilot_ok": false,
+          "wald_mean_audits": 308.3333
+        },
+        "p0": 0.02
+      },
+      {
+        "n_star_150": {
+          "drift_per_audit": 0.0,
+          "exposure_increase_ratio": null,
+          "n_star": 150,
+          "p0": 0.05,
+          "pilot_ok": false,
+          "wald_mean_audits": null
+        },
+        "n_star_185": {
+          "drift_per_audit": 0.0,
+          "exposure_increase_ratio": null,
+          "n_star": 185,
+          "p0": 0.05,
+          "pilot_ok": false,
+          "wald_mean_audits": null
+        },
+        "p0": 0.05
+      }
+    ],
+    "pilot_p0_blocked_example": {
+      "d_max": 100,
+      "l_lo": 5000,
+      "n_star": 150,
+      "pilot_ok": false,
+      "pilot_p0": 0.02,
+      "selected_q": null,
+      "status": "NO_LICENSE_EXPOSURE"
+    },
+    "robustness_grid": [
+      {
+        "d_max": 100,
+        "l_lo": 500,
+        "n_star": 150,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 1.0,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 1000,
+        "n_star": 150,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.2,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 1500,
+        "n_star": 150,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.2,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 1700,
+        "n_star": 150,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.1,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 2000,
+        "n_star": 150,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.1,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 5000,
+        "n_star": 150,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.05,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 500,
+        "n_star": 185,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 1.0,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 1000,
+        "n_star": 185,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.25,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 1500,
+        "n_star": 185,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.2,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 1700,
+        "n_star": 185,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.2,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 2000,
+        "n_star": 185,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.2,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 5000,
+        "n_star": 185,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.05,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 500,
+        "n_star": 220,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 1.0,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 1000,
+        "n_star": 220,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.25,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 1500,
+        "n_star": 220,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.2,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 1700,
+        "n_star": 220,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.2,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 2000,
+        "n_star": 220,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.2,
+        "status": "FEASIBLE"
+      },
+      {
+        "d_max": 100,
+        "l_lo": 5000,
+        "n_star": 220,
+        "pilot_ok": true,
+        "pilot_p0": 0.0,
+        "selected_q": 0.05,
+        "status": "FEASIBLE"
+      }
+    ]
+  },
+  "n_star_tables": {
+    "double_index_alpha_0_05": {
+      "(1,1)": 220,
+      "(1,10)": 420,
+      "(1,2)": 275,
+      "(10,10)": 620,
+      "(100,100)": 1072,
+      "(2,1)": 275,
+      "(2,2)": 329
+    },
+    "elond_clamped_example": [
+      {
+        "clamped": false,
+        "d_lock": 0,
+        "e": 1,
+        "gamma_je": 0.25,
+        "n_star": 220,
+        "theta": 80.0
+      },
+      {
+        "clamped": false,
+        "d_lock": 1,
+        "e": 2,
+        "gamma_je": 0.25,
+        "n_star": 185,
+        "theta": 40.0
+      },
+      {
+        "clamped": false,
+        "d_lock": 2,
+        "e": 3,
+        "gamma_je": 0.25,
+        "n_star": 165,
+        "theta": 26.666667
+      },
+      {
+        "clamped": false,
+        "d_lock": 3,
+        "e": 4,
+        "gamma_je": 0.25,
+        "n_star": 150,
+        "theta": 20.0
+      }
+    ],
+    "elond_floor_n_star": 150,
+    "elond_min_theta": 20.0,
+    "global_index_alpha_0_05": {
+      "m=1": 185,
+      "m=10": 385,
+      "m=100": 611,
+      "m=1000": 841,
+      "m=2": 240
+    },
+    "kkt_example_alpha_0_05": {
+      "J03": 0.03,
+      "J04": 0.02
+    },
+    "p_pipe_alpha_0_02_1_1": 265
+  },
+  "node": "J04",
+  "pilot_p0_results": [
+    {
+      "active_fraction": 0.7851,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.012778,
+      "mean_audit_calls": 1193.0,
+      "mean_effective_audits": 1193.0,
+      "mean_licensed_steps": 9421.03,
+      "mean_post_license_harm_regret": 0.0,
+      "mean_post_license_harm_steps": 0.0,
+      "n_star_initial": 220,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.005,
+      "policy": "exhaustion_double_index",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": null,
+      "q": 0.1,
+      "regime": "stable",
+      "replicates": 30,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 220,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 2,
+            "n": 260,
+            "n_star_e": 220,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 2202,
+            "to": "licensed",
+            "y_stat": 220
+          },
+          {
+            "epoch": 1,
+            "from": "licensed",
+            "mismatches": 3,
+            "n": 262,
+            "n_star_e": 220,
+            "reason": "upper_exceeded",
+            "recent_sum": 1,
+            "tick": 2254,
+            "to": "withdrawn",
+            "y_stat": 202
+          },
+          {
+            "epoch": 2,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 275,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 2254,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 2,
+            "from": "reauditing",
+            "mismatches": 0,
+            "n": 275,
+            "n_star_e": 275,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 4904,
+            "to": "licensed",
+            "y_stat": 275
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "OK",
+      "switch_count": 0,
+      "switch_eligible": 0,
+      "switch_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "tau1": null,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.7102,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.013333,
+      "mean_audit_calls": 1199.87,
+      "mean_effective_audits": 1199.87,
+      "mean_licensed_steps": 8521.83,
+      "mean_post_license_harm_regret": 0.0,
+      "mean_post_license_harm_steps": 0.0,
+      "n_star_initial": 220,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.01,
+      "policy": "exhaustion_double_index",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": null,
+      "q": 0.1,
+      "regime": "stable",
+      "replicates": 30,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 220,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 4,
+            "n": 300,
+            "n_star_e": 220,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 3088,
+            "to": "licensed",
+            "y_stat": 220
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "OK",
+      "switch_count": 0,
+      "switch_eligible": 0,
+      "switch_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "tau1": null,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.0,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.0,
+      "mean_audit_calls": 0.0,
+      "mean_effective_audits": 0.0,
+      "mean_licensed_steps": 0.0,
+      "mean_post_license_harm_regret": 0.0,
+      "mean_post_license_harm_steps": 0.0,
+      "n_star_initial": 220,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.02,
+      "policy": "exhaustion_double_index",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": null,
+      "q": 0.1,
+      "regime": "stable",
+      "replicates": 30,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 0,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "NO_LICENSE_EXPOSURE",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "withdrawn",
+            "y_stat": 0
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "NO_LICENSE_EXPOSURE",
+      "switch_count": 0,
+      "switch_eligible": 0,
+      "switch_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "tau1": null,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.0,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.0,
+      "mean_audit_calls": 0.0,
+      "mean_effective_audits": 0.0,
+      "mean_licensed_steps": 0.0,
+      "mean_post_license_harm_regret": 0.0,
+      "mean_post_license_harm_steps": 0.0,
+      "n_star_initial": 220,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.05,
+      "policy": "exhaustion_double_index",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": null,
+      "q": 0.1,
+      "regime": "stable",
+      "replicates": 30,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 0,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "NO_LICENSE_EXPOSURE",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "withdrawn",
+            "y_stat": 0
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "NO_LICENSE_EXPOSURE",
+      "switch_count": 0,
+      "switch_eligible": 0,
+      "switch_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "tau1": null,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    }
+  ],
+  "regime_results": [
+    {
+      "active_fraction": 0.8736,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.05,
+      "mean_audit_calls": 1203.0,
+      "mean_effective_audits": 1203.0,
+      "mean_licensed_steps": 10482.8,
+      "mean_post_license_harm_regret": 0.0,
+      "mean_post_license_harm_steps": 0.0,
+      "n_star_initial": 150,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "fixed_alpha_150",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": null,
+      "q": 0.1,
+      "regime": "stable",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 150,
+            "n_star_e": 150,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 1584,
+            "to": "licensed",
+            "y_stat": 150
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "OK",
+      "switch_count": 0,
+      "switch_eligible": 0,
+      "switch_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "tau1": null,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.8444,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.025,
+      "mean_audit_calls": 1197.48,
+      "mean_effective_audits": 1197.48,
+      "mean_licensed_steps": 10133.02,
+      "mean_post_license_harm_regret": 0.0,
+      "mean_post_license_harm_steps": 0.0,
+      "n_star_initial": 185,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "exhaustion_global",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": null,
+      "q": 0.1,
+      "regime": "stable",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 185,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 185,
+            "n_star_e": 185,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 1782,
+            "to": "licensed",
+            "y_stat": 185
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "OK",
+      "switch_count": 0,
+      "switch_eligible": 0,
+      "switch_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "tau1": null,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.8144,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.0125,
+      "mean_audit_calls": 1194.18,
+      "mean_effective_audits": 1194.18,
+      "mean_licensed_steps": 9772.43,
+      "mean_post_license_harm_regret": 0.0,
+      "mean_post_license_harm_steps": 0.0,
+      "n_star_initial": 220,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "exhaustion_double_index",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": null,
+      "q": 0.1,
+      "regime": "stable",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 220,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 220,
+            "n_star_e": 220,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 2073,
+            "to": "licensed",
+            "y_stat": 220
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "OK",
+      "switch_count": 0,
+      "switch_eligible": 0,
+      "switch_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "tau1": null,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.8159,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.0125,
+      "mean_audit_calls": 1198.13,
+      "mean_effective_audits": 1198.13,
+      "mean_licensed_steps": 9790.53,
+      "mean_post_license_harm_regret": 0.0,
+      "mean_post_license_harm_steps": 0.0,
+      "n_star_initial": 220,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "elond_clamped",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": null,
+      "q": 0.1,
+      "regime": "stable",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 220,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 220,
+            "n_star_e": 220,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 2213,
+            "to": "licensed",
+            "y_stat": 220
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "OK",
+      "switch_count": 0,
+      "switch_eligible": 0,
+      "switch_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "tau1": null,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.5635,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.371667,
+      "mean_audit_calls": 1194.82,
+      "mean_effective_audits": 1194.82,
+      "mean_licensed_steps": 6762.02,
+      "mean_post_license_harm_regret": 7.33,
+      "mean_post_license_harm_steps": 73.3,
+      "n_star_initial": 150,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "fixed_alpha_150",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": 1508.0,
+      "predicted_switch_mean_nb": 288.0,
+      "q": 0.1,
+      "regime": "transient_disappear_reappear",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 150,
+            "n_star_e": 150,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 1760,
+            "to": "licensed",
+            "y_stat": 150
+          },
+          {
+            "epoch": 1,
+            "from": "licensed",
+            "mismatches": 7,
+            "n": 299,
+            "n_star_e": 150,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3259,
+            "to": "withdrawn",
+            "y_stat": 159
+          },
+          {
+            "epoch": 2,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3259,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 2,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 23,
+            "n_star_e": 150,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3484,
+            "to": "withdrawn",
+            "y_stat": -117
+          },
+          {
+            "epoch": 3,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3484,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 3,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 13,
+            "n_star_e": 150,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3622,
+            "to": "withdrawn",
+            "y_stat": -127
+          },
+          {
+            "epoch": 4,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3622,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 4,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 23,
+            "n_star_e": 150,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3859,
+            "to": "withdrawn",
+            "y_stat": -117
+          },
+          {
+            "epoch": 5,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3859,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 5,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 33,
+            "n_star_e": 150,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 4143,
+            "to": "withdrawn",
+            "y_stat": -107
+          },
+          {
+            "epoch": 6,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 4143,
+            "to": "reauditing",
+            "y_stat": 0
+          }
+        ]
+      },
+      "return_count": 60,
+      "return_eligible": 60,
+      "return_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 1904.0,
+          "lower_censored": false,
+          "median": 2072.5,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 2139.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 2398.0,
+          "lower_censored": false,
+          "median": 2072.5,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 2821.0,
+          "upper_censored": false
+        },
+        "median": 2072.5,
+        "n": 60,
+        "q90": 2554.0
+      },
+      "status": "OK",
+      "switch_count": 60,
+      "switch_eligible": 60,
+      "switch_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 230.0,
+          "lower_censored": false,
+          "median": 259.0,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 303.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 397.0,
+          "lower_censored": false,
+          "median": 259.0,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 574.0,
+          "upper_censored": false
+        },
+        "median": 259.0,
+        "n": 60,
+        "q90": 429.0
+      },
+      "tau1": 3000,
+      "tau2": 5000,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.368,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.043762,
+      "mean_audit_calls": 1190.43,
+      "mean_effective_audits": 1190.43,
+      "mean_licensed_steps": 4416.33,
+      "mean_post_license_harm_regret": 7.205,
+      "mean_post_license_harm_steps": 72.05,
+      "n_star_initial": 185,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "exhaustion_global",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": 1858.0,
+      "predicted_switch_mean_nb": 288.0,
+      "q": 0.1,
+      "regime": "transient_disappear_reappear",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 185,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 185,
+            "n_star_e": 185,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 2027,
+            "to": "licensed",
+            "y_stat": 185
+          },
+          {
+            "epoch": 1,
+            "from": "licensed",
+            "mismatches": 6,
+            "n": 295,
+            "n_star_e": 185,
+            "reason": "upper_exceeded",
+            "recent_sum": 6,
+            "tick": 3173,
+            "to": "withdrawn",
+            "y_stat": 175
+          },
+          {
+            "epoch": 2,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 240,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3173,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 2,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 26,
+            "n_star_e": 240,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3372,
+            "to": "withdrawn",
+            "y_stat": -114
+          },
+          {
+            "epoch": 3,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 275,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3372,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 3,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 30,
+            "n_star_e": 275,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3651,
+            "to": "withdrawn",
+            "y_stat": -110
+          },
+          {
+            "epoch": 4,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 300,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3651,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 4,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 18,
+            "n_star_e": 300,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3878,
+            "to": "withdrawn",
+            "y_stat": -122
+          },
+          {
+            "epoch": 5,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 320,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3878,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 5,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 21,
+            "n_star_e": 320,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 4112,
+            "to": "withdrawn",
+            "y_stat": -119
+          },
+          {
+            "epoch": 6,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 337,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 4112,
+            "to": "reauditing",
+            "y_stat": 0
+          }
+        ]
+      },
+      "return_count": 60,
+      "return_eligible": 60,
+      "return_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 3816.0,
+          "lower_censored": false,
+          "median": 3955.0,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 4023.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 4325.0,
+          "lower_censored": false,
+          "median": 3955.0,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 4858.0,
+          "upper_censored": false
+        },
+        "median": 3955.0,
+        "n": 60,
+        "q90": 4551.0
+      },
+      "status": "OK",
+      "switch_count": 60,
+      "switch_eligible": 60,
+      "switch_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 242.0,
+          "lower_censored": false,
+          "median": 271.0,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 304.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 398.0,
+          "lower_censored": false,
+          "median": 271.0,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 582.0,
+          "upper_censored": false
+        },
+        "median": 271.0,
+        "n": 60,
+        "q90": 428.0
+      },
+      "tau1": 3000,
+      "tau2": 5000,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.2996,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.022124,
+      "mean_audit_calls": 1192.05,
+      "mean_effective_audits": 1192.05,
+      "mean_licensed_steps": 3595.47,
+      "mean_post_license_harm_regret": 5.935,
+      "mean_post_license_harm_steps": 59.35,
+      "n_star_initial": 220,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "exhaustion_double_index",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": 2208.0,
+      "predicted_switch_mean_nb": 288.0,
+      "q": 0.1,
+      "regime": "transient_disappear_reappear",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 220,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 220,
+            "n_star_e": 220,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 2186,
+            "to": "licensed",
+            "y_stat": 220
+          },
+          {
+            "epoch": 1,
+            "from": "licensed",
+            "mismatches": 6,
+            "n": 335,
+            "n_star_e": 220,
+            "reason": "upper_exceeded",
+            "recent_sum": 6,
+            "tick": 3460,
+            "to": "withdrawn",
+            "y_stat": 215
+          },
+          {
+            "epoch": 2,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 275,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3460,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 2,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 21,
+            "n_star_e": 275,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3630,
+            "to": "withdrawn",
+            "y_stat": -119
+          },
+          {
+            "epoch": 3,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 309,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3630,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 3,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 20,
+            "n_star_e": 309,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3842,
+            "to": "withdrawn",
+            "y_stat": -120
+          },
+          {
+            "epoch": 4,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 335,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3842,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 4,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 29,
+            "n_star_e": 335,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 4100,
+            "to": "withdrawn",
+            "y_stat": -111
+          },
+          {
+            "epoch": 5,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 355,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 4100,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 5,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 25,
+            "n_star_e": 355,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 4324,
+            "to": "withdrawn",
+            "y_stat": -115
+          },
+          {
+            "epoch": 6,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 372,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 4324,
+            "to": "reauditing",
+            "y_stat": 0
+          }
+        ]
+      },
+      "return_count": 60,
+      "return_eligible": 60,
+      "return_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 4317.0,
+          "lower_censored": false,
+          "median": 4464.0,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 4535.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 4741.0,
+          "lower_censored": false,
+          "median": 4464.0,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 5266.0,
+          "upper_censored": false
+        },
+        "median": 4464.0,
+        "n": 60,
+        "q90": 4896.0
+      },
+      "status": "OK",
+      "switch_count": 60,
+      "switch_eligible": 60,
+      "switch_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 175.0,
+          "lower_censored": false,
+          "median": 210.0,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 250.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 341.0,
+          "lower_censored": false,
+          "median": 210.0,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 532.0,
+          "upper_censored": false
+        },
+        "median": 210.0,
+        "n": 60,
+        "q90": 420.0
+      },
+      "tau1": 3000,
+      "tau2": 5000,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.3244,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.031626,
+      "mean_audit_calls": 1192.93,
+      "mean_effective_audits": 1192.93,
+      "mean_licensed_steps": 3893.07,
+      "mean_post_license_harm_regret": 5.5667,
+      "mean_post_license_harm_steps": 55.67,
+      "n_star_initial": 220,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "elond_clamped",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": 2208.0,
+      "predicted_switch_mean_nb": 288.0,
+      "q": 0.1,
+      "regime": "transient_disappear_reappear",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 220,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 220,
+            "n_star_e": 220,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 2094,
+            "to": "licensed",
+            "y_stat": 220
+          },
+          {
+            "epoch": 1,
+            "from": "licensed",
+            "mismatches": 7,
+            "n": 354,
+            "n_star_e": 220,
+            "reason": "upper_exceeded",
+            "recent_sum": 4,
+            "tick": 3438,
+            "to": "withdrawn",
+            "y_stat": 214
+          },
+          {
+            "epoch": 2,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 240,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3438,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 2,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 14,
+            "n_star_e": 240,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3572,
+            "to": "withdrawn",
+            "y_stat": -126
+          },
+          {
+            "epoch": 3,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 275,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3572,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 3,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 26,
+            "n_star_e": 275,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3884,
+            "to": "withdrawn",
+            "y_stat": -114
+          },
+          {
+            "epoch": 4,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 300,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3884,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 4,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 26,
+            "n_star_e": 300,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 4099,
+            "to": "withdrawn",
+            "y_stat": -114
+          },
+          {
+            "epoch": 5,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 320,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 4099,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 5,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 23,
+            "n_star_e": 320,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 4349,
+            "to": "withdrawn",
+            "y_stat": -117
+          },
+          {
+            "epoch": 6,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 337,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 4349,
+            "to": "reauditing",
+            "y_stat": 0
+          }
+        ]
+      },
+      "return_count": 60,
+      "return_eligible": 60,
+      "return_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 3906.0,
+          "lower_censored": false,
+          "median": 3986.5,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 4282.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 4616.0,
+          "lower_censored": false,
+          "median": 3986.5,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 5122.0,
+          "upper_censored": false
+        },
+        "median": 3986.5,
+        "n": 60,
+        "q90": 4787.0
+      },
+      "status": "OK",
+      "switch_count": 60,
+      "switch_eligible": 60,
+      "switch_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 168.0,
+          "lower_censored": false,
+          "median": 191.5,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 231.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 298.0,
+          "lower_censored": false,
+          "median": 191.5,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 455.0,
+          "upper_censored": false
+        },
+        "median": 191.5,
+        "n": 60,
+        "q90": 369.0
+      },
+      "tau1": 3000,
+      "tau2": 5000,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.1392,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 3.220833,
+      "mean_audit_calls": 1199.42,
+      "mean_effective_audits": 1199.42,
+      "mean_licensed_steps": 1670.5,
+      "mean_post_license_harm_regret": 27.9283,
+      "mean_post_license_harm_steps": 79.3,
+      "n_star_initial": 150,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "fixed_alpha_150",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": 148.0,
+      "q": 0.1,
+      "regime": "permanent_reversal",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 150,
+            "n_star_e": 150,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 1402,
+            "to": "licensed",
+            "y_stat": 150
+          },
+          {
+            "epoch": 1,
+            "from": "licensed",
+            "mismatches": 7,
+            "n": 312,
+            "n_star_e": 150,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3147,
+            "to": "withdrawn",
+            "y_stat": 172
+          },
+          {
+            "epoch": 2,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3147,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 2,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 9,
+            "n_star_e": 150,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3241,
+            "to": "withdrawn",
+            "y_stat": -131
+          },
+          {
+            "epoch": 3,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3241,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 3,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 12,
+            "n_star_e": 150,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3426,
+            "to": "withdrawn",
+            "y_stat": -128
+          },
+          {
+            "epoch": 4,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3426,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 4,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 20,
+            "n_star_e": 150,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3627,
+            "to": "withdrawn",
+            "y_stat": -120
+          },
+          {
+            "epoch": 5,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3627,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 5,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 13,
+            "n_star_e": 150,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3752,
+            "to": "withdrawn",
+            "y_stat": -127
+          },
+          {
+            "epoch": 6,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 150,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3752,
+            "to": "reauditing",
+            "y_stat": 0
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "OK",
+      "switch_count": 60,
+      "switch_eligible": 60,
+      "switch_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 132.0,
+          "lower_censored": false,
+          "median": 152.5,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 167.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 211.0,
+          "lower_censored": false,
+          "median": 152.5,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 288.0,
+          "upper_censored": false
+        },
+        "median": 152.5,
+        "n": 60,
+        "q90": 230.0
+      },
+      "tau1": 3000,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.1085,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.049248,
+      "mean_audit_calls": 1203.95,
+      "mean_effective_audits": 1203.95,
+      "mean_licensed_steps": 1301.58,
+      "mean_post_license_harm_regret": 24.935,
+      "mean_post_license_harm_steps": 71.57,
+      "n_star_initial": 185,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "exhaustion_global",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": 148.0,
+      "q": 0.1,
+      "regime": "permanent_reversal",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 185,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 185,
+            "n_star_e": 185,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 1728,
+            "to": "licensed",
+            "y_stat": 185
+          },
+          {
+            "epoch": 1,
+            "from": "licensed",
+            "mismatches": 7,
+            "n": 327,
+            "n_star_e": 185,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3116,
+            "to": "withdrawn",
+            "y_stat": 187
+          },
+          {
+            "epoch": 2,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 240,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3116,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 2,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 12,
+            "n_star_e": 240,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3264,
+            "to": "withdrawn",
+            "y_stat": -128
+          },
+          {
+            "epoch": 3,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 275,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3264,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 3,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 18,
+            "n_star_e": 275,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3420,
+            "to": "withdrawn",
+            "y_stat": -122
+          },
+          {
+            "epoch": 4,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 300,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3420,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 4,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 12,
+            "n_star_e": 300,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3559,
+            "to": "withdrawn",
+            "y_stat": -128
+          },
+          {
+            "epoch": 5,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 320,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3559,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 5,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 13,
+            "n_star_e": 320,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3642,
+            "to": "withdrawn",
+            "y_stat": -127
+          },
+          {
+            "epoch": 6,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 337,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3642,
+            "to": "reauditing",
+            "y_stat": 0
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "OK",
+      "switch_count": 60,
+      "switch_eligible": 60,
+      "switch_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 112.0,
+          "lower_censored": false,
+          "median": 132.5,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 143.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 193.0,
+          "lower_censored": false,
+          "median": 132.5,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 250.0,
+          "upper_censored": false
+        },
+        "median": 132.5,
+        "n": 60,
+        "q90": 227.0
+      },
+      "tau1": 3000,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.0777,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.024619,
+      "mean_audit_calls": 1202.78,
+      "mean_effective_audits": 1202.78,
+      "mean_licensed_steps": 932.38,
+      "mean_post_license_harm_regret": 18.4325,
+      "mean_post_license_harm_steps": 53.05,
+      "n_star_initial": 220,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "exhaustion_double_index",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": 148.0,
+      "q": 0.1,
+      "regime": "permanent_reversal",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 220,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 220,
+            "n_star_e": 220,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 2174,
+            "to": "licensed",
+            "y_stat": 220
+          },
+          {
+            "epoch": 1,
+            "from": "licensed",
+            "mismatches": 5,
+            "n": 304,
+            "n_star_e": 220,
+            "reason": "upper_exceeded",
+            "recent_sum": 5,
+            "tick": 3078,
+            "to": "withdrawn",
+            "y_stat": 204
+          },
+          {
+            "epoch": 2,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 275,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3078,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 2,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 9,
+            "n_star_e": 275,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3167,
+            "to": "withdrawn",
+            "y_stat": -131
+          },
+          {
+            "epoch": 3,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 309,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3167,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 3,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 15,
+            "n_star_e": 309,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3389,
+            "to": "withdrawn",
+            "y_stat": -125
+          },
+          {
+            "epoch": 4,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 335,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3389,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 4,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 12,
+            "n_star_e": 335,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3516,
+            "to": "withdrawn",
+            "y_stat": -128
+          },
+          {
+            "epoch": 5,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 355,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3516,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 5,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 8,
+            "n_star_e": 355,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3620,
+            "to": "withdrawn",
+            "y_stat": -132
+          },
+          {
+            "epoch": 6,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 372,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3620,
+            "to": "reauditing",
+            "y_stat": 0
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "OK",
+      "switch_count": 60,
+      "switch_eligible": 60,
+      "switch_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 81.0,
+          "lower_censored": false,
+          "median": 92.5,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 103.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 148.0,
+          "lower_censored": false,
+          "median": 92.5,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 202.0,
+          "upper_censored": false
+        },
+        "median": 92.5,
+        "n": 60,
+        "q90": 164.0
+      },
+      "tau1": 3000,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    },
+    {
+      "active_fraction": 0.0752,
+      "delay": 8,
+      "horizon": 12000,
+      "mean_alpha_spent": 0.036741,
+      "mean_audit_calls": 1199.95,
+      "mean_effective_audits": 1199.95,
+      "mean_licensed_steps": 902.38,
+      "mean_post_license_harm_regret": 18.7083,
+      "mean_post_license_harm_steps": 53.3,
+      "n_star_initial": 220,
+      "ordinary_paid_while_withdrawn": 0,
+      "pilot_p0": 0.0,
+      "policy": "elond_clamped",
+      "pre_qual_transitions": 0,
+      "predicted_return_mean_nb": null,
+      "predicted_switch_mean_nb": 148.0,
+      "q": 0.1,
+      "regime": "permanent_reversal",
+      "replicates": 60,
+      "representative_trace": {
+        "guard_issued": 12000,
+        "guard_released": 11992,
+        "transitions_head": [
+          {
+            "epoch": 1,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 220,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 0,
+            "to": "probation",
+            "y_stat": 0
+          },
+          {
+            "epoch": 1,
+            "from": "probation",
+            "mismatches": 0,
+            "n": 220,
+            "n_star_e": 220,
+            "reason": "qualified",
+            "recent_sum": 0,
+            "tick": 2234,
+            "to": "licensed",
+            "y_stat": 220
+          },
+          {
+            "epoch": 1,
+            "from": "licensed",
+            "mismatches": 5,
+            "n": 319,
+            "n_star_e": 220,
+            "reason": "upper_exceeded",
+            "recent_sum": 5,
+            "tick": 3064,
+            "to": "withdrawn",
+            "y_stat": 219
+          },
+          {
+            "epoch": 2,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 240,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3064,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 2,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 10,
+            "n_star_e": 240,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3158,
+            "to": "withdrawn",
+            "y_stat": -130
+          },
+          {
+            "epoch": 3,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 275,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3158,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 3,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 19,
+            "n_star_e": 275,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3366,
+            "to": "withdrawn",
+            "y_stat": -121
+          },
+          {
+            "epoch": 4,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 300,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3366,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 4,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 15,
+            "n_star_e": 300,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3557,
+            "to": "withdrawn",
+            "y_stat": -125
+          },
+          {
+            "epoch": 5,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 320,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3557,
+            "to": "reauditing",
+            "y_stat": 0
+          },
+          {
+            "epoch": 5,
+            "from": "reauditing",
+            "mismatches": 7,
+            "n": 7,
+            "n_star_e": 320,
+            "reason": "alarm",
+            "recent_sum": 7,
+            "tick": 3651,
+            "to": "withdrawn",
+            "y_stat": -133
+          },
+          {
+            "epoch": 6,
+            "from": "withdrawn",
+            "mismatches": 0,
+            "n": 0,
+            "n_star_e": 337,
+            "reason": "begin_epoch",
+            "recent_sum": 0,
+            "tick": 3651,
+            "to": "reauditing",
+            "y_stat": 0
+          }
+        ]
+      },
+      "return_count": 0,
+      "return_eligible": 0,
+      "return_latency": {
+        "ci95_median": null,
+        "ci95_q90": null,
+        "median": null,
+        "n": 0,
+        "q90": null
+      },
+      "status": "OK",
+      "switch_count": 60,
+      "switch_eligible": 60,
+      "switch_latency": {
+        "ci95_median": {
+          "achievable": true,
+          "exact_coverage": 0.96038299,
+          "j": 22,
+          "k": 38,
+          "lower": 81.0,
+          "lower_censored": false,
+          "median": 93.5,
+          "n": 60,
+          "quantile": 0.5,
+          "target_coverage": 0.95,
+          "upper": 109.0,
+          "upper_censored": false
+        },
+        "ci95_q90": {
+          "achievable": true,
+          "exact_coverage": 0.9520138,
+          "j": 50,
+          "k": 59,
+          "lower": 172.0,
+          "lower_censored": false,
+          "median": 93.5,
+          "n": 60,
+          "quantile": 0.9,
+          "target_coverage": 0.95,
+          "upper": 247.0,
+          "upper_censored": false
+        },
+        "median": 93.5,
+        "n": 60,
+        "q90": 186.0
+      },
+      "tau1": 3000,
+      "tau2": null,
+      "wrongful_withdrawals": 0
+    }
+  ],
+  "research_only": true,
+  "rq_defaults": {
+    "RQ-15": "time_uniform_union_bound",
+    "RQ-16": "exhaustion_plus_persistent_counters_p_pipe_alpha_0_05_elond_theta_ge_20",
+    "RQ-17": "c_a_1_q_fixed_declared_l_lo_pilot_p0_le_0_01",
+    "RQ-18": "G_a_plus_I_a_order_statistic_95_ci",
+    "RQ-19": "K2_fine_key_no_generator_truth",
+    "RQ-20": "fixed_c_half_bernstein_cusum_h_b"
+  },
+  "schema": "clipr-j04-transitions/1",
+  "seed_registry": {
+    "bit_generator": "PCG64",
+    "derivation_rule": "explicit_5word_entropy_[root,1104,idx,split_code,1]",
+    "entries": [
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430517,
+          1104,
+          1,
+          1,
+          1
+        ],
+        "id": "J04-dev-stable",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430517,
+          1104,
+          2,
+          1,
+          1
+        ],
+        "id": "J04-dev-transient",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430517,
+          1104,
+          3,
+          1,
+          1
+        ],
+        "id": "J04-dev-reversal",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430517,
+          1104,
+          4,
+          1,
+          1
+        ],
+        "id": "J04-dev-pilot_p0",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430517,
+          1104,
+          5,
+          1,
+          1
+        ],
+        "id": "J04-dev-trace",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430523,
+          1104,
+          1,
+          2,
+          1
+        ],
+        "id": "J04-confirm-stable",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430523,
+          1104,
+          2,
+          2,
+          1
+        ],
+        "id": "J04-confirm-transient",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430523,
+          1104,
+          3,
+          2,
+          1
+        ],
+        "id": "J04-confirm-reversal",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430523,
+          1104,
+          4,
+          2,
+          1
+        ],
+        "id": "J04-confirm-pilot_p0",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430523,
+          1104,
+          5,
+          2,
+          1
+        ],
+        "id": "J04-confirm-trace",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430531,
+          1104,
+          1,
+          3,
+          1
+        ],
+        "id": "J04-theory-boundary",
+        "spawn_key": [],
+        "split": "theory"
+      },
+      {
+        "consumer": "studies/joint/lease.py",
+        "consumer_sha256": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+        "entropy": [
+          117430531,
+          1104,
+          2,
+          3,
+          1
+        ],
+        "id": "J04-theory-l_lo",
+        "spawn_key": [],
+        "split": "theory"
+      }
+    ],
+    "format": "clipr-seed-registration/1",
+    "numpy_version": "2.4.4",
+    "root_seeds": {
+      "confirm": 117430523,
+      "dev": 117430517,
+      "theory": 117430531
+    }
+  },
+  "seed_registry_check": {
+    "failures": [],
+    "n_distinct_pools": 12,
+    "n_entries": 12,
+    "ok": true,
+    "split_roots": {
+      "confirm": [
+        117430523
+      ],
+      "dev": [
+        117430517
+      ],
+      "theory": [
+        117430531
+      ]
+    }
+  }
+}
