@@ -180,13 +180,62 @@ def main():
         return int(legal[int(np.argmax([-table[GAME.key(GAME.play(state, int(a)))] for a in legal]))])
 
     ways, refused, attached = {}, {}, {}
+
+    class _IdentityProxy:
+        def __init__(self, server, expected_eval, expected_obs, expected_wd):
+            self._server = server
+            self._eval = expected_eval
+            self._obs = expected_obs
+            self._wd = expected_wd
+
+        @property
+        def requests(self):
+            return self._server.requests
+
+        @property
+        def alive(self):
+            return self._server.alive
+
+        @property
+        def memo_version(self):
+            return self._server.memo_version
+
+        def __getattr__(self, name):
+            return getattr(self._server, name)
+
+        def move(self, *margs, **mkwargs):
+            out = self._server.move(*margs, **mkwargs)
+            if out.get("evaluator_sha256") != self._eval:
+                sys.exit("server move evaluator_sha256 mismatch")
+            if out.get("observer_sha256") != self._obs:
+                sys.exit("server move observer_sha256 mismatch")
+            if self._wd is not None and out.get("weights_digest") != self._wd:
+                sys.exit("server move weights_digest mismatch")
+            return out
+
+    def _extract_identity(cfg, require_observer):
+        if not isinstance(cfg, dict):
+            sys.exit("configure reply must be a JSON object")
+        eval_sha = cfg.get("evaluator_sha256")
+        if type(eval_sha) is not str or not eval_sha:
+            sys.exit("configure reply missing evaluator_sha256")
+        obs_sha = None
+        if require_observer:
+            obs_sha = cfg.get("observer_sha256")
+            if type(obs_sha) is not str or not obs_sha:
+                sys.exit("configure reply missing observer_sha256")
+        wd = cfg.get("weights_digest")
+        if wd is not None and not ((type(wd) is str and wd) or type(wd) is int):
+            sys.exit("configure reply has invalid weights_digest")
+        return eval_sha, obs_sha, wd
+
     with tempfile.TemporaryDirectory() as scratch, QuartzServer(args.binary, cwd=scratch, timeout=60) as q:
-        def survey(way, label=None):
-            start, sent = time.perf_counter(), q.requests
+        def survey(way, label=None, client=q):
+            start, sent = time.perf_counter(), client.requests
             moves, waits, served, retried = [], [], [], 0
             for s, _ in positions:
                 tick = time.perf_counter()
-                out = q.move(TTT.name, way=way, retries=RETRIES, **TTT.position(s), **control)
+                out = client.move(TTT.name, way=way, retries=RETRIES, **TTT.position(s), **control)
                 waits.append(1000 * (time.perf_counter() - tick))
                 served.append(out.get("request_wall_ms", out.get("wall_ms")))
                 moves.append(out["move"])
@@ -196,22 +245,22 @@ def main():
                            server_mean=None if None in served else round(float(np.mean(served)), 4))
             repeat = []
             for s, _ in positions:
-                out = q.move(TTT.name, way=way, retries=RETRIES, **TTT.position(s), **control)
+                out = client.move(TTT.name, way=way, retries=RETRIES, **TTT.position(s), **control)
                 repeat.append(out["move"])
                 retried += out["clipr_retries"] > 0
             orders = []
             for i, (_, line) in enumerate(positions):
                 new = other_order(line) if i % 7 == 0 else None
                 if new is not None:
-                    orders.append([i] + [int(q.move(TTT.name, way=way, moves=list(history), retries=RETRIES, **control)["move"])
+                    orders.append([i] + [int(client.move(TTT.name, way=way, moves=list(history), retries=RETRIES, **control)["move"])
                                          for history in (line, new)])
-            player = QuartzPlayer(q, TTT, way=way, retries=RETRIES, **control)
+            player = QuartzPlayer(client, TTT, way=way, retries=RETRIES, **control)
             games = []
             for start_state in openings():
                 for side in (0, 1):
                     pair = (player, best) if side == 0 else (best, player)
                     games.append("".join(map(str, play_game(GAME, *pair, state=start_state)[1])))
-            memo = QuartzMemo(q, verify=1.0, digest=lambda key: hashlib.sha256(key).digest()[:1], retries=RETRIES)  # 256 slots
+            memo = QuartzMemo(client, verify=1.0, digest=lambda key: hashlib.sha256(key).digest()[:1], retries=RETRIES)  # 256 slots
             corrupt = False
             try:
                 for s, _ in positions:
@@ -221,7 +270,7 @@ def main():
                 corrupt = True
             ways[label or way] = dict(moves="".join(map(str, moves)), repeat="".join(map(str, repeat)),
                              orders=orders, games=games,
-                             memo=dict(memo.stats, corrupt=corrupt), requests=q.requests - sent,
+                             memo=dict(memo.stats, corrupt=corrupt), requests=client.requests - sent,
                              round_trip_ms=latency, retried_of_first_two_passes=int(retried),
                              seconds=round(time.perf_counter() - start, 3))
 
@@ -243,14 +292,19 @@ def main():
         survey("cpu")
         if args.evaluator:
             fields = dict(gpu_spec=args.gpu_spec, evaluator_path=args.evaluator, require_evaluator=True, clear_cache=True)
-            q.configure(TTT.name, **fields)
-            attached["evaluator_sha256"] = sha256(args.evaluator)
+            cfg = q.configure(TTT.name, **fields)
+            eval_sha, _, wd = _extract_identity(cfg, require_observer=False)
+            attached["evaluator_sha256"] = eval_sha
+            attached["weights_digest"] = wd
             refusals("evaluator attached")
-            survey("gpu")
+            survey("gpu", client=_IdentityProxy(q, eval_sha, None, wd))
             if args.observer:
-                q.configure(TTT.name, **fields, observer_path=args.observer)
-                attached["observer_sha256"] = sha256(args.observer)
-                survey("both")
+                cfg = q.configure(TTT.name, **fields, observer_path=args.observer)
+                eval_sha, obs_sha, wd = _extract_identity(cfg, require_observer=True)
+                attached["evaluator_sha256"] = eval_sha
+                attached["observer_sha256"] = obs_sha
+                attached["weights_digest"] = wd
+                survey("both", client=_IdentityProxy(q, eval_sha, obs_sha, wd))
             survey("direct", "direct after attaching")
         info, identity = dict(q.info), q.identity
     record = dict(

@@ -179,6 +179,10 @@ def main():
     ap.add_argument("--protocol", default="", help="commit of PROTOCOL.md that governs this run")
     ap.add_argument("--streams", choices=("all", "registered"), default="all")
     args = ap.parse_args()
+    if args.seeds[0] < 0 or args.seeds[0] > args.seeds[1]:
+        ap.error("--seeds requires 0 <= FIRST <= LAST")
+    if args.design == "fixed" and args.steps < 1:
+        ap.error("fixed design requires --steps >= 1")
     if args.output.exists():
         sys.exit("choose a new output path")
     seeds = range(args.seeds[0], args.seeds[1] + 1)

@@ -31,6 +31,9 @@ equal time         every search gets the same CPU seconds per move: the mean
                    of the process, so other jobs on the host do not eat into a
                    budget. A memo or a cheaper network may buy simulations;
                    what that buys is measured, not assumed.
+
+Note: direct callers of ``fit()`` on CUDA must set
+``CUBLAS_WORKSPACE_CONFIG=:4096:8`` before CUDA context initialization.
 """
 
 import argparse
@@ -94,7 +97,16 @@ def targets():
     return states, x, pi, value, table
 
 
+def _enable_cuda_determinism():
+    torch.use_deterministic_algorithms(True)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+
 def fit(x, pi, value, legal, train, config, steps, seed, device):
+    if device.type == "cuda":
+        _enable_cuda_determinism()
+        torch.cuda.manual_seed_all(seed)
     torch.manual_seed(seed)
     net = RelationalBoard(config).to(device)
     opt = torch.optim.Adam(net.parameters(), lr=0.01)
@@ -240,6 +252,9 @@ def main():
         sys.exit("choose a new output path")
     torch.set_num_threads(1)
     device = torch.device(args.device)
+    if device.type == "cuda":
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        _enable_cuda_determinism()
     states, x, pi, value, table = targets()
     legal = np.stack([GAME.legal(s) for s in states])
     rng = np.random.default_rng(20261221)
@@ -307,10 +322,18 @@ def main():
     contrasts = [(f"search{SIMS}/{m}", f"policy/{m}") for m in ("full", "cnn")]
     contrasts += [(f"search{SIMS}/full", f"search{SIMS}/cnn"), ("policy/full", "policy/cnn"),
                   ("time+memo-match/full", "time/full"), ("time+memo-match/cnn", "time/cnn"), ("time/full", "time/cnn")]
+    cudnn_conv = getattr(torch.backends.cudnn, "conv", None)
+    matmul = getattr(torch.backends.cuda, "matmul", None)
     record = dict(
         meta=dict(python=platform.python_version(), torch=str(torch.__version__), numpy=np.__version__,
                   device=str(device), random_streams=args.random, steps=args.steps, positions=len(states),
-                  train_positions=len(train), simulations=SIMS, seconds_per_move=budget, contrasts=contrasts),
+                  train_positions=len(train), simulations=SIMS, seconds_per_move=budget, contrasts=contrasts,
+                  deterministic_algorithms=bool(torch.are_deterministic_algorithms_enabled()),
+                  cublas_workspace_config=os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+                  cudnn_deterministic=bool(torch.backends.cudnn.deterministic),
+                  cudnn_benchmark=bool(torch.backends.cudnn.benchmark),
+                  matmul_fp32_precision=getattr(matmul, "fp32_precision", None),
+                  cudnn_conv_fp32_precision=getattr(cudnn_conv, "fp32_precision", None)),
         training=training, certified=certified, effort=effort, moves=moves,
     )
     record["summary"] = rounded(summarize(record))

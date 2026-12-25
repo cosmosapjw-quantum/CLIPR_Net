@@ -1,6 +1,7 @@
 """Predictable policy contrasts with stratified delayed probes."""
 
 import math
+import numbers
 import numpy as np
 import torch
 from torch.nn import functional as F
@@ -73,13 +74,17 @@ def pair(x, y, grid, style, key, steps, deadline):
 def run_trial(seed, kind, style, mode, budget=1.5, steps=0):
     """One complete stream. The teacher probabilities are private to block()."""
     if (
-        style not in STYLES
+        type(seed) is not int
+        or seed < 0
+        or style not in STYLES
         or mode not in MODES
         or kind not in ("mixed", "mux", "reverse")
-        or not isinstance(steps, int)
-        or not math.isfinite(budget)
+        or type(steps) is not int
         or steps < 0
-        or (steps == 0 and budget <= 0)
+        or not isinstance(budget, numbers.Real)
+        or isinstance(budget, bool)
+        or not math.isfinite(budget)
+        or budget <= 0
     ):
         raise ValueError("unsupported trial design")
     t0 = clock()

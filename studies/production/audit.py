@@ -53,6 +53,8 @@ POLICIES = ["direct", "always", "proxy", "fresh", "ttl", "reuse", "forever", "ra
 
 def validate_streams(meta, raw):
     """Check every key before replay. Neither a header nor a seed intersection is evidence of pairing."""
+    if type(meta) is not dict:
+        raise ValueError("malformed stream metadata")
     bounds = meta.get("seeds")
     if (not isinstance(bounds, list) or len(bounds) != 2 or any(type(i) is not int for i in bounds)
             or bounds[0] > bounds[1]):
@@ -71,10 +73,18 @@ def validate_streams(meta, raw):
     mode = meta.get("streams", "all")
     if mode not in ("all", "registered"):
         raise ValueError("unknown stream selection")
+    if any(k not in meta or type(meta[k]) is not list or any(type(x) is not str for x in meta[k])
+           for k in ("kinds", "policies", "styles")):
+        raise ValueError("malformed stream metadata")
+    if type(raw) not in (list, tuple):
+        raise ValueError("malformed stream records")
     cells = {(k, p, s) for k in meta["kinds"] for p in meta["policies"] for s in meta["styles"]
              if mode == "all" or s == "mlp" or p in ("direct", "guard", "direct3")}
     seen = set()
     for z in raw:
+        if (type(z) is not dict or "seed" not in z
+                or any(type(z.get(k)) is not str for k in ("kind", "policy", "style"))):
+            raise ValueError("malformed stream record")
         key, seed = (z["kind"], z["policy"], z["style"]), z["seed"]
         if type(seed) is not int or not lo <= seed <= hi or key not in cells:
             raise ValueError(f"unexpected stream {key} seed {seed}")

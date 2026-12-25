@@ -115,9 +115,15 @@ class NetEvaluator:
             x = torch.from_numpy(self.game.encode(state)).unsqueeze(0).to(self.device)
         with self.meter.phase("network", 1), torch.no_grad():
             try:
-                out = self.net(x)[0].double().cpu().numpy()
+                raw = self.net(x)[0]
             except ArithmeticError:
                 out = np.full(self.game.actions + 1, np.nan)
+                failed = True
+            else:
+                failed = False
+        if not failed:
+            with self.meter.phase("d2h", 1), torch.no_grad():
+                out = raw.double().cpu().numpy()
         if out.shape != (self.game.actions + 1,):
             raise ContractError("the network must return actions + 1 logits per state")
         packed = np.zeros(self.game.actions + 1)

@@ -1,5 +1,7 @@
 """One-fit screening and bounded storage for the public six-bit experiment."""
 
+import math
+import numbers
 from dataclasses import dataclass, field
 from math import log, sqrt
 from time import perf_counter as clock
@@ -134,8 +136,13 @@ def conditional(s, mask, value):
 def trial(seed, kind, style, mode, budget=0.8, steps=0):
     """Stop training against a common cumulative target and retain actual elapsed time."""
     if (
-        not isinstance(steps, int)
+        type(seed) is not int
+        or seed < 0
+        or type(steps) is not int
         or steps < 0
+        or not isinstance(budget, numbers.Real)
+        or isinstance(budget, bool)
+        or not math.isfinite(budget)
         or not (0 < budget <= 3600)
         or kind not in ("mixed", "mux", "reverse")
         or mode not in POLICIES
