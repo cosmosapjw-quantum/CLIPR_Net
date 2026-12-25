@@ -600,6 +600,62 @@ def test_c9_event_meter_cuda_streams_events_and_peak():
     ))
 
 
+def test_c9_equal_compute_totals_excludes_entry_sync_cpu():
+    m = cost.EventMeter("cpu", keep=50)
+    # Simulate prior unmetered entry drain recorded before outer.t_wall0.
+    m._add_entry_sync(2_500_000, 1_000_000)
+    with m.phase("outer", rows=3, kind="compute"):
+        with m.phase("inner_a", rows=1, kind="cpu"):
+            _ = sum(range(100))
+        with m.phase("inner_b", rows=2, kind="compute"):
+            _ = sum(range(200))
+    s = m.summary()
+    totals = m.equal_compute_totals()
+    assert s["entry_sync"]["wall_ms"] == pytest.approx(2.5)
+    assert totals["sync_entry_ms"] == pytest.approx(2.5)
+    assert totals["cpu_sync_spin_ms"] == pytest.approx(1.0)
+    assert totals["total_excl_wall_ms"] <= s["outer"]["wall_ms"]
+    assert totals["total_excl_wall_ms"] == s["outer"]["wall_ms"]
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
+def test_c9_equal_compute_totals_excl_entry_sync_cuda():
+    dev = torch.device("cuda", torch.cuda.current_device())
+    s0 = torch.cuda.Stream(device=dev)
+    a = torch.randn(512, 512, device=dev)
+    b = torch.randn(512, 512, device=dev)
+
+    # Queue prior unmetered work on s0 before top-level entry with sync enabled.
+    with torch.cuda.stream(s0):
+        for _ in range(4):
+            _ = a @ b
+    m_on = cost.EventMeter(dev, keep=50, sync_top_level_entry=True)
+    with m_on.phase("outer", rows=2, kind="compute", stream=s0):
+        with m_on.phase("inner_cpu", rows=1, kind="cpu", stream=s0):
+            _ = sum(range(200))
+        with m_on.phase("inner_gpu", rows=1, kind="compute", stream=s0):
+            _ = a @ b
+    s_on = m_on.summary()
+    t_on = m_on.equal_compute_totals()
+    assert s_on["entry_sync"]["wall_ms"] > 0.0
+    assert t_on["sync_entry_ms"] == pytest.approx(s_on["entry_sync"]["wall_ms"])
+    assert t_on["cpu_sync_spin_ms"] >= s_on["entry_sync"]["cpu_sync_ms"]
+    assert t_on["total_excl_wall_ms"] <= s_on["outer"]["wall_ms"]
+    assert t_on["total_excl_wall_ms"] == s_on["outer"]["wall_ms"]
+
+    # With sync_top_level_entry=False, no entry_sync row is emitted.
+    m_off = cost.EventMeter(dev, keep=50, sync_top_level_entry=False)
+    with m_off.phase("outer", rows=2, kind="compute", stream=s0):
+        with m_off.phase("inner_gpu", rows=1, kind="compute", stream=s0):
+            _ = a @ b
+    s_off = m_off.summary()
+    t_off = m_off.equal_compute_totals()
+    assert "entry_sync" not in s_off
+    assert t_off["sync_entry_ms"] == 0.0
+    assert t_off["total_excl_wall_ms"] <= s_off["outer"]["wall_ms"]
+    assert t_off["total_excl_wall_ms"] == s_off["outer"]["wall_ms"]
+
+
 # ---- C10: studies/production/cost.py ----
 
 def test_c10_production_cost_cpu_schema_and_memo(tmp_path):

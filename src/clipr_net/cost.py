@@ -650,10 +650,21 @@ class EventMeter:
         return out
 
     def equal_compute_totals(self):
-        """Aggregate exclusive GPU, CPU submit, sync spin and wall totals."""
+        """Aggregate exclusive GPU, CPU submit, sync spin and wall totals.
+
+        ``total_excl_wall_ms`` sums exclusive wall time across measured
+        (non-``entry_sync``) phases in integer nanoseconds, so it telescopes
+        to top-level ``wall_ms`` without adding prior unmetered stream drain.
+        Top-level entry drain wall time is reported separately in
+        ``sync_entry_ms`` (and its CPU spin time is included in
+        ``cpu_sync_spin_ms``).
+        """
         s = self.summary()
         entry = s.get("entry_sync")
         entry_wall = entry["wall_ms"] if entry is not None else 0.0
+        total_excl_wall_ns = sum(
+            ns for n, ns in self._excl_wall_total.items() if n != "entry_sync"
+        )
         return dict(
             compute_gpu_ms=sum(r["excl_gpu_event_ms"] for n, r in s.items() if n != "entry_sync" and r["kind"] == "compute"),
             transfer_h2d_gpu_ms=sum(r["excl_gpu_event_ms"] for n, r in s.items() if n != "entry_sync" and r["kind"] == "transfer_h2d"),
@@ -662,7 +673,7 @@ class EventMeter:
             cpu_sync_spin_ms=sum(r["cpu_sync_ms"] for r in s.values()),
             sync_entry_ms=entry_wall,
             sync_exit_ms=sum(r["sync_exit_ms"] for n, r in s.items() if n != "entry_sync"),
-            total_excl_wall_ms=sum(r["excl_wall_ms"] for n, r in s.items() if n != "entry_sync") + entry_wall,
+            total_excl_wall_ms=total_excl_wall_ns / 1e6,
         )
 
 
