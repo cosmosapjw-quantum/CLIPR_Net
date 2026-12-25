@@ -61,6 +61,84 @@ rebuild (R05).
   deferred items; verification evidence is recorded in
   `production/evidence/R02/replay.json`.
 
+Row alignment, execution, QUARTZ, search, and cost hardening (R03, including
+GPU-G0 D8a/D8b/D8c fixes).
+
+* **Execution, board, gate, cache, decision, and reuse (R03-exec: `b30a114`,
+  `d7a67a9`):**
+  * Isolate non-finite relational-branch fallback rows per row and count
+    distinct fallback rows once across retries (`D3-01`, `D3-09`); prevent
+    `details["base"]` from aliasing output logits (`D3-07`); apply selector
+    validation and reject 2-D indices on non-relational models (`D3-08`).
+  * Validate input device and dtype against the first module parameter in
+    `RelationalBoard.check` (`ContractError`, `D8a-12`) and qualify CUDA
+    gradient identity in `board.__doc__` as requiring
+    `torch.use_deterministic_algorithms(True)` (`D8a-05`).
+  * Wrap `model.squash` in `_Squash(torch.autograd.Function)` with unit-scaled
+    backward math to eliminate float32 overflow / `0 * inf` NaN gradients at
+    large finite norms up to `1e19`.
+  * Validate `gate.backward` support lengths, row stochasticity
+    (`_ROW_SUM_TOL = 1e-12`), and finiteness (`ContractError`, `D3-02`); reject
+    NaN/overflow gate edge inputs and NaN/infinite `decision.radius` `n`
+    (`D3-11`); document `decision.recover` preconditions (`D3-05`) and the
+    `float64` tie rule in `decision.action` (`D8a-09`).
+  * Make `cache._same` NaN-aware and cross-device safe (`False` instead of
+    `RuntimeError`, `D3-04`, `D8a-03`); wrap unsupported `state_key` inputs as
+    `ContractError` (`D3-06`); add optional `device`/`dtype`/`precision`
+    binding and slot separation to `ExactMemo` (`D8a-04`, `cache.py` part;
+    `search.py` forwarding deferred to R05) and document version identity and
+    `drop()` (`D3-10`); defer `TransferReuse.decide` state mutations until
+    after `compute` and `_same` succeed (`D8a-03`).
+  * Require non-decreasing ticks and atomic rollback in `Bank.apply` (`D2-06`).
+* **QUARTZ client, search, and games (R03-quartz: `def07a8`):**
+  * Pin `QuartzServer.identity` to the SHA-256 of the launched binary, resolve
+    relative/bare paths against caller cwd, fail unreadable (`0o111`) binaries
+    pre-spawn with `no_binary`, stop on swap during start with
+    `binary_changed`, and validate `timeout` in `(0, threading.TIMEOUT_MAX]`
+    before spawn (`D4-01`, `D4-07`).
+  * Reject extra framing lines (`bad_response`, `no_handshake`, `D4-05`), keep
+    `retries` strictly on `QuartzMemo` (`D4-03`), reject unlabelled
+    `observed_way` responses (`way_mismatch`, `D4-09`), enforce strict integer
+    actions in `play_game` refusing 0-d arrays and tensor scalars (`D4-06`), and
+    validate finite real `Search`/`c_puct`/`seconds`/prior/value/`moves`/budget
+    arguments atomically (`D4-07`).
+  * Add `TRANSPORT_SLACK_NS = 5_000_000` so timed `QuartzServer.move` outer
+    deadlines cover the full `budget_us` plus 5 ms IPC/scheduling slack without
+    subtracting or double-adding `budget_reserve_us` (`D8b-01`).
+  * Default `NetEvaluator(..., device=None)` to the network's first parameter
+    device (or `"cpu"` when parameterless, `D8a-12`) and document the 78.25 ms
+    worker stall grace (`D8b-02`), `configure_prod` detach/sticky/echo semantics
+    (`D8b-03`), `observed_way` cache-hit attestation (`D8b-05`), `QuartzMemo`
+    out-of-band swap `verify=0/1` behavior (`D8b-07`, `D4-12`), and
+    `NetEvaluator` `version` trust (`D4-11`).
+* **Cost metering, clocks, and registration (R03-cost: `b18d9e6`, `165dc38`):**
+  * Reject invalid `rows`, `deadline_ms`, `percentile` `q`, `validate_streams`
+    metadata/records, `locked.run_trial`/`reuse.trial` arguments, and
+    `studies/production/run.py` CLI bounds (`D5-01`, `D5-05`, `D5-06`, `D5-08`),
+    and document `Meter` LIFO/single-use and `boundary` sync-in-wall rules
+    (`D5-02`, `D5-07`).
+  * Validate device names strictly and eagerly in `Meter`, `peak_memory`,
+    `EventMeter`, and `calibrate_overhead` (`D8a-02`, `D8c-05`).
+  * Add stream-scoped `EventMeter` (top-level-only `entry_sync`, CUDA Events,
+    separate `cpu_submit_ms`/`cpu_sync_ms`, distinct `wall_over`/`gpu_over`,
+    and per-phase `reset_peak`) and `calibrate_overhead` (`D8a-01`, `D8c-01`,
+    `D8c-02`, `D8c-03`, `D8c-06`, `D8c-07`). Exclude `entry_sync` from
+    `EventMeter.equal_compute_totals()["total_excl_wall_ms"]` so measured phase
+    totals telescope to top-level `wall_ms`.
+  * Upgrade `studies/production/cost.py` to `schema_version = 2` with
+    `overhead_calibration`, pinned H2D/D2H `copy` mode, sync-free `memo`
+    `lookup_only`, retained `entry_sync` rows, and per-phase
+    `cuda_peak_delta_bytes` (`D8c-04`, `D8c-07`, `D8c-08`, `D8c-09`), and split
+    `"network"` from `"d2h"` in `NetEvaluator` (`D8c-09`).
+  * Enable deterministic CUDA refits (`torch.use_deterministic_algorithms(True)`,
+    `CUBLAS_WORKSPACE_CONFIG=:4096:8`) in `studies/production/search_check.py`
+    (`D8a-06`, `search_check.py` part; `release.py` deferred to R05) and verify
+    server-reported `evaluator_sha256`, `observer_sha256`, and `weights_digest`
+    on every move reply in `studies/production/quartz_check.py` (`D8b-04`).
+* See `docs/corrections_ko.md` for R03 errata (including `D3-02` / E8 and
+  `D5-03` frozen-record declaration) and `production/nodes/R03.json` for
+  verification evidence.
+
 ## 1.0.1rc1 (unreleased)
 
 * Repair stream isolation, journal failures, dense reconstruction loss and near-tie behavior.

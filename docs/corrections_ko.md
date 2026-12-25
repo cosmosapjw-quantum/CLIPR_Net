@@ -10,7 +10,7 @@ v1.0.0의 태그, 빌드, P0–P11, 사전 등록과 원자료는 고정해 둔�
 |직렬화·쓰기 실패와 닫힌 원장에서 상태가 갈라짐|영수증·확률·키·가중치 검증 후 기록한다. 저널 오류가 나면 객체를 폐기한다. 완결 행의 손상과 압축 스냅숏 누락을 거절한다.|test_boundary_repair.py|
 |부분 선택 뒤 밀집 실행에서 오정렬·브로드캐스트|요청 행과 실행 행, HR 표적 행을 구분한다. 빈 선택, 한 행, 일부, 전체의 손실과 역전파를 비교한다.|test_board_repair.py|
 |배치 반올림으로 동률 승자가 달라짐|certified의 보증은 생략 행에 한정한다. 근접 동률의 재실행도 청구한다. strict는 불확실한 행이 있으면 기준 배치 전체를 계산한다.|test_board_repair.py|
-|0차원과 길이 1 충돌, 반환값 변경이 캐시에 전파|변환 전 형상과 dtype을 묶고 가변 결과를 격리한다. 기대가치 계산의 지지집합 길이도 검사한다.|test_gate_repair.py|
+|0차원과 길이 1 충돌, 반환값 변경이 캐시에 전파|변환 전 형상과 dtype을 묶고 가변 결과를 격리한다. 기대가치 계산(`information`, `backward`)의 지지집합 길이, 확률 합, 유한성도 검사한다(1.0.1rc1의 `backward`는 이를 검사하지 않고 잘라 썼다).|test_gate_repair.py|
 |평가기 탈착 뒤 오래된 수를 반환|설정 세대와 모델 식별자를 반영하고 시간 제한 요청은 메모를 건너뛴다. 모드 덮어쓰기·비정수 좌표를 거절한다.|test_games_repair.py|
 |0회 탐색의 불법 수, 재시도·대체의 예산 소실|루트 평가부터 기한을 공유하고 만료 시 합법수만 반환한다. 강제 한도를 지킬 수 없는 대체는 거절한다.|test_games_repair.py|
 |표본 제한 뒤 5 ms를 2 ms로 집계|전체 누적과 표본 분위수를 분리하고 중첩의 배타 시간을 기록한다. 유실된 초과 횟수는 미상으로 남긴다.|test_gate_repair.py|
@@ -99,3 +99,47 @@ RC의 설치·수치 검증은 해당 소스 커밋과 빌드 영수증으로 �
 * 전체 추적 테스트(26개 파일, 375개, `PYTHONPATH=src` 및 `QUARTZ_BIN` 지정, CPU 전용): `1 failed, 374 passed, 26 subtests passed` — 유일한 실패는 예상된 `tests/test_release_artifacts.py::test_release_files_are_built_from_this_tree`(`contract.py`, R05 재빌드 대상).
 * `tools/build_release.py --verify packages/v1.0.1rc1`: exit 0 (`812f722` 재빌드 대조).
 * `tests/test_r02_replay.py --write` 재현 바이트 동일, `--check production/evidence/R02/replay.json` exit 0.
+
+## 1.0.1rc2 후보 정오표 (R03: 행 정렬·비용·실행 계약과 QUARTZ/CUDA)
+
+소스 버전은 R05 재빌드 전까지 `1.0.1rc1`을 유지하고 기본값은 계속 `direct`/`mlp`다. 이 절은 R03의 세 부분(R03-exec `b30a114`·`d7a67a9`, R03-quartz `def07a8`, R03-cost `b18d9e6`·`165dc38`)에서 해결한 Wave-1 및 GPU-G0(D8a/D8b/D8c) 항목과 동결 기록 선언을 정리한다. 검증 근거는 `production/nodes/R03.json`과 `tests/test_{board_repair,gate_repair,games_repair,search,r03_cost}.py`다.
+
+### E8 정정 (`D3-02`): `gate.backward` 지지집합·확률성 검사
+
+위 요약표 5행의 "기대가치 계산의 지지집합 길이도 검사한다"는 표현은 1.0.1rc1 시점에 `information`에만 해당했다. `1.0.1rc1`의 `gate.backward`는 길이가 어긋나거나 합이 1이 아니거나 NaN이 섞인 커널을 조용히 잘라 썼다. R03-exec(`b30a114`)는 `backward`에 지지집합 길이 일치, 확률 합(`_ROW_SUM_TOL = 1e-12`), 비음성 및 유한성 검사를 추가해 `ContractError`를 발생시키며, 정확한 `Fraction` 입력에는 오차 여유 없이 정확 검증을 유지한다.
+
+### R03-exec (`b30a114`, `d7a67a9`): 실행·보드·게이트·캐시·재사용
+
+|항목|문제 요약|수정한 동작|
+|---|---|---|
+|D3-01, D3-09|비유한 갱신 행의 폴백이 정상 행 기울기를 오염시키고 재시도 중 폴백 행 수를 중복 계수|비유한 행만 개별 분리해 재시도하며 최종 기준 행당 한 번만 `fallbacks`를 센다. 정상 배치는 비트 동일하다.|
+|D3-07, D3-08|비관계형 `details["base"]`가 출력 로짓과 저장소를 공유하고 선택자 검사와 2차원 인덱스 거절을 우회|`aux["base"]`를 분리 복제하고 비관계형에도 동일한 선택자 검증과 2차원 인덱스 `ContractError` 거절을 적용한다.|
+|D8a-05, D8a-12 (`board.py`)|CUDA 기본 설정에서 `CliprBoard`와의 기울기 동일성 불일치, 혼합 device/dtype 시 `RuntimeError` 노출|모듈 문서에 `torch.use_deterministic_algorithms(True)` 필수 조건을 명시하고(`cudnn.deterministic` 단독은 ALIN `gather` 역전파에서 불충분), `RelationalBoard.check`가 device/dtype 불일치를 `ContractError`로 거절한다.|
+|`model.squash` (`d7a67a9`)|큰 유한 노름(`[1e19, 1e19]`)에서 float32 역전파가 오버플로·`0*inf` NaN을 발생|단위 스케일 `_Squash(torch.autograd.Function)` 역전파로 float64 대비 상대오차를 `3.0`에서 `4.153e-07`로 줄이고 `0..1e19` 구간 유한성을 확인했다(`H=1e20` 순전파 오버플로는 `RelationalBoard` 행 분리 폴백이 격리).|
+|D3-02, D3-11, D3-05, D8a-09|`backward` 무검사 절단, 게이트 경계·`decision.radius` 비유한 입력 미거절, 문서 누락|`backward`·`call_probability`·`hoeffding_radius`·`decision.radius`를 fail-closed로 검증한다. `recover`의 무검사 전제와 `action`의 `float64` 동률 규칙(`np.vstack` 승격으로 `np.float32(0.6) > 0.6`, `np.float64(0.6) == 0.6`)을 문서화했다.|
+|D3-04, D3-06, D3-10, D8a-03, D8a-04 (`cache.py`), D2-06|NaN·교차 device `_same` 실패, `state_key` 비정형 예외, `TransferReuse` 실패 전 상태 오염, `Bank.apply` 과거 틱·부분 변이|`_same`은 NaN 부분별 비교와 교차 device `False`를 반환하고 `state_key`는 `ContractError`로 감싼다. `ExactMemo`는 선택적 `device`/`dtype`/`precision` 바인딩·슬롯 분리와 `drop()` 안내를 제공한다. `TransferReuse.decide`는 `compute`/`_same` 성공 전까지 버전·모니터·퇴출을 미루며, `Bank.apply`는 단조 틱과 원자적 롤백을 보장한다.|
+
+### R03-quartz (`def07a8`): QUARTZ 어댑터·탐색·게임
+
+|항목|문제 요약|수정한 동작|
+|---|---|---|
+|D4-01, D4-03, D4-05, D4-06, D4-07, D4-09|실행 중 바이너리 교체·심볼릭 링크 재지정·cwd/PATH 위장, 다중 행 프레이밍, 메모 외 재시도, 비정수 행동·잘못된 `timeout`/`budget`/사전확률·미표기 `way` 허용|시작 시점 바이너리 SHA-256을 고정(`binary_changed`)하고 호출자 cwd 기준으로 경로를 해석하며 읽기 불가(`0o111`)는 `no_binary`로 거절한다. 요청당 정확히 1행 응답(`bad_response`), 메모 전용 재시도, `play_game` 엄격 정수 행동 검사(0차원 배열·텐서 스칼라 거절), `timeout` `(0, TIMEOUT_MAX]`·사전확률·예산의 사전 검증, 미표기 `observed_way -> None`(`way_mismatch`)을 적용한다.|
+|D8b-01 (주요 결함)|외부 기한에서 `budget_reserve_us`를 빼고 IPC 여유를 0으로 두어 정상 응답을 폐기하고 서버를 종료|`TRANSPORT_SLACK_NS = 5_000_000`(5 ms)을 도입해 외부 기한을 `budget_us + 5 ms`로 잡고 `budget_reserve_us`를 차감하거나 재시도에 이중 가산하지 않는다. 실서버 RTX 3070 Ti `gomoku15_omok` `8000/1250`, `8000/0` 각 3/3 정상 응답(종료 0건).|
+|D8b-02, D8b-03, D8b-05, D8b-07, D4-11, D4-12|워커 정지 유예, `configure_prod` 탈착·고착 응답, 캐시 적중의 `gpu` 표기, 대역 외 교체 시 `verify=0/1`, `NetEvaluator` `version` 신뢰|78.25 ms(`MANDATORY_ROOT_POLL_GRACE_NS173`) 정지 유예 초과 시 `QuartzUnavailable`로 종료해 재시도/대체가 돌지 않음을 명시하고, `configure_prod`의 생략/`None` 보존·`""`/`"none"` 탈착·`require_evaluator` 고착·요청 에코 응답, `observed_way`의 설정 표기 한계, `QuartzMemo` `verify=0/1` 동작과 `configure(clear_cache=True)` 필요성, `NetEvaluator` `version` 신뢰를 문서화했다.|
+|D8a-12 (`search.py`)|CUDA 네트워크에서 `NetEvaluator` 기본 장치가 `"cpu"`로 남아 불일치 발생|`device=None`을 기본값으로 바꾸어 첫 파라미터 장치(파라미터 없으면 `"cpu"`)를 따른다.|
+
+### R03-cost (`b18d9e6`, `165dc38`): 계측·시계·등록 검증
+
+|항목|문제 요약|수정한 동작|
+|---|---|---|
+|D5-01, D5-05, D5-06, D5-08|잘못된 `rows`/`deadline_ms`/`percentile` `q`/`validate_streams`/`run_trial`/`trial`/`run.py` 인자를 묵인·강제 변환|모두 엄격 검증해 `ValueError`(CLI는 종료코드 2)로 거절하고 `Meter`의 LIFO/단일 진입과 경계 동기화의 wall 포함 규칙(D5-02, D5-07c)을 독스트링에 명시했다.|
+|D5-03 (동결 기록 선언)|v1.0.0 고정 설계의 `seconds`는 CPU·wall 시계를 섞고 단일 적합 정책이 공유 스트림 총합을 기록|과거 동결 아카이브는 수정하지 않는다. 고정 설계의 `seconds`는 정책별 단일 비용 비교 수치로 해석하지 않는다.|
+|D8a-02, D8c-05|`Meter(0)`·`peak_memory(0)`·`CUDA:0` 등이 CUDA를 조용히 누락하거나 지연 실패|`Meter`, `peak_memory`, `EventMeter`, `calibrate_overhead`가 장치 문자열을 생성 시점에 엄격 검증한다.|
+|D8a-01, D8c-01..03, D8c-06..09, `165dc38`|기존 `Meter`가 CUDA 커널 대기와 스핀웨이트 CPU를 `sync`에 귀속하고 배경 스트림·누적 피크·중첩 동기화를 혼입|스트림 범위 `EventMeter`(최상위 진입만 `entry_sync`, CUDA Event, `cpu_submit_ms`/`cpu_sync_ms` 분리, `wall_over`/`gpu_over` 분리, 구간별 `reset_peak`)와 `calibrate_overhead`를 추가하고, `165dc38`에서 `entry_sync`를 `total_excl_wall_ms`에서 제외해 측정 구간 합이 최상위 `wall_ms`로 정확히 수렴하게 고쳤다. `studies/production/cost.py`는 `schema_version = 2`, 고정 호스트 버퍼 `copy`, 동기화 제거 `memo` `lookup_only`, `entry_sync` 유지, `cuda_peak_delta_bytes`를 기록하며 `NetEvaluator`는 `"network"`와 `"d2h"`를 분리한다.|
+|D8a-06 (`search_check.py`), D8b-04|CUDA `search_check` 비결정성, `quartz_check` 사후 파일 해시 위장|`search_check.py`에 결정적 CUDA 알고리즘(`CUBLAS_WORKSPACE_CONFIG=:4096:8`)을 적용해 동일 시드 비트 동일성을 확보하고, `quartz_check.py`는 `configure`와 모든 이동 응답의 서버 보고 `evaluator_sha256`·`observer_sha256`·`weights_digest`를 대조한다.|
+
+### 후속 노드로 이관된 항목
+
+* **R05**: `NetEvaluator -> ExactMemo` `(device, dtype, precision)` 전달(D8a-04 `search.py` 부분), `release.py` 장치·정밀도 메타데이터(D8a-06·D8a-07), 통합 `tests/test_cuda.py`(D8a-10), `device-record.json` 반영(D8b-08·D8c-10), `1.0.1rc2` 버전 상향 및 `packages/v1.0.1rc1` 재빌드(현재 `tests/test_release_artifacts.py::test_release_files_are_built_from_this_tree`의 예상 실패 해소), `.venv` 구버전 `clipr-net 0.3.0` 정리.
+* **G-phase / 별도 정리**: `studies/qgain/run_gain.py` 비지정 `torch.cuda.synchronize()`(D8c-09), `board.py` 암묵적 GPU→CPU 동기화 제거(D8a-08), ALIN `topk(2)` 동률 규칙(D8a-11), 동결 아카이브 재측정(`cost_cpu.json.xz`, `cost_cuda.json.xz`, `search_check.json.xz`, `quartz_check.json.xz`).
+* **R03 검증 요약**: R03-exec(`d7a67a9`) 217/217 독립 검사 + CUDA 2/2 통과, R03-quartz(`def07a8`) 141/141(CUDA+실서버) + B8 1,895행 바이트 동일 + 실서버 GPU B10.5/B12/B14 통과, R03-cost(`165dc38`) `test_r03_cost.py` CPU 183/183(4 skip)·CUDA 187/187 통과 및 순차 CPU 스위트·`search_check`/`quartz_check --judge` 통과. 전체 스위트의 유일한 실패는 R05 재빌드 대기 중인 `rc1` 아티팩트 불일치다.

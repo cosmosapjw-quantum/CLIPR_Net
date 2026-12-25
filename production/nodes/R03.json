@@ -1,0 +1,279 @@
+{
+  "node": "R03",
+  "title": "Row alignment, cost metering and execution contracts",
+  "purpose": "Make selective relational execution, gate/cache/reuse arithmetic, the QUARTZ client/search/game interface, and cost/timing/registration contracts fail closed and match live CPU and CUDA semantics across three sequential parts (R03-exec, R03-quartz, R03-cost), keeping valid baseline outputs unchanged.",
+  "problem_and_hypothesis": "At df09747, confirmed Wave-1 and GPU-G0 defects allowed non-finite fallback gradients to poison clean rows (plus float32 overflow in model.squash backward), aliased details['base'], unvalidated non-relational/gate/cache/reuse/search/game/cost/trial/registration inputs, binary-identity drift and multi-line framing bugs in QuartzServer, an outer deadline excluding budget_reserve_us and IPC slack (killing live QUARTZ servers), label-only/unbounded CUDA timing and spin-wait inflation in Meter, cumulative peak memory reporting, unverified post-configure QUARTZ identities, and nondeterministic CUDA refits in search_check. Hypothesis: isolated fallback retries with exact unit-scaled squash backward, strict typed validation, pinned binary identity with one-line framing and full budget_us + 5 ms slack outer deadlines, stream-scoped CUDA EventMeter with top-level-only entry drain excluded from total_excl_wall_ms, server-reported response identity checks, and deterministic CUDA refits eliminate every defect without relaxing any tolerance or changing valid outputs.",
+  "motivation_link": "Enforces design principles 2 (certified selective execution aligned to actual rows), 4 (fail-closed external engine and search contracts), 8 (equal-total-compute accounting separating GPU events, CPU submit, driver spin-wait, and entry drain), and 11 (preserve negative results, frozen archives, and never weaken tolerances).",
+  "failure_conditions": [
+    "a non-finite update on one row contaminates gradients on clean rows, details['base'] aliases logits, or invalid non-relational/gate/cache/reuse/device/dtype inputs fail to raise the typed contract error",
+    "model.squash overflows or produces NaN gradients on large finite norms up to 1e19, or clean-batch outputs differ beyond float32 tolerance",
+    "QuartzServer changes identity after launch, accepts extra framing lines, fails to reject invalid retries/moves/budgets/timeouts before spawn, drops unlabelled way checks, or kills the server inside budget_us + TRANSPORT_SLACK_NS",
+    "differential search/game outputs differ from df09747 on valid inputs, or NetEvaluator(device=None) fails to follow a CUDA network",
+    "cost/trial/registration APIs coerce invalid counts/deadlines/quantiles/devices/streams, EventMeter misattributes queued GPU kernels or leaks entry_sync into total_excl_wall_ms, background streams inflate default-stream timings, peak_memory reports stale cumulative highs instead of per-phase deltas, search_check refits are nondeterministic on CUDA, or quartz_check accepts spoofed move identities",
+    "any frozen archive under studies/production/, packages/, or production/nodes/P*.json changes"
+  ],
+  "input": {
+    "depends_on": [
+      "R01"
+    ],
+    "base_commit": "df097474a58048a454b9a9b0d9ac55d81142c0f3",
+    "base_tree": "56a2e291a7e8a379343aa92ce6504a6e3a3097e5",
+    "exec_commits": [
+      "b30a114abae9b76440697f74631555b5829d9b50",
+      "d7a67a9778d2fc5eead506127b86c5d4f9844f59"
+    ],
+    "exec_final_commit": "d7a67a9778d2fc5eead506127b86c5d4f9844f59",
+    "exec_final_tree": "3020c1f40aaa7dc58858b741539c373c864d5794",
+    "quartz_commit": "def07a8697436f4e418297094aad32308974c919",
+    "quartz_tree": "0e2865cee6656d0341ef4582db30ac0bc9e41fee",
+    "cost_commits": [
+      "b18d9e6c0c7ede92bbcc4c7f88b31c624137d2d6",
+      "165dc38087269d10245df61a3641e74b06c10f7c"
+    ],
+    "cost_final_commit": "165dc38087269d10245df61a3641e74b06c10f7c",
+    "cost_final_tree": "6146b9ef41f556275361fe48cf39fa34d0ae75f4",
+    "findings_fixed": [
+      "D2-06",
+      "D3-01",
+      "D3-02",
+      "D3-04",
+      "D3-05",
+      "D3-06",
+      "D3-07",
+      "D3-08",
+      "D3-09",
+      "D3-10",
+      "D3-11",
+      "D4-01",
+      "D4-03",
+      "D4-05",
+      "D4-06",
+      "D4-07",
+      "D4-09",
+      "D4-11",
+      "D4-12",
+      "D5-01",
+      "D5-02",
+      "D5-05",
+      "D5-06",
+      "D5-07",
+      "D5-08",
+      "D8a-01",
+      "D8a-02",
+      "D8a-03",
+      "D8a-04",
+      "D8a-05",
+      "D8a-06",
+      "D8a-09",
+      "D8a-12",
+      "D8b-01",
+      "D8b-02",
+      "D8b-03",
+      "D8b-04",
+      "D8b-05",
+      "D8b-07",
+      "D8c-01",
+      "D8c-02",
+      "D8c-03",
+      "D8c-04",
+      "D8c-05",
+      "D8c-06",
+      "D8c-07",
+      "D8c-08",
+      "D8c-09"
+    ],
+    "data_sha256": {
+      "src/clipr_net/board.py": "f5ba0eb16daa66ba7c17fd9e80e1b5c6f3d7aacf581caf209ca905392a953bc4",
+      "src/clipr_net/cache.py": "471931c83e08145f6b09af8676d9e4b90a5f9fb6f8770d35b1163ebd031c667f",
+      "src/clipr_net/cost.py": "2bc449064b2881688a66d590df53c4e3f148454d68511c3545305a995b006872",
+      "src/clipr_net/decision.py": "39fdb5d2f16a1cd23476b00dc86a8890d557dddb7534c5c5d1d7485ab3a060e5",
+      "src/clipr_net/games.py": "ddb2b991835c6a308e85e527af8e3ebdf05109cc2bbca02e2c546e165e3dbd65",
+      "src/clipr_net/gate.py": "8ea502a7da08fd96210cca7d5f536e01cb596a37a10ceac9b8c349813deb151f",
+      "src/clipr_net/locked.py": "ba0f2e862d6e6a924201d8a0d27b9509a2918238be656bedebd40222050ecfeb",
+      "src/clipr_net/model.py": "ea760746dbc0e93df55cddf3e845974d04b3ad3f34d34a21340abac6f3bd45a1",
+      "src/clipr_net/quartz.py": "055f173ae173b39b4d7839edcffe43624912f11ad176da1ca0db29a1b579ea49",
+      "src/clipr_net/reuse.py": "351b280d4dd3ff6864ae14196f184f6f216857b00790c4525cc8ccaef5731a3d",
+      "src/clipr_net/search.py": "178f779b7b4bc24a3477da26484acb9f18344018e4488354bd9089c7442691aa",
+      "studies/production/audit.py": "8a079dc634d628b193eff44a0c0081ad31901953c05ae8385f573db33b363eb7",
+      "studies/production/cost.py": "026f1e55f673f718e424bc029111e2d72f4fe371714bfb7f83966fd814eb4475",
+      "studies/production/quartz_check.py": "4424f3db22d01e086d3359883c160e3e7ea98ba0413b4ee5fd4db4b8fa4880b5",
+      "studies/production/run.py": "766a2a46546e39462cbe930769b26c3fd9dfa9dda83c51888d843f3c8c44c26e",
+      "studies/production/search_check.py": "12be56d4ef61bb1a270341af99b3cdbf09a6150faa4732da4b2b54b142226cda"
+    }
+  },
+  "definitions_and_premises": "Partial-fix boundaries: D8a-04 covers cache.py optional device/dtype/precision binding and slot separation (search.py forwarding deferred to R05); D8a-06 covers search_check.py deterministic CUDA refits (release.py metadata deferred to R05); D8a-12 covers board.py typed device/dtype checks and search.py NetEvaluator(device=None) defaulting; D8b-03/D8b-05/D8b-07 cover source docstrings and live probe semantics (docs updated here; upstream QUARTZ reply echo remains external); D8c-09 covers cost.py/NetEvaluator split and pinned copies (studies/qgain/run_gain.py and board implicit syncs deferred). D5-03 (mixed CPU/wall seconds on fixed design) is declared in docs/corrections_ko.md rather than modifying frozen records. Timing contracts: QuartzServer outer deadline equals budget_us * 1000 + TRANSPORT_SLACK_NS (5_000_000 ns) with budget_reserve_us inside budget_us; on stalled GPU workers QUARTZ waits through 78.25 ms (MANDATORY_ROOT_POLL_GRACE_NS173) before typed evaluator_call_failed. EventMeter.equal_compute_totals()['total_excl_wall_ms'] sums exclusive wall time over non-entry_sync phases in integer nanoseconds; entry_sync wall time lives in sync_entry_ms and its CPU spin is counted in cpu_sync_spin_ms. RelationalBoard CUDA gradient identity requires torch.use_deterministic_algorithms(True) (cudnn.deterministic alone is insufficient for ALIN gather backward atomics). decision.action evaluates ties against BASE=0.60 in float64 via np.vstack promotion. ExactMemo trusts version (and optional device/dtype/precision tags). Package version stays 1.0.1rc1 and default policy stays direct/mlp until R05.",
+  "derivation_or_counterexamples": "Pre-fix counterexamples resolved: (1) H=1e20 on RelationalBoard poisoned 25/31 parameter gradients and double-counted fallbacks on retries; (2) model.squash([1e19, 1e19]) overflowed float32 backward (NaN / 3.0x relative error vs float64), resolved by unit-scaled _Squash autograd backward (rel. err 4.153e-07); (3) non-relational details['base'] aliased output logits and skipped selector validation; (4) gate.backward silently truncated ragged/non-stochastic/NaN kernels, gate edge inputs bypassed ContractError, decision.radius accepted NaN/inf, _same failed on NaN/cross-device tensors, state_key leaked TypeError on bfloat16, TransferReuse.decide mutated epoch/monitor before failing compute, Bank.apply matched future ticks and mutated on error; (5) QuartzServer re-hashed swapped/symlink-repointed binaries after start, accepted unreadable 0o111 wrappers, allowed decoy cwd/PATH lookups, accepted multi-line framing, allowed retries on memo/player, coerced invalid actions/priors/values/moves/budgets/timeouts (leaking children on bad timeout), accepted unlabelled ways, subtracted/double-added budget_reserve_us with 0 IPC slack (killing live gomoku15_omok 8000/1250 and 8000/0 calls), and NetEvaluator defaulted to cpu on CUDA nets; (6) cost/trial/registration APIs coerced invalid rows/deadlines/quantiles/streams/seeds/steps/budgets/devices, Meter charged queued GPU work and spin-wait CPU to sync/cpu_ms without CUDA Events or stream scoping, memo lookup_only retained nested sync overhead, peak_memory reported run-cumulative highs, search_check refits were nondeterministic on CUDA, quartz_check hashed files post-configure instead of checking server-reported move identities, and EventMeter attempt 1 (b18d9e6) added entry_sync into total_excl_wall_ms (2.512 ms vs 0.012 ms; fixed in 165dc38 to 6.1753 <= 6.1753 ms).",
+  "implementation": "R03-exec (b30a114, d7a67a9): src/clipr_net/{board,gate,cache,decision,reuse,model}.py updated for isolated per-row fallback and distinct-row counter, non-aliased details['base'], non-relational and 2-D index checks, typed device/dtype ContractError, CUDA determinism docstring, _Squash exact unit-scaled backward, gate.backward support/stochasticity/finiteness checks (_ROW_SUM_TOL=1e-12), gate/decision edge checks and recover/action docstrings (float64 tie rule), NaN-aware cross-device-safe cache._same, typed state_key wrapping, ExactMemo optional device/dtype/precision binding and drop() docs, transactional TransferReuse.decide, and monotonic atomic Bank.apply. R03-quartz (def07a8): src/clipr_net/{quartz,games,search}.py updated for launch-time binary SHA pinning (binary_changed), cwd-independent path resolution, pre-spawn timeout/mode/budget checks, strict one-line framing (bad_response), memo-only retries, strict play_game integer action check, finite real Search/prior/value validation, unlabelled observed_way returning None (way_mismatch), TRANSPORT_SLACK_NS=5_000_000 outer deadline over full budget_us, NetEvaluator(device=None) following network device, and docstrings for 78.25 ms stall grace, configure_prod detach/stickiness, observed_way cache-hit semantics, and QuartzMemo verify=0/1 swap semantics. R03-cost (b18d9e6, 165dc38): src/clipr_net/{cost,locked,reuse,search}.py and studies/production/{audit,cost,quartz_check,run,search_check}.py updated for strict rows/deadline/percentile/device/stream/trial/CLI validation, stream-scoped EventMeter with top-level-only entry_sync excluded from total_excl_wall_ms, calibrate_overhead, pinned H2D/D2H copy mode, memo lookup_only excluding sync, schema_version=2 metadata, per-phase cuda_peak_delta_bytes, NetEvaluator network/d2h split, deterministic CUDA refits (CUBLAS_WORKSPACE_CONFIG=:4096:8), and server-reported response identity verification in quartz_check.py.",
+  "commands": [
+    "CUDA_VISIBLE_DEVICES= PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q -rs -p no:cacheprovider tests/test_board.py tests/test_board_repair.py tests/test_gate.py tests/test_gate_repair.py tests/test_cache.py tests/test_decision.py tests/test_reuse.py tests/test_stream.py tests/test_search.py",
+    "CUDA_VISIBLE_DEVICES=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q -rs -p no:cacheprovider tests/test_board_repair.py::test_check_rejects_cuda_cpu_device_mismatch tests/test_gate_repair.py::test_cache_and_transfer_cross_device_cuda",
+    "CUDA_VISIBLE_DEVICES=0 QUARTZ_BIN=<rc-v13-binary> PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -v -p no:cacheprovider tests/test_games_repair.py tests/test_quartz.py tests/test_search.py",
+    "CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_r03_cost.py",
+    "CUDA_VISIBLE_DEVICES= QUARTZ_BIN=<rc-v13-binary> PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q -rs --tb=short -p no:cacheprovider",
+    "PYTHONPATH=src .venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03",
+    "sha256sum --quiet -c SHA256SUMS"
+  ],
+  "regression_tests": [
+    "tests/test_board_repair.py (extended with isolated fallback, alias, non-relational, CUDA determinism doc, dtype/device, and model.squash backward tests)",
+    "tests/test_gate_repair.py (extended with gate.backward, edge-input, NaN/cross-device memo, state_key, ExactMemo binding, TransferReuse rollback, decision float64 tie, and Bank.apply tests)",
+    "tests/test_games_repair.py and tests/test_search.py (extended with binary identity, framing, retry, action, search, budget, timeout, observed_way, TRANSPORT_SLACK_NS, stall, configure_prod detach, swap, and NetEvaluator CUDA default tests)",
+    "tests/test_r03_cost.py (new, 187 tests covering S1-S20, P1-P4, EventMeter, stream scoping, lookup_only, peak delta, deterministic CUDA search_check, quartz_check identity spoof, and entry_sync exclusion)"
+  ],
+  "independent_controls": "Regression-first checks on archived baselines: R03-exec (14/14 new CPU tests failed on df09747, 1/1 squash test failed on b30a114, 2/2 CUDA tests failed on df09747; 217/217 independent spec checks passed on d7a67a9 including 0/160 CUDA deterministic gradient diffs). R03-quartz (all new regression scenarios failed on df09747/d7a67a9 and passed on def07a8; differential B8 byte-identical vs 2700396 across 1,895 lines, sha256 779cfe290a31f8b6c71f5befd2ba760cf92174036ab1e9562c48cd88c1c6eb6b; pinned QUARTZ_SHA256 mismatch rejected; real mcts_demo B9 and live GPU B10.5/B12.1-B12.3/B14.3 passed). R03-cost (145 failed, 39 passed, 3 skipped on def07a8; 1 failed, 182 passed, 4 skipped on b18d9e6 for entry_sync exclusion; 183 passed, 4 skipped CPU and 187 passed, 0 skipped CUDA on 165dc38; all S1-S20 and P1-P4 scenarios passed verbatim including search_check.py --judge and quartz_check.py --judge rc=0).",
+  "seeds_and_splits": "Deterministic unit, fuzz (T-B12 50 seeds), Dirichlet/Fraction (300 float + 100 exact), and live QUARTZ/GPU probe fixtures only. No confirmatory split or frozen study archive (seeds 9001-9128) was altered or re-estimated.",
+  "environment": {
+    "workstation": "Linux x86_64 (Linux 7.0.0-56-generic), Python 3.12.13, NumPy 2.4.4, PyTorch 2.11.0+cu128, CUDA 12.8, pytest 9.1.1, OMP/OPENBLAS/MKL_NUM_THREADS=1, PYTHONPATH=src",
+    "gpu": "NVIDIA GeForce RTX 3070 Ti (8192 MiB, driver 620.73.04); calibrate_overhead('cuda:0'): sync_empty_ms=0.000671, event_pair_record_ms=0.003928, event_pair_sync_ms=0.007233, tiny_launch_ms=0.006144",
+    "quartz_bin": "rc-v13 (QUARTZ 1.3.0 mcts_demo, read-only), sha256 09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400"
+  },
+  "compute_cost": "Targeted CPU and single-GPU RTX 3070 Ti verification only (no full training or G-phase benchmark rerun): R03-exec full CPU suite 233.94s + targeted 28.69s + CUDA 1.41s; R03-quartz suites 10.29s/10.49s/10.37s + cli/release 21.29s; R03-cost CPU suite sequentially per file (~120s total, test_r03_cost CPU 15.48s, CUDA 20.08s, test_quartz 1.03s).",
+  "evidence": [
+    {
+      "path": "src/clipr_net/board.py",
+      "sha256": "f5ba0eb16daa66ba7c17fd9e80e1b5c6f3d7aacf581caf209ca905392a953bc4"
+    },
+    {
+      "path": "src/clipr_net/cache.py",
+      "sha256": "471931c83e08145f6b09af8676d9e4b90a5f9fb6f8770d35b1163ebd031c667f"
+    },
+    {
+      "path": "src/clipr_net/cost.py",
+      "sha256": "2bc449064b2881688a66d590df53c4e3f148454d68511c3545305a995b006872"
+    },
+    {
+      "path": "src/clipr_net/decision.py",
+      "sha256": "39fdb5d2f16a1cd23476b00dc86a8890d557dddb7534c5c5d1d7485ab3a060e5"
+    },
+    {
+      "path": "src/clipr_net/games.py",
+      "sha256": "ddb2b991835c6a308e85e527af8e3ebdf05109cc2bbca02e2c546e165e3dbd65"
+    },
+    {
+      "path": "src/clipr_net/gate.py",
+      "sha256": "8ea502a7da08fd96210cca7d5f536e01cb596a37a10ceac9b8c349813deb151f"
+    },
+    {
+      "path": "src/clipr_net/locked.py",
+      "sha256": "ba0f2e862d6e6a924201d8a0d27b9509a2918238be656bedebd40222050ecfeb"
+    },
+    {
+      "path": "src/clipr_net/model.py",
+      "sha256": "ea760746dbc0e93df55cddf3e845974d04b3ad3f34d34a21340abac6f3bd45a1"
+    },
+    {
+      "path": "src/clipr_net/quartz.py",
+      "sha256": "055f173ae173b39b4d7839edcffe43624912f11ad176da1ca0db29a1b579ea49"
+    },
+    {
+      "path": "src/clipr_net/reuse.py",
+      "sha256": "351b280d4dd3ff6864ae14196f184f6f216857b00790c4525cc8ccaef5731a3d"
+    },
+    {
+      "path": "src/clipr_net/search.py",
+      "sha256": "178f779b7b4bc24a3477da26484acb9f18344018e4488354bd9089c7442691aa"
+    },
+    {
+      "path": "studies/production/audit.py",
+      "sha256": "8a079dc634d628b193eff44a0c0081ad31901953c05ae8385f573db33b363eb7"
+    },
+    {
+      "path": "studies/production/cost.py",
+      "sha256": "026f1e55f673f718e424bc029111e2d72f4fe371714bfb7f83966fd814eb4475"
+    },
+    {
+      "path": "studies/production/quartz_check.py",
+      "sha256": "4424f3db22d01e086d3359883c160e3e7ea98ba0413b4ee5fd4db4b8fa4880b5"
+    },
+    {
+      "path": "studies/production/run.py",
+      "sha256": "766a2a46546e39462cbe930769b26c3fd9dfa9dda83c51888d843f3c8c44c26e"
+    },
+    {
+      "path": "studies/production/search_check.py",
+      "sha256": "12be56d4ef61bb1a270341af99b3cdbf09a6150faa4732da4b2b54b142226cda"
+    },
+    {
+      "path": "tests/test_board_repair.py",
+      "sha256": "f3600af303999d2b0b635005d7efa20db0f7fc5f0c848b4141d9968f4003c4b3"
+    },
+    {
+      "path": "tests/test_gate_repair.py",
+      "sha256": "14068a27b524c75ed5f9d84133cbef55e23b24aca9eb9f237103114749306d87"
+    },
+    {
+      "path": "tests/test_games_repair.py",
+      "sha256": "80275c1c102c306e51a3ac0ed5fe3baf16fed04c29b068f81672faa84ff07ccc"
+    },
+    {
+      "path": "tests/test_search.py",
+      "sha256": "1dce263b64386e6231dc9b37d009516b780b40c89cb3aeab1b4513e4b7f74cee"
+    },
+    {
+      "path": "tests/test_r03_cost.py",
+      "sha256": "17201c3b3f20fa1862944bf067b904f8ef7854afe512d36359308e93ed0572d6"
+    }
+  ],
+  "results": {
+    "r03_exec": {
+      "commit": "d7a67a9778d2fc5eead506127b86c5d4f9844f59",
+      "verdict": "PASS",
+      "targeted_cpu": "117 passed, 2 skipped, 1 warning in 28.69s",
+      "cuda_gated": "2 passed in 1.41s (0/2 passed on df09747)",
+      "full_cpu_suite_at_d7a67a9": "391 passed, 2 skipped, 1 warning, 26 subtests passed, 1 expected rc1 artifact failure (board.py) in 233.94s",
+      "independent_checks": "217/217 PASS (211 CPU + 6 CUDA); T-B1 H=1e20 bad grads 25/31 -> 0/31; model.squash [1e19,1e19] rel. err vs f64 3.0 -> 4.153e-07; CUDA det 0/160 grad diffs"
+    },
+    "r03_quartz": {
+      "commit": "def07a8697436f4e418297094aad32308974c919",
+      "verdict": "PASS",
+      "targeted_cpu_no_quartz": "138 passed, 3 skipped in 10.29s",
+      "targeted_cpu_with_quartz": "140 passed, 1 skipped in 10.49s",
+      "targeted_cuda_with_quartz": "141 passed, 0 skipped in 10.37s",
+      "differential_b8": "byte-identical vs 2700396 (1,895 lines, sha256 779cfe290a31f8b6c71f5befd2ba760cf92174036ab1e9562c48cd88c1c6eb6b)",
+      "live_gpu_b10_5": "gomoku15_omok 8000/1250 3/3 OK (0 kills) and 8000/0 3/3 OK (0 kills)"
+    },
+    "r03_cost": {
+      "commit": "165dc38087269d10245df61a3641e74b06c10f7c",
+      "verdict": "PASS",
+      "test_r03_cost_cpu": "183 passed, 4 skipped in 15.48s (def07a8: 145 failed, 39 passed, 3 skipped; b18d9e6: 1 failed, 182 passed, 4 skipped)",
+      "test_r03_cost_cuda": "187 passed, 0 skipped, 1 warning in 20.08s",
+      "sequential_cpu_suite": "all 17 functional files passed incl. test_cost.py (4 passed), test_production_records.py (8 passed), test_production_study.py (8 passed), test_quartz.py (10 passed); sole failure expected test_release_files_are_built_from_this_tree",
+      "event_meter_cuda": "entry_sync.calls=1; total_excl_wall_ms 6.1753 <= outer_wall_ms 6.1753 (diff 0.000000); background stream wall 0.133 ms (over=0); peak delta 1024 B (<< 1 MiB); lookup_only hit=1.0 0.0982 ms",
+      "judge_checks": "search_check.py --judge rc=0; quartz_check.py --judge rc=0; 6/6 spoofed move identities and 2/2 missing configure SHAs refused"
+    },
+    "repo_invariants": "SHA256SUMS OK, git diff --check df09747..165dc38 clean, frozen evidence untouched, version 1.0.1rc1 and direct/mlp default unchanged, 3 host-local untracked files unchanged (status_porcelain sha256 282a5387cc053002294fb012f20e6e8b259a853d7200fbb0047a07f0fa4299f7)"
+  },
+  "failures_and_uncertainty": [
+    "expected non-blocking failure: tests/test_release_artifacts.py::test_release_files_are_built_from_this_tree fails because packages/v1.0.1rc1 predates R02/R03 (rebuilt in R05)",
+    "scope disclosure: R03-exec attempt 2 (d7a67a9) edited src/clipr_net/model.py (_Squash autograd backward) to eliminate float32 backward overflow; verified independently against float64 and b30a114",
+    "benign warning: PyTorch UserWarning (sparse invariant checks implicitly disabled) emitted by tests/test_gate_repair.py:267 fixture",
+    "model.squash forward at H=1e20 overflows float32 as expected (finite fwd+bwd verified for 0..1e19); RelationalBoard isolates H=1e20 via per-row fallback",
+    "R03-quartz probe B9.3: real mcts_demo soft budget on ttt/gomoku15_omok answered in 2.9-3.1 ms inside budget + 5 ms slack (kill path verified via slow wrapper B11.1)",
+    "deferred items: NetEvaluator -> ExactMemo (device, dtype, precision) forwarding (D8a-04 search.py) and release.py metadata (D8a-06/D8a-07) and consolidated tests/test_cuda.py (D8a-10) and device-record.json (D8b-08/D8c-10) -> R05; studies/qgain/run_gain.py syncs (D8c-09), board.py implicit GPU->CPU syncs (D8a-08), ALIN topk tie rule (D8a-11), and frozen archive re-measurements -> G-phase",
+    "commits b30a114, d7a67a9, def07a8, b18d9e6, 165dc38 and this scriber record remain local only until push"
+  ],
+  "findings": [
+    "All three R03 parts (R03-exec at d7a67a9, R03-quartz at def07a8, R03-cost at 165dc38) passed independent CPU, real-QUARTZ, and RTX 3070 Ti CUDA verification with zero relaxed tolerances.",
+    "Both attempt-2 defects (model.squash float32 backward overflow and EventMeter entry_sync leaking into total_excl_wall_ms) were caught, fixed, and verified regression-first.",
+    "GPU-G0 D8b-01 major deadline defect is eliminated: live gomoku15_omok 8000/1250 and 8000/0 calls succeed 3/3 with 0 server kills.",
+    "All valid differential outputs remain byte-identical (B8 1,895 lines, compat/search_check/quartz_check judges rc=0) and package defaults stay direct/mlp."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "loss/gradient within reference tolerance, strict decision match, 0 stale/illegal QUARTZ responses, clock sum conservation, and fail-closed refusal on invalid inputs",
+    "observed": "R03-exec PASS (217/217 + CUDA 2/2), R03-quartz PASS (141/141 + B8 byte-exact + live GPU B10.5/B12/B14), R03-cost PASS (187/187 CUDA + sequential CPU suite + judge rc=0); sole suite failure is expected rc1 artifact mismatch pending R05",
+    "verdict": "PASS"
+  },
+  "remote_and_backup_receipt": {
+    "local_branch": "repair/v1.0.1-through-v1.3.0 at 165dc38087269d10245df61a3641e74b06c10f7c (code tip before this doc commit)",
+    "origin_state": "5 code commits ahead of origin/repair/v1.0.1-through-v1.3.0 (df097474a58048a454b9a9b0d9ac55d81142c0f3); local commit only, not pushed",
+    "backup_host_state": "not yet mirrored past df097474 (sync occurs on push)"
+  },
+  "scope": "Covers src/clipr_net/{board,cache,cost,decision,games,gate,locked,model,quartz,reuse,search}.py, studies/production/{audit,cost,quartz_check,run,search_check}.py, tests/{test_board_repair,test_gate_repair,test_games_repair,test_search,test_r03_cost}.py on Linux x86_64 CPU and single RTX 3070 Ti CUDA. Version remains 1.0.1rc1 and default remains direct/mlp. Does not alter R04, frozen studies/production/ data, packages/, or production/nodes/P*.json.",
+  "verdict_class": "IMPLEMENTATION_VERIFIED",
+  "status": "passed",
+  "outcome": "Commits d7a67a9, def07a8, and 165dc38 pass all R03-exec, R03-quartz, and R03-cost checks on CPU, real QUARTZ rc-v13, and RTX 3070 Ti CUDA with only the expected rc1 artifact mismatch.",
+  "next": [
+    "R04",
+    "R05"
+  ],
+  "utc": "2026-12-25T12:42:44Z"
+}

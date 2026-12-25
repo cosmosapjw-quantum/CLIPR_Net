@@ -29,7 +29,7 @@ P0 baseline -> P1 contract -> P2 ledger ----> P4 conditional tests --\
 | `scope` | what the evidence does not cover |
 | `status`, `next`, `utc` | `passed`, `blocked` or `failed`; the nodes that may start |
 
-## Corrective release records (R01–R02)
+## Corrective release records (R01–R03)
 
 Records for [docs/roadmap_v1.3.0_ko.md](../docs/roadmap_v1.3.0_ko.md) follow
 the same required fields plus `verdict_class` and the per-node provenance
@@ -39,6 +39,7 @@ fields. Public-safe baseline identities are in [identity.json](identity.json).
 |---|---|---|---|---|
 | R01 | [nodes/R01.json](nodes/R01.json) | `passed` | `IMPLEMENTATION_VERIFIED` | [identity.json](identity.json), [publication.json](publication.json); 0/24 tampered cases accepted |
 | R02 | [nodes/R02.json](nodes/R02.json) | `passed` | `IMPLEMENTATION_VERIFIED` | [evidence/R02/replay.json](evidence/R02/replay.json) (`98b1b383`); 13 findings + F1 fixed, 374 passed + 1 expected rc1 mismatch |
+| R03 | [nodes/R03.json](nodes/R03.json) | `passed` | `IMPLEMENTATION_VERIFIED` | commits `d7a67a9`, `def07a8`, `165dc38`; exec (217/217 + CUDA 2/2), quartz (141/141 + B8 byte-exact + live GPU), cost (187/187 CUDA + judge rc=0) |
 
 ## Resume or repeat
 

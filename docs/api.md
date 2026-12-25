@@ -1,6 +1,8 @@
 # Interfaces, types and shapes
 
-Release 1.0.0. Every module is imported as `clipr_net.<name>`. `import clipr_net`
+Source candidate 1.0.1rc2 (package `__version__` stays `1.0.1rc1` and default
+policy stays `direct`/`mlp` until the `1.0.1rc2` rebuild). Every module is
+imported as `clipr_net.<name>`. `import clipr_net`
 loads NumPy only; modules that fit or evaluate a network import PyTorch when
 they are used. Errors of use raise `clipr_net.contract.ContractError`, a
 `ValueError`.
@@ -91,11 +93,11 @@ width, outputs, style)` gives the configuration of a research style (`mlp`, `cnn
 
 | Call | Shapes |
 |---|---|
-| `forward(x, select=None, legal=None, default_logit=None, details=False, meter=NULL, dense_above=None)` | `x`: n x C x H x W float. Returns logits n x outputs, and with `details=True` also a dictionary with `base` (direct logits, n x outputs), `rows` (selected rows) and the intermediate tensors of the branch |
-| `select` | `None`: every row. Row indices (int, each at most once) or a boolean mask of length n: only those rows pay for the branch; the others keep their direct logits. `"certified"`: the rows returned by `uncertain` |
+| `forward(x, select=None, *, legal=None, default_logit=None, details=False, meter=NULL, dense_above=None)` | `x`: n x C x H x W float on the model's parameter device and dtype (mismatch raises `ContractError`). Returns logits n x outputs, and with `details=True` also a dictionary with `base` (non-aliased direct logits, n x outputs), `rows` (selected rows) and the intermediate tensors of the branch |
+| `select` | `None`: every row. Row indices (1-D int, each at most once; 2-D arrays raise `ContractError` on both relational and non-relational models) or a boolean mask of length n: only those rows pay for the branch; the others keep their direct logits. `"certified"`: the rows returned by `uncertain` |
 | `uncertain(base, legal=None, default_logit=None)` | needs `bound`. Rows whose winning output could change under an update in [-bound, bound]. `legal`: n x outputs bool. `default_logit`: a fixed alternative that receives no update |
 | `paid()` | the modules that belong to the branch only |
-| `fallbacks` | count of rows whose non-finite update was replaced by the direct logits |
+| `fallbacks` | count of rows whose non-finite update was replaced by the direct logits (isolated per row; distinct rows counted once across retries) |
 
 A non-finite logit on the direct path raises `NumericalError`. `decide(logits,
 legal=None, default_logit=None)` returns the chosen index per row; with a
@@ -104,15 +106,20 @@ index, label, grid=None, base_weight=0.25, hr_weight=0.10)` is the fit loss on
 read addresses: `index` (outputs x m) holds the row of each read and `label`
 its bit.
 
-Guarantees: ordered full selection is bitwise the dense pass; an empty
-selection calls no module of the branch; with `bound`, the certificate applies to skipped rows.
-Gathered computation can round differently from a full batch. Near-tie retry
-is a heuristic, charged as both passes. Use `select="strict"` in deterministic
-evaluation for a full reference whenever any row is uncertain. All-certain
-batches still skip. `rows` describes the request, `executed_rows` the final
-evaluation, `hr_rows` the reconstruction targets when present. None denotes
-full input order. `dense_retry` records re-execution. Training a subset changes
-the update. A dense fallback aligns targets to the actual prediction rows.
+Guarantees: ordered full selection is bitwise the dense pass; on CUDA, gradient
+identity with `CliprBoard` requires `torch.use_deterministic_algorithms(True)`
+(`torch.backends.cudnn.deterministic = True` alone is insufficient for ALIN
+`gather` backward atomics; set `CUBLAS_WORKSPACE_CONFIG=:4096:8` for general
+GEMMs). An empty selection calls no module of the branch; with `bound`, the
+certificate applies to skipped rows. Gathered computation can round differently
+from a full batch. Near-tie retry is a heuristic, charged as both passes. Use
+`select="strict"` in deterministic evaluation for a full reference whenever any
+row is uncertain. All-certain batches still skip. `rows` describes the request,
+`executed_rows` the final evaluation, `hr_rows` the reconstruction targets when
+present. None denotes full input order. `dense_retry` records re-execution.
+Training a subset changes the update. A dense fallback aligns targets to the
+actual prediction rows. `clipr_net.model.squash` uses a unit-scaled autograd
+backward finite for norms up to `1e19`.
 
 ## gate: exact decision-value arithmetic
 
@@ -125,47 +132,87 @@ inputs.
 | `information_value(delta, z, w, weight=None)` | the most a reader of `z` should pay to also read `w` |
 | `plan(intervals)` | choice among plans from prior intervals of their net value, or `None` when they are not separated, with a regret bound per plan |
 | `call_probability(gain, price, temperature)` | logistic call rule with its limits at temperature 0 and infinity |
-| `backward(kernels, payoff)`, `transport_radius(eps, values)`, `transport_verdict(estimate, radius)` | value of a sequence of commands under reference kernels, the radius under bounded deviation, and the verdict `reuse`, `direct` or `undetermined` |
+| `backward(kernels, payoff)` | value of a sequence of commands under reference kernels; validates support lengths, row stochasticity (tolerance `1e-12` for float, exact for `Fraction`) and finiteness (`ContractError`) |
+| `transport_radius(eps, values)`, `transport_verdict(estimate, radius)` | the radius under bounded deviation, and the verdict `reuse`, `direct` or `undetermined` |
 | `hoeffding_radius(n, tests, alpha=0.05, pending=0)`, `safe_horizon(net, drift, mass, cap=64)` | simultaneous radius for predeclared means; steps a gain survives under a stated drift bound |
 | `MismatchMonitor(tolerance, alpha=0.05, lam=None, window=32, alarm=None)` | licence to reuse decisions: `add(mismatch)`, `upper()`, `state` in `probation`, `licensed`, `withdrawn` |
+
+In `clipr_net.decision`, `radius(mass, n, alpha=0.05)` rejects NaN or infinite
+`n` (`ValueError`). `recover(network, masks)` is unchecked (expects shape
+`(arms, 64)` and masks in `0..63`). `action(values)` is unchecked (NaN not
+handled) and evaluates ties against `BASE = 0.60` in `float64` because
+`np.vstack` promotes lower-precision inputs (e.g. `np.float32(0.6)` becomes
+`0.6000000238418579 > 0.6` and beats arm 0, while `np.float64(0.6)` ties and
+picks arm 0).
 
 ## cache: identical outputs and licensed reuse
 
 `state_key(*parts) -> bytes` builds a canonical key from arrays, bytes, strings
-and integers; shape and dtype are part of it.
+and integers; shape and dtype are part of it. Unsupported types/dtypes (such as
+`bfloat16`) raise `ContractError`.
 
-`ExactMemo(capacity=65536, verify=0.0, seed=0, digest=None, same=...)`:
-`evaluate(version, keys, compute) -> list`. `compute(rows)` is called at most
-once per call with the positions of the distinct keys that are not stored. The
-full key is stored, so two keys with the same `digest` never share an output.
-With `verify`, that share of hits is recomputed; a difference empties the memo
-and raises `CacheCorrupt`. A hit is the output of the same version on the same
-input: decisions with and without the memo are the same.
+`ExactMemo(capacity=65536, verify=0.0, seed=0, digest=None, same=_same, *, device=None, dtype=None, precision=None)`:
+`evaluate(version, keys, compute, *, device=None, dtype=None, precision=None) -> list`.
+`compute(rows)` is called at most once per call with the positions of the
+distinct keys that are not stored. The full key is stored, so two keys with the
+same `digest` never share an output. With `verify`, that share of hits is
+recomputed; `_same` compares NaNs part-wise and returns `False` on cross-device
+tensors (never raising `RuntimeError`); a mismatch empties the memo and raises
+`CacheCorrupt`. `version` (with optional `device`, `dtype` and `precision`
+tags) is the model's identity: weights changed in place under the same version
+return stale entries, so use a new version or `drop(version=None)` after any
+change. Bound memos reject conflicting tags (`ContractError`); unbound memos
+separate slots per tag tuple.
 
 `stats` adds up over calls: `requests` counts the keys asked for, `unique` the
 distinct keys within each call (a key asked for in two calls counts twice),
 `hits` and `computed` the distinct keys of a call that were found or computed,
 `verified` the hits recomputed for checking, `collisions` the digest collisions
 and `evictions` the entries dropped for capacity. `QuartzMemo.stats` is the same
-dictionary.
+dictionary (and stays `0` on timed calls, which bypass the memo).
 
 `TransferReuse(monitor=None, consent=False, audit_rate=0.1, seed=0, capacity=65536, relicense="never")`:
 `decide(key, tick, version, compute, lifetime) -> (decision, how)` with `how` in
 `paid`, `same`, `transfer`, `audit`. Reuse across versions is a transplant, not
 a memo: it is off without `consent`, needs a licence from audits on the
-selected population and is withdrawn on an alarm.
+selected population and is withdrawn on an alarm. State mutations (`_version`,
+`monitor.reset()`, eviction) are deferred until `compute` and `_same` succeed,
+so a failing call leaves the object unchanged.
 
 ## cost: phase meter
 
-`Meter(device=None, keep=100000)`: `with meter.phase(name, rows): ...`;
-`summary(deadline_ms=None)` returns per phase calls, rows, wall and CPU time,
-p50, p95, p99, maximum and, with a deadline, the overruns. On a CUDA device it
-synchronizes at phase boundaries and charges that to the phase `sync`. `NULL`
-is a meter that does nothing. Totals cover all calls. Percentiles use the
+`Meter(device=None, keep=100000, *, deadline_ms=None)`:
+`with meter.phase(name, rows=0): ...`; `summary(deadline_ms=None)` returns per
+phase calls, rows (nonnegative integer, else `ValueError`), wall and CPU time,
+p50, p95, p99, maximum and, with a deadline, the overruns. Spans must exit LIFO
+and be entered once in a single thread without yield/await (unsupported misuse
+is not detected). Device strings (`"cpu"`, `"cuda"`, `"cuda:<n>"`) are validated
+eagerly (`ValueError`; `int`, `bool`, uppercase or whitespace strings are
+rejected). On a CUDA device `Meter` synchronizes at phase boundaries, charges
+that to `sync`, and includes the closing sync in the phase's wall time and
+deadline overrun count. `NULL` is a meter that does nothing. Totals cover all
+calls; percentiles (`percentile(sorted_values, q)`, `q` in `(0, 100]`) use the
 first `keep` samples. Use `exclusive_wall_ms` and `exclusive_cpu_ms` to add
-nested phases and register a deadline at construction for exact overrun counts
-after truncation. Inclusive totals overlap. Measure whole runs separately. `peak_memory(device=None)` reports the high-water
-resident set in bytes, or `None` on a platform without the `resource` module.
+nested phases and register `deadline_ms` at construction for exact overrun
+counts after truncation. Inclusive totals overlap.
+
+`EventMeter(device="cuda", keep=100000, *, sync_top_level_entry=True, deadline_ms=None)`:
+stream-scoped CUDA Event meter with top-level-only entry drain (`entry_sync`).
+`with em.phase(name, rows=0, *, kind="compute", stream=None, reset_peak=False): ...`
+validates `kind` in `("compute", "transfer_h2d", "transfer_d2h", "cpu", "overhead")`
+and enforces LIFO / single-entry (`RuntimeError`). `summary(deadline_ms=None)`
+reports `gpu_event_ms`, `excl_gpu_event_ms`, `cpu_submit_ms`, `cpu_sync_ms`,
+`sync_entry_ms`, `sync_exit_ms`, `wall_ms`, `excl_wall_ms`, `overlap_ms`,
+quantiles, and distinct `wall_over` / `gpu_over` when a deadline is set.
+`equal_compute_totals()` returns `compute_gpu_ms`, `transfer_h2d_gpu_ms`,
+`transfer_d2h_gpu_ms`, `cpu_submit_ms`, `cpu_sync_spin_ms`, `sync_entry_ms`,
+`sync_exit_ms` and `total_excl_wall_ms` (summing non-`entry_sync` exclusive wall
+time in integer nanoseconds so it telescopes to top-level `wall_ms`).
+`calibrate_overhead(device="cuda", reps=200, warm=20)` measures
+`sync_empty_ms`, `event_pair_record_ms`, `event_pair_sync_ms` and
+`tiny_launch_ms`. `peak_memory(device=None)` validates `device` eagerly and
+reports high-water RSS bytes (and `cuda_bytes` when CUDA is requested), or
+`None` on platforms without `resource`.
 
 ## policies and stream: the six-bit stream with the release default
 
@@ -197,53 +244,82 @@ A game provides `actions`, `shape`, `initial()`, `legal(state) -> bool vector`,
 player to move), `encode(state) -> float32 C x H x W` from the mover's point of
 view, and `key(state) -> bytes`. States are immutable and hashable.
 `MNK(rows=3, cols=3, k=3)` and `Ring(sites=8)` implement it. `solve(game)`
-returns exact values by exhaustive search. `play_game(game, first, second,
-state=None)` returns the result for the first player and the moves; an illegal
-move raises.
+returns exact values by exhaustive search. `play_game(game, first, second, state=None, limit=10000)` returns the result
+for the first player and the moves. An action must be an integer (`int` or
+NumPy integer scalar, not `bool`; 0-d arrays and tensor scalars are refused) in
+range and legal, else `ContractError` without coercion.
 
 An evaluator maps a state to `(prior over actions, value)`.
-`NetEvaluator(game, net, version, memo=None, device="cpu", meter=NULL)` wraps a network
-whose output is 1 x (actions + 1): policy logits, then one value logit. Illegal
-actions get prior 0; a non-finite output is replaced by the uniform legal prior
-and value 0 and counted in `fallbacks`. `Search(game, evaluator, c_puct=1.5,
-clock=time.perf_counter).run(state, simulations=None, seconds=None, prior=None)
--> Result` with `action`, `visits`, `value`, `simulations`, `evaluations`. The
-search counts root evaluation within a soft deadline. A running evaluator may
-overrun it. A zero simulation request is invalid. When time expires before a
-completed simulation, the highest legal prior wins. The search is deterministic
-for a positive simulation count with deterministic evaluation; ties go to the lowest action.
-`Search.player(...)` and `greedy(evaluator)` give players for `play_game`;
-`TableEvaluator(prior, value, index)` reads priors and values from tables.
+`NetEvaluator(game, net, version, memo=None, device=None, meter=NULL)` wraps a
+network whose output is 1 x (actions + 1): policy logits, then one value logit.
+`device=None` (default) follows the network's first parameter device, falling
+back to `"cpu"` when parameterless. The memo trusts `version`: weights changed
+in place under the same version, or a network sampled in training mode, are
+served from the memo; give new weights a new version. Network evaluation splits
+`"network"` and `"d2h"` meter phases. Illegal actions get prior 0; a non-finite
+output is replaced by the uniform legal prior and value 0 and counted in
+`fallbacks`. `Search(game, evaluator, c_puct=1.5, clock=time.perf_counter).run(state, simulations=None, seconds=None, prior=None)
+-> Result` with `action`, `visits`, `value`, `simulations`, `evaluations`.
+Invalid `c_puct`, `seconds`, priors (including text/buffer/non-real objects) or
+evaluator values raise `ContractError` without changing counters. The search
+counts root evaluation within a soft deadline. A running evaluator may overrun
+it. A zero simulation request is invalid. When time expires before a completed
+simulation, the highest legal prior wins. The search is deterministic for a
+positive simulation count with deterministic evaluation; ties go to the lowest
+action. `Search.player(...)` and `greedy(evaluator)` give players for
+`play_game`; `TableEvaluator(prior, value, index)` reads priors and values from
+tables.
 
 ## quartz: client of the QUARTZ server
 
-`QuartzServer(binary, args=("--server",), env=None, cwd=None, timeout=30.0)`
-starts the server as a child process and checks that it speaks API 1.x.
+`QuartzServer(binary, *, args=("--server",), env=None, cwd=None, timeout=30.0)`
+starts the server as a child process and checks that it speaks API 1.x. Relative
+and bare `binary` paths are resolved against the caller's working directory at
+creation (not `cwd`, not `PATH`). Unreadable binaries (e.g. mode `0o111`) fail
+pre-spawn with `no_binary`. `timeout` must be a finite real in
+`(0, threading.TIMEOUT_MAX]`, else `ContractError` before launching a child.
 
 | Call | Meaning |
 |---|---|
-| `move(game, way="direct", board=None, player=None, moves=None, fallback=False, retries=0, **control) -> dict` | the server's response plus `clipr_way`, `clipr_retries` and, after a fallback, `clipr_fallback_from`. `control` passes contract fields such as `iters`, `seed`, `budget_us` |
-| `way` | `direct`: baseline search. `cpu`: production controller, no GPU evaluator. `gpu`: GPU evaluator, no neural CPU observer. `both`: evaluator and observer. A response that the server reports as another way raises `QuartzError("way_mismatch")` |
-| `configure(lane, **fields)` | `configure_prod` of the server |
+| `move(game, *, way="direct", board=None, player=None, moves=None, fallback=False, retries=0, **control) -> dict` | the server's response plus `clipr_way`, `clipr_retries` and, after a fallback, `clipr_fallback_from`. Sets `controller_mode` (`baseline` for `direct`, default `quartz_prod` otherwise) and `require_evaluator`, sends remaining allowance as `budget_us`, and drops budget fields, `require_evaluator` and `evaluator` on fallback; other control fields pass through. Only `budget_us`, `budget_scope`, `budget_reserve_us` and `hard_budget` make a call timed, and each requires `budget_us` |
+| `way` / `observed_way(response)` | `direct`: baseline search. `cpu`: production controller, no GPU evaluator. `gpu`: GPU evaluator, no neural CPU observer. `both`: evaluator and observer. `observed_way` returns `None` when a response does not state its way (raising `QuartzError("way_mismatch")`). `"gpu"` and `"both"` attest lane configuration (`evaluator_loaded`, `observer_sha256`), not a live GPU worker RPC: warm server cache hits still report `evaluator_loaded=True` and `gpu_blocks=1` after a worker exits |
+| `configure(lane, **fields)` | `configure_prod` of the server. On 1.3.0, omitted fields or `None` preserve the existing attachment; only `gpu_spec=""`/`"none"` detaches the evaluator and only `observer_path=""` detaches the observer; `require_evaluator` stays sticky `True` until explicitly set `False`. The reply echoes the request rather than effective lane state, so verify attachment with a move probe |
 | `request(message) -> dict` | one JSON object in, one out |
-| `identity` | name, version, API and SHA-256 of the binary |
+| `identity` | name, version, API and SHA-256 of the binary as started (immutable across later replacements or symlink repoints) |
+
+`TRANSPORT_SLACK_NS = 5_000_000` (5 ms). For timed moves, the outer wall
+deadline covers the full `budget_us` plus `TRANSPORT_SLACK_NS` (needed even when
+`budget_reserve_us == 0`); `budget_reserve_us` is server time inside
+`budget_us` and is neither subtracted from the deadline nor added back on
+retries. A budget too large for a floating-point outer deadline raises
+`ContractError`. On a stalled GPU worker, QUARTZ waits through
+`MANDATORY_ROOT_POLL_GRACE_NS173` (78.25 ms) before returning typed
+`evaluator_call_failed`; if that exceeds the outer deadline (or `timeout` for
+untimed calls), the server is stopped with `QuartzUnavailable` and
+`retries`/`fallback` do not run.
 
 `QuartzError(code, message)` carries the server's `error_code`.
-`QuartzUnavailable` means no usable server: `no_binary`, `no_handshake`,
-`api_mismatch`, `timeout`, `server_exited`, `bad_response`. After a timeout or a
-malformed response the process is stopped, so a late answer cannot be read as
-the answer to a later request.
+`budget_exhausted` is a `QuartzError` when no time is left or a reply arrives
+late (server stays up), and a `QuartzUnavailable` when the deadline passes while
+waiting (server stopped). `QuartzUnavailable` means no usable server:
+`no_binary`, `binary_changed` (replaced while starting), `no_handshake`,
+`api_mismatch`, `timeout`, `server_exited`, `bad_response` (including any output
+beyond one line per request). After a timeout or malformed response the process
+is stopped, so a late answer cannot be read as the answer to a later request.
 
-`QuartzMemo(server, ..., retries=0).move(game, way, board, player, **control) ->
-(move, response or None)` memoizes answers to raw-board requests under the full
-request and the identity of the binary. `QuartzPlayer(server, mapping, way,
-fallback, retries, memo, **control)` is a player for `play_game`; an answer that
-is illegal in the CLIPR rules raises. `TicTacToe()` maps `MNK(3, 3, 3)` to the
-lane `tictactoe`. The client reads the server's pipe with `select` and needs a
-POSIX system. The wall budget includes retries and fallback. Hard requests
-that cannot preserve the contract fail closed. Timed calls bypass the memo.
-Server configuration changes invalidate prior entries. Use fixed seeds and
-immutable workers. Reconfigure or verify every lookup after out-of-band changes.
+`QuartzMemo(server, capacity=65536, verify=0.0, seed=0, digest=None, retries=0).move(game, *, way="direct", board, player, **control) -> (move, response or None)`
+memoizes answers to raw-board requests under the full request (including live
+server configuration and `weights_digest`) and the identity of the binary.
+`retries` belong strictly to `QuartzMemo` (passing `retries` to `memo.move` or
+to a memo-backed `QuartzPlayer` raises `ContractError`). Timed calls bypass the
+memo and leave `memo.stats` at `0`. After an out-of-band worker swap,
+`verify=0` serves stale entries; `verify=1` re-queries the server, whose own
+cache can still serve pre-swap roots without raising `CacheCorrupt` (uncached
+roots fail closed on digest mismatch). Call `configure()` (ideally with
+`clear_cache=True`) on deployment swaps. `QuartzPlayer(server, mapping, *, way="direct", fallback=False, retries=0, memo=None, **control)`
+is a player for `play_game`; an answer that is illegal in the CLIPR rules
+raises. `TicTacToe()` maps `MNK(3, 3, 3)` to the lane `tictactoe`. The client
+reads the server's pipe with `select` and needs a POSIX system.
 
 ## release and selfcheck
 
