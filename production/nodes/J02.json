@@ -1,0 +1,153 @@
+{
+  "node": "J02",
+  "title": "Low-cost joint proposal: two-arm D3 Walsh rank-sum screening, I1/I2 stratification, random bundles, signed sketch/count-sketch, streaming caps, minimax allocation, and equal-compute proposer comparison",
+  "purpose": "Extend research-only clipr_net.joint and studies/joint/screen.py (preserving full backward compatibility for tests/test_joint_screen.py and default direct/mlp behavior) with two-arm D3 centered Horvitz-Thompson screening, I1 low-order stratified proposal with minimax B_c proportional to M_c allocation, I2 post-stratification (all N_h >= 1 guard), random group bundles proposing zero-marginal XOR pairs without unary thresholding, signed flag-and-resolve and count-sketch with the (r+1)d schedule, block-accumulated streaming histograms honoring 256 MiB / order-3 d<=64 / order-2 d<=128 / 120s fail-closed caps, and an equal-compute learned-vs-statistical proposer comparison interface.",
+  "problem_and_hypothesis": "Prototype screening materialized O(n*B) character matrices, used single-arm thresholds, dropped zero-marginal XOR terms under unary gates, omitted explicit empty-stratum checks for post-stratification, and undercounted multi-row sketch work as 2d rather than (r+1)d. Block-accumulated streaming group histograms with dummy-zero h|d padding yield bit-identical integer Walsh sums within <6 MiB at d=128 order-2 and <9 MiB at d=64 order-3, while random group bundles propose zero-marginal XOR pairs without unary thresholding, I2 post-stratification removes low-order aliasing when all N_h >= 1, and explicit optimal-threshold weighted Bonferroni reproduces worst-case vs Bayes break-even comparisons cleanly.",
+  "motivation_link": "Enforces design principles 1 (public claims bound to verified evidence), 4 (fail-closed validation and resource caps), 7 (no generator signs, masks, roles, change points, or unread outcomes enter learners/proposers), 8 (separate discovery prefix k_pred from full top-K verification), 10 (keep direct/mlp default unchanged), and 11 (report negative findings including rank-sum vs energy and dyadic refinement limits).",
+  "failure_conditions": [
+    "any regression in tests/test_joint_screen.py or drift from policies.DEFAULT='direct' / DEFAULT_STYLE='mlp'",
+    "any mismatch between streaming group-pair or group-triple histogram integer sums and exact direct summation (including h|d dummy-zero padding)",
+    "any empty-stratum division by zero in I2 post-stratification or silent acceptance of non-0.5 propensity under the fixed pi=1/2 protocol",
+    "any order-3 d>64 or >256 MiB RAM request allocating instead of failing closed with ValueError/ContractError or MemoryError",
+    "any proposer interface accepting forbidden generator-truth keys or claiming efficiency without a fixed lambda_p",
+    "any J02 seed colliding with v1.0.0 seeds, prior theory roots, or J01 pools, or any host-local identifier leaking into tracked files"
+  ],
+  "input": {
+    "depends_on": [
+      "J01"
+    ],
+    "base_commit": "eb26d94ce8726486291e444c7400581f5d15d02a",
+    "base_tree": "a814c7fea3982180d491f17f3605219857ff0f79",
+    "data_sha256": {
+      "src/clipr_net/joint.py": "c52af4bc8c8b59f2c7ddbea1b89f2045a7239f2ab1025c6a0b57c76f5403813b",
+      "studies/joint/screen.py": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+      "tests/test_joint_screen_v2.py": "40b5acc47693d1c17749f64216d4c4b2f840196007c56fe4b290fa801a41eb33",
+      "production/README.md": "f50fdcd8283a1f489d721ab317ff5451bf11b553c24745169f93c71dca962304",
+      "production/evidence/J02/support.csv": "90ccc8a4bfb21e130bb2c7f8b9cdfb267f76722d7e585e705dda814b3172407d",
+      "production/evidence/J02/scaling.json": "f83159f81d3ec8581edae42f3eeeed75ecdea9f4c2cefb565c8f53b47ad7759b"
+    }
+  },
+  "definitions_and_premises": "Follows all 24 conservative design defaults registered in J01: fixed pi=1/2, two-arm D3 centered HT integer weights in {-1, +1} (exact binomial testing; Hajek auxiliary only), r_bar=1/2 with H=4096 (MEI=0.2442) and H=65536 (MEI=0.0964) regimes, R1+R2 paired value convention, partial confounding MDE>MEI marked unidentified, code-aligned residual rho_M, learner-seeded uniform random tie-breaking, RC-3/RC-4 audit-only twins, RAM cap 256 MiB, order-3 d<=64, order-2 d<=128, 120s fail-closed wall limit, I1 stratified proposal + I2 post-stratification (all N_h>=1 guard), Walsh Borda rank-sum implemented with energy and sum_abs controls (no rank-sum superiority claimed), minimax B_c proportional to M_c allocation, and explicit 5-word SeedSequence entropy with C0-C6 checks disjoint from v1.0.0 and J01.",
+  "derivation_or_counterexamples": "Bit-exact FWHT (bit 0 -> -1, bit 1 -> +1) on dummy-zero padded h|d group histograms matches direct summation across balanced 6-bit mux enumeration (unaries/pairs +/-448 and 0; 4-term cumulative gain 448 == 448, 0.35/probe) and random padded dimensions d in {6, 10, 15, 17} and order-3 d=7. Optimal exact-binomial two-sided thresholds reproduce D3 d=64 (M=2080, c=0.175, alpha=delta=0.05) uniform 1116/1136, library-weighted (L=4, omega=0.5) worst-case 1175/1195 (never beats uniform), and Bayes rho=0.95 691/700. Signed flag-and-resolve applies the corrected (r+1)d arithmetic schedule; Count-Sketch strictly separates independent_batches (hoeffding_valid=True) from shared_readout (hoeffding_valid=False) and adds exact r*M median cost. Hierarchical dyadic refinement reports 4g-4+4*log2(g) per flagged path (g=8: 40 vs 64) with recommended_for_j02=False because g=2 has 4 pairs/bucket while g>=8 inflates level-0 read requirements by g^2.",
+  "implementation": "Extended research-only src/clipr_net/joint.py with two_arm_integer_weights, hajek_cell_difference, exact_binomial_two_sided_p/bonferroni_p/threshold, padded_group_layout, enforce_streaming_caps (MemoryError for RAM, ContractError/ValueError for dimension/order/wall), allocate_minimax_budget, check_proposer_data_boundary, weighted_bonferroni_sample_size, and equal_compute_proposer_comparison. Appended v2 research-only extensions to studies/joint/screen.py without altering v1 functions (group_pair_histogram, group_triple_histogram, random_bundle_propose, post_stratify_estimate, signed_flag_and_resolve, signed_count_sketch, hierarchical_dyadic_refine, LibraryBonferroniProposer, compare_proposers_equal_compute, screen_two_arm_d3, build_j02_seed_registry, build_j02_evidence, and CLI flag --build-evidence). Added tests/test_joint_screen_v2.py and deterministic evidence files production/evidence/J02/support.csv (1,592 B, LF-only, 2x byte-identical) and production/evidence/J02/scaling.json (10,089 B).",
+  "commands": [
+    "PYTHONPATH=src:. .venv/bin/python -B -m studies.joint.screen --build-evidence production/evidence/J02 --j01-protocol production/evidence/J01/protocol.json",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_joint_screen.py tests/test_joint_screen_v2.py tests/test_joint_generators.py tests/test_cli.py tests/test_roadmap.py tests/test_production_records.py tests/test_contract.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_release_artifacts.py"
+  ],
+  "regression_tests": [
+    "tests/test_joint_screen.py (untouched), tests/test_joint_screen_v2.py, tests/test_joint_generators.py, tests/test_cli.py, tests/test_roadmap.py, tests/test_production_records.py, tests/test_contract.py: 49 passed, 26 subtests passed (0 failed, 127.79s)."
+  ],
+  "independent_controls": "Exact direct summation cross-checks every histogram unary, pair, triple, and Model A bundle statistic (including non-divisor h|d padding d=10->12, 15->16, 17->20); 2x independent support.csv generation verified byte-identical with LF-only endings; optimal exact-binomial sample sizes cross-checked against D3 d=64 reference integers (1116/1136, 1175/1195, 691/700); negative controls verify non-0.5 propensity refusal, empty-stratum refusal, d=65/d=128 order-3 refusal, >256 MiB and g=32 MemoryError refusal, 120s wall refusal, and forbidden proposer truth-key refusal; C0-C6 seed verification re-checked against J01 excluded ranges and pools.",
+  "seeds_and_splits": "Disjoint C0-C6 5-word SeedSequence registry (NumPy 2.4.4, PCG64) with root words dev=117430307, confirm=117430319, theory=117430331 (12 entries, 12 distinct pools, consumer=studies/joint/screen.py). Verified disjoint from J01 excluded ranges (v1.0.0 and prior theory roots) and all 25 J01 seed pools.",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, SciPy 1.18.0, CPU-only (CUDA_VISIBLE_DEVICES='', single-threaded BLAS/OMP)"
+  },
+  "compute_cost": "CPU single-thread only; evidence generation <3s total; targeted pytest suite 127.79s; total evidence footprint 11,681 bytes (<5 MiB).",
+  "evidence": [
+    {
+      "path": "production/evidence/J02/support.csv",
+      "sha256": "90ccc8a4bfb21e130bb2c7f8b9cdfb267f76722d7e585e705dda814b3172407d"
+    },
+    {
+      "path": "production/evidence/J02/scaling.json",
+      "sha256": "f83159f81d3ec8581edae42f3eeeed75ecdea9f4c2cefb565c8f53b47ad7759b"
+    },
+    {
+      "path": "src/clipr_net/joint.py",
+      "sha256": "c52af4bc8c8b59f2c7ddbea1b89f2045a7239f2ab1025c6a0b57c76f5403813b"
+    },
+    {
+      "path": "studies/joint/screen.py",
+      "sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab"
+    },
+    {
+      "path": "tests/test_joint_screen_v2.py",
+      "sha256": "40b5acc47693d1c17749f64216d4c4b2f840196007c56fe4b290fa801a41eb33"
+    }
+  ],
+  "results": {
+    "version": "1.1.0.dev0",
+    "default_policy": "direct/mlp",
+    "support_csv_bytes": 1592,
+    "support_csv_2x_byte_identical": true,
+    "scaling_json_bytes": 10089,
+    "exact_enum_sign_gain_all_match": true,
+    "xor_bundle_recovery": {
+      "d": 12,
+      "g": 6,
+      "m": 12,
+      "n": 1024,
+      "trials": 32,
+      "bundle_hits": 31,
+      "unary_gate_hits": 0
+    },
+    "rank_sum_vs_energy_mux_6bit": {
+      "n": 1024,
+      "blocks": 4,
+      "top_k": 4,
+      "reps": 40,
+      "rank_sum_recall": 0.8625,
+      "energy_recall": 0.8875,
+      "sum_abs_recall": 0.9688
+    },
+    "order2_scaling_n512_blocks2": [
+      {"d": 6, "h": 2, "estimated_bytes": 648, "tracemalloc_peak_bytes": 19736, "wall_seconds": 0.001423, "arith_hist": 6336, "arith_direct": 10752},
+      {"d": 16, "h": 4, "estimated_bytes": 13888, "tracemalloc_peak_bytes": 72496, "wall_seconds": 0.002742, "arith_hist": 22016, "arith_direct": 69632},
+      {"d": 32, "h": 4, "estimated_bytes": 62592, "tracemalloc_peak_bytes": 309788, "wall_seconds": 0.009315, "arith_hist": 72704, "arith_direct": 270336},
+      {"d": 64, "h": 4, "estimated_bytes": 264448, "tracemalloc_peak_bytes": 1474028, "wall_seconds": 0.05852, "arith_hist": 260096, "arith_direct": 1064960},
+      {"d": 128, "h": 4, "estimated_bytes": 1085952, "tracemalloc_peak_bytes": 6136592, "wall_seconds": 0.24095, "arith_hist": 978944, "arith_direct": 4227072}
+    ],
+    "order3_d64_n256": {
+      "estimated_bytes": 1302016,
+      "tracemalloc_peak_bytes": 8791052,
+      "wall_seconds": 0.98359,
+      "count_triples": 41664
+    },
+    "fail_closed_refusals": {
+      "d65_order3": "ContractError",
+      "d128_order3": "ContractError",
+      "ram_over_256mib": "MemoryError"
+    },
+    "partial_dict_disclosure_d128_budget1000": {
+      "unary_budget": 16,
+      "pair_budget": 984,
+      "sparse_prior_miss_if_pair_outside_dict": 0.878937
+    },
+    "seed_registry_check": {
+      "ok": true,
+      "n_entries": 12,
+      "n_distinct_pools": 12
+    }
+  },
+  "failures_and_uncertainty": [
+    "Initial weighted_bonferroni_sample_size compared optimal exact thresholds against fixed-midpoint exact_binomial_sample_size (2310 vs 1116), producing a false worst-case win; fixed by computing uniform_first/uniform_stable with exact_binomial_two_sided_threshold (1116/1136 vs worst-case 1175/1195).",
+    "Rank-sum aggregation trailed both energy and sum_abs on 6-bit mux recall (0.8625 vs 0.8875 vs 0.9688); no rank-sum superiority is claimed.",
+    "Shared-readout Count-Sketch lacks row-independence Hoeffding FWER guarantees (marked hoeffding_valid=False); only independent_batches satisfies the Hoeffding bound.",
+    "Hierarchical dyadic refinement is implemented purely as a cost/bound diagnostic (recommended_for_j02=False) because g=2 has 4 pairs/bucket while g>=8 inflates level-0 read requirements by g^2.",
+    "wall_seconds and tracemalloc_peak_bytes in scaling.json are host-specific measurements; support.csv is byte-deterministic across runs.",
+    "Partial dictionaries (e.g., d=128 budget=1000) incur explicit sparse-prior miss (0.878937 for uncovered pairs), disclosed rather than suppressed."
+  ],
+  "findings": [
+    "Streaming group-pair and group-triple histograms reproduce exact enumeration bit-for-bit (including h|d dummy-zero padding) with 4.32x fewer arithmetic operations at d=128 order-2 and tracemalloc peak 5.85 MiB (order-2 d=128) and 8.38 MiB (order-3 d=64), well below the 256 MiB cap.",
+    "Random group bundles recovered zero-marginal XOR pairs in 31/32 trials (0.9688) where unary thresholding recovered 0/32 (0.0000).",
+    "All fail-closed guards (order-3 d>64, RAM >256 MiB, wall >120s, empty I2 stratum, non-0.5 propensity, forbidden proposer truth keys) and the 12-entry disjoint seed registry passed verification."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Small-d exact enumeration sign and gain agreement; zero-marginal XOR recovery via random bundles; nuisance overlap with I2 post-stratification guard; rank-sum vs energy contrast; d in {6,16,32,64,128} scaling within 256 MiB and 120s with sparse-prior miss disclosure and order-3 d>64 fail-closed refusal; backward compatibility of test_joint_screen.py; disjoint C0-C6 seeds; compact deterministic evidence",
+    "observed": "Exact enumeration signs and 4-term cumulative gain match 100% (448 == 448); XOR bundle 31/32 vs unary 0/32; nuisance I2 PS zero empty strata with all 5 true terms accepted and null pair rejected; rank-sum 0.8625 vs energy 0.8875 vs sum_abs 0.9688; d=6..128 order-2 peak <=5.85 MiB (<=0.241s) and order-3 d=64 peak 8.38 MiB (0.984s); d=65/128 order-3 and RAM>256 MiB fail closed; 49/49 pytest passed (26 subtests, 0 failed); support.csv 2x byte-identical (1,592 B) and scaling.json 10,089 B; 12/12 C0-C6 pools disjoint",
+    "verdict": "PASS"
+  },
+  "scope": "Research-only J02 screening implementation and diagnostics for 1.1.0.dev0. Leaves frozen P*.json, R*.json, J01.json, protocol.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, tests/test_joint_screen.py, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and the 3 untracked host-local files untouched. Does not implement J03-J08 confirmation, reentry, or equal-compute full-pipeline experiments.",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "J02 upgraded research-only joint screening with two-arm D3 rank-sum/energy statistics, I1/I2 stratification, random XOR bundles, signed sketch/count-sketch, streaming caps, minimax allocation, G20 equal-compute proposer comparison, compact evidence (support.csv, scaling.json), and tests/test_joint_screen_v2.py.",
+  "next": [
+    "J03"
+  ],
+  "utc": "2026-12-25T14:22:03Z"
+}

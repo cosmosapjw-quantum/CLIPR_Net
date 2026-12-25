@@ -49,6 +49,7 @@ fields. Public-safe baseline identities are in [identity.json](identity.json).
 | Node | Record | Status | Verdict class | Key evidence |
 |---|---|---|---|---|
 | J01 | [nodes/J01.json](nodes/J01.json) | `passed` | `IMPLEMENTATION_VERIFIED` | [evidence/J01/protocol.json](evidence/J01/protocol.json) (`980a34f3`, 23,463 B, 2x byte-identical); `1.1.0.dev0`, `clipr_net.joint` DTOs/commitments/MEI, 9 generator families, `P1`–`P5` matched pairs, `RC-0`–`RC-4` leak audit, `C0`–`C6` disjoint 25-entry seed registry |
+| J02 | [nodes/J02.json](nodes/J02.json) | `passed` | `NUMERICALLY_CHECKED` | [evidence/J02/support.csv](evidence/J02/support.csv) (`90ccc8a4`, 1,592 B, 2x byte-identical), [evidence/J02/scaling.json](evidence/J02/scaling.json) (`f83159f8`, 10,089 B); D3 rank-sum + energy contrast, I1/I2 post-stratification (`all N_h>=1`), random bundles (XOR 31/32 vs unary 0/32), signed sketch `(r+1)d` / Count-Sketch `rM`, streaming `d<=128` order-2 (5.85 MiB) and `d<=64` order-3 (8.38 MiB), fail-closed caps, minimax `B_c prop M_c`, G20 equal-compute interface, 12-entry disjoint seed registry |
 
 ## Resume or repeat
 

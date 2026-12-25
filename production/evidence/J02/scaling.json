@@ -1,0 +1,402 @@
+{
+  "default_policy": "direct/mlp",
+  "dyadic_refinement_note": {
+    "cheaper_than_direct_ops": true,
+    "direct_resolve_ops_per_read": 64,
+    "g": 8,
+    "level_0_bucket_pairs": 64,
+    "level_0_read_lower_bound": 1727.2805482909046,
+    "levels": 3,
+    "per_path_ops_per_read": 40,
+    "reason": "g=2 needs no refinement (4 pairs/bucket) and g>=8 inflates n by g^2 (U4-C18/C21)",
+    "recommended_for_j02": false,
+    "total_refine_ops_per_read": 40
+  },
+  "fail_closed_refusals": {
+    "d128_order3": {
+      "error_type": "ContractError",
+      "message": "order-3 dimension d=128 exceeds cap 64",
+      "refused": true,
+      "sparse_prior_miss_disclosed": 1.0
+    },
+    "d65_order3": {
+      "error_type": "ContractError",
+      "message": "order-3 dimension d=65 exceeds cap 64",
+      "refused": true,
+      "sparse_prior_miss_disclosed": 1.0
+    },
+    "ram_over_256mib": {
+      "error_type": "MemoryError",
+      "message": "estimated RAM 268435457 bytes exceeds fail-closed cap 268435456 bytes",
+      "refused": true
+    }
+  },
+  "node": "J02",
+  "order2_grid": [
+    {
+      "M_full": 21,
+      "arithmetic_direct": 10752,
+      "arithmetic_hist": 6336,
+      "d": 6,
+      "dictionary_complete": true,
+      "estimated_hist_bytes": 648,
+      "h": 2,
+      "layout": {
+        "d": 6,
+        "d_padded": 6,
+        "dummy_bits": 0,
+        "h": 2,
+        "n_groups": 3
+      },
+      "n": 512,
+      "order": 2,
+      "prototype_24nM_bytes": 258048,
+      "sparse_prior_miss_disclosed": 0.0,
+      "tracemalloc_peak_bytes": 19736,
+      "wall_seconds": 0.001423,
+      "within_256_mib_cap": true
+    },
+    {
+      "M_full": 136,
+      "arithmetic_direct": 69632,
+      "arithmetic_hist": 22016,
+      "d": 16,
+      "dictionary_complete": true,
+      "estimated_hist_bytes": 13888,
+      "h": 4,
+      "layout": {
+        "d": 16,
+        "d_padded": 16,
+        "dummy_bits": 0,
+        "h": 4,
+        "n_groups": 4
+      },
+      "n": 512,
+      "order": 2,
+      "prototype_24nM_bytes": 1671168,
+      "sparse_prior_miss_disclosed": 0.0,
+      "tracemalloc_peak_bytes": 72496,
+      "wall_seconds": 0.002742,
+      "within_256_mib_cap": true
+    },
+    {
+      "M_full": 528,
+      "arithmetic_direct": 270336,
+      "arithmetic_hist": 72704,
+      "d": 32,
+      "dictionary_complete": true,
+      "estimated_hist_bytes": 62592,
+      "h": 4,
+      "layout": {
+        "d": 32,
+        "d_padded": 32,
+        "dummy_bits": 0,
+        "h": 4,
+        "n_groups": 8
+      },
+      "n": 512,
+      "order": 2,
+      "prototype_24nM_bytes": 6488064,
+      "sparse_prior_miss_disclosed": 0.0,
+      "tracemalloc_peak_bytes": 309788,
+      "wall_seconds": 0.009315,
+      "within_256_mib_cap": true
+    },
+    {
+      "M_full": 2080,
+      "arithmetic_direct": 1064960,
+      "arithmetic_hist": 260096,
+      "d": 64,
+      "dictionary_complete": true,
+      "estimated_hist_bytes": 264448,
+      "h": 4,
+      "layout": {
+        "d": 64,
+        "d_padded": 64,
+        "dummy_bits": 0,
+        "h": 4,
+        "n_groups": 16
+      },
+      "n": 512,
+      "order": 2,
+      "prototype_24nM_bytes": 25559040,
+      "sparse_prior_miss_disclosed": 0.0,
+      "tracemalloc_peak_bytes": 1474028,
+      "wall_seconds": 0.05852,
+      "within_256_mib_cap": true
+    },
+    {
+      "M_full": 8256,
+      "arithmetic_direct": 4227072,
+      "arithmetic_hist": 978944,
+      "d": 128,
+      "dictionary_complete": true,
+      "estimated_hist_bytes": 1085952,
+      "h": 4,
+      "layout": {
+        "d": 128,
+        "d_padded": 128,
+        "dummy_bits": 0,
+        "h": 4,
+        "n_groups": 32
+      },
+      "n": 512,
+      "order": 2,
+      "prototype_24nM_bytes": 101449728,
+      "sparse_prior_miss_disclosed": 0.0,
+      "tracemalloc_peak_bytes": 6136592,
+      "wall_seconds": 0.24095,
+      "within_256_mib_cap": true
+    }
+  ],
+  "order3_d64": {
+    "count_triples": 41664,
+    "d": 64,
+    "estimated_hist_bytes": 1302016,
+    "expected_triples": 41664,
+    "h": 2,
+    "layout": {
+      "d": 64,
+      "d_padded": 64,
+      "dummy_bits": 0,
+      "h": 2,
+      "n_groups": 32
+    },
+    "n": 256,
+    "order": 3,
+    "tracemalloc_peak_bytes": 8791052,
+    "wall_seconds": 0.98359,
+    "within_256_mib_cap": true
+  },
+  "partial_dict_disclosure_example": {
+    "allocation": {
+      "budgets": {
+        "pair": 984,
+        "unary": 16
+      },
+      "coverage": {
+        "pair": 0.12106299212598425,
+        "unary": 0.125
+      },
+      "criterion": "minimax_proportional_to_M_c",
+      "min_coverage": 0.12106299212598425,
+      "total_allocated": 1000,
+      "total_capacity": 8256
+    },
+    "budget": 1000,
+    "d": 128,
+    "full_M": 8256,
+    "order": 2,
+    "sparse_prior_miss_if_pair_outside_dict": 0.878937
+  },
+  "ram_cap_mib": 256,
+  "reference_d128_n1236_prototype_bytes": 244905984,
+  "reference_d128_n1236_prototype_within_256mib": true,
+  "research_only": true,
+  "resource_limits": {
+    "max_d_order2": 128,
+    "max_d_order3": 64,
+    "max_ram_bytes": 268435456,
+    "max_wall_seconds": 120.0
+  },
+  "schema": "clipr-j02-scaling/1",
+  "seed_registry": {
+    "bit_generator": "PCG64",
+    "derivation_rule": "explicit_5word_entropy_[root,1102,idx,split_code,1]",
+    "entries": [
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430307,
+          1102,
+          1,
+          1,
+          1
+        ],
+        "id": "J02-dev-support_enum",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430307,
+          1102,
+          2,
+          1,
+          1
+        ],
+        "id": "J02-dev-xor_bundle",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430307,
+          1102,
+          3,
+          1,
+          1
+        ],
+        "id": "J02-dev-nuisance_strat",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430307,
+          1102,
+          4,
+          1,
+          1
+        ],
+        "id": "J02-dev-sketch_compare",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430307,
+          1102,
+          5,
+          1,
+          1
+        ],
+        "id": "J02-dev-scaling",
+        "spawn_key": [],
+        "split": "dev"
+      },
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430319,
+          1102,
+          1,
+          2,
+          1
+        ],
+        "id": "J02-confirm-support_enum",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430319,
+          1102,
+          2,
+          2,
+          1
+        ],
+        "id": "J02-confirm-xor_bundle",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430319,
+          1102,
+          3,
+          2,
+          1
+        ],
+        "id": "J02-confirm-nuisance_strat",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430319,
+          1102,
+          4,
+          2,
+          1
+        ],
+        "id": "J02-confirm-sketch_compare",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430319,
+          1102,
+          5,
+          2,
+          1
+        ],
+        "id": "J02-confirm-scaling",
+        "spawn_key": [],
+        "split": "confirm"
+      },
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430331,
+          1102,
+          1,
+          3,
+          1
+        ],
+        "id": "J02-theory-bundle_bounds",
+        "spawn_key": [],
+        "split": "theory"
+      },
+      {
+        "consumer": "studies/joint/screen.py",
+        "consumer_sha256": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab",
+        "entropy": [
+          117430331,
+          1102,
+          2,
+          3,
+          1
+        ],
+        "id": "J02-theory-sketch_parity",
+        "spawn_key": [],
+        "split": "theory"
+      }
+    ],
+    "format": "clipr-seed-registration/1",
+    "numpy_version": "2.4.4",
+    "root_seeds": {
+      "confirm": 117430319,
+      "dev": 117430307,
+      "theory": 117430331
+    }
+  },
+  "seed_registry_check": {
+    "failures": [],
+    "n_distinct_pools": 12,
+    "n_entries": 12,
+    "ok": true,
+    "split_roots": {
+      "confirm": [
+        117430319
+      ],
+      "dev": [
+        117430307
+      ],
+      "theory": [
+        117430331
+      ]
+    }
+  },
+  "timing_note": "wall_seconds and tracemalloc_peak_bytes are host-specific measurements; support.csv is deterministic."
+}
