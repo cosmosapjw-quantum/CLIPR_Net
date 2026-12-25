@@ -1,5 +1,66 @@
 # Changelog
 
+## Unreleased (1.0.1rc2 candidate)
+
+Observation boundary and delayed-ledger hardening (R02). Package version stays
+`1.0.1rc1` and the default policy stays `direct`/`mlp` until the `1.0.1rc2`
+rebuild (R05).
+
+* `leak_check` reruns each checkpoint twice on the same perturbation set: the
+  existing fixed endpoint flip and an independent random redraw (also
+  perturbing future legal sets), catching invariant future dependencies such
+  as parity of `+1` entries or `|sum|` (D1-01).
+* Refuse populations that are empty, non-`str`, or contain `U+001F` in
+  `check_choice`, and non-`str` or `U+001F` populations in
+  `StreamLog.decision_hash` (`ContractError`), keeping valid decision hashes
+  unchanged (D1-03).
+* `BlockTableController` validates learner output at the block boundary (shape
+  `(64,)`, integer dtype excluding bool, entries in `0..4`, else
+  `ContractError`) and stores a private `int64` copy to prevent post-return
+  mutation aliasing (D1-05).
+* Raise `ContractError` for bool flags (`StreamContract.actions`,
+  `StreamContract.delay`, `run_stream.ticks`, `stream.learner.steps`,
+  `stream.run.blocks`), non-integer/bool or out-of-range `sixbit` `seed` (`>= 0`)
+  and `blocks` (`>= 1`), non-0-d or invalid `read` outcomes, and oversized
+  stream seeds above `MAX_SEED = 18446744073709551` (D1-06).
+* Require nonempty `str` for `Ledger.issue(population=...)` and `str` for
+  `model` without `str()` coercion (D1-10).
+* Cap ledger integers (`tick`, `delay`, `action`, receipt `generation`/`issue`,
+  `lifetime`, `capacity`) below `2**63` (`ContractError`) and serialize records
+  before any state change so caller errors raise `ContractError` without
+  marking the writer failed (D2-01).
+* Use unbuffered binary journal handles (`buffering=0`) with single checked
+  writes (`OSError("short journal write")`) so failed or closed handles and
+  garbage collection never write over a recovered journal (D2-03).
+* Require finite float64 inverse propensity (`math.isfinite(1.0 / float(p))`) in
+  `check_choice` (refusing subnormal propensities such as `1e-310` and `5e-324`),
+  and invoke `on_release(fb)` before `controller.observe(fb)` in `run_stream`
+  (D2-05).
+* **Breaking exception change:** `Ledger.check()` replaces `assert` with
+  explicit invariant checks that also run under `python -O`, raising
+  `LedgerCorrupt` instead of `AssertionError`; `Ledger.recover` checks state
+  before truncating a torn tail (D2-07).
+* Whitelist journal ops in `Ledger.recover` and `Ledger._apply` (`issue`,
+  `resolve`, `cancel`, `sweep`, `reset`, `snapshot`) and convert any parse,
+  verification, or replay exception into `LedgerCorrupt` without modifying the
+  journal (D2-08).
+* `Ledger.compact()` resolves symlinks to their target path, preserves
+  permission bits, replaces the target atomically, and reopens the link path
+  unbuffered (D2-09).
+* Refuse bool, float, `np.bool_`, `Decimal`, and array values for `bit` in
+  `Ledger.resolve` (`ContractError`, accepting non-bool `Integral` `0` or `1`)
+  and refuse bool `lifetime`/`capacity` in `Ledger` (D2-10).
+* Validate `Ledger` constructor arguments before opening the journal file, and
+  remove only the file that constructor created if header write or fsync fails
+  (pre-existing paths still raise `FileExistsError` untouched) (D2-11).
+* End a `TapeEnvironment` when `run_stream` returns or raises after at least one
+  read (`context`, `read`, and a new `run_stream`, including 0 ticks, then raise
+  `ContractError` with read count unchanged); a stream ending or failing before
+  its first read leaves it unread and reusable (F1).
+* See `docs/corrections_ko.md` for R02 errata, documentation decisions, and
+  deferred items; verification evidence is recorded in
+  `production/evidence/R02/replay.json`.
+
 ## 1.0.1rc1 (unreleased)
 
 * Repair stream isolation, journal failures, dense reconstruction loss and near-tie behavior.

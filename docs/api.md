@@ -12,28 +12,36 @@ on an `H` by `W` board.
 
 | Object | Type and shape |
 |---|---|
-| `StreamContract(actions, delay, input_shape, input_dtype="float32", input_low=-1.0, input_high=1.0, default_action=None, default_mean=None)` | frozen description of a stream: `A`, the delay of feedback in ticks, the shape and range of a context |
-| `Choice(action, propensity=1.0, population="deploy", key=None)` | what a controller commits at one tick. `propensity` is the probability, fixed before the tick, with which this action was to be taken at this position |
+| `StreamContract(actions, delay, input_shape, input_dtype="float32", input_low=-1.0, input_high=1.0, default_action=None, default_mean=None)` | frozen description of a stream: `A`, the delay of feedback in ticks, the shape and range of a context. `actions` and `delay` refuse `bool` (`ContractError`) |
+| `Choice(action, propensity=1.0, population="deploy", key=None)` | what a controller commits at one tick. `propensity` is a finite float in `(0, 1]` with a finite float64 inverse (`1.0 / float(p)`), matching the ledger; `population` is a nonempty `str` without `U+001F` (else `ContractError`) |
 | `Feedback(issue, tick, release, action, propensity, population, bit, key)` | the single bit of the chosen action, delivered at tick `release = tick + delay` |
-| `Environment` | `context(tick) -> (context, legal)` with `context` of `input_shape` and `legal` a boolean vector of length `A`; `read(tick, action) -> 0 or 1` |
+| `Environment` | `context(tick) -> (context, legal)` with `context` of `input_shape` and `legal` a boolean vector of length `A`; `read(tick, action) -> 0 or 1` (custom environments should re-check legality in `read`; duck-typed choices are outside the contract) |
 | `Controller` | `act(tick, context, legal) -> Choice`; `observe(feedback)`; `digest() -> str`, a hash of everything the controller has learned |
-| `run_stream(env, controller, ticks, checkpoints=(), on_issue=None, on_release=None) -> StreamLog` | the only driver. It checks every context, legal set and choice, delivers feedback at its release tick and returns the auditor's log |
-| `StreamLog` | `action` (ticks, int64), `propensity` (ticks, float64), `bit` (ticks, int8), `population` (list of str), `digests` (tick to controller digest); `hits()`; `decision_hash(upto=None)` |
+| `run_stream(env, controller, ticks, checkpoints=(), on_issue=None, on_release=None) -> StreamLog` | the only driver. It validates `ticks` (non-bool integer `>= 0`), every context, legal set and choice, runs `on_issue` after the checks and before `read`, requires a 0-dimensional bit (`0` or `1`) from `read`, and calls `on_release(fb)` before `controller.observe(fb)` (if `on_release` raises, the controller never sees that feedback). Errors of use raise `ContractError` |
+| `StreamLog` | `action` (ticks, int64), `propensity` (ticks, float64), `bit` (ticks, int8), `population` (list of str), `digests` (tick to controller digest); `hits()`; `decision_hash(upto=None)` (refuses non-`str` or `U+001F` populations with `ContractError`) |
 | `TapeEnvironment(contract, contexts, uniform, probability, legal=None)` | exogenous tapes: `contexts` (ticks x input_shape), `uniform` (ticks), `probability` (ticks x A), `legal` (ticks x A, bool). A read is `uniform[t] < probability[t, a]` |
-| `leak_check(make_env, make_controller, ticks, checkpoints, seed=0) -> dict` | reruns the stream with every unreleased uniform, the law of every unselected action and every future context changed; decisions, propensities, populations and the controller digest up to each checkpoint must not move. Raises `LeakError` |
+| `leak_check(make_env, make_controller, ticks, checkpoints, seed=0) -> dict` | reruns each checkpoint twice on the same perturbation set (unreleased uniforms, laws of unselected actions and unreleased ticks, future contexts and future legal sets): once with the fixed endpoint flip and once with an independent random redraw. The law and uniform of a released selected cell are kept; an empty checkpoint list tests nothing and returns `{}`. Decisions, propensities, populations, keys and the controller digest up to each checkpoint must not move in either rerun. Raises `LeakError` |
 
 A controller receives nothing but `context`, `legal` and released `Feedback`.
-The log, the tapes and the response law belong to the auditor.
+The log, the tapes and the response law belong to the auditor. A stream that
+returns or fails before its first read leaves a `TapeEnvironment` unread and
+reusable; once a stream has read from it, the `TapeEnvironment` is ended when
+`run_stream` returns or raises, and `context`, `read` and a new `run_stream`
+then raise `ContractError`. Custom `Environment` objects are untouched by this
+rule, and no public `end()` or `close()` method is added.
 
 ## sixbit: the archived simulator on that interface
 
 `CONTRACT` (5 actions, delay 8, context in {-1, +1}^6, default action 0 with
 mean 0.60). `environment(seed, kind, blocks=16) -> (TapeEnvironment, slots)`
-with `slots` of shape blocks x 4 x 128, the probe positions inside each block.
-`BlockTableController(learner, slots)` commits one table per block;
-`learner(x, y)` receives the released probes of the finished block, both of
-shape 4 x 128 (`x` context indices 0..63, `y` bits), and returns a table of 64
-actions in 0..4. `decode(context) -> int` maps a context to its index.
+with `slots` of shape blocks x 4 x 128, the probe positions inside each block;
+`seed` is a non-bool integer `>= 0` and `blocks` a non-bool integer `>= 1` (else
+`ContractError`). `BlockTableController(learner, slots)` commits one table per
+block; `learner(x, y)` receives the released probes of the finished block, both
+of shape 4 x 128 (`x` context indices 0..63, `y` bits), and returns a table of
+64 integer actions in 0..4 (validated at the block boundary, else
+`ContractError`, and stored as a private `int64` copy). `decode(context) -> int`
+maps a context to its index.
 
 ## ledger: exactly-once feedback
 
@@ -44,16 +52,32 @@ actions in 0..4. `decode(context) -> int` maps a context to its index.
 | `issue(tick, action, propensity=1.0, population="deploy", key=None, model="", delay=0) -> Receipt` | records the read; the response is due at `tick + delay` |
 | `resolve(receipt, bit, tick) -> (outcome, Feedback or None)` | `outcome` is `applied`, or the reason for refusing: `duplicate`, `closed`, `early`, `late`, `stale` (issued before a reset), `foreign` (another scope), `unknown`, `cancelled` |
 | `cancel(receipt, tick)`, `sweep(tick)`, `reset(tick)` | withdraw an issue, censor what has expired, start a new generation |
-| `check()`, `state()`, `digest()` | conservation `issued == open + applied + withdrawn + censored`; counters; hash of the state |
-| `compact()`, `close()`, `Ledger.recover(journal)` | bound the journal; recover after a crash. A torn last line is cut and `torn` is set; earlier damage raises `LedgerCorrupt` |
+| `check()`, `state()`, `digest()` | conservation `issued == open + applied + withdrawn + censored` (`check()` uses explicit checks that hold under `python -O` and raises `LedgerCorrupt` instead of `AssertionError`); counters; hash of the state |
+| `compact()`, `close()`, `Ledger.recover(journal)` | bound the journal (resolving symlinks to their target and preserving permission bits); recover after a crash. A torn last line is cut and `torn` is set; earlier damage, unknown ops (outside `issue`, `resolve`, `cancel`, `sweep`, `reset`, `snapshot`) and malformed state raise `LedgerCorrupt` before the journal is modified (legacy record fields are not re-validated) |
 
 A late or missing response is censored by the time rule alone, never counted
 as a wrong answer. `issue` raises `LedgerFull` when `capacity` issues are
-unresolved. Use one writer. Use string keys. After a journal error or close
-the writer is terminal. Recover on disk before retrying because a complete
-record may survive a failed sync. The state of an external optimizer needs its
-own durable transaction. Observation arrays and legal masks are isolated from
-the simulator. A counterfactual check cannot rule out arbitrary external references.
+unresolved. Ledger integers (`tick`, `delay`, `action`, receipt `generation` and
+`issue`, `lifetime`, `capacity`) are non-bool integers below `2**63`
+(`ContractError`; `capacity >= 1`). `population` must be a nonempty `str`,
+`model` a `str`, and `resolve`'s `bit` a non-bool integer `0` or `1` (bool,
+float and arrays raise `ContractError`). Unserializable records raise
+`ContractError` before any state change without setting the writer failed. Use
+one writer, string keys and one unique `scope` per live ledger (a `Receipt` is
+`(scope, generation, issue)`). Journal handles are unbuffered (`buffering=0`),
+so a failed or closed handle and garbage collection never write; after a journal
+error or close the writer is terminal. A failed constructor removes only the
+file it created (existing paths still raise `FileExistsError`). There is no
+receipt status query: recover on disk and inspect `state()`. An issue index in
+`open` (string key) is still open and may be resolved; one below `next` that is
+not in `open` is closed, so retrying returns `closed` or `duplicate` without
+`Feedback`. A compaction failure after a committed record raises even though
+the record is applied, and with `sync=False` an acknowledged tail can be lost
+and its receipt numbers issued again after recovery. After a failure the stream
+ends; the recovered ledger is the record and the learner may lag behind it,
+never run ahead. The state of an external optimizer needs its own durable
+transaction. Observation arrays and legal masks are isolated from the
+simulator. A counterfactual check cannot rule out arbitrary external references.
 
 ## board: direct path and skippable relational branch
 
@@ -153,7 +177,9 @@ means of the four arms on the 64 contexts) and `x`, `y` as in `sixbit`.
 `stream.run(seed, kind="mixed", policy="direct", style="mlp", steps=12, blocks=16, research=False, strict=False, chooser=None) -> dict`
 with `hits`, `score` (100 x hits / reads - 0.25), `block_hits`, `tables` (hex,
 one per block), `fallbacks` and `decisions` (hash of the committed stream).
-Anything but the default needs `research=True`. `chooser` is a policy of the
+`seed` is a non-bool integer in `0..18446744073709551` (`stream.MAX_SEED`), and
+`steps` (in `stream.learner`) and `blocks` (in `stream.run`) refuse `bool`
+(`ContractError`). Anything but the default needs `research=True`. `chooser` is a policy of the
 caller with the same `table` method. A failing policy leaves the direct table
 and a failing fit the default action, each with an entry in `fallbacks`;
 `strict=True` raises instead.

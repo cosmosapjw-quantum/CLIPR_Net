@@ -29,6 +29,17 @@ P0 baseline -> P1 contract -> P2 ledger ----> P4 conditional tests --\
 | `scope` | what the evidence does not cover |
 | `status`, `next`, `utc` | `passed`, `blocked` or `failed`; the nodes that may start |
 
+## Corrective release records (R01–R02)
+
+Records for [docs/roadmap_v1.3.0_ko.md](../docs/roadmap_v1.3.0_ko.md) follow
+the same required fields plus `verdict_class` and the per-node provenance
+fields. Public-safe baseline identities are in [identity.json](identity.json).
+
+| Node | Record | Status | Verdict class | Key evidence |
+|---|---|---|---|---|
+| R01 | [nodes/R01.json](nodes/R01.json) | `passed` | `IMPLEMENTATION_VERIFIED` | [identity.json](identity.json), [publication.json](publication.json); 0/24 tampered cases accepted |
+| R02 | [nodes/R02.json](nodes/R02.json) | `passed` | `IMPLEMENTATION_VERIFIED` | [evidence/R02/replay.json](evidence/R02/replay.json) (`98b1b383`); 13 findings + F1 fixed, 374 passed + 1 expected rc1 mismatch |
+
 ## Resume or repeat
 
 A new session starts from the records, not from memory:

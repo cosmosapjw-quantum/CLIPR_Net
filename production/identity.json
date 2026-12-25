@@ -1,0 +1,182 @@
+{
+  "node": "R01",
+  "target": {
+    "HEAD": "1731862c736d183c7679d769c366d772dc8be8bc",
+    "tree": "7cf51dc1cddd796177ecd7e9120f79ff9b7fa95b",
+    "status_porcelain_sha256_start": "282a5387cc053002294fb012f20e6e8b259a853d7200fbb0047a07f0fa4299f7",
+    "status_porcelain_sha256_end": "282a5387cc053002294fb012f20e6e8b259a853d7200fbb0047a07f0fa4299f7",
+    "untracked_host_local_files": 3
+  },
+  "tag": {
+    "name": "v1.0.0",
+    "tag_object": {
+      "workstation_local": "e95961a59e8ca8704c41ba94cd6803142685910c",
+      "github_api_ref": "e95961a59e8ca8704c41ba94cd6803142685910c",
+      "github_api_tags": "e95961a59e8ca8704c41ba94cd6803142685910c",
+      "backup_host": "e95961a59e8ca8704c41ba94cd6803142685910c",
+      "publication_json": "e95961a59e8ca8704c41ba94cd6803142685910c"
+    },
+    "peeled_commit": {
+      "workstation_local": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+      "github_api_tags_object": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+      "backup_host": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+      "publication_json": "587a884383a4eee85a29dcb69e91df0e0e3922f5"
+    },
+    "tree": {
+      "workstation_local": "ee697d904c05e263f58f1c953f19a735bea69f38",
+      "github_api_commit": "ee697d904c05e263f58f1c953f19a735bea69f38",
+      "backup_host": "ee697d904c05e263f58f1c953f19a735bea69f38",
+      "publication_json": "ee697d904c05e263f58f1c953f19a735bea69f38"
+    },
+    "tagger_date_utc": "2026-12-21T10:48:09Z",
+    "github_tag_signature_verified": false
+  },
+  "release": {
+    "published_at": "2026-12-21T10:48:15Z",
+    "created_at": "2026-12-21T10:48:09Z",
+    "draft": false,
+    "prerelease": false,
+    "target_commitish": "main"
+  },
+  "assets_sha256": {
+    "BUILD.json": {
+      "bytes": 564,
+      "downloaded": "0cd76c82e11613a920955cdcace55a8fe0130a3bca175bff50ab455a85a725b6",
+      "api_digest": "0cd76c82e11613a920955cdcace55a8fe0130a3bca175bff50ab455a85a725b6",
+      "publication_json": "0cd76c82e11613a920955cdcace55a8fe0130a3bca175bff50ab455a85a725b6",
+      "P11_json": "0cd76c82e11613a920955cdcace55a8fe0130a3bca175bff50ab455a85a725b6",
+      "git_show_v1.0.0:packages/v1.0.0": "0cd76c82e11613a920955cdcace55a8fe0130a3bca175bff50ab455a85a725b6",
+      "HEAD_worktree": "0cd76c82e11613a920955cdcace55a8fe0130a3bca175bff50ab455a85a725b6"
+    },
+    "clipr_net-1.0.0-py3-none-any.whl": {
+      "bytes": 68316,
+      "downloaded": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+      "api_digest": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+      "publication_json": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+      "P11_json": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+      "git_show_v1.0.0:packages/v1.0.0": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+      "HEAD_worktree": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b"
+    },
+    "clipr_net-1.0.0.tar.gz": {
+      "bytes": 128630,
+      "downloaded": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8",
+      "api_digest": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8",
+      "publication_json": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8",
+      "P11_json": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8",
+      "git_show_v1.0.0:packages/v1.0.0": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8",
+      "HEAD_worktree": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8"
+    },
+    "pilot_capped.xz": {
+      "bytes": 653872,
+      "downloaded": "00153732b25ee6643030d4a7787319ec67c5c7b0d9cb7e5359f57e3f378e8341",
+      "api_digest": "00153732b25ee6643030d4a7787319ec67c5c7b0d9cb7e5359f57e3f378e8341",
+      "publication_json": "00153732b25ee6643030d4a7787319ec67c5c7b0d9cb7e5359f57e3f378e8341",
+      "P11_json": "00153732b25ee6643030d4a7787319ec67c5c7b0d9cb7e5359f57e3f378e8341",
+      "P6_json_at_v1.0.0": "00153732b25ee6643030d4a7787319ec67c5c7b0d9cb7e5359f57e3f378e8341",
+      "git_tag_file": "none (outside Git by design)"
+    },
+    "pilot_fixed.xz": {
+      "bytes": 359372,
+      "downloaded": "060401fc85fca15fd796cef468d12eb8792ebe010d361a1aab67be8a037b3ab3",
+      "api_digest": "060401fc85fca15fd796cef468d12eb8792ebe010d361a1aab67be8a037b3ab3",
+      "publication_json": "060401fc85fca15fd796cef468d12eb8792ebe010d361a1aab67be8a037b3ab3",
+      "P11_json": "060401fc85fca15fd796cef468d12eb8792ebe010d361a1aab67be8a037b3ab3",
+      "P6_json_at_v1.0.0": "060401fc85fca15fd796cef468d12eb8792ebe010d361a1aab67be8a037b3ab3",
+      "git_tag_file": "none (outside Git by design)"
+    },
+    "SHA256SUMS": {
+      "bytes": 188,
+      "downloaded": "e7288a5be15b8a4d417a51ad36fb88766122cc95ee60603c030411e830fe217e",
+      "api_digest": "e7288a5be15b8a4d417a51ad36fb88766122cc95ee60603c030411e830fe217e",
+      "publication_json": "e7288a5be15b8a4d417a51ad36fb88766122cc95ee60603c030411e830fe217e",
+      "P11_json": "e7288a5be15b8a4d417a51ad36fb88766122cc95ee60603c030411e830fe217e",
+      "git_show_v1.0.0:packages/v1.0.0/SHA256SUMS": "e7288a5be15b8a4d417a51ad36fb88766122cc95ee60603c030411e830fe217e",
+      "note": "release asset SHA256SUMS equals packages/v1.0.0/SHA256SUMS (lists wheel and sdist only); root SHA256SUMS at tag (226 lines, sha256 17ea59c651f83e806e802167e31aecea77fb3c4cf04dee61917d952728ed4a51) is a separate file and verifies clean against the tag tree"
+    }
+  },
+  "protocol_design_xz_sha256": {
+    "PROTOCOL.md": {
+      "HEAD": "e0799e72ef1f9d0ac4dcec2d49d07ec100a4fd36fa80e61f899734722d84dc7f",
+      "v1.0.0": "e0799e72ef1f9d0ac4dcec2d49d07ec100a4fd36fa80e61f899734722d84dc7f",
+      "reg_14395842": "e0799e72ef1f9d0ac4dcec2d49d07ec100a4fd36fa80e61f899734722d84dc7f",
+      "audit_py_PROTOCOL_SHA_at_HEAD": "e0799e72ef1f9d0ac4dcec2d49d07ec100a4fd36fa80e61f899734722d84dc7f",
+      "SHA256SUMS": "e0799e72ef1f9d0ac4dcec2d49d07ec100a4fd36fa80e61f899734722d84dc7f"
+    },
+    "design.json": {
+      "HEAD": "25904d024d11a6cae02f5dd164c430b008f2ea6f718a09e5d04d0ebdd0d133f2",
+      "v1.0.0": "25904d024d11a6cae02f5dd164c430b008f2ea6f718a09e5d04d0ebdd0d133f2",
+      "reg_14395842": "25904d024d11a6cae02f5dd164c430b008f2ea6f718a09e5d04d0ebdd0d133f2",
+      "audit_py_DESIGN_SHA_at_HEAD": "25904d024d11a6cae02f5dd164c430b008f2ea6f718a09e5d04d0ebdd0d133f2",
+      "SHA256SUMS": "25904d024d11a6cae02f5dd164c430b008f2ea6f718a09e5d04d0ebdd0d133f2"
+    },
+    "confirm_fixed.xz": {
+      "HEAD": "a633d9323639734be38bcbbcd83d1a71b54784c34efae3901db2609f8c5da513",
+      "v1.0.0": "a633d9323639734be38bcbbcd83d1a71b54784c34efae3901db2609f8c5da513",
+      "reg_14395842": "ABSENT (records post-date registration)",
+      "audit_py_RECORD_SHA_fixed_at_HEAD": "a633d9323639734be38bcbbcd83d1a71b54784c34efae3901db2609f8c5da513",
+      "SHA256SUMS": "a633d9323639734be38bcbbcd83d1a71b54784c34efae3901db2609f8c5da513"
+    },
+    "confirm_capped.xz": {
+      "HEAD": "999a9efb352c48f63d648677b8eec15148b0fd6efdac47a27c4c5106e3941042",
+      "v1.0.0": "999a9efb352c48f63d648677b8eec15148b0fd6efdac47a27c4c5106e3941042",
+      "reg_14395842": "ABSENT (records post-date registration)",
+      "audit_py_RECORD_SHA_capped_at_HEAD": "999a9efb352c48f63d648677b8eec15148b0fd6efdac47a27c4c5106e3941042",
+      "SHA256SUMS": "999a9efb352c48f63d648677b8eec15148b0fd6efdac47a27c4c5106e3941042"
+    },
+    "note": "audit.py at v1.0.0 has no PROTOCOL_SHA/DESIGN_SHA/RECORD_SHA constants; they were added after the tag. Registration commit 14395842f2cfcea4203cfc1bfd61f85599c7e9f1 (tree c0577d4c2bd82ff84b3d289404ce0e7ff80dbf98) is an ancestor of v1.0.0."
+  },
+  "hosts": {
+    "workstation": {
+      "v1.0.0": "e95961a59e8ca8704c41ba94cd6803142685910c",
+      "v1.0.0^{commit}": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+      "v1.0.0^{tree}": "ee697d904c05e263f58f1c953f19a735bea69f38",
+      "3837f1a^{tree}": "5a64d624cf389cdcbfa03568675cd60a39b4281e",
+      "812f722^{tree}": "afc865801774ea3592b3bc76371bd1aa1892ee27",
+      "1731862^{tree}": "7cf51dc1cddd796177ecd7e9120f79ff9b7fa95b",
+      "origin/repair/v1.0.1-through-v1.3.0": "1731862c736d183c7679d769c366d772dc8be8bc",
+      "HEAD": "1731862c736d183c7679d769c366d772dc8be8bc"
+    },
+    "backup host": {
+      "v1.0.0": "e95961a59e8ca8704c41ba94cd6803142685910c",
+      "v1.0.0^{commit}": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+      "v1.0.0^{tree}": "ee697d904c05e263f58f1c953f19a735bea69f38",
+      "3837f1a^{tree}": "5a64d624cf389cdcbfa03568675cd60a39b4281e",
+      "812f722^{tree}": "afc865801774ea3592b3bc76371bd1aa1892ee27",
+      "1731862^{tree}": "7cf51dc1cddd796177ecd7e9120f79ff9b7fa95b",
+      "origin/repair/v1.0.1-through-v1.3.0": "1731862c736d183c7679d769c366d772dc8be8bc",
+      "HEAD": "3837f1a4973ff1bf9a562841c97f3d452407ea61",
+      "status_porcelain_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "agreement": "all public refs and trees identical on workstation and backup host; only HEAD differs (expected: backup host on production/v1.0.0 @3837f1a)"
+  },
+  "non_release_local_artifacts": "excluded from public record; all public Git refs, tags, and trees agree on both hosts, and host-local non-release artifact checks are non-blocking",
+  "environment": {
+    "host": "workstation",
+    "python": "3.12.13",
+    "torch": "2.11.0+cu128",
+    "numpy": "2.4.4",
+    "pip_freeze_sha256": "4c42ebc9fe3c4dc2ea25f9e0577cd627f1b7ce39fd42dfdbadb859ae952413a1",
+    "pip_freeze_lines": 53,
+    "venv_clipr_net_site_packages_version": "0.3.0 (shadows src; tests run with PYTHONPATH=src)"
+  },
+  "quartz_bin": {
+    "host": "workstation",
+    "binary_label": "rc-v13 (QUARTZ 1.3.0 mcts_demo)",
+    "sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+    "bytes": 32090888,
+    "mtime_utc": "2026-12-21T15:04:26Z",
+    "read_at_HEAD": "1731862c736d183c7679d769c366d772dc8be8bc",
+    "read_at_tree": "7cf51dc1cddd796177ecd7e9120f79ff9b7fa95b",
+    "executed_in_R01": false,
+    "previous_verified_sha256": "74c6882644d14d675276d51bcfad08e5b6b5219ea131218ee19edfc49f745a8a",
+    "previous_verified_status": "absent on host; active QUARTZ_BIN resolves to sha256 09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400"
+  },
+  "tests": {
+    "pytest": "35 passed in 43.08s (tests/test_study_repair.py tests/test_production_records.py with PYTHONPATH=src)",
+    "tamper_cases": 24,
+    "tampered_accepted": 0,
+    "controls_accepted": "2 of 2"
+  },
+  "verdict": "PASS",
+  "utc": "2026-12-21T21:22:50Z"
+}

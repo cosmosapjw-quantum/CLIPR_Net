@@ -1,0 +1,163 @@
+{
+  "node": "R01",
+  "title": "Baseline and public history",
+  "purpose": "Fix and verify the public baseline before corrective edits: the v1.0.0 annotated tag, peeled commit and tree, the six published GitHub release assets, the registered PROTOCOL.md, design.json and confirmatory XZ records, public Git refs and trees on both workstation and backup host, and tamper rejection in studies/production/audit.py.",
+  "problem_and_hypothesis": "Corrective work must start from a verified, unmodified public history. Hypothesis: every source for v1.0.0 and the registered confirmatory records agrees by SHA-256, public refs and trees agree across workstation and backup host, and audit.py rejects tampered records and registration files without exception.",
+  "motivation_link": "Preserves provenance and falsifiability (principles 11 and pre-registration discipline): subsequent nodes compare against fixed, audited baseline hashes rather than unverified historical summaries.",
+  "failure_conditions": [
+    "the v1.0.0 tag object, peeled commit or tree differs across local Git, GitHub API, backup host or production/publication.json",
+    "any of the six v1.0.0 release assets differs from its API digest, production/publication.json, P11.json or its recorded source",
+    "PROTOCOL.md, design.json, confirm_fixed.xz or confirm_capped.xz differs from HEAD, v1.0.0, SHA256SUMS, audit.py constants or registration commit 14395842 (for PROTOCOL.md and design.json)",
+    "public Git refs or trees differ between workstation and backup host",
+    "any tampered record or registration file is accepted by studies/production/audit.py"
+  ],
+  "input": {
+    "depends_on": [],
+    "base_commit": "1731862c736d183c7679d769c366d772dc8be8bc",
+    "base_tree": "7cf51dc1cddd796177ecd7e9120f79ff9b7fa95b",
+    "historical_release_tag": "v1.0.0",
+    "historical_tag_object": "e95961a59e8ca8704c41ba94cd6803142685910c",
+    "historical_release_commit": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+    "historical_release_tree": "ee697d904c05e263f58f1c953f19a735bea69f38",
+    "registration_commit": "14395842f2cfcea4203cfc1bfd61f85599c7e9f1",
+    "registration_tree": "c0577d4c2bd82ff84b3d289404ce0e7ff80dbf98",
+    "corrective_rc1_commit": "812f722bba38185ac7d731409fc5e186cef4c70c",
+    "corrective_rc1_tree": "afc865801774ea3592b3bc76371bd1aa1892ee27",
+    "data_sha256": {
+      "studies/production/PROTOCOL.md": "e0799e72ef1f9d0ac4dcec2d49d07ec100a4fd36fa80e61f899734722d84dc7f",
+      "studies/production/design.json": "25904d024d11a6cae02f5dd164c430b008f2ea6f718a09e5d04d0ebdd0d133f2",
+      "studies/production/confirm_fixed.xz": "a633d9323639734be38bcbbcd83d1a71b54784c34efae3901db2609f8c5da513",
+      "studies/production/confirm_capped.xz": "999a9efb352c48f63d648677b8eec15148b0fd6efdac47a27c4c5106e3941042"
+    }
+  },
+  "definitions_and_premises": "Read-only baseline verification on commit 1731862c736d183c7679d769c366d772dc8be8bc. Root SHA256SUMS at v1.0.0 (226 lines, sha256 17ea59c651f83e806e802167e31aecea77fb3c4cf04dee61917d952728ed4a51) is distinct from release asset SHA256SUMS (packages/v1.0.0/SHA256SUMS, sha256 e7288a5be15b8a4d417a51ad36fb88766122cc95ee60603c030411e830fe217e, listing wheel and sdist only). pilot_fixed.xz and pilot_capped.xz live outside Git by design and are checked against P6.json at v1.0.0, P11.json, publication.json and the release API digest.",
+  "derivation_or_counterexamples": "Tamper rejection matrix: 24 tampered cases across confirm_fixed.xz and confirm_capped.xz (including one flipped byte in XZ, duplicated row, dropped row, in-range changed seed, out-of-range changed seed 99999, PROTOCOL.md newline append, design.json byte change and design.json whitespace edit) produced 0 accepted cases, while 2 of 2 intact controls were accepted.",
+  "implementation": "Read-only check; no repository source files were modified. Transcribed public-safe host and binary identities into production/identity.json.",
+  "commands": [
+    "git cat-file -p v1.0.0",
+    "git rev-parse v1.0.0 v1.0.0^{commit} v1.0.0^{tree} 3837f1a^{tree} 812f722^{tree} 1731862^{tree}",
+    "sha256sum --quiet -c SHA256SUMS (against git archive v1.0.0 and against packages/v1.0.0)",
+    "PYTHONPATH=src .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_study_repair.py tests/test_production_records.py",
+    "independent tamper check against copied studies/production/audit.py (24 tampered cases, 2 intact controls)"
+  ],
+  "regression_tests": [
+    "tests/test_study_repair.py",
+    "tests/test_production_records.py"
+  ],
+  "independent_controls": "Four independent sources compared for v1.0.0 (workstation local Git, GitHub API, backup host Git, production/publication.json); 2 of 2 intact XZ/PROTOCOL/design controls passed tamper harness alongside 24 tampered inputs.",
+  "seeds_and_splits": "No new training or evaluation split. Verified existing registration commit 14395842 (PROTOCOL.md, design.json) and locked confirmatory records confirm_fixed.xz and confirm_capped.xz (seeds 9001-9128, post-dating registration by design).",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, CPU-only check; pip freeze sha256 4c42ebc9fe3c4dc2ea25f9e0577cd627f1b7ce39fd42dfdbadb859ae952413a1 (53 lines)",
+    "backup host": "read-only Git ref/tree verification; clean working tree (status_porcelain sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)",
+    "quartz_bin": "rc-v13 (QUARTZ 1.3.0 mcts_demo), sha256 09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400, 32090888 bytes; previous verified 1.0.1rc1 sha256 74c6882644d14d675276d51bcfad08e5b6b5219ea131218ee19edfc49f745a8a absent on host; read only, not executed in R01"
+  },
+  "compute_cost": "CPU-only read-only verification and pytest (35 passed in 43.08s) plus tamper checks; no training, GPU or search jobs run.",
+  "evidence": [
+    {
+      "path": "production/identity.json",
+      "sha256": "6ca1134faf4998ef6b38497e12f1e8e5b4cf537e9c02848419eb70cb165d805a"
+    },
+    {
+      "path": "production/publication.json",
+      "sha256": "ff4124e22b64ac8935b2ffe95692173daab93f3d94ee3f8731c1a3c52eac5ed0"
+    },
+    {
+      "path": "production/verification_1.0.1rc1.json",
+      "sha256": "8a160f0dee5d59880c68c89ba37845042b8fdcb7c06db089a9bf7dd8636bdf27"
+    },
+    {
+      "path": "packages/v1.0.0/BUILD.json",
+      "sha256": "0cd76c82e11613a920955cdcace55a8fe0130a3bca175bff50ab455a85a725b6"
+    },
+    {
+      "path": "packages/v1.0.0/SHA256SUMS",
+      "sha256": "e7288a5be15b8a4d417a51ad36fb88766122cc95ee60603c030411e830fe217e"
+    },
+    {
+      "path": "packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl",
+      "sha256": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b"
+    },
+    {
+      "path": "packages/v1.0.0/clipr_net-1.0.0.tar.gz",
+      "sha256": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8"
+    },
+    {
+      "path": "studies/production/PROTOCOL.md",
+      "sha256": "e0799e72ef1f9d0ac4dcec2d49d07ec100a4fd36fa80e61f899734722d84dc7f"
+    },
+    {
+      "path": "studies/production/design.json",
+      "sha256": "25904d024d11a6cae02f5dd164c430b008f2ea6f718a09e5d04d0ebdd0d133f2"
+    },
+    {
+      "path": "studies/production/confirm_fixed.xz",
+      "sha256": "a633d9323639734be38bcbbcd83d1a71b54784c34efae3901db2609f8c5da513"
+    },
+    {
+      "path": "studies/production/confirm_capped.xz",
+      "sha256": "999a9efb352c48f63d648677b8eec15148b0fd6efdac47a27c4c5106e3941042"
+    },
+    {
+      "path": "studies/production/audit.py",
+      "sha256": "b7ea34ffe3ca834345c861ec655fd2e894b7b6ceb0b719814dca6167f6076286"
+    },
+    {
+      "path": "tests/test_study_repair.py",
+      "sha256": "340dbbabccaf6a3c2c697b3ae2b096c570c40b808011a84f9746cbf8d165c5d8"
+    },
+    {
+      "path": "tests/test_production_records.py",
+      "sha256": "bf32219ca9ef228ac9a8220a67e79dfdf0583df4eece9708ba581fbd5ed18050"
+    }
+  ],
+  "results": {
+    "tag_and_commit_agreement": "all four sources agree on tag e95961a59e8ca8704c41ba94cd6803142685910c, peeled commit 587a884383a4eee85a29dcb69e91df0e0e3922f5 and tree ee697d904c05e263f58f1c953f19a735bea69f38",
+    "release_publication": "published_at 2026-12-21T10:48:15Z, created_at 2026-12-21T10:48:09Z, draft false, prerelease false, 6/6 assets verified by SHA-256 and API digest",
+    "registered_files": "PROTOCOL.md and design.json match across HEAD, v1.0.0, registration 14395842, SHA256SUMS and audit.py constants; confirm_fixed.xz and confirm_capped.xz match across HEAD, v1.0.0, SHA256SUMS and audit.py constants (absent at 14395842 as expected)",
+    "hosts_agreement": "v1.0.0, 3837f1a^{tree}, 812f722^{tree}, 1731862^{tree} and origin/repair/v1.0.1-through-v1.3.0 (1731862c) match on workstation and backup host; backup host HEAD is 3837f1a4 (expected)",
+    "pytest": "35 passed in 43.08s with PYTHONPATH=src",
+    "tamper_checks": {
+      "total": 24,
+      "tampered_accepted": 0,
+      "controls_accepted": "2 of 2"
+    },
+    "status_porcelain_sha256": {
+      "start": "282a5387cc053002294fb012f20e6e8b259a853d7200fbb0047a07f0fa4299f7",
+      "end": "282a5387cc053002294fb012f20e6e8b259a853d7200fbb0047a07f0fa4299f7"
+    }
+  },
+  "failures_and_uncertainty": [
+    "workstation virtual environment site-packages holds clipr-net 0.3.0, which shadows src/; running pytest without PYTHONPATH=src fails at collection (ImportError: cannot import name 'policies')",
+    "studies/production/audit.py at v1.0.0 has no PROTOCOL_SHA/DESIGN_SHA/RECORD_SHA constants; they were added later and match registered and tag files at HEAD",
+    "v1.0.0 annotated tag is unsigned (github_tag_signature_verified false)",
+    "production/nodes/P11.json keeps its historical pre-publication status 'blocked'; production/publication.json and the live release API confirm publication at 2026-12-21T10:48:15Z",
+    "active QUARTZ_BIN resolves to sha256 09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400 (previous verified sha256 74c6882644d14d675276d51bcfad08e5b6b5219ea131218ee19edfc49f745a8a absent on host); not executed in R01",
+    "swapped-seed tamper case was not run; validate_lock RECORD_SHA rejection on byte flip was preempted by decode errors",
+    "host-local non-release artifacts are excluded from this public record"
+  ],
+  "findings": [
+    "All four sources agree on the v1.0.0 tag object, peeled commit, tree and publication metadata.",
+    "All six published v1.0.0 release assets match their SHA-256 across download, API digest, publication.json, P11.json and tag/record sources.",
+    "All 24 tamper cases were rejected and both intact controls were accepted.",
+    "Both workstation and backup host hold identical public refs and trees."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "source-wise SHA agreement, publication timestamp confirmation, and 0 accepted tampered lock/duplicate/missing cases",
+    "observed": "all sources agree, published_at 2026-12-21T10:48:15Z verified, 0/24 tampered accepted, 2/2 controls accepted, 35/35 targeted tests passed",
+    "verdict": "PASS"
+  },
+  "remote_and_backup_receipt": {
+    "remote_branch": "origin/repair/v1.0.1-through-v1.3.0 at 1731862c736d183c7679d769c366d772dc8be8bc (tree 7cf51dc1cddd796177ecd7e9120f79ff9b7fa95b)",
+    "backup_host_state": "clean; v1.0.0 tag/commit/tree and origin/repair/v1.0.1-through-v1.3.0 match workstation; checkout HEAD at 3837f1a4973ff1bf9a562841c97f3d452407ea61 (expected)",
+    "tag_v1_0_0": "e95961a59e8ca8704c41ba94cd6803142685910c -> 587a884383a4eee85a29dcb69e91df0e0e3922f5 (tree ee697d904c05e263f58f1c953f19a735bea69f38)"
+  },
+  "scope": "Read-only verification of public release history, registered confirmatory files, Git refs/trees on workstation and backup host, and tamper rejection in studies/production/audit.py at 1731862. Does not execute QUARTZ or re-run full training/refit. Excludes non-release host-local artifacts.",
+  "verdict_class": "IMPLEMENTATION_VERIFIED",
+  "status": "passed",
+  "outcome": "Baseline 1731862 and v1.0.0 publication history verified across all public sources; 0 of 24 tampered cases accepted.",
+  "next": [
+    "R02",
+    "R03"
+  ],
+  "utc": "2026-12-21T21:22:50Z"
+}

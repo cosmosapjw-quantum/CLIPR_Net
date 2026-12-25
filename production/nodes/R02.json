@@ -1,0 +1,160 @@
+{
+  "node": "R02",
+  "title": "Observation boundary and delayed ledger",
+  "purpose": "Make the observation boundary and the delayed feedback ledger fail closed on complement-invariant future leaks, delimiter collisions, malformed learner tables, invalid argument types and oversized integers, stale failed journal handles, inverse-propensity mismatches, release/observe ordering, forged or malformed snapshots/ops, permission/symlink loss during compaction, orphan constructor files, and post-read TapeEnvironment reuse, while keeping valid behaviour byte-identical.",
+  "problem_and_hypothesis": "At 1731862, 13 confirmed boundary/ledger defects (D1-01, D1-03, D1-05, D1-06, D1-10, D2-01, D2-03, D2-05, D2-07, D2-08, D2-09, D2-10, D2-11) and one post-read lifecycle defect (F1) allowed complement-invariant future dependence, hash collisions, caller-error poisoning, stale-handle journal corruption, bypassed invariant checks under python -O, and post-failure manual reads outside the driver. Hypothesis: enforcing explicit fail-closed validation, a second independent random redraw in leak_check, unbuffered single-write journals, realpath-preserving compaction, pre-observe release hooks, and post-read TapeEnvironment ending eliminates every defect with zero change to valid outputs.",
+  "motivation_link": "Enforces design principles 1 (separate discovery and enforcement), 5 (single readout and delayed feedback), 6 (no unread outcome reaches the learner), and 11 (preserve negative results and never weaken assertions).",
+  "failure_conditions": [
+    "any planted future leaker escapes leak_check, or any honest controller triggers a false alarm",
+    "replacing an unobserved value changes any decision, propensity, population, key or digest at or before the checkpoint, or valid baseline outputs differ",
+    "any illegal read, duplicate feedback application, or observed-before-recorded feedback occurs",
+    "recovery from a surviving valid prefix disagrees with the state after the last complete record, or a forged/malformed journal is accepted (including under python -O)",
+    "a stale failed ledger handle or a failed constructor alters or leaves behind a journal file, or compaction drops permission bits or replaces a symlink",
+    "a TapeEnvironment that has performed at least one read still serves context, read or a new run_stream (0-tick included) after run_stream returns or raises"
+  ],
+  "input": {
+    "depends_on": [
+      "R01"
+    ],
+    "base_commit": "1731862c736d183c7679d769c366d772dc8be8bc",
+    "base_tree": "7cf51dc1cddd796177ecd7e9120f79ff9b7fa95b",
+    "intermediate_commit": "2700396fa661fb82c2dc4e008f8fa851b4bf6ec1",
+    "intermediate_tree": "0008a7235068eda0cacf287e16d205538465812b",
+    "final_commit": "98b1b383bbb9b3bfb01af1f382071d095722720e",
+    "final_tree": "43927c7e1b6d037a7b5d148299dcd86616435631",
+    "findings_fixed": [
+      "D1-01",
+      "D1-03",
+      "D1-05",
+      "D1-06",
+      "D1-10",
+      "D2-01",
+      "D2-03",
+      "D2-05",
+      "D2-07",
+      "D2-08",
+      "D2-09",
+      "D2-10",
+      "D2-11",
+      "F1"
+    ],
+    "data_sha256": {
+      "src/clipr_net/contract.py": "c960848347314042b7e13595f07ac5f54e843dd78ecd453966c86c5384915b8d",
+      "src/clipr_net/ledger.py": "6a984b9882c565b11992f43f45be26f5a31660aa14b12ed6bc6a922cddf84449",
+      "src/clipr_net/sixbit.py": "60bbe53c57c85876219aff2f9fe9f0134e3a480a9f172b52b822c03549a6a2c2",
+      "src/clipr_net/stream.py": "d5aa652a66c8d06f08f5f6cae8bb95eec0c2a99c06c31641f63c4752701d9daf",
+      "production/evidence/R02/replay.json": "86a00a07a7877c10646780a007828395bcee4db12195b48cb00438c42c68fea7"
+    }
+  },
+  "definitions_and_premises": "Delay rule: at checkpoint t, tick i is hidden iff i + max(1, delay) > t. Counterfactual perturbation set at t covers hidden uniforms, unselected/hidden laws, and contexts and legal rows at ticks > t; leak_check runs the unchanged complement draw (pass A, seed [seed, t]) plus an independent random redraw of the same set (pass B, seed [seed, t, 1]). Ledger conservation: issued == len(open) + applied + withdrawn + censored, floor <= next, next - floor <= capacity, disjoint open/closed in [floor, next), sum(stats[pop][0]) == applied. Propensity requires finite float64 p in (0, 1] and finite float64 1/p. Integer bounds: ledger integers < 2**63; stream seed <= (2**64 - 1 - 10*B - 2)//1000 = 18446744073709551. F1 TapeEnvironment lifecycle contract: a stream that returns or fails before its first read (on_issue raise, controller raise, illegal choice at tick 0, or a 0-tick stream) leaves TapeEnvironment unread and reusable; once a stream performs at least one read, run_stream ends the TapeEnvironment when it returns or raises (via try/finally checking env._next > 0), after which context(t) for every t, every read, and any new run_stream (including 0-tick streams) raise ContractError with the existing messages and leave the read count unchanged. Custom Environment implementations are untouched and no public end()/close() API is added.",
+  "derivation_or_counterexamples": "Pre-fix counterexamples fixed: (1) parity, |sum|, product and legal-row XOR future leakers passed the deterministic complement in leak_check (9/45 detected in the N=100 black-box matrix vs 45/45 after fix); (2) U+001F in population produced identical decision_hash 525e142e... for distinct logs; (3) BlockTableController accepted malformed tables and aliased learner-mutated buffers (3580 differing non-probe actions vs 0 after fix); (4) 10**5000 integer triggered ValueError inside the write region, poisoning _failed and leaving 0-byte constructor orphans; (5) short write + stale handle close/GC overwrote a recovered journal (8/8 corrupted PoC cases vs 0/8 after fix); (6) observe ran before on_release (88 observed-unrecorded events in replay vs 0) and check_choice accepted subnormal propensities with infinite float64 inverse; (7) forged chain-valid snapshots passed under python -O and unknown ops replayed as resolve; (8) compaction changed mode 0o644 to 0o600 and replaced symlinks; (9) post-read failure at tick t >= 1 left TapeEnvironment serving context(t) and read(t) outside run_stream.",
+  "implementation": "Commit 2700396 (contract.py, ledger.py, sixbit.py, stream.py): pass B random redraw in leak_check; U+001F rejection in check_choice and decision_hash; strict 64-entry integer 0..4 table validation and private copy in BlockTableController; bool/type/seed/0-d-bit validation raising ContractError (MAX_SEED = 18446744073709551); nonempty str population and str model in Ledger.issue; _MAX_INT = 2**63 - 1 and pre-state JSON serialization; unbuffered single-write journal handles with OSError('short journal write') and no flush; finite float64 inverse propensity check and on_release before observe; explicit Ledger.check() raising LedgerCorrupt under -O and validated before recover truncation; _OPS whitelist and exception-to-LedgerCorrupt wrapping in recover; realpath- and mode-preserving compaction with directory fsync; strict Integral non-bool 0/1 bit validation and non-bool constructor ints; pre-create validation and _discard cleanup on constructor failure. Commit 98b1b38 (contract.py): TapeEnvironment._ended flag checked before context/read legality and set by run_stream finally iff isinstance(env, TapeEnvironment) and env._next > 0; run_stream refuses ended TapeEnvironment for all tick counts including 0. Version remains 1.0.1rc1; default policy remains direct/mlp; journal byte format unchanged.",
+  "commands": [
+    "CUDA_VISIBLE_DEVICES= PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_boundary_repair.py tests/test_r02_replay.py",
+    "CUDA_VISIBLE_DEVICES= PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python tests/test_r02_replay.py --check production/evidence/R02/replay.json",
+    "CUDA_VISIBLE_DEVICES= PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<rc-v13-binary> .venv/bin/python -m pytest -q -p no:cacheprovider -rfEs $(git ls-files 'tests/test*.py')",
+    "PYTHONPATH=src .venv/bin/python tools/build_release.py --verify packages/v1.0.1rc1",
+    "sha256sum --quiet -c SHA256SUMS"
+  ],
+  "regression_tests": [
+    "tests/test_boundary_repair.py (append-only, 125 tests: 23 pre-existing including test_mask_and_context_isolation byte-identical, 72 finding regression cases across all 13 findings, 10 F1 regression cases, 14 guard cases, 6 F1 guard cases)",
+    "tests/test_r02_replay.py (2 tests: criteria hold and match committed production/evidence/R02/replay.json)"
+  ],
+  "independent_controls": "Pre-fix exports (1731862 and 2700396) verified regression-first: 1731862 yielded 84 failed, 43 passed (72/72 finding, 10/10 F1, 2/2 replay failed; 14/14 guards, 6/6 F1 guards, 23/23 pre-existing passed); 2700396 yielded 12 failed, 115 passed (10/10 F1 and 2/2 replay failed; 72/72 finding and all guards passed). Separate black-box checks covered N=100 leak matrix (45/45 vs 9/45 pre-fix, 0/27 false alarms), 195 ledger arg/bound rows, 28 forged journals (normal and -O), 15 F1 restart cases, and 19 PoC replays (0 regressions; p11 0 BROKEN of 18).",
+  "seeds_and_splits": "replay.json deterministic seeds: planted leaks [0, 1, 2]; compat stream_default 8701/mixed, 8702/mux, 1700/reverse (1 block each). Independent leak check: N=100 across 3 tapes (11, 22, 33) and seeds {0, 1, 2}, plus N=150 across tapes (5, 6, 7). No confirmatory split touched.",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, CPU-only (CUDA_VISIBLE_DEVICES empty, OMP/OPENBLAS/MKL_NUM_THREADS=1, PYTHONPATH=src)",
+    "quartz_bin": "rc-v13 (QUARTZ 1.3.0 mcts_demo), sha256 09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400 (executed during full suite, 0 skips)"
+  },
+  "compute_cost": "CPU-only; no training, GPU or search experiment. Replay --write 76-150.7s, --check 71.4-105.6s; full tracked suite (375 tests) 312.18-446.29s depending on host load (344.81s in final run).",
+  "evidence": [
+    {
+      "path": "production/evidence/R02/replay.json",
+      "sha256": "86a00a07a7877c10646780a007828395bcee4db12195b48cb00438c42c68fea7"
+    },
+    {
+      "path": "tests/test_boundary_repair.py",
+      "sha256": "e9b022908527d07d81b188932b52028f6c83812f46063f4e85aed4c62f942c13"
+    },
+    {
+      "path": "tests/test_r02_replay.py",
+      "sha256": "fbd93901f20e4f6d17452ab56874afbe65788dea41e8b61d478377104e6e387f"
+    },
+    {
+      "path": "src/clipr_net/contract.py",
+      "sha256": "c960848347314042b7e13595f07ac5f54e843dd78ecd453966c86c5384915b8d"
+    },
+    {
+      "path": "src/clipr_net/ledger.py",
+      "sha256": "6a984b9882c565b11992f43f45be26f5a31660aa14b12ed6bc6a922cddf84449"
+    },
+    {
+      "path": "src/clipr_net/sixbit.py",
+      "sha256": "60bbe53c57c85876219aff2f9fe9f0134e3a480a9f172b52b822c03549a6a2c2"
+    },
+    {
+      "path": "src/clipr_net/stream.py",
+      "sha256": "d5aa652a66c8d06f08f5f6cae8bb95eec0c2a99c06c31641f63c4752701d9daf"
+    }
+  ],
+  "results": {
+    "replay_summary": {
+      "schema": "clipr-net/r02-replay/1",
+      "verdict": "PASS",
+      "criteria_all_true": 10,
+      "future_replacement": "93 cases, 0 prior changes",
+      "planted_leaks": "24/24 detected (pre-fix 15/24); honest false alarms 0/4",
+      "mask_tampering": "6 cases, 4 refused, 0 illegal reads, 0 tape changes",
+      "invalid_inputs": "22/22 refused (pre-fix 19/22), 0 bits from invalid (pre-fix 104), 0 prior actions changed",
+      "faults": "342 cases (short_write 94, write_error 94, fsync 118, replace 12, temp_write 24, constructor 3 with files_left 0 vs pre-fix 3); recovered_in_shadow 342; duplicate_applications 0; observed_unrecorded 0 (pre-fix 88); recorded_unobserved 74 (allowed); stale_handle_consistent 171/171 (pre-fix 165/171)",
+      "damage_and_truncation": "108/108 flips refused unchanged; 7926/7926 cuts and 1317/1317 compacted cuts agree",
+      "resume": {
+        "closed_ledger_terminal": true,
+        "environment_restart_refused": true,
+        "failed_ledger_terminal": true,
+        "recover_idempotent": true
+      },
+      "compat": "identical to 1731862 (8701/mixed hits 2431, 8702/mux hits 2436, 1700/reverse hits 2388; ledger digest 05698e749309d15b02859151d79a5784e4955f61725259a726020ca4e8069161, journal_sha256 25e2a04b3ef6c7b74f045293fa8c429f08aed6f815c197651e74c8c3251480a5, 7 lines)"
+    },
+    "f1_restart_probe": "8/8 cases match contract in replay.json (completed 64-tick refused; tick-0 on_issue/controller/illegal failures reusable; tick-5 failures refused with read count unchanged; 0-tick stream reusable); false on 2700396, true on 98b1b38; independent probe 15/15 passed, 0 failing probes",
+    "regression_first": {
+      "pre_fix_1731862": "84 failed, 43 passed in 137.91s",
+      "intermediate_2700396": "12 failed, 115 passed",
+      "head_98b1b38": "127 passed"
+    },
+    "full_suite": "1 failed, 374 passed, 26 subtests passed in 344.81s (0 skipped, 0 errors; sole failure is expected tests/test_release_artifacts.py::test_release_files_are_built_from_this_tree, AssertionError: contract.py, pending rc1 rebuild in R05)",
+    "build_verify_rc1": "tools/build_release.py --verify packages/v1.0.1rc1 exited 0 (rebuilds commit 812f722bba38185ac7d731409fc5e186cef4c70c; wheel and sdist byte- and member-identical)",
+    "repo_invariants": "SHA256SUMS OK, git diff --check 1731862..HEAD clean, frozen evidence untouched, version 1.0.1rc1 and direct/mlp default unchanged, 3 host-local untracked files unchanged (status_porcelain sha256 282a5387cc053002294fb012f20e6e8b259a853d7200fbb0047a07f0fa4299f7)"
+  },
+  "failures_and_uncertainty": [
+    "expected full-suite failure: tests/test_release_artifacts.py::test_release_files_are_built_from_this_tree (tools/build_release.py:116: AssertionError: contract.py), because packages/v1.0.1rc1 was built from 812f722 and is rebuilt in R05",
+    "one full-suite run under elevated host load (26.0-34.8 on 24 cores) also failed tests/test_cost.py::test_summary_reports_percentiles_cpu_time_throughput_and_overruns (unchanged file outside R02 scope); that test also failed 3/3 on pre-fix under load > 60, passed 3/3 at 98b1b38 below load 20, and passed in three other full-suite runs",
+    "TapeEnvironment ending checks env._next > 0; a subclass overriding read without base bookkeeping or manual mutation of private attributes (_ended, _next) is outside the contract",
+    "constructing a fresh TapeEnvironment from the same tapes is not prevented by object identity; re-roll and policy-switch control belong to the ledger, decision hash and registration",
+    "packages/v1.0.1rc1 was not rebuilt in R02; commits 2700396 and 98b1b38 remain local only until push"
+  ],
+  "findings": [
+    "All 13 confirmed observation/ledger findings and F1 fail closed at 98b1b38 with regression tests failing pre-fix and passing post-fix.",
+    "F1 keeps pre-read failures and 0-tick streams reusable (preserving test_mask_and_context_isolation) while ending TapeEnvironment on return or raise after the first read.",
+    "All compatibility hashes, decision counts and journal bytes match 1731862 identically.",
+    "Independent black-box verification, PoC replays (19/19 expected, 0 regressions) and deterministic replay regeneration all passed without relaxing any tolerance."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "prior behaviour unchanged, 0 illegal moves and 0 duplicate applications, surviving valid prefix ledger/state agreement, fail-closed on corruption and post-read restart",
+    "observed": "replay.json 10/10 criteria true (verdict PASS), independent checks passed on all sections, full suite 374 passed + 1 expected rc1 artifact mismatch, 26 subtests passed",
+    "verdict": "PASS"
+  },
+  "remote_and_backup_receipt": {
+    "local_branch": "repair/v1.0.1-through-v1.3.0 at 98b1b383bbb9b3bfb01af1f382071d095722720e (tree 43927c7e1b6d037a7b5d148299dcd86616435631)",
+    "origin_state": "2 commits ahead of origin/repair/v1.0.1-through-v1.3.0 (1731862c736d183c7679d769c366d772dc8be8bc); not yet pushed",
+    "backup_host_state": "not yet mirrored past 1731862c (sync occurs on push)"
+  },
+  "scope": "Covers src/clipr_net/{contract,ledger,sixbit,stream}.py, tests/test_boundary_repair.py, tests/test_r02_replay.py and production/evidence/R02/replay.json on Linux x86_64 CPU. Version remains 1.0.1rc1 and default remains direct/mlp. Does not alter frozen studies/production/ data, packages/, or production/nodes/P*.json.",
+  "verdict_class": "IMPLEMENTATION_VERIFIED",
+  "status": "passed",
+  "outcome": "Commit 98b1b383bbb9b3bfb01af1f382071d095722720e passes all R02 checks (replay.json PASS, 374/375 tracked tests passing with only the expected rc1 artifact mismatch).",
+  "next": [
+    "R04"
+  ],
+  "utc": "2026-12-25T10:45:35Z"
+}
