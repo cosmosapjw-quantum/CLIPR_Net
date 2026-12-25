@@ -1,0 +1,202 @@
+{
+  "node": "J06",
+  "title": "PyTorch pilot, J05 equal-compute knob hardening, cluster/ICC Holm-adjusted noncentral-t power analysis, and locked unopened J07 confirmation protocol",
+  "purpose": "Add research-only studies/joint/pilot.py and tests/test_joint_pilot.py running a deterministic CPU PyTorch pilot on J06 pilot-only disjoint seeds (scope 1106), tuning sparse proposal cap, exploration pi (retaining fixed pi=1/2 baseline + sensitivity), delay ticks, and net-gain cost parameters, calibrating equal-compute knobs explicitly with local integer polish per J05 hardening, computing paired seed-level variances, block/stratum ICC and DEFF, exact noncentral-t Holm-adjusted confirmation sample size n_confirm anchored to J01 MEI (honestly flagging underpowered exploratory regimes per J06 fail rule), and locking confirmation code/spec hashes and an unopened 160-slot J07 confirmation seed pool (scope 1107).",
+  "problem_and_hypothesis": "Promoting or sizing a confirmatory benchmark directly from uncalibrated knobs, naive block-level pseudoreplication, or unadjusted alpha inflates false positives and risks post-hoc peeking. Running a pilot strictly disjoint from J01-J05, v1.0.0, and the unopened J07 confirmation pool yields honest paired variance and stratum clustering estimates, locks all equal-compute knobs and statistical decision rules before opening confirmation data, and prevents silently shrinking delta_min, alpha, or power when budget falls short of n_confirm.",
+  "motivation_link": "Satisfies J06 requirements in production/roadmap.json and addresses J05 hardening items by re-calibrating adjustable equal-compute knobs with bisection plus local integer polish on fresh pilot seeds (bringing always_reconstruct, cross_fitted_predictor, and reuse inside +-5% median / +-10% q90 while honestly disclosing non-matching arms), preserving policies.DEFAULT='direct' and DEFAULT_STYLE='mlp', and locking J07 unopened before execution.",
+  "failure_conditions": [
+    "executing or opening any reserved J07 confirmation seed during J06, or any collision across J06, J07, J01-J05, or v1.0.0 excluded ranges",
+    "silently shrinking delta_min, Holm alpha, or target power to force powered_confirmatory when required n_confirm exceeds the 128-seed J07 budget cap",
+    "any missing or mismatched SHA-256 hash inside lock.json (code_sha256 or confirm_analysis_spec_sha256)",
+    "any fallback or ordinary paid call while withdrawn during the 180-run pilot matrix, or any host-local identifier leaking into tracked files"
+  ],
+  "input": {
+    "depends_on": [
+      "J04",
+      "J05"
+    ],
+    "base_commit": "606296064175f789ef7a15035ed9c27090fde211",
+    "base_tree": "d6bcb7025ed81ee34a4c68438dd7b6a5c8ced2e8",
+    "data_sha256": {
+      "studies/joint/pilot.py": "0057e6e961cae30d570e1c8456a2235c6cccc1d5a88bf65b00f8f1813126a7a8",
+      "tests/test_joint_pilot.py": "79d920a17886c8b207813def09b0c050b2d65243dc2bc3fa7f806cf67ee4cad8",
+      "production/README.md": "f65a6bda33645bdd13e1965d478823db49a51f1c24f9041e1dca420cc274c803",
+      "production/evidence/J06/pilot.json": "7845128a2ed27c0ece0749f18de9bd5b5ebb5ee411350a26f337157be57e77ef",
+      "production/evidence/J06/power.json": "c9074688246baba6c924b2b6da0004548beb3fa976a22b0b734461c9fd71c074",
+      "production/evidence/J06/lock.json": "54252f69c2689371b4f3fde54116dc5922a876cb897dc950bd001d1042f304ce"
+    }
+  },
+  "definitions_and_premises": "Primary metric net_gain_pct = 100 * (hits - (r_bar + lam_tau) * paid_calls) / reads with r_bar=0.50, lam_tau=0.0, blocks=12, T=4096 (eval_reads=49,152); auxiliary hit_rate_pct and J05 net_score_j05 also retained. Primary Holm family (k=3, alpha=0.05, worst-case step-1 alpha=0.01666667, one-sided upper): joint_discovery_reentry vs best_unary, direct_reinvest_steps, and cheap_proxy across mixed/mux/reverse. Co-primary safety non-inferiority (alpha=0.05, margin_ni=0.25 pp matching design.json): joint_discovery_reentry vs direct_mlp on mux. Secondary family (k=9, Holm alpha=0.05, two-sided). Locked delta_min=0.6025 pp derived from J01 H_65536_M_57_rbar_0.5 threshold=0.0482 * 100 * (1/8 active context support). Cluster structure assessed via one-way ANOVA ICC(1) and DEFF across within-seed blocks (m=11) and across the 3 stream-kind strata (m=4). Exact sample size solved with scipy.stats.nct for target power >= 0.80. Future studies/joint/confirm.py does not yet exist at J06; lock.json freezes its canonical specification as confirm_analysis_spec_sha256.",
+  "derivation_or_counterexamples": "For fixed pi=0.50, HT variance factor 1/(pi*(1-pi))=4.0 vs 5.3333 at pi in {0.25, 0.75} (33.3% variance inflation); empirical pilot HT variance confirmed 0.9974 vs 1.3384/1.3134. Local integer polish improved equal-compute matching from 9/15 (J05) to 10/15 (J06 pilot): always_reconstruct (knob=14, rmed=0.0016, rq90=0.0072), cross_fitted_predictor (knob=14, rmed=0.0123, rq90=0.0017), and reuse (knob=15, rmed=0.0098, rq90=0.0336) all matched +-5% median / +-10% q90. Five arms remained unmatched on pilot (direct_mlp unadjustable -13.68% med / -12.90% q90; direct_reinvest_earlystop stochastic early stopping at max_steps=191 -13.53%; direct_reinvest_steps knob=16 +11.08% q90; random_same_unique_keys knob=13 -5.53% med; joint_discovery unadjustable without J04 lease -6.09% med). Across 12 balanced pilot seeds, joint_reentry_vs_cheap_proxy yielded sd=2.315 pp and stratum DEFF=3.236 (rho=0.745), requiring n_confirm_paired=133 and cluster-adjusted n=431 at delta_min=0.6025 pp (power at 128 cap = 0.785 < 0.80). Per J06 fail rule, design_status is locked as underpowered_exploratory with promotion_allowed=false.",
+  "implementation": "Added studies/joint/pilot.py (disjoint J06/J07 registries, assert_not_j07_seed runtime guard, tuning sweeps over bundle_m/pi/delay/net-gain, bisection + local integer polish equal-compute calibration, 12x15 paired pilot matrix with block traces, one_way_icc1, paired_nct_power, required_n_paired, compute_power_report, build_confirm_analysis_spec, and evidence writer), generated production/evidence/J06/{pilot.json,power.json,lock.json}, and added tests/test_joint_pilot.py.",
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' PYTHONPATH=src:. .venv/bin/python -B -m studies.joint.pilot --build-evidence production/evidence/J06 --prior-json production/evidence/J01/protocol.json --prior-json production/evidence/J02/scaling.json --prior-json production/evidence/J03/null_coverage.json --prior-json production/evidence/J04/transitions.json --prior-json production/evidence/J05/trace.json",
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' PYTHONPATH=src:. .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_joint_pilot.py tests/test_roadmap.py tests/test_production_records.py tests/test_contract.py tests/test_cli.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06"
+  ],
+  "regression_tests": [
+    "tests/test_joint_pilot.py, tests/test_roadmap.py, tests/test_production_records.py, tests/test_contract.py, tests/test_cli.py: 31 passed, 26 subtests passed in 63.57s (0 failed)."
+  ],
+  "independent_controls": "Hard assert_not_j07_seed guard refusing reserved J07 seeds/roots; disjointness re-audit against J01-J05 and v1.0.0 excluded ranges (0 root, entropy, or seed collisions); independent recomputation of exact Holm noncentral-t sample sizes and confirm_analysis_spec_sha256 in tests/test_joint_pilot.py; disk SHA-256 verification of every locked file in lock.json; hygiene scan verifying zero host-local leaks.",
+  "seeds_and_splits": "J06 pilot registry (scope 1106, dev root=117430709, theory root=117430723, 13 entries: 12 balanced dev stream seeds 11061001..11061012 + 1 theory singleton 11063001). Unopened J07 confirmation pool reserved in lock.json only (scope 1107, confirm root=117430811, confirm_cuda root=117430829, 128 main slots 11072001..11072128 + 32 CUDA slots 11072201..11072232; status=unopened, opened_in_j06=false, executed_in_j06=0). Audited disjoint from J01-J05 (5 prior files checked) and v1.0.0 exclusions.",
+  "environment": {
+    "workstation": "Linux x86_64, CPU-only (CUDA_VISIBLE_DEVICES=''), Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, SciPy 1.18.0, single-threaded BLAS/OMP"
+  },
+  "compute_cost": "CPU pilot run 127.572s (tuning sweeps + bisection/local-polish calibration + 180 matrix runs); total evidence footprint 165,346 bytes (<1 MiB).",
+  "evidence": [
+    {
+      "path": "production/evidence/J06/pilot.json",
+      "sha256": "7845128a2ed27c0ece0749f18de9bd5b5ebb5ee411350a26f337157be57e77ef"
+    },
+    {
+      "path": "production/evidence/J06/power.json",
+      "sha256": "c9074688246baba6c924b2b6da0004548beb3fa976a22b0b734461c9fd71c074"
+    },
+    {
+      "path": "production/evidence/J06/lock.json",
+      "sha256": "54252f69c2689371b4f3fde54116dc5922a876cb897dc950bd001d1042f304ce"
+    },
+    {
+      "path": "studies/joint/pilot.py",
+      "sha256": "0057e6e961cae30d570e1c8456a2235c6cccc1d5a88bf65b00f8f1813126a7a8"
+    },
+    {
+      "path": "tests/test_joint_pilot.py",
+      "sha256": "79d920a17886c8b207813def09b0c050b2d65243dc2bc3fa7f806cf67ee4cad8"
+    },
+    {
+      "path": "production/README.md",
+      "sha256": "f65a6bda33645bdd13e1965d478823db49a51f1c24f9041e1dca420cc274c803"
+    }
+  ],
+  "results": {
+    "version": "1.1.0.dev0",
+    "default_policy": "direct/mlp",
+    "pilot_bytes": 48074,
+    "power_bytes": 10314,
+    "lock_bytes": 106958,
+    "total_evidence_bytes": 165346,
+    "j07_seeds_executed": 0,
+    "total_matrix_runs": 180,
+    "total_fallbacks": 0,
+    "total_ordinary_paid_while_withdrawn": 0,
+    "confirm_analysis_spec_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+    "tuning": {
+      "selected_bundle_m": 1,
+      "locked_pi": 0.5,
+      "pi_empirical_ht_var": {
+        "0.25": 1.338438,
+        "0.50": 0.997413,
+        "0.75": 1.313395
+      },
+      "locked_delay_ticks": 8,
+      "locked_r_bar": 0.5,
+      "locked_lam_tau": 0.0
+    },
+    "equal_compute_calibration": {
+      "pilot_b_cpu_median_ms": 94.6552,
+      "pilot_b_cpu_q90_ms": 97.1209,
+      "matched_count": 10,
+      "equal_wall_time_deadline_ms": 108.85,
+      "unmatched_arms": [
+        "direct_mlp",
+        "direct_reinvest_steps",
+        "direct_reinvest_earlystop",
+        "random_same_unique_keys",
+        "joint_discovery"
+      ],
+      "j05_unmatched_fixed_on_pilot": [
+        "always_reconstruct",
+        "cross_fitted_predictor",
+        "reuse"
+      ]
+    },
+    "power": {
+      "delta_min_pct": 0.6025,
+      "non_inferiority_margin_pct": 0.25,
+      "holm_alpha": 0.05,
+      "k_primary": 3,
+      "alpha_holm_step1": 0.01666667,
+      "target_power": 0.8,
+      "n_confirm_required_primary_paired_max": 133,
+      "n_confirm_required_primary_cluster_adjusted_max": 431,
+      "n_confirm_required_safety_max": 4,
+      "budget_cap_main": 128,
+      "n_confirm_planned_j07": 128,
+      "design_status": "underpowered_exploratory",
+      "promotion_allowed": false
+    },
+    "pilot_primary_and_safety_contrasts": {
+      "joint_reentry_vs_best_unary": {
+        "mean_pct": 1.334,
+        "sd_pct": 1.815,
+        "deff_stratum": 2.548,
+        "n_confirm_paired": 83,
+        "n_confirm_cluster_adjusted": 212,
+        "power_at_128": 0.945
+      },
+      "joint_reentry_vs_direct_reinvest": {
+        "mean_pct": -0.709,
+        "sd_pct": 0.949,
+        "deff_stratum": 1.617,
+        "n_confirm_paired": 25,
+        "n_confirm_cluster_adjusted": 41,
+        "power_at_128": 1.0
+      },
+      "joint_reentry_vs_cheap_proxy": {
+        "mean_pct": -1.289,
+        "sd_pct": 2.315,
+        "deff_stratum": 3.236,
+        "n_confirm_paired": 133,
+        "n_confirm_cluster_adjusted": 431,
+        "power_at_128": 0.785
+      },
+      "joint_reentry_vs_direct_mlp_safety": {
+        "mean_pct": -0.096,
+        "sd_pct": 0.111,
+        "n_confirm_ni_paired": 4,
+        "power_at_128": 1.0
+      }
+    },
+    "disjoint_seed_audit": {
+      "ok": true,
+      "j06_pilot_entries": 13,
+      "j07_unopened_entries": 160,
+      "checked_prior_files": 5,
+      "pilot_vs_confirm_root_overlap": 0,
+      "pilot_vs_confirm_entropy_overlap": 0,
+      "pilot_vs_confirm_seed_overlap": 0,
+      "prior_root_overlap": 0,
+      "prior_entropy_overlap": 0,
+      "excluded_seed_collision": 0,
+      "all_j07_unopened": true
+    }
+  },
+  "failures_and_uncertainty": [
+    "At locked delta_min=0.6025 pp (J01 H=65536 MEI at 1/8 active support), Holm step-1 alpha=0.05/3, and target power=0.80, joint_reentry_vs_cheap_proxy requires n_confirm_paired=133 (431 stratum-DEFF-adjusted), exceeding the 128-seed J07 budget cap (power_at_128=0.785). Per the J06 fail rule, design_status is honestly locked as underpowered_exploratory with promotion_allowed=false.",
+    "Equal-compute pilot calibration matched 10/15 arms within +-5% median / +-10% q90 (fixing J05 unmatched always_reconstruct, cross_fitted_predictor, and reuse); 5 arms remain unmatched on pilot (direct_mlp unadjustable, joint_discovery unadjustable without J04 lease, direct_reinvest_earlystop stochastic early stopping, direct_reinvest_steps q90 jitter +11.08%, random_same_unique_keys med -5.53%) and must be re-audited on J07 confirm seeds under the cost-curve-only fallback rule.",
+    "CPU millisecond timings are host-specific measurements on one workstation; counts, paired accuracy differences, ICC/DEFF, power computations, and lock hashes reproduce deterministically, while exact timing ms vary across reruns.",
+    "Pilot sample size is n=12 balanced seeds (4 per stratum), so pilot SD and stratum ICC carry finite-sample uncertainty; J07 reports fixed-n results without optional stopping or post-hoc shrinking."
+  ],
+  "findings": [
+    "J06 pilot ran 180 matrix streams plus tuning and equal-compute calibration strictly on disjoint J06 pilot seeds (0 J07 seeds executed, 0 fallbacks, 0 ordinary paid calls while withdrawn).",
+    "Fixed pi=0.50 minimized empirical HT variance (0.9974 vs 1.3384 at pi=0.25 and 1.3134 at pi=0.75), matching theory 4.0 vs 5.3333; sparse proposal cap selected bundle_m=1 (66.0 proposals, minimizing Bonferroni multiplicity).",
+    "J01-anchored MEI power analysis with Holm step-down and cluster DEFF honestly flags the 128-seed J07 confirmation design as underpowered_exploratory (promotion_allowed=false), preserving direct/mlp as the default policy pending J07 confirmation."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Pilot on disjoint seeds only; tune sparse proposal cap, exploration pi (keeping pi=1/2 baseline + sensitivity), delay/net-gain params; calibrate equal-compute knobs per J05 hardening; compute paired variance, J01 MEI, cluster ICC/DEFF, and Holm-adjusted n_confirm (flagging underpowered exploratory honestly if > budget); lock code/spec SHAs, configs, contrasts, delta_min, NI margin, Holm alpha, stopping/missing rules, and unopened J07 seed pool in lock.json (<1 MiB total); clean hygiene and direct/mlp default preserved",
+    "observed": "180/180 matrix runs with 0 fallbacks, 0 ordinary paid calls while withdrawn, 0 J07 seeds executed; 10/15 arms calibrated within +-5% med / +-10% q90 (5 honestly disclosed); n_confirm_paired_max=133 / DEFF-adj 431 > 128 -> underpowered_exploratory with promotion_allowed=false; lock.json freezes all file SHAs, confirm_analysis_spec_sha256 (6e51f340), and 160 unopened J07 slots (0 collisions with J01-J06 and v1.0.0); 165,346 B total evidence",
+    "verdict": "PASS_LOCKED_UNDERPOWERED_EXPLORATORY"
+  },
+  "scope": "Research-only J06 pilot and locked J07 confirmation protocol for 1.1.0.dev0. Leaves frozen P*.json, R*.json, J01-J05.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and the 3 untracked host-local files untouched. Does not execute any J07 confirmation seed or create studies/joint/confirm.py.",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "J06 added studies/joint/pilot.py, production/evidence/J06/{pilot.json,power.json,lock.json} (165,346 B total), tests/test_joint_pilot.py, and updated production/README.md. All tuning sweeps, J05 hardening equal-compute calibration, paired variance, cluster ICC/DEFF, exact Holm noncentral-t power analysis, and unopened 160-slot J07 lock passed verification; per the J06 fail rule, the 128-seed J07 regime is honestly flagged underpowered_exploratory with promotion_allowed=false.",
+  "next": [
+    "J07"
+  ],
+  "utc": "2026-12-25T15:19:19Z"
+}

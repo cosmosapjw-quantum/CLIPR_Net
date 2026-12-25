@@ -1,0 +1,387 @@
+{
+  "alpha_holm_step1": 0.01666667,
+  "budget_cap_main": 128,
+  "default_policy": "direct/mlp",
+  "design_status": "underpowered_exploratory",
+  "fail_rule_note": "Required n_confirm exceeds the 128-seed J07 budget cap; per J06 fail rule, this regime is explicitly labeled exploratory and cannot promote defaults.",
+  "holm_alpha": 0.05,
+  "j01_mei_provenance": {
+    "H_4096_M_57_rbar_0.5_threshold_pct": 12.21,
+    "H_4096_net_M_57_rbar_0.5_threshold_pct": 13.11,
+    "H_65536_M_57_rbar_0.5_threshold_pct": 4.82,
+    "locked_delta_min_pct": 0.6025,
+    "support_context_fraction": 0.125
+  },
+  "k_primary": 3,
+  "method": "exact_paired_noncentral_t_holm_step1_worst_case",
+  "n_confirm_planned_j07": 128,
+  "n_confirm_required_primary_cluster_adjusted_max": 431,
+  "n_confirm_required_primary_paired_max": 133,
+  "n_confirm_required_safety_max": 4,
+  "ni_margin_pct": 0.25,
+  "node": "J06",
+  "primary_contrasts": [
+    {
+      "achieved_power_at_n_confirm": 0.803551,
+      "alpha_holm_step1": 0.01666667,
+      "arm_a": "joint_discovery_reentry",
+      "arm_b": "best_unary",
+      "deff_stratum": 2.547972,
+      "delta_min_pct": 0.6025,
+      "delta_sensitivity": [
+        {
+          "achieved_power": 0.988716,
+          "delta_pct": 12.21,
+          "label": "j01_mei_H4096_cell_pct",
+          "n_confirm_cluster_adjusted": 8,
+          "n_confirm_paired": 3,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.994285,
+          "delta_pct": 13.11,
+          "label": "j01_mei_H4096_net_cell_pct",
+          "n_confirm_cluster_adjusted": 8,
+          "n_confirm_paired": 3,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.852866,
+          "delta_pct": 4.82,
+          "label": "j01_mei_H65536_cell_pct",
+          "n_confirm_cluster_adjusted": 11,
+          "n_confirm_paired": 4,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.803551,
+          "delta_pct": 0.6025,
+          "label": "j01_mei_H65536_support_q125_pct",
+          "n_confirm_cluster_adjusted": 212,
+          "n_confirm_paired": 83,
+          "within_budget_cap": false
+        },
+        {
+          "achieved_power": 0.808844,
+          "delta_pct": 1.0,
+          "label": "practical_1_00_pp",
+          "n_confirm_cluster_adjusted": 82,
+          "n_confirm_paired": 32,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.80186,
+          "delta_pct": 0.5,
+          "label": "practical_0_50_pp",
+          "n_confirm_cluster_adjusted": 304,
+          "n_confirm_paired": 119,
+          "within_budget_cap": false
+        },
+        {
+          "achieved_power": 0.800837,
+          "delta_pct": 0.25,
+          "label": "practical_0_25_pp",
+          "n_confirm_cluster_adjusted": 1193,
+          "n_confirm_paired": 468,
+          "within_budget_cap": false
+        }
+      ],
+      "mean_pilot_pct": 1.333957,
+      "n_confirm_cluster_adjusted": 212,
+      "n_confirm_paired": 83,
+      "name": "joint_reentry_vs_best_unary",
+      "power_at_budget_cap": 0.944541,
+      "power_curve": [
+        {
+          "n": 6,
+          "power": 0.069452
+        },
+        {
+          "n": 12,
+          "power": 0.13729
+        },
+        {
+          "n": 24,
+          "power": 0.280541
+        },
+        {
+          "n": 32,
+          "power": 0.375016
+        },
+        {
+          "n": 48,
+          "power": 0.546322
+        },
+        {
+          "n": 64,
+          "power": 0.684312
+        },
+        {
+          "n": 96,
+          "power": 0.861173
+        },
+        {
+          "n": 128,
+          "power": 0.944541
+        },
+        {
+          "n": 256,
+          "power": 0.99921
+        },
+        {
+          "n": 512,
+          "power": 1.0
+        }
+      ],
+      "powered_within_budget_cap": false,
+      "sd_pilot_pct": 1.814943
+    },
+    {
+      "achieved_power_at_n_confirm": 0.814639,
+      "alpha_holm_step1": 0.01666667,
+      "arm_a": "joint_discovery_reentry",
+      "arm_b": "direct_reinvest_steps",
+      "deff_stratum": 1.616502,
+      "delta_min_pct": 0.6025,
+      "delta_sensitivity": [
+        {
+          "achieved_power": 1.0,
+          "delta_pct": 12.21,
+          "label": "j01_mei_H4096_cell_pct",
+          "n_confirm_cluster_adjusted": 5,
+          "n_confirm_paired": 3,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 1.0,
+          "delta_pct": 13.11,
+          "label": "j01_mei_H4096_net_cell_pct",
+          "n_confirm_cluster_adjusted": 5,
+          "n_confirm_paired": 3,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.923604,
+          "delta_pct": 4.82,
+          "label": "j01_mei_H65536_cell_pct",
+          "n_confirm_cluster_adjusted": 5,
+          "n_confirm_paired": 3,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.814639,
+          "delta_pct": 0.6025,
+          "label": "j01_mei_H65536_support_q125_pct",
+          "n_confirm_cluster_adjusted": 41,
+          "n_confirm_paired": 25,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.831024,
+          "delta_pct": 1.0,
+          "label": "practical_1_00_pp",
+          "n_confirm_cluster_adjusted": 18,
+          "n_confirm_paired": 11,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.811873,
+          "delta_pct": 0.5,
+          "label": "practical_0_50_pp",
+          "n_confirm_cluster_adjusted": 57,
+          "n_confirm_paired": 35,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.802305,
+          "delta_pct": 0.25,
+          "label": "practical_0_25_pp",
+          "n_confirm_cluster_adjusted": 211,
+          "n_confirm_paired": 130,
+          "within_budget_cap": false
+        }
+      ],
+      "mean_pilot_pct": -0.709195,
+      "n_confirm_cluster_adjusted": 41,
+      "n_confirm_paired": 25,
+      "name": "joint_reentry_vs_direct_reinvest",
+      "power_at_budget_cap": 1.0,
+      "power_curve": [
+        {
+          "n": 6,
+          "power": 0.183603
+        },
+        {
+          "n": 12,
+          "power": 0.438821
+        },
+        {
+          "n": 24,
+          "power": 0.796061
+        },
+        {
+          "n": 32,
+          "power": 0.908387
+        },
+        {
+          "n": 48,
+          "power": 0.98476
+        },
+        {
+          "n": 64,
+          "power": 0.997878
+        },
+        {
+          "n": 96,
+          "power": 0.999971
+        },
+        {
+          "n": 128,
+          "power": 1.0
+        },
+        {
+          "n": 256,
+          "power": 1.0
+        },
+        {
+          "n": 512,
+          "power": 1.0
+        }
+      ],
+      "powered_within_budget_cap": true,
+      "sd_pilot_pct": 0.948764
+    },
+    {
+      "achieved_power_at_n_confirm": 0.801802,
+      "alpha_holm_step1": 0.01666667,
+      "arm_a": "joint_discovery_reentry",
+      "arm_b": "cheap_proxy",
+      "deff_stratum": 3.235542,
+      "delta_min_pct": 0.6025,
+      "delta_sensitivity": [
+        {
+          "achieved_power": 0.937353,
+          "delta_pct": 12.21,
+          "label": "j01_mei_H4096_cell_pct",
+          "n_confirm_cluster_adjusted": 10,
+          "n_confirm_paired": 3,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.958766,
+          "delta_pct": 13.11,
+          "label": "j01_mei_H4096_net_cell_pct",
+          "n_confirm_cluster_adjusted": 10,
+          "n_confirm_paired": 3,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.867921,
+          "delta_pct": 4.82,
+          "label": "j01_mei_H65536_cell_pct",
+          "n_confirm_cluster_adjusted": 17,
+          "n_confirm_paired": 5,
+          "within_budget_cap": true
+        },
+        {
+          "achieved_power": 0.801802,
+          "delta_pct": 0.6025,
+          "label": "j01_mei_H65536_support_q125_pct",
+          "n_confirm_cluster_adjusted": 431,
+          "n_confirm_paired": 133,
+          "within_budget_cap": false
+        },
+        {
+          "achieved_power": 0.803948,
+          "delta_pct": 1.0,
+          "label": "practical_1_00_pp",
+          "n_confirm_cluster_adjusted": 162,
+          "n_confirm_paired": 50,
+          "within_budget_cap": false
+        },
+        {
+          "achieved_power": 0.801616,
+          "delta_pct": 0.5,
+          "label": "practical_0_50_pp",
+          "n_confirm_cluster_adjusted": 622,
+          "n_confirm_paired": 192,
+          "within_budget_cap": false
+        },
+        {
+          "achieved_power": 0.800426,
+          "delta_pct": 0.25,
+          "label": "practical_0_25_pp",
+          "n_confirm_cluster_adjusted": 2456,
+          "n_confirm_paired": 759,
+          "within_budget_cap": false
+        }
+      ],
+      "mean_pilot_pct": -1.28852,
+      "n_confirm_cluster_adjusted": 431,
+      "n_confirm_paired": 133,
+      "name": "joint_reentry_vs_cheap_proxy",
+      "power_at_budget_cap": 0.785412,
+      "power_curve": [
+        {
+          "n": 6,
+          "power": 0.052779
+        },
+        {
+          "n": 12,
+          "power": 0.094178
+        },
+        {
+          "n": 24,
+          "power": 0.180137
+        },
+        {
+          "n": 32,
+          "power": 0.239167
+        },
+        {
+          "n": 48,
+          "power": 0.356438
+        },
+        {
+          "n": 64,
+          "power": 0.466897
+        },
+        {
+          "n": 96,
+          "power": 0.652441
+        },
+        {
+          "n": 128,
+          "power": 0.785412
+        },
+        {
+          "n": 256,
+          "power": 0.978216
+        },
+        {
+          "n": 512,
+          "power": 0.999911
+        }
+      ],
+      "powered_within_budget_cap": false,
+      "sd_pilot_pct": 2.314627
+    }
+  ],
+  "promotion_allowed": false,
+  "safety_alpha": 0.05,
+  "safety_contrasts": [
+    {
+      "achieved_power_at_n_confirm": 0.952192,
+      "margin_ni_pct": 0.25,
+      "mean_pilot_pct": -0.095622,
+      "n_confirm_ni_paired": 4,
+      "name": "joint_reentry_vs_direct_mlp_safety",
+      "power_at_budget_cap": 1.0,
+      "powered_within_budget_cap": true,
+      "safety_alpha": 0.05,
+      "sd_pilot_pct": 0.111407
+    }
+  ],
+  "schema": "clipr-j06-power/1",
+  "target_power": 0.8
+}

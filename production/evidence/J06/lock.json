@@ -1,0 +1,3606 @@
+{
+  "code_sha256": {
+    "production/evidence/J01/protocol.json": "980a34f333d3ff751e4c19897315cfb425eaa387497920aedcfabe1d40cf60fc",
+    "production/evidence/J06/pilot.json": "7845128a2ed27c0ece0749f18de9bd5b5ebb5ee411350a26f337157be57e77ef",
+    "production/evidence/J06/power.json": "c9074688246baba6c924b2b6da0004548beb3fa976a22b0b734461c9fd71c074",
+    "src/clipr_net/joint.py": "88518a43379aa59645a09197e1c2555ae66e242e94498f4f64704de194402588",
+    "src/clipr_net/model.py": "ea760746dbc0e93df55cddf3e845974d04b3ad3f34d34a21340abac6f3bd45a1",
+    "src/clipr_net/policies.py": "22c1fea1b3f00d7cca49e158e0a2b7e59064d9600b9fe80e3105ba11758f27df",
+    "src/clipr_net/reentry.py": "fc8d54ccf00a07e3c54a2423f4defa1e41c5ca2567a52f70cad6f4cba6910e61",
+    "src/clipr_net/world.py": "3be6d02d18397928e9210a50755193638c53b8ef7bf4ae01ff0777d78eb72817",
+    "studies/joint/bench.py": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+    "studies/joint/generators.py": "3546b010741d775daf8851b9dae4f18310de444e18304efaa5de999badc21295",
+    "studies/joint/identifiability.py": "53e15dcab872a0742c9308583213a407adf731dd91663c71dab0094a20357b20",
+    "studies/joint/lease.py": "100511387a89adb4cc9d040a2bbb6e9f2ba47d8409751b1d00f26de014e295c0",
+    "studies/joint/pilot.py": "0057e6e961cae30d570e1c8456a2235c6cccc1d5a88bf65b00f8f1813126a7a8",
+    "studies/joint/screen.py": "1408f611ab0dfde3268dd6da0485fa517e8df5e1767b229ee49d37baa21519ab"
+  },
+  "confirm_analysis_spec": {
+    "arms": [
+      "direct_mlp",
+      "direct_reinvest_steps",
+      "direct_reinvest_earlystop",
+      "cheap_proxy",
+      "best_unary",
+      "fixed_threshold",
+      "random_same_contexts",
+      "random_same_unique_keys",
+      "always_reconstruct",
+      "fresh",
+      "reuse",
+      "cross_fitted_predictor",
+      "guard",
+      "joint_discovery",
+      "joint_discovery_reentry"
+    ],
+    "calibrated_knobs": {
+      "always_reconstruct": 14,
+      "best_unary": 43,
+      "cheap_proxy": 14,
+      "cross_fitted_predictor": 14,
+      "direct_mlp": 12,
+      "direct_reinvest_earlystop": 191,
+      "direct_reinvest_steps": 16,
+      "fixed_threshold": 14,
+      "fresh": 15,
+      "guard": 14,
+      "joint_discovery": 12,
+      "joint_discovery_reentry": 12,
+      "random_same_contexts": 14,
+      "random_same_unique_keys": 13,
+      "reuse": 15
+    },
+    "delta_min_pct": 0.6025,
+    "design_status": "underpowered_exploratory",
+    "equal_compute_gate": {
+      "fail_action": "cancel_efficiency_verdict_report_cost_curves_only",
+      "tolerance_median": 0.05,
+      "tolerance_q90": 0.1
+    },
+    "equal_wall_time_separation": true,
+    "holm_bonferroni_procedure": {
+      "primary_alpha": 0.05,
+      "primary_family_size": 3,
+      "secondary_alpha": 0.05,
+      "secondary_family_size": 9,
+      "step_down": "sort p_1 <= ... <= p_k; reject up to first i where p_i > alpha / (k - i + 1)",
+      "test_statistic": "paired_one_sided_upper_t_for_primary_lower_ni_for_safety_two_sided_for_secondary"
+    },
+    "independent_recount_required": true,
+    "metric_auxiliary": [
+      "hit_rate_pct = 100 * hits / reads",
+      "net_score_j05 = 100 * hits / reads - 0.25",
+      "throughput_adjusted_gain_pct = net_gain_pct - 100 * 0.008272 * outer_cpu_ms / reads"
+    ],
+    "metric_primary": "net_gain_pct = 100 * (hits - (r_bar + lam_tau) * paid_calls) / reads",
+    "n_confirm_planned": 128,
+    "no_block_pseudoreplication": true,
+    "non_inferiority_margin_pct": 0.25,
+    "primary_contrasts": [
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "best_unary",
+        "direction": "greater",
+        "family": "primary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_best_unary",
+        "rationale": "Joint discovery + reentry vs best unary Walsh plug-in (equal-compute).",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "direct_reinvest_steps",
+        "direction": "greater",
+        "family": "primary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_direct_reinvest",
+        "rationale": "Joint discovery + reentry vs strongest equal-compute direct MLP.",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "cheap_proxy",
+        "direction": "greater",
+        "family": "primary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_cheap_proxy",
+        "rationale": "Joint discovery + reentry vs low-cost proxy baseline (equal-compute).",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      }
+    ],
+    "promotion_allowed": false,
+    "safety_contrasts": [
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "direct_mlp",
+        "direction": "non_inferior",
+        "family": "safety_non_inferiority",
+        "margin_pct": 0.25,
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_direct_mlp_safety",
+        "rationale": "Co-primary safety non-inferiority on mux vs unadjusted direct/mlp.",
+        "strata": [
+          "mux"
+        ]
+      }
+    ],
+    "schema": "clipr-j07-confirm-spec/1",
+    "secondary_contrasts": [
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "direct_mlp",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_direct_mlp",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "joint_discovery",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_joint_no_reentry",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "random_same_contexts",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_random_same_contexts",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "random_same_unique_keys",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_random_same_unique_keys",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "fixed_threshold",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_fixed_threshold",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "always_reconstruct",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_always_reconstruct",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "reuse",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_reuse",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "cross_fitted_predictor",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_cross_fitted_predictor",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "guard",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_guard",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      }
+    ],
+    "target_module": "studies/joint/confirm.py",
+    "tuned_params": {
+      "bundle_g": 4,
+      "bundle_m": 1,
+      "delay_ticks": 8,
+      "lam_tau": 0.0,
+      "pi": 0.5,
+      "r_bar": 0.5
+    },
+    "unit_of_inference": "independent_seed_paired_difference"
+  },
+  "confirm_analysis_spec_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+  "confirm_py_exists_at_j06": false,
+  "confirm_py_target_path": "studies/joint/confirm.py",
+  "contrasts": {
+    "primary": [
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "best_unary",
+        "direction": "greater",
+        "family": "primary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_best_unary",
+        "rationale": "Joint discovery + reentry vs best unary Walsh plug-in (equal-compute).",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "direct_reinvest_steps",
+        "direction": "greater",
+        "family": "primary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_direct_reinvest",
+        "rationale": "Joint discovery + reentry vs strongest equal-compute direct MLP.",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "cheap_proxy",
+        "direction": "greater",
+        "family": "primary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_cheap_proxy",
+        "rationale": "Joint discovery + reentry vs low-cost proxy baseline (equal-compute).",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      }
+    ],
+    "safety_non_inferiority": [
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "direct_mlp",
+        "direction": "non_inferior",
+        "family": "safety_non_inferiority",
+        "margin_pct": 0.25,
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_direct_mlp_safety",
+        "rationale": "Co-primary safety non-inferiority on mux vs unadjusted direct/mlp.",
+        "strata": [
+          "mux"
+        ]
+      }
+    ],
+    "secondary": [
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "direct_mlp",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_direct_mlp",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "joint_discovery",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_joint_no_reentry",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "random_same_contexts",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_random_same_contexts",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "random_same_unique_keys",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_random_same_unique_keys",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "fixed_threshold",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_fixed_threshold",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "always_reconstruct",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_always_reconstruct",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "reuse",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_reuse",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "cross_fitted_predictor",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_cross_fitted_predictor",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      },
+      {
+        "arm_a": "joint_discovery_reentry",
+        "arm_b": "guard",
+        "direction": "two_sided",
+        "family": "secondary",
+        "metric": "net_gain_pct",
+        "name": "joint_reentry_vs_guard",
+        "strata": [
+          "mixed",
+          "mux",
+          "reverse"
+        ]
+      }
+    ]
+  },
+  "default_policy": "direct/mlp",
+  "disjoint_seed_audit": {
+    "all_j07_unopened": true,
+    "checked_prior_files": 5,
+    "excluded_seed_collision": 0,
+    "j06_pilot_entries": 13,
+    "j07_unopened_entries": 160,
+    "ok": true,
+    "pilot_vs_confirm_entropy_overlap": 0,
+    "pilot_vs_confirm_root_overlap": 0,
+    "pilot_vs_confirm_seed_overlap": 0,
+    "prior_entropy_overlap": 0,
+    "prior_root_overlap": 0
+  },
+  "effect_and_error_control": {
+    "delta_min_pct": 0.6025,
+    "delta_min_source": "J01 H_65536_M_57_rbar_0.5 threshold=0.0482 * 100 * 1/8 context support",
+    "holm_alpha": 0.05,
+    "holm_primary_family_size": 3,
+    "holm_step1_alpha": 0.01666667,
+    "non_inferiority_margin_pct": 0.25,
+    "safety_alpha": 0.05,
+    "secondary_family_size": 9,
+    "secondary_holm_alpha": 0.05,
+    "target_power": 0.8
+  },
+  "j07_confirm_pool": {
+    "bit_generator": "PCG64",
+    "derivation_rule": "explicit_5word_entropy_[root,1107,idx,split_code,1]",
+    "entries": [
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          1,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-001",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072001
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          2,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-002",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072002
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          3,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-003",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072003
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          4,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-004",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072004
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          5,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-005",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072005
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          6,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-006",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072006
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          7,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-007",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072007
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          8,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-008",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072008
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          9,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-009",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072009
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          10,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-010",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072010
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          11,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-011",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072011
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          12,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-012",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072012
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          13,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-013",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072013
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          14,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-014",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072014
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          15,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-015",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072015
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          16,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-016",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072016
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          17,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-017",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072017
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          18,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-018",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072018
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          19,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-019",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072019
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          20,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-020",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072020
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          21,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-021",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072021
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          22,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-022",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072022
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          23,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-023",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072023
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          24,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-024",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072024
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          25,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-025",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072025
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          26,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-026",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072026
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          27,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-027",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072027
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          28,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-028",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072028
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          29,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-029",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072029
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          30,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-030",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072030
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          31,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-031",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072031
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          32,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-032",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072032
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          33,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-033",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072033
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          34,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-034",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072034
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          35,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-035",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072035
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          36,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-036",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072036
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          37,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-037",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072037
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          38,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-038",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072038
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          39,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-039",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072039
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          40,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-040",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072040
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          41,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-041",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072041
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          42,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-042",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072042
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          43,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-043",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072043
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          44,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-044",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072044
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          45,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-045",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072045
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          46,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-046",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072046
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          47,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-047",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072047
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          48,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-048",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072048
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          49,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-049",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072049
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          50,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-050",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072050
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          51,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-051",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072051
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          52,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-052",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072052
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          53,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-053",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072053
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          54,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-054",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072054
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          55,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-055",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072055
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          56,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-056",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072056
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          57,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-057",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072057
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          58,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-058",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072058
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          59,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-059",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072059
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          60,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-060",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072060
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          61,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-061",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072061
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          62,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-062",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072062
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          63,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-063",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072063
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          64,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-064",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072064
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          65,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-065",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072065
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          66,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-066",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072066
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          67,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-067",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072067
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          68,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-068",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072068
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          69,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-069",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072069
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          70,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-070",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072070
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          71,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-071",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072071
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          72,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-072",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072072
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          73,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-073",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072073
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          74,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-074",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072074
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          75,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-075",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072075
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          76,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-076",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072076
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          77,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-077",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072077
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          78,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-078",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072078
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          79,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-079",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072079
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          80,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-080",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072080
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          81,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-081",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072081
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          82,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-082",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072082
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          83,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-083",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072083
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          84,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-084",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072084
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          85,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-085",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072085
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          86,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-086",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072086
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          87,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-087",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072087
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          88,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-088",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072088
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          89,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-089",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072089
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          90,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-090",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072090
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          91,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-091",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072091
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          92,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-092",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072092
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          93,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-093",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072093
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          94,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-094",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072094
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          95,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-095",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072095
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          96,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-096",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072096
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          97,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-097",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072097
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          98,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-098",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072098
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          99,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-099",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072099
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          100,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-100",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072100
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          101,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-101",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072101
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          102,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-102",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072102
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          103,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-103",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072103
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          104,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-104",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072104
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          105,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-105",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072105
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          106,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-106",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072106
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          107,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-107",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072107
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          108,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-108",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072108
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          109,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-109",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072109
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          110,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-110",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072110
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          111,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-111",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072111
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          112,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-112",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072112
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          113,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-113",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072113
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          114,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-114",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072114
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          115,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-115",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072115
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          116,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-116",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072116
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          117,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-117",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072117
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          118,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-118",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072118
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          119,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-119",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072119
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          120,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-120",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072120
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          121,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-121",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072121
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          122,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-122",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072122
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          123,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-123",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072123
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          124,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-124",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072124
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          125,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-125",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072125
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          126,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-126",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072126
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          127,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-127",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072127
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430811,
+          1107,
+          128,
+          2,
+          1
+        ],
+        "id": "J07-confirm-main-128",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm",
+        "status": "unopened",
+        "stream_seed": 11072128
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          1,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-001",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072201
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          2,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-002",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072202
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          3,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-003",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072203
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          4,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-004",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072204
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          5,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-005",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072205
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          6,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-006",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072206
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          7,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-007",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072207
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          8,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-008",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072208
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          9,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-009",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072209
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          10,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-010",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072210
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          11,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-011",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072211
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          12,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-012",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072212
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          13,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-013",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072213
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          14,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-014",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072214
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          15,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-015",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072215
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          16,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-016",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072216
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          17,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-017",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072217
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          18,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-018",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072218
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          19,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-019",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072219
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          20,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-020",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072220
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          21,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-021",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072221
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          22,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-022",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072222
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          23,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-023",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072223
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          24,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-024",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072224
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          25,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-025",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072225
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          26,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-026",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072226
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          27,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-027",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072227
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          28,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-028",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072228
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          29,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-029",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072229
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          30,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-030",
+        "kind": "reverse",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072230
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          31,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-031",
+        "kind": "mixed",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072231
+      },
+      {
+        "consumer": "studies/joint/confirm.py",
+        "consumer_sha256": "6e51f340d00e95415fe1000f516a776f1e17049b5053bc4d1b9cdd00ac23e867",
+        "derivation": "np.random.default_rng(np.random.SeedSequence(entropy))",
+        "entropy": [
+          117430829,
+          1107,
+          32,
+          4,
+          1
+        ],
+        "id": "J07-confirm-cuda-032",
+        "kind": "mux",
+        "opened_in_j06": false,
+        "scope_tag": 1107,
+        "split": "confirm_cuda",
+        "status": "unopened",
+        "stream_seed": 11072232
+      }
+    ],
+    "executed_in_j06": 0,
+    "format": "clipr-seed-registration/1",
+    "n_cuda_slots": 32,
+    "n_main_slots": 128,
+    "numpy_version": "2.4.4",
+    "opened_in_j06": false,
+    "root_seeds": {
+      "confirm": 117430811,
+      "confirm_cuda": 117430829
+    },
+    "scope_tag": 1107,
+    "status": "unopened"
+  },
+  "locked_for_node": "J07",
+  "model_policy_configs": {
+    "T_per_block": 4096,
+    "blocks": 12,
+    "bundle_g": 4,
+    "bundle_m": 1,
+    "calibrated_knobs": {
+      "always_reconstruct": 14,
+      "best_unary": 43,
+      "cheap_proxy": 14,
+      "cross_fitted_predictor": 14,
+      "direct_mlp": 12,
+      "direct_reinvest_earlystop": 191,
+      "direct_reinvest_steps": 16,
+      "fixed_threshold": 14,
+      "fresh": 15,
+      "guard": 14,
+      "joint_discovery": 12,
+      "joint_discovery_reentry": 12,
+      "random_same_contexts": 14,
+      "random_same_unique_keys": 13,
+      "reuse": 15
+    },
+    "calibration_unmatched_arms_on_pilot": [
+      "direct_mlp",
+      "direct_reinvest_steps",
+      "direct_reinvest_earlystop",
+      "random_same_unique_keys",
+      "joint_discovery"
+    ],
+    "clipr_board_args": {
+      "arms": 4,
+      "h": 2,
+      "in_ch": 1,
+      "style": "mlp",
+      "w": 3
+    },
+    "cublas_workspace_config_for_cuda": ":4096:8",
+    "default_policy": "direct/mlp",
+    "delay_ticks": 8,
+    "equal_wall_time_deadline_ms": 108.85,
+    "eval_reads": 49152,
+    "fixed_pi": 0.5,
+    "lam_tau": 0.0,
+    "lr": 0.012,
+    "optimizer": "Adam",
+    "r_bar": 0.5
+  },
+  "node": "J06",
+  "research_only": true,
+  "sample_size_lock": {
+    "design_status": "underpowered_exploratory",
+    "j07_budget_cap_cuda": 32,
+    "j07_budget_cap_main": 128,
+    "n_confirm_planned": 128,
+    "n_confirm_required_primary_cluster_adjusted_max": 431,
+    "n_confirm_required_primary_paired_max": 133,
+    "n_confirm_required_safety_max": 4,
+    "promotion_allowed": false
+  },
+  "schema": "clipr-j06-lock/1",
+  "stopping_and_missing_rules": {
+    "adversarial_and_recount_rule": "raw_xz_plus_independent_recount_required_in_j07",
+    "equal_compute_tolerance_rule": "confirm_arms_outside_5pct_median_or_10pct_q90_cancel_efficiency_verdict_to_cost_curve_only",
+    "missing_or_failed_stream_rule": "retain_intent_to_treat_with_fallback_flag_zero_imputation; halt_and_reregister_if_failure_rate_gt_0.02_or_design_violation",
+    "seed_substitution": "forbidden",
+    "stopping_rule": "fixed_n_single_look_zero_early_peeking_zero_optional_stopping",
+    "underpowered_exploratory_rule": "if_n_confirm_exceeds_budget_cap_label_exploratory_and_block_default_promotion"
+  }
+}
