@@ -1,6 +1,6 @@
 """Finite-cube operations. No latent state or deployment outcomes enter here."""
 
-from math import log, sqrt
+from math import isfinite, log, sqrt
 
 import numpy as np
 
@@ -14,7 +14,13 @@ ROWS = np.arange(ARMS)[:, None]
 
 
 def action(values):
-    """Return arm numbers. The known default wins ties with other arms."""
+    """Return arm numbers. Unchecked; NaN values are not handled.
+
+    Ties against ``BASE`` (0.60) are evaluated in ``float64`` because ``np.vstack``
+    promotes lower-precision inputs (e.g. ``np.float32(0.6)`` becomes
+    ``0.6000000238418579 > 0.6`` and beats the default, while ``np.float64(0.6)``
+    ties and picks arm 0).
+    """
     return np.vstack((np.full(N, BASE), values)).argmax(axis=0)
 
 
@@ -31,7 +37,11 @@ def proposal(contexts, bits):
 
 
 def recover(network, masks):
-    """Conditional mean of the network given the selected bits. Never called asleep."""
+    """Conditional mean of the network given the selected bits. Never called asleep.
+
+    Unchecked: expects ``network`` of shape ``(arms, 64)`` and one mask in
+    ``0..63`` per arm.
+    """
     grouping = CUBE[None, :] & masks[:, None]
     restored = np.empty_like(network, dtype=float)
     for arm, group in enumerate(grouping):
@@ -76,7 +86,7 @@ def advantage(direct, candidate, contexts, bits):
 
 def radius(mass, n, alpha=0.05):
     """Pointwise one-sided Bernstein deviation in reward units, natural logs."""
-    if not 0 < alpha < 1 or not 0 <= mass <= 2 or n < 1:
+    if not 0 < alpha < 1 or not 0 <= mass <= 2 or not isfinite(n) or n < 1:
         raise ValueError("bad mass, sample count or tail probability")
     if mass == 0:
         return 0.0

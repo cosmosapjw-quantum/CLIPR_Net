@@ -55,46 +55,61 @@ class Bank:
         return candidate, ask, now, horizons, rho
 
     def apply(self, scores, x, y, t, mode):
-        """No teacher probabilities or phase labels are accepted."""
+        """No teacher probabilities or phase labels are accepted.
+
+        Ticks must be non-decreasing: screen evidence and ``rho`` are cumulative
+        and are not rolled back, so a replay needs a new ``Bank``. An ``apply``
+        that raises leaves the ``Bank`` unchanged.
+        """
         if mode not in ("fresh", "proxy", "reuse", "ttl"):
             raise ValueError("unknown screen")
-        d = action(scores)
-        c, ask, now, h, rho = self.screen(x, y, d)
-        chosen = d.copy()
-        calls = unique = hits = 0
-        age = 0
-        if mode == "proxy":
-            chosen[ask] = c[ask]
-        else:
-            for a in range(4):
-                loc = np.flatnonzero(ask & (c == a + 1))
-                if not loc.size:
-                    continue
-                mask = abs(int(now[a]))
-                keys = loc & mask
-                for v in np.unique(keys):
-                    rows = loc[keys == v]
-                    unique += 1
-                    key = (a, int(now[a]), int(v))
-                    entry = self.memory.get(key)
-                    if entry is not None and t <= entry[1]:
-                        hits += 1
-                        age += t - entry[0]
-                        accept = entry[2]
-                    else:
-                        # The only paid reconstruction, evaluated on a miss.
-                        calls += 1
-                        accept = conditional(scores[a], mask, v) > BASE
-                        duration = (
-                            int(h[a])
-                            if mode == "reuse"
-                            else (3 if mode == "ttl" else 0)
-                        )
-                        if duration:
-                            self.memory[key] = (t, t + duration, accept)
-                    if accept:
-                        chosen[rows] = a + 1
-        self.memory = {k: v for k, v in self.memory.items() if v[1] > t}
+        prev = None if self.previous is None else self.previous.copy()
+        seen, matches = self.seen, self.matches
+        mem = dict(self.memory)
+        try:
+            d = action(scores)
+            c, ask, now, h, rho = self.screen(x, y, d)
+            chosen = d.copy()
+            calls = unique = hits = 0
+            age = 0
+            if mode == "proxy":
+                chosen[ask] = c[ask]
+            else:
+                for a in range(4):
+                    loc = np.flatnonzero(ask & (c == a + 1))
+                    if not loc.size:
+                        continue
+                    mask = abs(int(now[a]))
+                    keys = loc & mask
+                    for v in np.unique(keys):
+                        rows = loc[keys == v]
+                        unique += 1
+                        key = (a, int(now[a]), int(v))
+                        entry = self.memory.get(key)
+                        if entry is not None and entry[0] <= t <= entry[1]:
+                            hits += 1
+                            age += t - entry[0]
+                            accept = entry[2]
+                        else:
+                            # The only paid reconstruction, evaluated on a miss.
+                            calls += 1
+                            accept = conditional(scores[a], mask, v) > BASE
+                            duration = (
+                                int(h[a])
+                                if mode == "reuse"
+                                else (3 if mode == "ttl" else 0)
+                            )
+                            if duration:
+                                self.memory[key] = (t, t + duration, accept)
+                        if accept:
+                            chosen[rows] = a + 1
+            self.memory = {k: v for k, v in self.memory.items() if v[1] > t}
+        except BaseException:
+            self.previous = prev
+            self.seen = seen
+            self.matches = matches
+            self.memory = mem
+            raise
         return (
             chosen,
             dict(

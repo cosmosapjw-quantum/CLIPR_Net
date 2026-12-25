@@ -21,10 +21,13 @@ MismatchMonitor
 from __future__ import annotations
 
 import math
+import numbers
 from collections import deque
 from fractions import Fraction
 
 from .contract import ContractError
+
+_ROW_SUM_TOL = 1e-12
 
 __all__ = [
     "MismatchMonitor",
@@ -53,6 +56,9 @@ def _mass(delta, weight, *observations):
         raise ContractError("one observation per gain and at least one record required")
     if any(not math.isfinite(d) for d in delta):
         raise ContractError("gains must be finite")
+    for obs in observations:
+        if any(not (label == label) for label in obs):
+            raise ContractError("observation labels must compare equal to themselves")
     if weight is None:
         return [Fraction(1, n)] * n
     mass = list(weight)
@@ -140,28 +146,77 @@ def call_probability(gain, price, temperature):
     Infinite temperature ignores the evidence and calls with probability 1/2.
     An infinite price never calls; a price of minus infinity always calls.
     """
-    if math.isnan(gain) or math.isnan(price) or not temperature >= 0:
-        raise ContractError("gain and price must be numbers and temperature nonnegative")
-    margin = gain - price
-    if math.isnan(margin):
-        raise ContractError("gain and price are both infinite")
-    if math.isinf(margin):
-        return 1.0 if margin > 0 else 0.0
-    if temperature == 0:
-        return 1.0 if margin > 0 else 0.0
-    if math.isinf(temperature):
-        return 0.5
-    t = margin / temperature
-    return 1 / (1 + math.exp(-t)) if t >= 0 else math.exp(t) / (1 + math.exp(t))
+    try:
+        if math.isnan(gain) or math.isnan(price) or not temperature >= 0:
+            raise ContractError("gain and price must be numbers and temperature nonnegative")
+        margin = gain - price
+        if math.isnan(margin):
+            raise ContractError("gain and price are both infinite")
+        if math.isinf(margin):
+            return 1.0 if margin > 0 else 0.0
+        if temperature == 0:
+            return 1.0 if margin > 0 else 0.0
+        if math.isinf(temperature):
+            return 0.5
+        t = margin / temperature
+        return 1 / (1 + math.exp(-t)) if t >= 0 else math.exp(t) / (1 + math.exp(t))
+    except OverflowError as exc:
+        raise ContractError("gain, price or temperature overflowed float range") from exc
+
+
+def _check_real(value, what):
+    if not isinstance(value, numbers.Real):
+        raise ContractError(f"{what} entries must be real numbers (Decimal rejected)")
+    if not isinstance(value, numbers.Rational):
+        try:
+            finite = math.isfinite(value)
+        except OverflowError as exc:
+            raise ContractError(f"{what} entry overflowed float range") from exc
+        if not finite:
+            raise ContractError(f"{what} entries must be finite")
 
 
 def backward(kernels, payoff):
     """Values ``v_h = payoff`` and ``v_{j-1} = K_j v_j`` for reference kernels
-    ``K_1 .. K_h`` given as row-stochastic lists. Returns ``[v_0, .., v_h]``."""
-    values = [list(payoff)]
-    for kernel in reversed(kernels):
+    ``K_1 .. K_h`` given as row-stochastic lists. Returns ``[v_0, .., v_h]``.
+
+    Payoff and kernels must be non-empty with real entries (Decimal rejected)
+    and finite inexact values. Each row must match the value vector length, be
+    nonnegative, and sum to 1 (exact for all-Rational rows; within ``1e-12``
+    via ``math.fsum`` otherwise)."""
+    payoff_list = list(payoff)
+    if not payoff_list:
+        raise ContractError("payoff must have at least one entry")
+    for entry in payoff_list:
+        _check_real(entry, "payoff")
+    values = [payoff_list]
+    for kernel in reversed(list(kernels)):
         v = values[0]
-        values.insert(0, [sum(k * x for k, x in zip(row, v)) for row in kernel])
+        rows = list(kernel)
+        if not rows:
+            raise ContractError("kernel must have at least one row")
+        next_values = []
+        for row in rows:
+            r = list(row)
+            if len(r) != len(v):
+                raise ContractError("kernel row length must match value vector")
+            for entry in r:
+                _check_real(entry, "kernel")
+                if entry < 0:
+                    raise ContractError("kernel entries must be nonnegative")
+            if all(isinstance(entry, numbers.Rational) for entry in r):
+                exact_sum = sum(int(entry) if isinstance(entry, numbers.Integral) else entry for entry in r)
+                if exact_sum != 1:
+                    raise ContractError("rational kernel row must sum to 1")
+            else:
+                try:
+                    total = math.fsum(r)
+                except OverflowError as exc:
+                    raise ContractError("kernel row sum overflowed float range") from exc
+                if not abs(total - 1) <= _ROW_SUM_TOL:
+                    raise ContractError("kernel row must sum to 1 within tolerance")
+            next_values.append(sum(k * x for k, x in zip(r, v)))
+        values.insert(0, next_values)
     return values
 
 
@@ -192,9 +247,16 @@ def transport_verdict(estimate, radius):
 def hoeffding_radius(n, tests, alpha=0.05, pending=0):
     """Two-sided radius valid at once for ``tests`` predeclared means of ``n``
     terms of range 1, plus the worst case of ``pending`` unreleased terms."""
-    if n < 1 or tests < 1 or not 0 < alpha < 1 or not 0 <= pending <= n:
+    try:
+        finite = math.isfinite(n) and math.isfinite(tests)
+    except OverflowError as exc:
+        raise ContractError("sample size and test count must fit in float range") from exc
+    if not finite or n < 1 or tests < 1 or not 0 < alpha < 1 or not 0 <= pending <= n:
         raise ContractError("invalid sample size, test count, level or pending count")
-    return math.sqrt(math.log(2 * tests / alpha) / (2 * n)) + pending / (2 * n)
+    try:
+        return math.sqrt(math.log(2 * tests / alpha) / (2 * n)) + pending / (2 * n)
+    except OverflowError as exc:
+        raise ContractError("sample size and test count must fit in float range") from exc
 
 
 def safe_horizon(net, drift, mass, cap=64):

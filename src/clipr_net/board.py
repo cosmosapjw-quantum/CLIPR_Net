@@ -10,7 +10,12 @@ Two guarantees are available.
 
 * ``select=None`` runs every row. For a configuration that the research
   model :class:`clipr_net.model.CliprBoard` also offers, parameters, outputs and
-  gradients are identical to it.
+  gradients are identical to it. On CUDA, gradient identity requires
+  ``torch.use_deterministic_algorithms(True)`` because ``gather`` backward
+  atomics (ALIN) and cuDNN convolution weight gradients are nondeterministic
+  under default settings; ``torch.backends.cudnn.deterministic = True`` alone is
+  insufficient for relational configurations with ALIN (set
+  ``CUBLAS_WORKSPACE_CONFIG`` for general GEMMs on CUDA).
 * With ``bound=eps`` the correction before addition is bounded by eps in
   the logit dtype. Rounded endpoints certify the winner of each skipped row.
   A rounded sum minus its base can exceed eps. For deterministic dense
@@ -48,7 +53,8 @@ LEGACY = {
 
 
 class NumericalError(ArithmeticError):
-    """The direct path produced a non-finite logit. No decision can be read from it."""
+    """Non-finite direct-path logit, or relational branch staying non-finite after
+    fallback rows were zeroed (update on a zeroed row or corrected logit on a kept row)."""
 
 
 @dataclass(frozen=True)
@@ -169,6 +175,12 @@ class RelationalBoard(nn.Module):
             raise ContractError("expected BCHW with the configured shape")
         if not x.is_floating_point():
             raise ContractError("expected a floating point input")
+        param = next(self.parameters(), None)
+        if param is not None:
+            if x.device != param.device:
+                raise ContractError(f"input device {x.device} does not match model device {param.device}")
+            if x.dtype != param.dtype:
+                raise ContractError(f"input dtype {x.dtype} does not match model dtype {param.dtype}")
         if not torch.isfinite(x).all():
             raise ContractError("input has a non-finite entry")
         return x
@@ -272,12 +284,17 @@ class RelationalBoard(nn.Module):
         if isinstance(select, str):
             if select not in ("certified", "strict"):
                 raise ContractError(f"unknown selection {select!r}")
+            if not self.config.relational:
+                _candidates(base.detach(), legal, default_logit, 0.0)
+                return torch.empty(0, dtype=torch.long, device=base.device)
             return self.uncertain(base, legal, default_logit)
         rows = torch.as_tensor(select, device=base.device)
         if rows.dtype == torch.bool:
             if rows.shape != (len(base),):
                 raise ContractError("a selection mask needs one entry per row")
             return torch.nonzero(rows).flatten()
+        if rows.dim() > 1:
+            raise ContractError("selected indices must be 0-D or 1-D")
         if rows.numel() and (rows.is_floating_point() or rows.is_complex()):
             raise ContractError("selected indices must be integers")
         rows = rows.long().flatten()
@@ -308,6 +325,10 @@ class RelationalBoard(nn.Module):
         when a prediction exists. None means the whole batch in input order.
         A retry charges both attempts, retains
         dense branch tensors and applies corrections only to selected rows.
+        Fallback rows act as unselected rows (direct logits, absent from
+        ``executed_rows``, ``hr_rows`` and branch tensors; a second charged
+        ``relate`` pass isolates them). ``fallbacks`` counts each falling-back
+        row of the returned logits once per call.
         """
         with meter.phase("check", x.shape[0] if isinstance(x, torch.Tensor) and x.dim() else 0):
             x = self.check(x)
@@ -317,7 +338,13 @@ class RelationalBoard(nn.Module):
             if not torch.isfinite(base).all():
                 raise NumericalError("non-finite logit on the direct path")
         if not self.config.relational:
-            return (base, {"base": base}) if details else base
+            if dense_above is not None and not 0 <= dense_above <= 1:
+                raise ContractError("dense_above must be a fraction in [0, 1]")
+            rows = self._rows(select, base, legal, default_logit)
+            if not details:
+                return base
+            empty = torch.empty(0, dtype=torch.long, device=base.device)
+            return base.clone(), {"base": base, "rows": rows, "executed_rows": empty, "dense_retry": False}
         with meter.phase("select", n):
             if dense_above is not None and not 0 <= dense_above <= 1:
                 raise ContractError("dense_above must be a fraction in [0, 1]")
@@ -333,27 +360,49 @@ class RelationalBoard(nn.Module):
         aux = {"base": base, "rows": rows, "executed_rows": None if everything else rows,
                "dense_retry": False}
         if everything:  # no gather: identical arithmetic to the dense pass
-            with meter.phase("relate", n):
-                update, more = self.relate(x, h)
-                out = self._combine(base, update)
+            provisional, more, bad, any_bad, _ = self._attempt(x, h, base, meter)
+            out, more = self._finish_branch(x, h, base, bad, any_bad, provisional, more, meter)
+            if any_bad:
+                all_bad = bool(bad.all())
+                aux["executed_rows"] = (
+                    torch.empty(0, dtype=torch.long, device=base.device)
+                    if all_bad else torch.arange(n, device=base.device)[~bad]
+                )
+                if all_bad and details:
+                    out = base.clone()
+                self.fallbacks += int(bad.sum())
         elif rows.numel() == 0:
-            out, more = base, {}
+            out, more = (base.clone() if details else base), {}
         else:
             k = rows.numel()
             with meter.phase("gather", k):
                 xs, hs = x.index_select(0, rows), h.index_select(0, rows)
                 bs = base.index_select(0, rows)
-            with meter.phase("relate", k):
-                update, more = self.relate(xs, hs)
-                corrected = self._combine(bs, update)
-                if isinstance(select, str):
-                    mask = None if legal is None else torch.as_tensor(legal, device=x.device)[rows]
-                    aux["dense_retry"] = _near_tie(corrected, mask, default_logit, self.config.bound)
-            if aux["dense_retry"]:
-                with meter.phase("relate", n):
-                    update, more = self.relate(x, h)
-                    corrected = self._combine(base, update).index_select(0, rows)
+            provisional, more, bad, any_bad, retry = self._attempt(
+                xs, hs, bs, meter, check_tie=True, select=select,
+                legal=legal, rows=rows, default_logit=default_logit,
+            )
+            aux["dense_retry"] = retry
+            if retry:
+                provisional, more, bad_all, any_bad_all, _ = self._attempt(x, h, base, meter)
+                out_all, more = self._finish_branch(x, h, base, bad_all, any_bad_all, provisional, more, meter)
+                corrected = out_all.index_select(0, rows)
+                if not any_bad_all:
                     aux["executed_rows"] = None
+                elif bool(bad_all.all()):
+                    aux["executed_rows"] = torch.empty(0, dtype=torch.long, device=base.device)
+                else:
+                    aux["executed_rows"] = torch.arange(n, device=base.device)[~bad_all]
+                if any_bad_all:
+                    self.fallbacks += int(bad_all.index_select(0, rows).sum())
+            else:
+                corrected, more = self._finish_branch(xs, hs, bs, bad, any_bad, provisional, more, meter)
+                if any_bad:
+                    all_bad = bool(bad.all())
+                    aux["executed_rows"] = (
+                        torch.empty(0, dtype=torch.long, device=base.device) if all_bad else rows[~bad]
+                    )
+                    self.fallbacks += int(bad.sum())
             with meter.phase("scatter", k):
                 out = base.index_copy(0, rows, corrected)
         aux.update(more)
@@ -361,14 +410,44 @@ class RelationalBoard(nn.Module):
             aux["hr_rows"] = aux["executed_rows"]
         return (out, aux) if details else out
 
-    def _combine(self, base, update):
-        """Fall back by row on non-finite corrections or overflow in the sum."""
-        corrected = base + update
-        bad = ~torch.isfinite(corrected).all(-1, keepdim=True)
-        if not bad.any():
-            return corrected
-        self.fallbacks += int(bad.sum())
-        return torch.where(bad, base, corrected)
+    def _attempt(self, x, h, base, meter, *, check_tie=False, select=None,
+                 legal=None, rows=None, default_logit=None):
+        """Phase A of one branch evaluation; keeps fallback-free calls identical."""
+        with meter.phase("relate", x.shape[0]):
+            update, more = self.relate(x, h)
+            corrected = base + update
+            bad = ~torch.isfinite(corrected).all(-1)
+            any_bad = bool(bad.any())
+            provisional = torch.where(bad[:, None], base, corrected) if any_bad else corrected
+            retry = False
+            if check_tie and isinstance(select, str):
+                mask = None if legal is None else torch.as_tensor(legal, device=x.device)[rows]
+                retry = _near_tie(provisional, mask, default_logit, self.config.bound)
+        return provisional, more, bad, any_bad, retry
+
+    def _finish_branch(self, x, h, base, bad, any_bad, provisional, more, meter):
+        """Skip phase B when clean or all bad; otherwise isolate fallback rows."""
+        if not any_bad:
+            return provisional, more
+        if bool(bad.all()):
+            return base, {}
+        with meter.phase("relate", x.shape[0]):
+            row_mask = bad[:, None, None, None]
+            x0 = x.masked_fill(row_mask, 0)
+            h0 = h.masked_fill(row_mask, 0)
+            update2, more2 = self.relate(x0, h0)
+            corrected2 = base + update2
+            if not torch.isfinite(update2[bad]).all():
+                raise NumericalError("relational branch remained non-finite on zeroed fallback rows")
+            keep_mask = ~bad
+            if not torch.isfinite(corrected2[keep_mask]).all():
+                raise NumericalError(
+                    "relational branch produced non-finite corrected logits after fallback rows were zeroed"
+                )
+            out = torch.where(bad[:, None], base, corrected2)
+            keep = torch.nonzero(keep_mask).flatten()
+            more_out = {key: val.index_select(0, keep) for key, val in more2.items()}
+        return out, more_out
 
 
 def _check_bound(eps, dtype):
