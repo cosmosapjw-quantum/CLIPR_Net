@@ -1,0 +1,1722 @@
+{
+  "a6_vs_a7": {
+    "cpu_equal_compute": {
+      "experiment": "cpu_equal_compute",
+      "exposed_contexts_diverge": true,
+      "n_seeds": 6,
+      "paid_calls_diverge": true,
+      "per_seed": [
+        {
+          "a6_exposed_contexts": 164,
+          "a6_paid_calls": 34,
+          "a6_to_gate_call_ratio": 1.0968,
+          "a7_exposed_contexts": 200,
+          "a7_paid_calls": 31,
+          "a7_to_gate_exposure_ratio": 1.2048,
+          "gate_requested_contexts": 166,
+          "gate_unique_keys": 31,
+          "kind": "mixed",
+          "seed": 11052001
+        },
+        {
+          "a6_exposed_contexts": 9,
+          "a6_paid_calls": 1,
+          "a6_to_gate_call_ratio": 1.0,
+          "a7_exposed_contexts": 32,
+          "a7_paid_calls": 1,
+          "a7_to_gate_exposure_ratio": 5.3333,
+          "gate_requested_contexts": 6,
+          "gate_unique_keys": 1,
+          "kind": "mux",
+          "seed": 11052002
+        },
+        {
+          "a6_exposed_contexts": 195,
+          "a6_paid_calls": 35,
+          "a6_to_gate_call_ratio": 1.25,
+          "a7_exposed_contexts": 400,
+          "a7_paid_calls": 28,
+          "a7_to_gate_exposure_ratio": 2.0,
+          "gate_requested_contexts": 200,
+          "gate_unique_keys": 29,
+          "kind": "reverse",
+          "seed": 11052003
+        },
+        {
+          "a6_exposed_contexts": 136,
+          "a6_paid_calls": 31,
+          "a6_to_gate_call_ratio": 1.1071,
+          "a7_exposed_contexts": 200,
+          "a7_paid_calls": 28,
+          "a7_to_gate_exposure_ratio": 1.4815,
+          "gate_requested_contexts": 135,
+          "gate_unique_keys": 28,
+          "kind": "mixed",
+          "seed": 11052004
+        },
+        {
+          "a6_exposed_contexts": 52,
+          "a6_paid_calls": 5,
+          "a6_to_gate_call_ratio": 1.0,
+          "a7_exposed_contexts": 96,
+          "a7_paid_calls": 5,
+          "a7_to_gate_exposure_ratio": 1.7455,
+          "gate_requested_contexts": 55,
+          "gate_unique_keys": 5,
+          "kind": "mux",
+          "seed": 11052005
+        },
+        {
+          "a6_exposed_contexts": 329,
+          "a6_paid_calls": 81,
+          "a6_to_gate_call_ratio": 0.9759,
+          "a7_exposed_contexts": 460,
+          "a7_paid_calls": 83,
+          "a7_to_gate_exposure_ratio": 1.3772,
+          "gate_requested_contexts": 334,
+          "gate_unique_keys": 83,
+          "kind": "reverse",
+          "seed": 11052006
+        }
+      ],
+      "total_a6_exposed_contexts": 885,
+      "total_a6_paid_calls": 187,
+      "total_a7_exposed_contexts": 1388,
+      "total_a7_paid_calls": 176
+    },
+    "cpu_equal_wall_time": {
+      "experiment": "cpu_equal_wall_time",
+      "exposed_contexts_diverge": true,
+      "n_seeds": 6,
+      "paid_calls_diverge": true,
+      "per_seed": [
+        {
+          "a6_exposed_contexts": 168,
+          "a6_paid_calls": 34,
+          "a6_to_gate_call_ratio": 1.0968,
+          "a7_exposed_contexts": 200,
+          "a7_paid_calls": 31,
+          "a7_to_gate_exposure_ratio": 1.1905,
+          "gate_requested_contexts": 168,
+          "gate_unique_keys": 31,
+          "kind": "mixed",
+          "seed": 11052001
+        },
+        {
+          "a6_exposed_contexts": 5,
+          "a6_paid_calls": 1,
+          "a6_to_gate_call_ratio": 1.0,
+          "a7_exposed_contexts": 32,
+          "a7_paid_calls": 1,
+          "a7_to_gate_exposure_ratio": 6.4,
+          "gate_requested_contexts": 5,
+          "gate_unique_keys": 1,
+          "kind": "mux",
+          "seed": 11052002
+        },
+        {
+          "a6_exposed_contexts": 211,
+          "a6_paid_calls": 35,
+          "a6_to_gate_call_ratio": 1.2069,
+          "a7_exposed_contexts": 416,
+          "a7_paid_calls": 29,
+          "a7_to_gate_exposure_ratio": 1.9716,
+          "gate_requested_contexts": 211,
+          "gate_unique_keys": 29,
+          "kind": "reverse",
+          "seed": 11052003
+        },
+        {
+          "a6_exposed_contexts": 131,
+          "a6_paid_calls": 30,
+          "a6_to_gate_call_ratio": 1.0714,
+          "a7_exposed_contexts": 200,
+          "a7_paid_calls": 28,
+          "a7_to_gate_exposure_ratio": 1.5267,
+          "gate_requested_contexts": 131,
+          "gate_unique_keys": 28,
+          "kind": "mixed",
+          "seed": 11052004
+        },
+        {
+          "a6_exposed_contexts": 59,
+          "a6_paid_calls": 5,
+          "a6_to_gate_call_ratio": 1.0,
+          "a7_exposed_contexts": 96,
+          "a7_paid_calls": 5,
+          "a7_to_gate_exposure_ratio": 1.6271,
+          "gate_requested_contexts": 59,
+          "gate_unique_keys": 5,
+          "kind": "mux",
+          "seed": 11052005
+        },
+        {
+          "a6_exposed_contexts": 349,
+          "a6_paid_calls": 85,
+          "a6_to_gate_call_ratio": 1.0,
+          "a7_exposed_contexts": 478,
+          "a7_paid_calls": 85,
+          "a7_to_gate_exposure_ratio": 1.3696,
+          "gate_requested_contexts": 349,
+          "gate_unique_keys": 85,
+          "kind": "reverse",
+          "seed": 11052006
+        }
+      ],
+      "total_a6_exposed_contexts": 923,
+      "total_a6_paid_calls": 190,
+      "total_a7_exposed_contexts": 1422,
+      "total_a7_paid_calls": 179
+    },
+    "cuda_calibration": {
+      "experiment": "cuda_calibration",
+      "exposed_contexts_diverge": true,
+      "n_seeds": 3,
+      "paid_calls_diverge": true,
+      "per_seed": [
+        {
+          "a6_exposed_contexts": 58,
+          "a6_paid_calls": 10,
+          "a6_to_gate_call_ratio": 1.25,
+          "a7_exposed_contexts": 104,
+          "a7_paid_calls": 8,
+          "a7_to_gate_exposure_ratio": 1.7931,
+          "gate_requested_contexts": 58,
+          "gate_unique_keys": 8,
+          "kind": "mixed",
+          "seed": 11052101
+        },
+        {
+          "a6_exposed_contexts": 59,
+          "a6_paid_calls": 5,
+          "a6_to_gate_call_ratio": 1.0,
+          "a7_exposed_contexts": 112,
+          "a7_paid_calls": 5,
+          "a7_to_gate_exposure_ratio": 1.8983,
+          "gate_requested_contexts": 59,
+          "gate_unique_keys": 5,
+          "kind": "mux",
+          "seed": 11052102
+        },
+        {
+          "a6_exposed_contexts": 45,
+          "a6_paid_calls": 10,
+          "a6_to_gate_call_ratio": 1.1111,
+          "a7_exposed_contexts": 136,
+          "a7_paid_calls": 9,
+          "a7_to_gate_exposure_ratio": 3.0222,
+          "gate_requested_contexts": 45,
+          "gate_unique_keys": 9,
+          "kind": "reverse",
+          "seed": 11052103
+        }
+      ],
+      "total_a6_exposed_contexts": 162,
+      "total_a6_paid_calls": 25,
+      "total_a7_exposed_contexts": 352,
+      "total_a7_paid_calls": 22
+    }
+  },
+  "accounting_audit": {
+    "all_19_phases_present": true,
+    "all_nonnegative": true,
+    "max_cpu_excess_ms": -3.83498,
+    "max_gpu_excess_ms": 0.0,
+    "max_wall_excess_ms": -3.762716,
+    "ordinary_paid_while_withdrawn_total": 0,
+    "total_runs": 225,
+    "zero_double_counting_cpu": true,
+    "zero_double_counting_gpu": true,
+    "zero_double_counting_wall": true
+  },
+  "arms": [
+    {
+      "adjustable": false,
+      "arm": "direct_mlp",
+      "code": "A1",
+      "definition": "Registered CliprBoard('mlp', steps=12) direct table baseline",
+      "knob": "none"
+    },
+    {
+      "adjustable": true,
+      "arm": "direct_reinvest_steps",
+      "code": "A2a",
+      "definition": "Direct MLP reinvesting compute via increased training steps (RQ-21)",
+      "knob": "steps"
+    },
+    {
+      "adjustable": true,
+      "arm": "direct_reinvest_earlystop",
+      "code": "A2b",
+      "definition": "Direct MLP reinvesting compute with chronological validation early stopping (RQ-21)",
+      "knob": "max_steps"
+    },
+    {
+      "adjustable": true,
+      "arm": "cheap_proxy",
+      "code": "A3",
+      "definition": "Screening proxy table applied without paid reconstruction",
+      "knob": "steps"
+    },
+    {
+      "adjustable": true,
+      "arm": "best_unary",
+      "code": "A4",
+      "definition": "One-character Walsh sketch (W1) plus main-effect logistic plug-in (U)",
+      "knob": "logistic_steps"
+    },
+    {
+      "adjustable": true,
+      "arm": "fixed_threshold",
+      "code": "A5",
+      "definition": "Fixed threshold 0.237447176 replacing sequential testing plus reconstruction",
+      "knob": "steps"
+    },
+    {
+      "adjustable": true,
+      "arm": "random_same_contexts",
+      "code": "A6",
+      "definition": "Random contexts matching gate requested context count; pay per touched distinct key (RQ-22)",
+      "knob": "steps"
+    },
+    {
+      "adjustable": true,
+      "arm": "random_same_unique_keys",
+      "code": "A7",
+      "definition": "Random unique candidate keys matching gate unique key count; expose all matching contexts (RQ-22)",
+      "knob": "steps"
+    },
+    {
+      "adjustable": true,
+      "arm": "always_reconstruct",
+      "code": "A8",
+      "definition": "Unconditional reconstruction of proposed mask every block without gate",
+      "knob": "steps"
+    },
+    {
+      "adjustable": true,
+      "arm": "fresh",
+      "code": "A9",
+      "definition": "Paid reconstruction per requested key every block with no reuse cache",
+      "knob": "steps"
+    },
+    {
+      "adjustable": true,
+      "arm": "reuse",
+      "code": "A10",
+      "definition": "Reuse within estimated geometric lifetime with no post-withdrawal re-licensing",
+      "knob": "steps"
+    },
+    {
+      "adjustable": true,
+      "arm": "cross_fitted_predictor",
+      "code": "A11",
+      "definition": "Chronological two-fold cross-fitting (TOCF) gating recovery vs direct",
+      "knob": "steps"
+    },
+    {
+      "adjustable": true,
+      "arm": "guard",
+      "code": "A12",
+      "definition": "Archived reuse plus delayed probe contrast withdrawal to direct",
+      "knob": "steps"
+    },
+    {
+      "adjustable": false,
+      "arm": "joint_discovery",
+      "code": "A13",
+      "definition": "J02 bundle screening plus J03 chronological exact binomial test and reconstruction (no withdrawal)",
+      "knob": "none"
+    },
+    {
+      "adjustable": false,
+      "arm": "joint_discovery_reentry",
+      "code": "A14",
+      "definition": "A13 plus J04 LeaseStateMachine audit, K2 key, withdrawal, and D1 reentry",
+      "knob": "none"
+    }
+  ],
+  "default_policy": "direct/mlp",
+  "ledgers": [
+    "cpu_ms",
+    "gpu_event_ms",
+    "wall_ms"
+  ],
+  "ledgers_never_summed": true,
+  "net_gain_auxiliary": {
+    "breakeven_rule": "H* >= 0.8 * pi * N (declared auxiliary reference)",
+    "lambda_zero_median_gain_per_read": -0.000142,
+    "note": "Auxiliary only; primary J05 comparison is lambda-free equal-compute paired contrast.",
+    "throughput_adjusted_median_gain": -0.000145,
+    "throughput_lambda_per_ms": 0.008272
+  },
+  "node": "J05",
+  "overlap_rule": "innermost_exclusive_stack",
+  "phases": [
+    {
+      "event_kind": "compute",
+      "phase": "encoding",
+      "primary_ledger": "cpu_ms"
+    },
+    {
+      "event_kind": "cpu",
+      "phase": "candidate_construction",
+      "primary_ledger": "cpu_ms"
+    },
+    {
+      "event_kind": "cpu",
+      "phase": "relation_screening",
+      "primary_ledger": "cpu_ms"
+    },
+    {
+      "event_kind": "cpu",
+      "phase": "graph_construction",
+      "primary_ledger": "cpu_ms"
+    },
+    {
+      "event_kind": "compute",
+      "phase": "routing",
+      "primary_ledger": "gpu_event_ms"
+    },
+    {
+      "event_kind": "compute",
+      "phase": "attention",
+      "primary_ledger": "gpu_event_ms"
+    },
+    {
+      "event_kind": "compute",
+      "phase": "interaction",
+      "primary_ledger": "gpu_event_ms"
+    },
+    {
+      "event_kind": "cpu",
+      "phase": "reconstruction",
+      "primary_ledger": "cpu_ms"
+    },
+    {
+      "event_kind": "cpu",
+      "phase": "cross_fitting",
+      "primary_ledger": "cpu_ms"
+    },
+    {
+      "event_kind": "compute",
+      "phase": "training_backward",
+      "primary_ledger": "gpu_event_ms"
+    },
+    {
+      "event_kind": "cpu",
+      "phase": "memory_maintenance",
+      "primary_ledger": "cpu_ms"
+    },
+    {
+      "event_kind": "cpu",
+      "phase": "revalidation",
+      "primary_ledger": "cpu_ms"
+    },
+    {
+      "event_kind": "cpu",
+      "phase": "switching",
+      "primary_ledger": "cpu_ms"
+    },
+    {
+      "event_kind": "cpu",
+      "phase": "controller",
+      "primary_ledger": "cpu_ms"
+    },
+    {
+      "event_kind": "transfer_h2d",
+      "phase": "cpu_gpu_transfer",
+      "primary_ledger": "wall_ms"
+    },
+    {
+      "event_kind": "overhead",
+      "phase": "kernel_launch",
+      "primary_ledger": "cpu_ms"
+    },
+    {
+      "event_kind": "overhead",
+      "phase": "synchronization",
+      "primary_ledger": "wall_ms"
+    },
+    {
+      "event_kind": "cpu",
+      "phase": "deadline_overrun",
+      "primary_ledger": "wall_ms"
+    },
+    {
+      "event_kind": "cpu",
+      "phase": "fallback",
+      "primary_ledger": "wall_ms"
+    }
+  ],
+  "representative_traces": [
+    {
+      "arm": "direct_mlp",
+      "arm_code": "A1",
+      "blocks": [
+        {
+          "block": 1,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2387,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 2,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2663,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 3,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2648,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 4,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2671,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 5,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2260,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 6,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2319,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 7,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2377,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 8,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2362,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 9,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2421,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 10,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2404,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 11,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2161,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        }
+      ],
+      "exposed_contexts": 0,
+      "kind": "mixed",
+      "net_score": 59.430176,
+      "paid_calls": 0,
+      "seed": 11052001
+    },
+    {
+      "arm": "direct_reinvest_steps",
+      "arm_code": "A2a",
+      "blocks": [
+        {
+          "block": 1,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2387,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 2,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2663,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 3,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2658,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 4,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2658,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 5,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2219,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 6,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2334,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 7,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2405,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 8,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2488,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 9,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2486,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 10,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2446,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 11,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2226,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        }
+      ],
+      "exposed_contexts": 0,
+      "kind": "mixed",
+      "net_score": 60.052734,
+      "paid_calls": 0,
+      "seed": 11052001
+    },
+    {
+      "arm": "direct_reinvest_earlystop",
+      "arm_code": "A2b",
+      "blocks": [
+        {
+          "block": 1,
+          "early_stopped": true,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2387,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 10
+        },
+        {
+          "block": 2,
+          "early_stopped": true,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2484,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 10
+        },
+        {
+          "block": 3,
+          "early_stopped": true,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2732,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 10
+        },
+        {
+          "block": 4,
+          "early_stopped": true,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2688,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 10
+        },
+        {
+          "block": 5,
+          "early_stopped": true,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2269,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 10
+        },
+        {
+          "block": 6,
+          "early_stopped": true,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2097,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 10
+        },
+        {
+          "block": 7,
+          "early_stopped": true,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2133,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 10
+        },
+        {
+          "block": 8,
+          "early_stopped": true,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2227,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 10
+        },
+        {
+          "block": 9,
+          "early_stopped": true,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2136,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 10
+        },
+        {
+          "block": 10,
+          "early_stopped": true,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2209,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 10
+        },
+        {
+          "block": 11,
+          "early_stopped": true,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2073,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 10
+        }
+      ],
+      "exposed_contexts": 0,
+      "kind": "mixed",
+      "net_score": 55.67041,
+      "paid_calls": 0,
+      "seed": 11052001
+    },
+    {
+      "arm": "random_same_contexts",
+      "arm_code": "A6",
+      "blocks": [
+        {
+          "block": 1,
+          "early_stopped": false,
+          "exposed_contexts": 44,
+          "gate_ctx": 44,
+          "gate_unique": 8,
+          "hits": 2387,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 9,
+          "steps": 14
+        },
+        {
+          "block": 2,
+          "early_stopped": false,
+          "exposed_contexts": 42,
+          "gate_ctx": 42,
+          "gate_unique": 8,
+          "hits": 2747,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 9,
+          "steps": 14
+        },
+        {
+          "block": 3,
+          "early_stopped": false,
+          "exposed_contexts": 34,
+          "gate_ctx": 34,
+          "gate_unique": 6,
+          "hits": 2658,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 7,
+          "steps": 14
+        },
+        {
+          "block": 4,
+          "early_stopped": false,
+          "exposed_contexts": 44,
+          "gate_ctx": 44,
+          "gate_unique": 9,
+          "hits": 2697,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 9,
+          "steps": 14
+        },
+        {
+          "block": 5,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2245,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 6,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2334,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 7,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2405,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 8,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2488,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 9,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2486,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 10,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2446,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        },
+        {
+          "block": 11,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2226,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 14
+        }
+      ],
+      "exposed_contexts": 164,
+      "kind": "mixed",
+      "net_score": 60.355876,
+      "paid_calls": 34,
+      "seed": 11052001
+    },
+    {
+      "arm": "random_same_unique_keys",
+      "arm_code": "A7",
+      "blocks": [
+        {
+          "block": 1,
+          "early_stopped": false,
+          "exposed_contexts": 48,
+          "gate_ctx": 44,
+          "gate_unique": 8,
+          "hits": 2387,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 8,
+          "steps": 13
+        },
+        {
+          "block": 2,
+          "early_stopped": false,
+          "exposed_contexts": 48,
+          "gate_ctx": 42,
+          "gate_unique": 8,
+          "hits": 2747,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 8,
+          "steps": 13
+        },
+        {
+          "block": 3,
+          "early_stopped": false,
+          "exposed_contexts": 48,
+          "gate_ctx": 35,
+          "gate_unique": 6,
+          "hits": 2664,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 6,
+          "steps": 13
+        },
+        {
+          "block": 4,
+          "early_stopped": false,
+          "exposed_contexts": 56,
+          "gate_ctx": 45,
+          "gate_unique": 9,
+          "hits": 2752,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 9,
+          "steps": 13
+        },
+        {
+          "block": 5,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2255,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 13
+        },
+        {
+          "block": 6,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2340,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 13
+        },
+        {
+          "block": 7,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2383,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 13
+        },
+        {
+          "block": 8,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2373,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 13
+        },
+        {
+          "block": 9,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2449,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 13
+        },
+        {
+          "block": 10,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2394,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 13
+        },
+        {
+          "block": 11,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2222,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 13
+        }
+      ],
+      "exposed_contexts": 200,
+      "kind": "mixed",
+      "net_score": 60.103597,
+      "paid_calls": 31,
+      "seed": 11052001
+    },
+    {
+      "arm": "joint_discovery",
+      "arm_code": "A13",
+      "blocks": [
+        {
+          "block": 1,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 44,
+          "gate_unique": 8,
+          "hits": 2387,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 2,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 43,
+          "gate_unique": 8,
+          "hits": 2663,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 1,
+          "steps": 12
+        },
+        {
+          "block": 3,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 35,
+          "gate_unique": 6,
+          "hits": 2648,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 4,
+          "early_stopped": false,
+          "exposed_contexts": 12,
+          "gate_ctx": 46,
+          "gate_unique": 9,
+          "hits": 2671,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 4,
+          "steps": 12
+        },
+        {
+          "block": 5,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2265,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 6,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2319,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 7,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2377,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 8,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2362,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 9,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2421,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 10,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2404,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 11,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2161,
+          "lease_state": "n/a",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        }
+      ],
+      "exposed_contexts": 12,
+      "kind": "mixed",
+      "net_score": 59.440348,
+      "paid_calls": 5,
+      "seed": 11052001
+    },
+    {
+      "arm": "joint_discovery_reentry",
+      "arm_code": "A14",
+      "blocks": [
+        {
+          "block": 1,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 44,
+          "gate_unique": 8,
+          "hits": 2387,
+          "lease_state": "probation",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 2,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 43,
+          "gate_unique": 8,
+          "hits": 2663,
+          "lease_state": "probation",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 3,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 35,
+          "gate_unique": 6,
+          "hits": 2648,
+          "lease_state": "licensed",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 4,
+          "early_stopped": false,
+          "exposed_contexts": 12,
+          "gate_ctx": 46,
+          "gate_unique": 9,
+          "hits": 2671,
+          "lease_state": "licensed",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 4,
+          "steps": 12
+        },
+        {
+          "block": 5,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2265,
+          "lease_state": "licensed",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 6,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2319,
+          "lease_state": "licensed",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 7,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2377,
+          "lease_state": "licensed",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 8,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2362,
+          "lease_state": "licensed",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 9,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2421,
+          "lease_state": "licensed",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 10,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2404,
+          "lease_state": "licensed",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        },
+        {
+          "block": 11,
+          "early_stopped": false,
+          "exposed_contexts": 0,
+          "gate_ctx": 0,
+          "gate_unique": 0,
+          "hits": 2161,
+          "lease_state": "licensed",
+          "ordinary_paid_while_withdrawn": 0,
+          "paid_calls": 0,
+          "steps": 12
+        }
+      ],
+      "exposed_contexts": 12,
+      "kind": "mixed",
+      "net_score": 59.440348,
+      "paid_calls": 4,
+      "seed": 11052001
+    }
+  ],
+  "research_only": true,
+  "schema": "clipr-j05-trace/1",
+  "seed_registry": {
+    "bit_generator": "PCG64",
+    "derivation_rule": "explicit_5word_entropy_[root,1105,idx,split_code,1]",
+    "entries": [
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430601,
+          1105,
+          1,
+          1,
+          1
+        ],
+        "id": "J05-dev-pilot-1",
+        "spawn_key": [],
+        "split": "dev",
+        "stream_seed": 11051001
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430601,
+          1105,
+          2,
+          1,
+          1
+        ],
+        "id": "J05-dev-pilot-2",
+        "spawn_key": [],
+        "split": "dev",
+        "stream_seed": 11051002
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430601,
+          1105,
+          3,
+          1,
+          1
+        ],
+        "id": "J05-dev-pilot-3",
+        "spawn_key": [],
+        "split": "dev",
+        "stream_seed": 11051003
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430601,
+          1105,
+          4,
+          1,
+          1
+        ],
+        "id": "J05-dev-pilot-4",
+        "spawn_key": [],
+        "split": "dev",
+        "stream_seed": 11051004
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430609,
+          1105,
+          1,
+          2,
+          1
+        ],
+        "id": "J05-confirm-main-1",
+        "spawn_key": [],
+        "split": "confirm",
+        "stream_seed": 11052001
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430609,
+          1105,
+          2,
+          2,
+          1
+        ],
+        "id": "J05-confirm-main-2",
+        "spawn_key": [],
+        "split": "confirm",
+        "stream_seed": 11052002
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430609,
+          1105,
+          3,
+          2,
+          1
+        ],
+        "id": "J05-confirm-main-3",
+        "spawn_key": [],
+        "split": "confirm",
+        "stream_seed": 11052003
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430609,
+          1105,
+          4,
+          2,
+          1
+        ],
+        "id": "J05-confirm-main-4",
+        "spawn_key": [],
+        "split": "confirm",
+        "stream_seed": 11052004
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430609,
+          1105,
+          5,
+          2,
+          1
+        ],
+        "id": "J05-confirm-main-5",
+        "spawn_key": [],
+        "split": "confirm",
+        "stream_seed": 11052005
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430609,
+          1105,
+          6,
+          2,
+          1
+        ],
+        "id": "J05-confirm-main-6",
+        "spawn_key": [],
+        "split": "confirm",
+        "stream_seed": 11052006
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430601,
+          1105,
+          11,
+          1,
+          1
+        ],
+        "id": "J05-dev-cuda-pilot-1",
+        "spawn_key": [],
+        "split": "dev",
+        "stream_seed": 11051101
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430601,
+          1105,
+          12,
+          1,
+          1
+        ],
+        "id": "J05-dev-cuda-pilot-2",
+        "spawn_key": [],
+        "split": "dev",
+        "stream_seed": 11051102
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430609,
+          1105,
+          11,
+          2,
+          1
+        ],
+        "id": "J05-confirm-cuda-1",
+        "spawn_key": [],
+        "split": "confirm",
+        "stream_seed": 11052101
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430609,
+          1105,
+          12,
+          2,
+          1
+        ],
+        "id": "J05-confirm-cuda-2",
+        "spawn_key": [],
+        "split": "confirm",
+        "stream_seed": 11052102
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430609,
+          1105,
+          13,
+          2,
+          1
+        ],
+        "id": "J05-confirm-cuda-3",
+        "spawn_key": [],
+        "split": "confirm",
+        "stream_seed": 11052103
+      },
+      {
+        "consumer": "studies/joint/bench.py",
+        "consumer_sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+        "entropy": [
+          117430619,
+          1105,
+          1,
+          3,
+          1
+        ],
+        "id": "J05-theory-audit-1",
+        "spawn_key": [],
+        "split": "theory",
+        "stream_seed": 11053001
+      }
+    ],
+    "format": "clipr-seed-registration/1",
+    "numpy_version": "2.4.4",
+    "root_seeds": {
+      "confirm": 117430609,
+      "dev": 117430601,
+      "theory": 117430619
+    },
+    "scope_tag": 1105
+  },
+  "seed_registry_check": {
+    "checked_prior_files": 4,
+    "entropy_overlap": 0,
+    "excluded_seed_collision": 0,
+    "n_distinct_pools": 16,
+    "n_entries": 16,
+    "ok": true,
+    "root_overlap": 0
+  },
+  "timing_determinism_note": "Counts, scores, lease states, and arm choices are deterministic per seed and device; measured millisecond timings reflect host execution and vary slightly across runs.",
+  "version": "1.1.0.dev0"
+}

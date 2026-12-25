@@ -1,0 +1,210 @@
+{
+  "node": "J05",
+  "title": "Fair compute comparison: 15 arms (14 required + both A2 reinvest variants), 19 exclusive phases across 3 separate ledgers, A6 vs A7 distinctness, equal-compute vector calibration, equal-wall-time benchmark, and CUDA EventMeter calibration slice",
+  "purpose": "Add research-only studies/joint/bench.py and tests/test_joint_budget.py implementing all 14 required J05 arms with both A2 reinvestment variants separated per RQ-21 (15 arms total), metering all 19 required cost phases across three strictly separated ledgers (cpu_ms, gpu_event_ms, wall_ms) with zero overlap double counting, running both outcome-blind equal-compute vector calibration on disjoint pilot/confirm seeds (canceling efficiency verdicts to cost curves only whenever any arm falls outside tolerance per the J05 fail rule) and a separate equal-wall-time benchmark under shared observation opportunities and deadline, verifying A6 vs A7 divergence per RQ-22, and calibrating CUDA timings with EventMeter from clipr_net.cost under CUBLAS_WORKSPACE_CONFIG=:4096:8.",
+  "problem_and_hypothesis": "Naive comparisons that sum overlapping phases, combine CPU and GPU ledgers with arbitrary weights, omit screening/graph/cross-fitting/revalidation/sync/overrun/fallback overhead, or match only one random control (A6 or A7) distort compute efficiency claims. Enforcing innermost-exclusive LIFO phase accounting across 19 phases and 3 non-summed ledgers, executing both A6 (same contexts) and A7 (same unique keys), calibrating adjustable knobs via outcome-blind bisection on pilot seeds, auditing locked confirmation seeds against +-5% median / +-10% q90 tolerances, and running a separate equal-wall-time design ensures fair, auditable compute comparisons with honest cost-curve fallback when vector matching fails.",
+  "motivation_link": "Implements RQ-21 (ledger-wise vector matching at +-5% median / +-10% q90 without arbitrary kappa weighting, plus both A2 reinvest variants direct_reinvest_steps and direct_reinvest_earlystop registered separately) and RQ-22 (both A6 random_same_contexts and A7 random_same_unique_keys executed and reported simultaneously with paid calls and exposed contexts), while preserving policies.DEFAULT='direct' and DEFAULT_STYLE='mlp' and leaving J01-J04 artifacts untouched.",
+  "failure_conditions": [
+    "any missing arm among the 15 required J05 arms or merging A2 step reinvestment with chronological early stopping",
+    "any missing phase among the 19 required cost phases, any negative duration, any overlap double counting (sum exclusive > outer ledger), or summing across cpu_ms/gpu_event_ms/wall_ms",
+    "omitting either A6 or A7 or failing to record both paid_calls and exposed_contexts",
+    "reporting an efficiency verdict on arms failing +-5% median / +-10% q90 vector matching on locked confirm seeds instead of canceling to cost curves only",
+    "any exception-triggered fallback during normal execution, any ordinary paid call while withdrawn under A14, any J05 seed colliding with J01-J04 or v1.0.0 excluded ranges, or any host-local identifier leaking into tracked files"
+  ],
+  "input": {
+    "depends_on": [
+      "J02",
+      "J03"
+    ],
+    "base_commit": "2a85acddaf47712b7daf69a71682d0949fa69024",
+    "base_tree": "24ef0a83d1a26aae90d25768bd028fe228a4e974",
+    "data_sha256": {
+      "studies/joint/bench.py": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354",
+      "tests/test_joint_budget.py": "01b4048f86e206d55c82ca4b5b678709c26d7a465b2ec0d275e127c91c24c69a",
+      "production/README.md": "ae9ea2db7a384fc6aaa8c0a83f29a1640d79af691976d430548f7773cc9a8748",
+      "production/evidence/J05/budget.csv": "55c2fe6876ed278692b33764cfb47b5d0073693b56b5d42925d7a9304ec3202e",
+      "production/evidence/J05/trace.json": "6a69b161a20e9a7ae1715a08085c55c5ab7db841f4072233db7360f9e7ee7435",
+      "production/evidence/J05/calibration.json": "7d7b1f0bd4c369bdea80c6b1204fdfa34d6cdde10cfbaf3665307da958fcb86f"
+    }
+  },
+  "definitions_and_premises": "15 arms: direct_mlp (A1), direct_reinvest_steps (A2a), direct_reinvest_earlystop (A2b), cheap_proxy (A3), best_unary (A4, W1+U), fixed_threshold (A5, 0.237447176), random_same_contexts (A6), random_same_unique_keys (A7), always_reconstruct (A8), fresh (A9), reuse (A10), cross_fitted_predictor (A11, chronological 2-fold TOCF), guard (A12), joint_discovery (A13, J02 bundle screen + J03 chronological exact binomial test), and joint_discovery_reentry (A14, A13 + J04 LeaseStateMachine/K2/D1 reentry). 19 exclusive phases: encoding, candidate_construction, relation_screening, graph_construction, routing, attention, interaction, reconstruction, cross_fitting, training_backward, memory_maintenance, revalidation, switching, controller, cpu_gpu_transfer, kernel_launch, synchronization, deadline_overrun, fallback. Ledgers: cpu_ms (main-thread time.thread_time_ns), gpu_event_ms (stream-scoped CUDA EventMeter excl_gpu_event_ms), wall_ms (monotonic time.perf_counter_ns); EventMeter cpu_submit_ms is documented separately as time.process_time_ns. Equal-compute target B_cpu is pilot A14 median; equal-wall-time shares blocks=12, T=4096, and deadline 103.93 ms (9.4482 ms/block). CUDA calibration runs 3 confirm seeds x 15 arms (blocks=4) on NVIDIA GeForce RTX 3070 Ti with CUBLAS_WORKSPACE_CONFIG=:4096:8 and sync_top_level_entry=True.",
+  "derivation_or_counterexamples": "For n=128, fixed threshold 0.10 + sqrt(ln(126)/(2*128)) = 0.237447176. Innermost-exclusive LIFO stack accounting assigns each nanosecond to at most one phase, ensuring sum(exclusive_phase_ms) <= outer_ms on every ledger. On the initial run before fixing compute_k2_key keyword arguments and random_bundle_propose's proposed_masks key, A14 recorded 29/29/9 fallbacks in representative traces; fixing both eliminated all fallbacks (0/225 runs) and restored clean probation->licensed D1 transitions. On locked CPU confirm seeds, 6/15 arms exceeded +-5% median or +-10% q90 against A14 confirm B_cpu=90.3744 ms (direct_mlp unadjusted -15.52%, direct_reinvest_earlystop stopped early -5.20%, always_reconstruct -8.13%, cross_fitted_predictor -7.62%, reuse -5.50%, random_same_unique_keys -5.25%), so efficiency_verdict_allowed is set to false and those arms are reported as cost curves only.",
+  "implementation": "Added studies/joint/bench.py (ARMS_SPEC, PHASE_NAMES, PhaseLedger, build_j05_seed_registry, verify_j05_seeds_disjoint, run_arm_stream, outcome-blind bisection calibration, equal-compute confirm, equal-wall-time benchmark, CUDA EventMeter calibration slice, and evidence writer), generated production/evidence/J05/{budget.csv,trace.json,calibration.json}, and added tests/test_joint_budget.py.",
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src:. .venv/bin/python -B -m studies.joint.bench --build-evidence production/evidence/J05 --prior-json production/evidence/J01/protocol.json --prior-json production/evidence/J02/scaling.json --prior-json production/evidence/J03/null_coverage.json --prior-json production/evidence/J04/transitions.json",
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_joint_budget.py tests/test_cost.py tests/test_roadmap.py tests/test_contract.py tests/test_ledger.py tests/test_cli.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05"
+  ],
+  "regression_tests": [
+    "tests/test_joint_budget.py, tests/test_cost.py, tests/test_roadmap.py, tests/test_contract.py, tests/test_ledger.py, tests/test_cli.py: 41 passed, 26 subtests passed in 25.68s (0 failed).",
+    "tests/test_production_records.py and tests/test_release_artifacts.py executed after staging J05.json and SHA256SUMS."
+  ],
+  "independent_controls": "Nested LIFO PhaseLedger unit test verifying zero double counting; disjoint C0-C6 seed audit against J01/J02/J03/J04 and v1.0.0 excluded ranges (0 root, entropy, or excluded-seed overlaps); same-seed uninstrumented vs instrumented outer-wall check (92.2611 ms vs 89.0105 ms, overhead_ratio=1.0365, exact score match); EventMeter overhead calibration on RTX 3070 Ti; zero-fallback assertion across all 225 runs plus direct CPU and CUDA tests; A14 zero ordinary paid calls while withdrawn; strict hygiene scan with zero host-local leaks.",
+  "seeds_and_splits": "Disjoint C0-C6 5-word SeedSequence registry (NumPy 2.4.4, PCG64) with root seeds dev=117430601, confirm=117430609, theory=117430619, scope tag=1105 (16 entries, 16 distinct pools, stream seeds 11051001..11053001, consumer=studies/joint/bench.py). Verified disjoint from J01 excluded ranges and J01-J04 registries (4 prior files checked, 0 collisions).",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, SciPy 1.18.0, NVIDIA GeForce RTX 3070 Ti, CUBLAS_WORKSPACE_CONFIG=:4096:8, single-threaded BLAS/OMP"
+  },
+  "compute_cost": "Benchmark evidence run 1m22s (225 runs: 90 CPU equal-compute + 90 CPU equal-wall-time + 45 CUDA calibration + pilot bisection + uninstrumented control); pytest suite 25.68s; total evidence footprint 193,506 bytes (<3 MiB).",
+  "evidence": [
+    {
+      "path": "production/evidence/J05/budget.csv",
+      "sha256": "55c2fe6876ed278692b33764cfb47b5d0073693b56b5d42925d7a9304ec3202e"
+    },
+    {
+      "path": "production/evidence/J05/trace.json",
+      "sha256": "6a69b161a20e9a7ae1715a08085c55c5ab7db841f4072233db7360f9e7ee7435"
+    },
+    {
+      "path": "production/evidence/J05/calibration.json",
+      "sha256": "7d7b1f0bd4c369bdea80c6b1204fdfa34d6cdde10cfbaf3665307da958fcb86f"
+    },
+    {
+      "path": "studies/joint/bench.py",
+      "sha256": "5a5810a4a8f00e22ebb188cf0e83b26747d1a1db69339e08cd2f50ca38666354"
+    },
+    {
+      "path": "tests/test_joint_budget.py",
+      "sha256": "01b4048f86e206d55c82ca4b5b678709c26d7a465b2ec0d275e127c91c24c69a"
+    },
+    {
+      "path": "production/README.md",
+      "sha256": "ae9ea2db7a384fc6aaa8c0a83f29a1640d79af691976d430548f7773cc9a8748"
+    }
+  ],
+  "results": {
+    "version": "1.1.0.dev0",
+    "default_policy": "direct/mlp",
+    "arms_count": 15,
+    "phases_count": 19,
+    "total_runs": 225,
+    "budget_csv_bytes": 115328,
+    "trace_json_bytes": 45797,
+    "calibration_json_bytes": 32381,
+    "total_evidence_bytes": 193506,
+    "accounting_audit": {
+      "all_19_phases_present": true,
+      "all_nonnegative": true,
+      "zero_double_counting_wall": true,
+      "zero_double_counting_cpu": true,
+      "zero_double_counting_gpu": true,
+      "max_wall_excess_ms": -3.762716,
+      "max_cpu_excess_ms": -3.83498,
+      "max_gpu_excess_ms": 0.0,
+      "ordinary_paid_while_withdrawn_total": 0,
+      "fallbacks_total": 0
+    },
+    "equal_compute_cpu": {
+      "pilot_b_cpu_median_ms": 88.8584,
+      "confirm_b_cpu_median_ms": 90.3744,
+      "matched_arms_count": 9,
+      "unmatched_arms_cost_curve_only": [
+        "direct_mlp",
+        "direct_reinvest_earlystop",
+        "random_same_unique_keys",
+        "always_reconstruct",
+        "reuse",
+        "cross_fitted_predictor"
+      ],
+      "efficiency_verdict_allowed": false,
+      "fail_rule_action": "efficiency_verdict_canceled_cost_curves_only"
+    },
+    "equal_wall_time_cpu": {
+      "blocks": 12,
+      "shared_deadline_ms": 103.93,
+      "per_block_deadline_ms": 9.4482,
+      "shared_observation_opportunities": 49152,
+      "total_overruns": 19
+    },
+    "a6_vs_a7": {
+      "cpu_equal_compute": {
+        "n_seeds": 6,
+        "paid_calls_diverge": true,
+        "exposed_contexts_diverge": true,
+        "total_a6_paid_calls": 187,
+        "total_a7_paid_calls": 176,
+        "total_a6_exposed_contexts": 885,
+        "total_a7_exposed_contexts": 1388
+      },
+      "cpu_equal_wall_time": {
+        "n_seeds": 6,
+        "paid_calls_diverge": true,
+        "exposed_contexts_diverge": true,
+        "total_a6_paid_calls": 190,
+        "total_a7_paid_calls": 179,
+        "total_a6_exposed_contexts": 923,
+        "total_a7_exposed_contexts": 1422
+      },
+      "cuda_calibration": {
+        "n_seeds": 3,
+        "paid_calls_diverge": true,
+        "exposed_contexts_diverge": true,
+        "total_a6_paid_calls": 25,
+        "total_a7_paid_calls": 22,
+        "total_a6_exposed_contexts": 162,
+        "total_a7_exposed_contexts": 352
+      }
+    },
+    "cuda_calibration": {
+      "ran": true,
+      "device_name": "NVIDIA GeForce RTX 3070 Ti",
+      "cublas_workspace_config": ":4096:8",
+      "blocks": 4,
+      "n_confirm_seeds": 3,
+      "overhead_ms": {
+        "sync_empty_ms": 0.000661,
+        "event_pair_record_ms": 0.003957,
+        "event_pair_sync_ms": 0.007534,
+        "tiny_launch_ms": 0.007007999811321497
+      },
+      "unmatched_arms_count": 13
+    },
+    "meter_overhead_vs_uninstrumented": {
+      "seed": 11052001,
+      "uninstrumented_wall_ms": 89.0105,
+      "instrumented_wall_ms": 92.2611,
+      "overhead_ratio": 1.0365,
+      "scores_match_exact": true
+    },
+    "net_gain_auxiliary": {
+      "lambda_zero_median_gain_per_read": -0.000142,
+      "throughput_lambda_per_ms": 0.008272,
+      "throughput_adjusted_median_gain": -0.000145
+    },
+    "seed_registry_check": {
+      "ok": true,
+      "n_entries": 16,
+      "n_distinct_pools": 16,
+      "checked_prior_files": 4,
+      "root_overlap": 0,
+      "entropy_overlap": 0,
+      "excluded_seed_collision": 0
+    }
+  },
+  "failures_and_uncertainty": [
+    "6/15 arms on locked CPU confirmation seeds exceeded +-5% median or +-10% q90 against confirm A14 B_cpu=90.3744 ms (direct_mlp unadjusted -15.52%, direct_reinvest_earlystop stopped early -5.20%, always_reconstruct -8.13%, cross_fitted_predictor -7.62%, reuse -5.50%, random_same_unique_keys -5.25%); per the J05 fail rule, efficiency_verdict_allowed=false and unmatched arms are reported as cost curves only.",
+    "The compact CUDA calibration slice ran at uncalibrated fixed knob=12 (blocks=4) to verify EventMeter phase separation and CUBLAS_WORKSPACE_CONFIG=:4096:8; 13/15 arms were outside +-10% of A14 GPU/CPU medians and are disclosed as cost_curve_only pending full J06/J07 CUDA vector calibration.",
+    "Wall, CPU, and GPU millisecond timings are host-specific measurements on one workstation (Linux x86_64, RTX 3070 Ti); counts, scores, and phase invariants reproduce deterministically, while exact ms bytes vary across reruns.",
+    "EventMeter cpu_submit_ms uses process_time_ns (all process threads including CUDA runtime workers), whereas PhaseLedger outer_cpu_ms and per-phase cpu_ms use main-thread thread_time_ns; both are documented separately and never summed."
+  ],
+  "findings": [
+    "All 15 arms and 19 exclusive cost phases ran across 225 streams (90 CPU equal-compute, 90 CPU equal-wall-time, 45 CUDA calibration) with zero double counting on wall_ms, cpu_ms, and gpu_event_ms, zero negative values, zero fallbacks, and zero ordinary paid calls while withdrawn.",
+    "A6 (random_same_contexts) and A7 (random_same_unique_keys) diverged in both paid_calls and exposed_contexts across all three experiments (CPU equal-compute: 187 vs 176 paid calls, 885 vs 1388 exposed contexts; CPU equal-wall-time: 190 vs 179, 923 vs 1422; CUDA slice: 25 vs 22, 162 vs 352), confirming neither control can substitute for the other.",
+    "Same-seed uninstrumented vs instrumented A14 wall overhead was 1.0365x (89.0105 ms vs 92.2611 ms) with exact net score match. Auxiliary net gain of A14 over direct_mlp on the 6 confirm seeds was -0.000142/read (lambda=0) and -0.000145/read (throughput lambda=0.008272/ms); no efficiency superiority is claimed."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "All 15 arms (14 required + both A2 reinvest variants) and all 19 exclusive phases across 3 separate non-summed ledgers with zero overlap double counting; A6 and A7 both run with paid_calls and exposed_contexts; separate equal-compute (pilot bisection + locked confirm, canceling efficiency verdict to cost curves only if unmatched) and equal-wall-time designs; compact CUDA EventMeter calibration slice with CUBLAS_WORKSPACE_CONFIG=:4096:8; disjoint seeds; compact evidence (<3 MiB); clean hygiene and direct/mlp default preserved",
+    "observed": "225/225 runs verified with 0 double counting, 0 negative values, 0 fallbacks, 0 ordinary paid calls while withdrawn; A6 vs A7 diverged on paid_calls and exposed_contexts in all 3 experiments; 9/15 CPU arms matched +-5% med / +-10% q90 and 6/15 disclosed as cost_curve_only with efficiency_verdict_allowed=false per J05 fail rule; equal-wall-time ran at 103.93 ms deadline (19 overruns); CUDA EventMeter slice ran cleanly on RTX 3070 Ti; 193,506 B total evidence; 41/41 pytest + 26 subtests passed (0 failed)",
+    "verdict": "PASS_COST_CURVE_ONLY_NO_EFFICIENCY_VERDICT"
+  },
+  "scope": "Research-only J05 fair compute comparison benchmark for 1.1.0.dev0. Leaves frozen P*.json, R*.json, J01.json, J02.json, J03.json, J04.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and the 3 untracked host-local files untouched. Does not promote any arm over direct/mlp or run J06-J08 confirmatory power/trials.",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "J05 added studies/joint/bench.py, deterministic-structure evidence (budget.csv, trace.json, calibration.json totaling 193,506 B), tests/test_joint_budget.py, and updated production/README.md. All 15 arms, 19 exclusive phases, 3 separate ledgers, A6 vs A7 distinctness, equal-wall-time benchmark, and CUDA EventMeter calibration passed accounting invariants with zero double counting and zero fallbacks; efficiency verdict is honestly canceled to cost curves only because 6/15 CPU arms exceeded vector-matching tolerance on locked confirm seeds.",
+  "next": [
+    "J06"
+  ],
+  "utc": "2026-12-25T15:06:12Z"
+}
