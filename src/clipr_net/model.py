@@ -8,9 +8,32 @@ from torch import nn
 from torch.nn import functional as F
 
 
+class _Squash(torch.autograd.Function):
+    """Exact squash with unit-scaled backward to avoid float32 overflow and 0*inf NaNs."""
+
+    @staticmethod
+    def forward(ctx, x):
+        n2 = x.square().sum(-1, keepdim=True)
+        a = n2 / (1 + n2)
+        b = torch.rsqrt(n2 + 1e-8)
+        ctx.save_for_backward(x)
+        return x * a * b
+
+    @staticmethod
+    def backward(ctx, grad_out):
+        (x,) = ctx.saved_tensors
+        n2 = x.square().sum(-1, keepdim=True)
+        a = n2 / (1 + n2)
+        b = torch.rsqrt(n2 + 1e-8)
+        u = x * b
+        s = a * b
+        inv = 1 / (1 + n2)
+        k = 2 * inv * (inv / b) - s
+        return grad_out * s + ((grad_out * k) * u).sum(-1, keepdim=True) * u
+
+
 def squash(x):
-    n2 = x.square().sum(-1, keepdim=True)
-    return x * (n2 / (1 + n2)) * torch.rsqrt(n2 + 1e-8)
+    return _Squash.apply(x)
 
 
 class CliprBoard(nn.Module):

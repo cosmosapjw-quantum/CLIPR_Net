@@ -432,3 +432,63 @@ def test_check_rejects_cuda_cpu_device_mismatch():
         m_cpu(torch.zeros((2, 1, 1, 2), device="cuda"))
     with pytest.raises(ContractError, match="device"):
         m_cuda(torch.zeros((2, 1, 1, 2), device="cpu"))
+
+
+def test_squash_backward_finite_at_large_finite_norm_and_exact():
+    from clipr_net.model import squash
+
+    # Minimal float32 repro: n2 = 2e38 < float32 max, upstream grad * x overflows rsqrt backward.
+    x = torch.tensor([1e19, 1e19], dtype=torch.float32, requires_grad=True)
+    y = squash(x)
+    assert torch.isfinite(y).all()
+    (y * 3.7e19).sum().backward()
+    assert torch.isfinite(x.grad).all(), x.grad
+
+    # Compare against float64 reference for parallel, orthogonal, mixed, and zero inputs.
+    for x0, g0 in (
+        (torch.zeros(2, 4, dtype=torch.float32), torch.ones(2, 4, dtype=torch.float32)),
+        (torch.tensor([[1e19, 1e19]], dtype=torch.float32), torch.tensor([[3.7e19, 3.7e19]], dtype=torch.float32)),
+        (torch.tensor([[1e19, 1e19]], dtype=torch.float32), torch.tensor([[3.7e19, -3.7e19]], dtype=torch.float32)),
+        (torch.tensor([[1e19, -5e18, 2e18]], dtype=torch.float32), torch.tensor([[3e19, 4e19, -1e19]], dtype=torch.float32)),
+        (torch.tensor([[1.3e19, -1.3e19]], dtype=torch.float32), torch.tensor([[3e38, -2e38]], dtype=torch.float32)),
+        (torch.tensor([[0.6, -0.8, 0.2]], dtype=torch.float32), torch.tensor([[1.0, 2.0, -3.0]], dtype=torch.float32)),
+    ):
+        xn = x0.clone().requires_grad_(True)
+        yn = squash(xn)
+        n2 = x0.square().sum(-1, keepdim=True)
+        y_ref = x0 * (n2 / (1 + n2)) * torch.rsqrt(n2 + 1e-8)
+        assert torch.equal(yn.detach(), y_ref)
+        yn.backward(g0)
+        assert torch.isfinite(xn.grad).all(), xn.grad
+        xf = x0.double().requires_grad_(True)
+        n2f = xf.square().sum(-1, keepdim=True)
+        yf = xf * (n2f / (1 + n2f)) * torch.rsqrt(n2f + 1e-8)
+        yf.backward(g0.double())
+        torch.testing.assert_close(xn.grad.double(), xf.grad, rtol=1e-5, atol=1e-6)
+
+    # Double backward stays exact (recomputes from x inside backward).
+    xd = torch.tensor([0.5, -0.3, 0.2], dtype=torch.float64, requires_grad=True)
+    n2d = xd.square().sum(-1, keepdim=True)
+    g1 = torch.autograd.grad(squash(xd).sum(), xd, create_graph=True)[0]
+    g1_ref = torch.autograd.grad((xd * (n2d / (1 + n2d)) * torch.rsqrt(n2d + 1e-8)).sum(), xd, create_graph=True)[0]
+    torch.testing.assert_close(
+        torch.autograd.grad(g1.square().sum(), xd)[0],
+        torch.autograd.grad(g1_ref.square().sum(), xd)[0],
+    )
+
+    # RelationalBoard case matching T-B12 family (H=1e20, finite forward, out.sum().backward()).
+    kw = dict(hr=True, crs=True, lc=False, alin=True, votes=False, binding=False, neighbors="top2", bound=None)
+    torch.manual_seed(16)
+    net = RelationalBoard(BoardConfig(1, 2, 2, 2, hidden=8, **kw))
+    xh = torch.randn(3, 1, 2, 2)
+    xh[1] = xh[1] * 1e20
+    out, aux = net(xh, details=True)
+    assert net.fallbacks == 0 and torch.isfinite(out).all()
+    assert all(torch.isfinite(v).all() for v in aux.values() if isinstance(v, torch.Tensor))
+    out.sum().backward()
+    for name, p in net.named_parameters():
+        assert p.grad is None or torch.isfinite(p.grad).all(), f"non-finite grad on {name}"
+
+    # Overflowing n2 still produces non-finite forward so board fallback triggers.
+    x_ovf = torch.tensor([1e20, 1e20], dtype=torch.float32)
+    assert not torch.isfinite(squash(x_ovf)).any()
