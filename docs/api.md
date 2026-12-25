@@ -135,7 +135,7 @@ inputs.
 | `backward(kernels, payoff)` | value of a sequence of commands under reference kernels; validates support lengths, row stochasticity (tolerance `1e-12` for float, exact for `Fraction`) and finiteness (`ContractError`) |
 | `transport_radius(eps, values)`, `transport_verdict(estimate, radius)` | the radius under bounded deviation, and the verdict `reuse`, `direct` or `undetermined` |
 | `hoeffding_radius(n, tests, alpha=0.05, pending=0)`, `safe_horizon(net, drift, mass, cap=64)` | simultaneous radius for predeclared means; steps a gain survives under a stated drift bound |
-| `MismatchMonitor(tolerance, alpha=0.05, lam=None, window=32, alarm=None)` | licence to reuse decisions: `add(mismatch)`, `upper()`, `state` in `probation`, `licensed`, `withdrawn` |
+| `MismatchMonitor(tolerance, alpha=0.05, lam=None, window=32, alarm=None)` | licence to reuse decisions: `add(mismatch)`, `upper()`, `state` in `probation`, `licensed`, `withdrawn`. When `alarm is None`, requires a non-`bool` integer `window` (converted to Python `int` `w` before arithmetic); reads `Fraction` arguments exactly and other numbers via `Fraction(repr(float(x)))` (decimal values, e.g. `0.1 = 1/10`), re-checks `(0, 1)`, and computes the exact integer upper-tail count iff `w * q.bit_length() <= 131072` (where `tolerance = p/q` in lowest terms) and the reduced `alpha` denominator has at most `131072` bits; otherwise raises `ContractError` asking for an explicit `alarm` (which is unrestricted). Defaults `(0.10, 0.05, 32)` keep `alarm = 7` and `149` `probation` / `150` `licensed` clean audits |
 
 In `clipr_net.decision`, `radius(mass, n, alpha=0.05)` rejects NaN or infinite
 `n` (`ValueError`). `recover(network, masks)` is unchecked (expects shape
@@ -232,10 +232,44 @@ and a failing fit the default action, each with an entry in `fallbacks`;
 `strict=True` raises instead.
 
 Withdrawal in `guard` stops ordinary paid calls from the triggering block.
-A manual `reset_guard(scope=...)` starts a new evidence scope. Callers must
-substantiate the reset. The default stays direct. Supported stream kinds are
-mixed, mux and reverse. Memoized arrays preserve rank, shape and dtype. Use
-plain numeric arrays and deterministic evaluators with explicit identities.
+In `Policy.table` for `guard`, `advantage` and `boundary` run before `total`
+or `mass` are updated; a `ValueError` (including `ContractError`) from
+`boundary` raises `ContractError("guard probe block: ...")` and leaves
+`total`, `mass`, `withdrawn`, `previous` and `guard_scope` unchanged (and
+running totals commit only after `bank.apply` returns or upon withdrawal).
+A manual `reset_guard(*, scope)` starts a new evidence scope (rejecting
+non-`str`, blank, or previously used scopes with `ContractError`); callers
+must substantiate the reset. By contrast, `licensed` revokes only the
+cross-version transfer licence in `TransferReuse`: once withdrawn, live
+entries are blocked and each request runs fresh paid reconstruction via
+`compute()` (no fallback to the direct table; with `relicense="never"` the
+withdrawn state is absorbing). The default stays `direct`. Supported stream
+kinds are `mixed`, `mux` and `reverse`. Memoized arrays preserve rank, shape
+and dtype. Use plain numeric arrays and deterministic evaluators with
+explicit identities.
+
+## reentry: opt-in randomized audits of a withdrawn guard
+
+Experimental owner for auditing a withdrawn `guard` over contiguous future
+ticks without mixing audit reads into ordinary `Bank` calls. The `150`
+clean-audit licence bound belongs to `MismatchMonitor`, not to `GuardReentry`.
+
+| Call / property | Contract |
+|---|---|
+| `Trial` | frozen record `(scope, epoch, tick, due, direct, challenger, treatment, action, treatment_probability=0.5)` with `action_probability` (`1.0` when `direct == challenger`, else `0.5`) |
+| `GuardReentry(policy, *, seed, alpha=0.05)` | attaches as the sole `_audit_owner` of a `guard` policy with `alpha` in `(0, 1)`; keep the design `seed` unknown to the environment and retain one owner across epochs |
+| `begin(*, now, start, size, delay, cost, audit_cost=0.0)` | reserves `[start, start + size - 1]` plus the delay tail up to `start + size - 1 + delay` while withdrawn with no open audit. Requires non-bool nonnegative integers, `size > 0`, `delay > 0`, `now >= clock`, `start > max(now, reserved)`, and finite nonnegative `cost`/`audit_cost` in units of a correct answer |
+| `issue(tick, direct, challenger) -> Trial` | commits both arms in `0..ARMS` before flipping a private fair coin; one issue per reserved tick in order |
+| `observe(ticket, tick, bit)` | accepts the exact `Trial` object at `tick == ticket.due` with integer `bit` `0` or `1` (`bool` rejected). Stale, foreign, late, early, or duplicate responses raise `ContractError` without changing state |
+| `evidence() -> dict` | running lower confidence bound over the longest complete issuance prefix `n` (`epoch_alpha = alpha / (e(e+1))`, Hoeffding radius `sqrt(2 log(n(n+1)/epoch_alpha) / n)`, `lower_net = gain - radius - cost - audit_cost`). Only `finish()` may authorize a reset |
+| `finish() -> dict` | requires `prefix == size` (else raises `ContractError` and leaves the epoch open). Always adds `next_scope` and `refused` (default `None`). When `lower_net > 0`, selects the first unused scope in `audit-{epoch}-{start}`, `audit-{epoch}-{start}.1`, ...; if `reset_guard` raises `ContractError`, records `reset=False` and `refused=str(exc)` without re-raising. Always closes the epoch exactly once |
+| `abort() -> dict` | closes an open epoch with `reset=False`, `aborted=True`, and `epoch_alpha`; returns no `gain`, `radius`, `lower_net`, `next_scope`, or `refused`. Interval and `epoch_alpha` remain spent |
+| `history`, `counters` | immutable tuple of `(result, ((trial, bit_or_None), ...))` per closed epoch; `audit_challenger_calls`, `audit_reads_issued`, `audit_cost`, and `alpha_spent = alpha * e / (e + 1)` |
+
+A missing or late bit leaves the epoch incomplete, so `finish()` refuses and
+only `abort()` closes it (spending `epoch_alpha`). There is no persistence or
+multi-writer guarantee; controller restarts, forks, or raw `reset_guard` calls
+bypass cumulative error-budget guarantees.
 
 ## games and search
 

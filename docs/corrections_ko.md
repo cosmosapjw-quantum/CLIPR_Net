@@ -143,3 +143,56 @@ RC의 설치·수치 검증은 해당 소스 커밋과 빌드 영수증으로 �
 * **R05**: `NetEvaluator -> ExactMemo` `(device, dtype, precision)` 전달(D8a-04 `search.py` 부분), `release.py` 장치·정밀도 메타데이터(D8a-06·D8a-07), 통합 `tests/test_cuda.py`(D8a-10), `device-record.json` 반영(D8b-08·D8c-10), `1.0.1rc2` 버전 상향 및 `packages/v1.0.1rc1` 재빌드(현재 `tests/test_release_artifacts.py::test_release_files_are_built_from_this_tree`의 예상 실패 해소), `.venv` 구버전 `clipr-net 0.3.0` 정리.
 * **G-phase / 별도 정리**: `studies/qgain/run_gain.py` 비지정 `torch.cuda.synchronize()`(D8c-09), `board.py` 암묵적 GPU→CPU 동기화 제거(D8a-08), ALIN `topk(2)` 동률 규칙(D8a-11), 동결 아카이브 재측정(`cost_cpu.json.xz`, `cost_cuda.json.xz`, `search_check.json.xz`, `quartz_check.json.xz`).
 * **R03 검증 요약**: R03-exec(`d7a67a9`) 217/217 독립 검사 + CUDA 2/2 통과, R03-quartz(`def07a8`) 141/141(CUDA+실서버) + B8 1,895행 바이트 동일 + 실서버 GPU B10.5/B12/B14 통과, R03-cost(`165dc38`) `test_r03_cost.py` CPU 183/183(4 skip)·CUDA 187/187 통과 및 순차 CPU 스위트·`search_check`/`quartz_check --judge` 통과. 전체 스위트의 유일한 실패는 R05 재빌드 대기 중인 `rc1` 아티팩트 불일치다.
+
+## 1.0.1rc2 후보 정오표 (R04: 철회와 재진입 분리 및 정확 기본 경보)
+
+소스 버전은 R05 재빌드 전까지 `1.0.1rc1`을 유지하고 기본값은 계속 `direct`/`mlp`다. 이 절은 R04(소스 커밋 `f025ff4`)에서 해결한 `D3-03`, `D6-02`, `D6-03`, `D6-09` 증거·문서 보완과 `D6-05`·`D6-07` 문서 확인, 그리고 `D6-08`(RQ1) 범위 명확화를 기록한다. 기존 `tests/test_reentry.py`는 `1.0.1rc1` 기준선으로 변경하지 않고 유지하며, 검증 근거는 `tests/test_reentry.py`, `tests/test_r04_repair.py`, `tests/test_r04_audit_epochs.py`, `production/evidence/R04/audit_epochs.json`(`clipr-net/r04-audit-epochs/1`, SHA-256 `4b79cdd13a97427979d78d7403834f0b698d156aa2ec32e0c6e4b26f4a4aa64c`, 13/13 기준 PASS) 및 `production/nodes/R04.json`에 매핑된다.
+
+### 수정 항목 요약 (`f025ff4`)
+
+|항목|문제 요약|수정한 동작|
+|---|---|---|
+|D3-03|`MismatchMonitor` 기본 경보(`alarm=None`)가 부동소수점 뺄셈을 써서 `OverflowError`(예: `(0.01, 1e-16, 32)`, `(0.1, 0.05, 4096)`)와 오차(`(0.05, 0.05, 1)` → `2` vs `1`, `(0.1, 1e-16, 32)` → `23` vs `24`, `(0.01, 1e-15, 100)` → `18` vs `17`)를 발생시키고 `bool`/NumPy 정수 윈도가 오작동|`alarm=None`일 때 `bool` 제외 `numbers.Integral` `window`를 Python `int` `w`로 먼저 변환한다. `Fraction` 인자는 그대로 두고 그 외 수치는 `Fraction(repr(float(x)))`(최단 십진 반올림 왕복값, 예: `0.1 = 1/10`)로 읽은 뒤 `(0, 1)` 범위를 재검사한다. 기약 허용오차 분모의 비트 길이 `d = q.bit_length()`와 기약 `alpha` 분모 `den`에 대해 `w * d <= 131072` 및 `den.bit_length() <= 131072`를 만족할 때만 정수 상측 꼬리 점화(`theta = (num * pow(q, w)) // den`)로 정확한 최소 `c`를 구한다. 한도를 넘으면 `ContractError("alarm must be given explicitly ...")`를 낸다. 기본값 `(0.10, 0.05, 32)`의 경보 `7`과 허가 기준(`149` `probation`, `150` `licensed`)은 불변이다.|
+|D6-02|`Policy._guard`가 `locked.boundary` 검증 전에 `self.total`·`self.mass`를 먼저 갱신해, `m < 6` 등 `ValueError`나 `bank.apply` 실패 후 재시도 시 대비값이 이중 합산됨(양수 대비 이중 합산은 철회를 늦추는 fail-open 방향)|`advantage`와 `boundary(cumulative, x.shape[1])`를 상태 갱신 전에 계산한다. `boundary`의 `ValueError`(`ContractError` 포함)는 `ContractError("guard probe block: ...")`로 감싸고, `self.total`·`self.mass`는 철회 시 또는 `self.bank.apply(...)` 성공 후에만 반영한다. 정상 호출의 부동소수점 연산과 순서는 비트 동일하다.|
+|D6-03|`GuardReentry.finish()`가 고정 이름 `audit-{epoch}-{start}`만 사용해 이미 사용된 이름에서 `ContractError`를 내며 완결된 양수 구간이 열린 채 남고 `abort()`로만 닫힘|`finish()` 결과에 `next_scope`와 `refused`(기본 `None`)를 추가한다. 완결된 양수 구간에서는 `audit-{epoch}-{start}`, `.1`, `.2`, ... 중 미사용 첫 이름을 선택한다. `reset_guard`가 `ContractError`로 거절하면 예외를 다시 던지지 않고 `reset=False`, `refused=str(exc)`를 기록한다. 완결된 `finish()`는 어떤 결과든 항상 `_close(result)`로 구간을 정확히 한 번 닫는다. 미완결 구간은 그대로 `ContractError`를 내고 열린 상태를 유지한다.|
+|D6-09 (a)|`production/evidence/R04/audit_epochs.json` 부재|결정적 생성기 `tests/test_r04_audit_epochs.py`(`--write`/`--check`)와 `production/evidence/R04/audit_epochs.json`(2회 재생성 바이트 동일, 13/13 기준 PASS)을 추가했다.|
+
+### D3-03 기본 경보 크기 규칙과 의도된 축소 범위
+
+`alarm=None` 경로의 허용 조건은 허용오차·윈도 범위가 아니라 **크기 규칙 `w * q.bit_length() <= 131072` 및 기약 `alpha` 분모 비트 길이 `<= 131072`**다. 조건 밖 입력은 명시적 `alarm`(무제한)으로 호출해야 한다. 기존 부동소수점 구현이 `OverflowError` 없이 정확한 값을 돌려주던 일부 입력이 이 규칙으로 의도적으로 거절된다.
+
+* **십진 길이에 비해 작은 float 허용오차**: 세 자리 이하 소수(`0.009` 이하, 예: `(0.001, 0.05, 20000)` → `29`, `(0.005, 0.05, 16385)` → `98`, `(0.007, 0.05, 13108)` → `109`, `(1e-6, 0.05, 10000)` → `1`), 수백분의 일 이하 긴 소수(예: `(0.0123, 0.05, 9363)` → `134`, `(0.01234567, 0.05, 4855)` → `74`), `0.1` 미만의 16–17자리 소수(예: `(0.0012345678901234567, 0.05, 5000)` → `12`, `(1/11, 0.5, 2300)` → `210`).
+* **`Fraction` 허용오차**: 기존 구현이 항을 정확한 `Fraction`으로 계산해 오버플로하지 않았으므로 모든 크기에서 한도 초과 입력이 거절된다(예: `(Fraction(1, 3**1000), 0.05, 83)` → `1`, `(Fraction(1, 2) + Fraction(1, 2**100), 0.05, 1298)` → `680`).
+* **`alpha` 분모 제한**: float `alpha`는 기약 십진 분모가 최대 1076비트(`5e-324` 1074비트, `2.2250738585072014e-308` 1076비트)이므로 한도에 걸리지 않는다. 값과 무관하게 기약 분모가 `131072`비트를 넘는 `Fraction` `alpha`(예: `2^-131072` 미만 전체 및 `1/3 + 2^-131072` 등)만 거절된다.
+* **십진 동률 기준**: `(0.01, 1e-16, 8)`처럼 `0.01^8 = 10^-16`인 십진 동률은 십진 정확 판독(`8`)과 이진 정확 판독(`9`)이 갈리며, 안전한 조기 철회 원칙에 따라 십진 정확값을 채택했다.
+
+### `GuardReentry` 첫 활성화·재진입 검증 표 (`audit_epochs.json`)
+
+아래 수치는 `guard` 정책(`seed=4`, `probes_per_arm=128`, 16개 이탈 문맥, `alpha=0.05`, `delay=2`, `audit_cost=0.02`, 구간 크기 `64`, 총 `339`블록)의 결정적 검증 결과다. **주의:** `docs/roadmap_v1.3.0_ko.md`의 "기존 상한 `log(20)/(0.4n)+0.05 <= 0.10`에는 150회가 필요하다"는 `MismatchMonitor`의 재사용 허가 기준(`149` `probation`, `150` `licensed`, 기본 경보 `7`, `lam=0.4`, `window=32`)을 뜻하며 `GuardReentry`의 표본 크기가 아니다.
+
+* **철회 주기 (3회)**: 주기 1(`b1–3`), 주기 2(`b268–270`), 주기 3(`b337–339`) 모두 일반 유료 호출 `[1, 0, 0]`, 재구성 `[1, 0, 0]`, 대비 `[0.0, -0.15, -0.3]`, 3번째 블록에서 철회. 철회 중 일반 유료 호출 `0`, 재구성 `0`.
+* **총계**: 감사 판독 `320`, 감사 비용 `6.4`, 누적 소비 `alpha_spent = 0.041666666667`, 동전 `T=1` 횟수 `166`(정확 양측 수준 0.001 구간 `[131, 189]` 안), 귀무 검정(`200`개 소유자 × 최대 `4`구간 = `800`구간) 오재진입 `0`(`reject_at = 22`).
+
+|구간|시나리오|시작 범위|접두열/크기|응답|비용(`cost`+`audit`)|`lower_net`|결과|`next_scope`|거절 주입|
+|---|---|---|---|---|---|---|---|---|---|
+|1|`opposite_sign`|`initial`|`64/64`|`64`|`0.05+0.02`|`-1.682937`|`failed`|`None`|없음|
+|2|`cost_only`|`initial`|`64/64`|`64`|`0.90+0.02`|`-0.560331`|`failed`|`None`|없음|
+|3|`missing_bit`|`initial`|`40/64`|`63`|`0.05+0.02`|`+0.127408`|`censored`(`abort`)|`None`|지연 `1` (중간 양수 `fpp=29`에도 미완결 종료 거절)|
+|4|`duplicates_then_pass`|`initial`|`64/64`|`64`|`0.05+0.02`|`+0.260935`|`reset`|`audit-4-202`|중복 `1`, 재발행 `1`, 오래된 티켓 `1`|
+|5|`compound_reentry`|`audit-4-202`|`64/64`|`64`|`0.05+0.02`|`+0.251532`|`reset`|`audit-5-271`|오래된 티켓 `1`|
+
+### 문서 확인 (`D6-05`, `D6-07`)
+
+* **지연·누락·순서 불일치 비트(`D6-05`)**: `observe()`는 정확한 만료 틱(`ticket.due`)의 정수 `0`/`1`(`bool` 거절)만 허용한다. 누락·지연 비트가 있으면 구간이 미완결 상태로 남아 `finish()`가 `ContractError`를 내고 `abort()`로만 닫히며, 중단한 구간의 `epoch_alpha`와 예약 구간은 반환되지 않는다.
+* **오류 예산 영속성과 난수 독립성(`D6-07`)**: 설계 시드(`seed`)는 환경이 예측하거나 알 수 없는 값이어야 한다. 단일 소유자·메모리 내 상태만 보장하며 재시작·포크·수동 `reset_guard`는 통산 오류 보증을 우회한다.
+
+### RQ1 (`D6-08`): `licensed` 철회 범위 설명 (비차단 연구자 질의)
+
+`CHANGELOG.md`의 `1.0.1rc1` 항목("Stop paid work on withdrawal")은 **`guard`** 정책에 대한 설명이다(`GuardReentry` 감사는 별도 계수기로만 기록). 반면 `licensed` 정책의 철회는 `TransferReuse`의 버전 간 재사용 허가만 거두며, 살아 있는 이전 버전 항목을 차단한 뒤 각 요청마다 `compute()`(즉 `fresh`와 같은 유료 복원)를 새로 호출한다(`relicense="never"`이면 재감사 없이 흡수 상태). `licensed`를 직접 표 폴백(`0`회 유료 호출)으로 바꾸면 동결된 v1.0.0 등록 결과(`confirm_fixed.json`의 `mixed/licensed/mlp` 철회 88개 스트림)가 재현되지 않고 `cache.py` 범위 밖이므로, R04는 **선택지 (a)**(현행 동작 유지, 문서에 범위 명시)를 기본으로 유지했다.
+
+* **열린 질의 (RQ1, 비차단)**: `licensed`의 재사용 허가 철회 시 일반 유료 호출도 `0`으로 만들지 여부 — **(a)** 현행 유지 및 범위 문서화(현재 기본), **(b)** 후속 노드에 직접 폴백을 갖는 별도 선택형 연구 정책을 신규 등록, **(c)** `licensed` 자체 변경(재등록 필요, v1.0.0 기록 재현 불가).
+
+### 후속 노드로 이관된 항목 및 검증 요약
+
+* **R05 이관**: `D6-09 (d)`(`release.RESEARCH` 항목, `__init__` 모듈 목록, `tools/check_roadmap.py`의 증거 파일 검사), 아주 작은 `Fraction` `alpha`(`<= 2^-1024`)에서 `MismatchMonitor.upper()`가 `math.log(1/alpha)` 변환으로 `OverflowError`를 내는 기존 결함(R04 이전부터 존재), `D8a-03` `TransferReuse` 교차 장치 CUDA 검증(`tests/test_cuda.py`), `1.0.1rc2` 버전 상향 및 배포 아티팩트 재빌드(`packages/v1.0.1rc1`의 `board.py` 불일치 해소).
+* **R04 검증 요약**: 회귀 우선 검증에서 `tests/test_r04_repair.py`는 기준선 `23aae74`에서 `23 failed, 6 passed`, `f025ff4`에서 `29 passed`(`1.79s`). 독립 검증 `93/93 PASS`(T1 55/55, T2 5/5, T3 8/8, T4 5/5, T5 15/15, `TransferReuse` CPU 5/5), `poc06` 이진 오라클 불일치 `64 -> 1`(십진 동률 `(0.01, 1e-16, 8)`), `D3-03` 112점 십진 격자 불일치 `0/112`, D6 PoC 6/6 동일, T1 경계 5건 단독 3회 타이밍 `0.2623–0.6501s`(`< 2.0s`), `np.int64(2**62)` 거절 `0.000071–0.000079s`(`< 10.0s`). 추적 CPU 전체 29개 모듈: `689 passed, 7 skipped, 26 subtests passed, 1 warning, 1 expected pre-R05 failed`(`test_release_files_are_built_from_this_tree`, `board.py`). CUDA 교차 장치 실패 경로는 CPU 전용 실행(`CUDA_VISIBLE_DEVICES=''`)으로 미실행.

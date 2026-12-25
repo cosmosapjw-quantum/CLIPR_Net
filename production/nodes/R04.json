@@ -1,0 +1,241 @@
+{
+  "node": "R04",
+  "title": "Separate withdrawal from re-entry and exact default alarm",
+  "purpose": "Make MismatchMonitor's default alarm exact without float overflow, keep Policy._guard contrast updates atomic across validation and bank errors, ensure complete positive GuardReentry epochs always close with a fresh scope or recorded refusal, and commit deterministic multi-epoch audit evidence while keeping defaults and the 150-audit licence criterion unchanged.",
+  "problem_and_hypothesis": "At 23aae74, MismatchMonitor(alarm=None) used float subtraction (causing OverflowError for small alpha or large windows and off-by-one/late/early alarms), Policy._guard mutated total/mass before locked.boundary or bank.apply could raise (double-counting contrasts on retry, fail-open for positive contrasts), GuardReentry.finish() failed open-endedly when audit-{epoch}-{start} was already taken (leaving complete positive epochs unclosed unless aborted), and no committed multi-epoch audit_epochs.json evidence existed. Hypothesis: exact integer upper-tail alarm evaluation under a clear size bound, pre-mutation boundary validation with deferred commits, first-unused audit-{epoch}-{start}[.k] scope allocation with recorded ContractError refusals and unconditional single close, and a deterministic replayable scenario close every R04 defect without altering successful Policy.table outputs, the default direct/mlp policy, or the 150-audit licence bound.",
+  "motivation_link": "Enforces design principles 3 (withdraw faulty structures and reactivate only on independent fresh evidence), 5 (single read with delayed binary feedback), 9 (zero ordinary paid calls and zero reconstructions once withdrawn), 10 (account for run and audit costs in reward-equivalent units), and 11 (preserve negative, censored, and baseline records without weakening criteria).",
+  "failure_conditions": [
+    "MismatchMonitor(alarm=None) overflows, miscomputes exact decimal upper-tail counts, wraps NumPy integer windows, or admits bool windows or inputs outside w * q.bit_length() <= 131072 and alpha_den.bit_length() <= 131072",
+    "Policy._guard mutates total, mass, withdrawn, previous, or guard_scope on a boundary ValueError or bank.apply exception, or alters successful Policy.table outputs vs 23aae74",
+    "GuardReentry.finish() leaves a complete positive epoch open when its auto scope is taken or reset_guard refuses, or fails to close the epoch exactly once with next_scope and refused keys",
+    "ordinary paid calls or reconstructions exceed 0 during withdrawal or audit epochs, or alpha is refunded on failed or aborted epochs",
+    "defaults (direct/mlp, alarm 7, 149 probation / 150 licensed), tests/test_reentry.py, or frozen archives under studies/production/, packages/, or production/nodes/P*.json change"
+  ],
+  "input": {
+    "depends_on": [
+      "R02",
+      "R03"
+    ],
+    "base_commit": "23aae741c1e8eb08961a4e5f35cf77d31cdd9625",
+    "base_tree": "a6bfbb03a050b69996b493ea8cb2aef215b8e562",
+    "build_commit": "f025ff43614776be45cd6663db5cc15c78eafc81",
+    "build_tree": "34c565ca19a5fb60520c5d97a70e09271e3cd3dc",
+    "findings_fixed": [
+      "D3-03",
+      "D6-02",
+      "D6-03",
+      "D6-09"
+    ],
+    "docs_checked": [
+      "D6-05",
+      "D6-07",
+      "D6-08"
+    ],
+    "data_sha256": {
+      "src/clipr_net/gate.py": "410e06d83a4aa0eb8291fd8a0ff4c5ab890fdac9dad55335e20aaa5ff71cc3f2",
+      "src/clipr_net/policies.py": "22c1fea1b3f00d7cca49e158e0a2b7e59064d9600b9fe80e3105ba11758f27df",
+      "src/clipr_net/reentry.py": "35bb1ce8285840bbb700fea34012d2f2f3da1b89018884c4377a24cdc16ede4a",
+      "production/evidence/R04/audit_epochs.json": "4b79cdd13a97427979d78d7403834f0b698d156aa2ec32e0c6e4b26f4a4aa64c",
+      "tests/test_r04_audit_epochs.py": "9f2a4ef377b5b249a7b8305fe09f5f39f6407aba52d28502c6f364546e1e1fc9",
+      "tests/test_r04_repair.py": "ad0ff18e2cadf325879fec7caf346bdd053f7ccdc906d3296867003546cbc5bd",
+      "tests/test_reentry.py": "39224cafdea562531513318c8c45bd0d21d42e0c6cfeecd1e9a34bf69f1065d2",
+      "tests/test_gate.py": "88900ea0cfa317275fddbe797a513c133f09a8c6a1d48f6ad04c84893262afe3",
+      "tests/test_gate_repair.py": "14068a27b524c75ed5f9d84133cbef55e23b24aca9eb9f237103114749306d87"
+    }
+  },
+  "definitions_and_premises": "Exact default alarm (D3-03): when alarm is None, window must be a non-bool numbers.Integral converted to Python int w before any arithmetic; Fraction arguments stay exact and other numbers are read as shortest round-trip decimals via Fraction(repr(float(x))); range (0, 1) is re-checked after conversion; admitted iff w * q.bit_length() <= 131072 (tolerance = p/q reduced) and reduced alpha denominator bit_length <= 131072, otherwise ContractError('alarm must be given explicitly ...'). Deliberate narrowing affects float tolerances small relative to their decimal length, Fraction tolerances at any value (the base computed Fraction terms exactly without overflow), and any Fraction alpha whose reduced denominator exceeds 131072 bits (no float alpha exceeds 1076 bits); explicit alarm remains unrestricted. D6-08 / RQ1 (option (a) active default): CHANGELOG's 1.0.1rc1 line 'Stop paid work on withdrawal' applies to guard; licensed keeps its registered v1.0.0 behavior (blocking live cross-version entries and calling compute() fresh without direct fallback; cache.py untouched). The 150 clean-audit bound in docs/roadmap_v1.3.0_ko.md belongs to MismatchMonitor (149 probation, 150 licensed, alarm 7, lam 0.4, window 32), not to GuardReentry. Operational premises of GuardReentry: honest monotone clock, design seed unknown to environment, reward-equivalent costs, single owner, no persistence across restarts; late/missing bits leave epochs incomplete and abort() keeps epoch_alpha spent (D6-05, D6-07). Package version stays 1.0.1rc1 and default policy stays direct/mlp until R05.",
+  "derivation_or_counterexamples": "Pre-fix counterexamples resolved: (1) MismatchMonitor(0.05, 0.05, window=1) returned 2 (exact 1, alarm > window could never fire), (0.1, 1e-16, 32) returned 23 (exact 24), (0.01, 1e-15, 100) returned 18 (exact 17), (0.01, 1e-16, 32)/(0.1, 0.05, 4096)/(0.3, 0.05, 4097) raised OverflowError, and np.int64(2**62) raised OverflowError (wrapping if raw window used in arithmetic); resolved by exact integer upper-tail scan theta = (num * pow(q, w)) // den with decimal tie (0.01, 1e-16, 8) -> 8 (safe early withdrawal vs binary-exact 9). (2) Policy._guard on m=5 raised plain ValueError while advancing (total, mass) from (0, 0) to (-0.6, 1.0) and (-1.2, 2.0) on retry (and (0.4, 1.0) on bank.apply failure); resolved by evaluating advantage and boundary before mutation and committing only on withdrawal or after bank.apply returns. (3) GuardReentry.finish() on a taken scope audit-1-3 with lower_net = 0.255308 raised ContractError, leaving open=True and history=0; resolved by selecting the first unused audit-{epoch}-{start}[.k], recording ContractError refusals under refused with reset=False, and always closing once via _close.",
+  "implementation": "Single code commit f025ff43614776be45cd6663db5cc15c78eafc81 (7 files, +1611/-13): src/clipr_net/gate.py (MismatchMonitor.__init__ only: exact integer upper-tail default alarm, non-bool Integral window cast to Python int, decimal reading, 1 << 17 size rule, updated comment); src/clipr_net/policies.py (Policy._guard only: evaluate advantage and boundary before mutation, wrap ValueError as ContractError('guard probe block: ...'), commit totals on withdrawal or after bank.apply succeeds); src/clipr_net/reentry.py (GuardReentry.finish only and docstring: add next_scope and refused keys, pick first unused audit-{epoch}-{start}[.k], record refused ContractError without re-raising, always call _close); tests/test_r04_repair.py (29 regression tests incl. pinned INVARIANCE_DIGEST and R03 coordination checks for D8a-03 CPU and D8a-09); tests/test_r04_audit_epochs.py (deterministic CLI/pytest generator, schema clipr-net/r04-audit-epochs/1); production/evidence/R04/audit_epochs.json (byte-identical deterministic output); SHA256SUMS regenerated (261 entries).",
+  "commands": [
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -B tests/test_r04_audit_epochs.py --check production/evidence/R04/audit_epochs.json",
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_r04_repair.py tests/test_r04_audit_epochs.py tests/test_reentry.py tests/test_gate.py tests/test_gate_repair.py tests/test_cache.py tests/test_reuse.py",
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<rc-v13-binary> .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_production_records.py tests/test_roadmap.py",
+    "PYTHONPATH=src .venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04",
+    "sha256sum --quiet -c SHA256SUMS"
+  ],
+  "regression_tests": [
+    "tests/test_r04_repair.py (29 passed in 1.79s on f025ff4; 23 failed, 6 passed in 1.12s on base 23aae74)",
+    "tests/test_r04_audit_epochs.py (2 passed; --write byte-identical x2, --check exit 0, tamper exit 1 reporting $.totals.audit_reads)",
+    "tests/test_reentry.py (unchanged 1.0.1rc1 baseline, kept as evidence)",
+    "tests/test_gate.py, tests/test_gate_repair.py, tests/test_cache.py, tests/test_reuse.py (all passing within 79 passed, 1 skipped, 1 pre-existing warning)"
+  ],
+  "independent_controls": "Independent verification suite (93/93 PASS, 0 FAIL: T1 55/55, T2 5/5, T3 8/8, T4 5/5, T5 15/15, TransferReuse CPU 5/5) against exported base 23aae74 src: 420-point exact Fraction/integer alarm grid (0 mismatches, monotone in alpha and tolerance), 10 spot + 18 large admitted + 10 size-refusal + 3 bad-window + 6 explicit-alarm cases, 3x solo boundary timing under load (0.2623-0.6501s, limit 2.0s; np.int64(2**62) rejected in 0.000071-0.000079s), poc06 mismatches 64 -> 1 (decimal tie (0.01, 1e-16, 8): 8 vs 9), D3-03 112-pt decimal grid 0/112 mismatches, bit-for-bit JSON equality vs 23aae74 across 3 seeds x 200 blocks, D6 PoCs poc1/2/5/6/7/8 6/6 identical (poc6 5 paid calls / 5 blocks in licensed), audit_epochs.json recomputed within <= 3.952e-13 (limit 1e-11), coin balance 166 in exact [131, 189], null 0/800 false resets (reject_at=22).",
+  "seeds_and_splits": "Deterministic unit and scenario seeds only: policy_seed=4, owner_seed=2004, null design_seed_base=30000 / environment_seed=40000 (200 owners x max 4 epochs = 800 epochs), deviated_contexts=[4,12,14,16,18,22,30,32,36,38,40,48,50,54,56,60], probes_per_arm=128, epoch_size=64, delay=2, alpha=0.05, audit_cost=0.02, epoch_costs={opposite_sign:0.05, cost_only:0.9, missing_bit:0.05, duplicates_then_pass:0.05, compound_reentry:0.05}. No confirmatory split (seeds 9001-9128) or frozen study archive was modified.",
+  "environment": {
+    "workstation": "Linux x86_64 (Linux-7.0.0-56-generic-x86_64-with-glibc2.39), Python 3.12.13, NumPy 2.4.4, pytest 9.1.1, OMP/OPENBLAS/MKL_NUM_THREADS=1, CUDA_VISIBLE_DEVICES='', PYTHONPATH=src",
+    "load_average_solo_timing": "12.27, 9.41, 7.80 (all 3 solo runs of T1 timing cases)"
+  },
+  "compute_cost": "CPU-only verification: audit_epochs.json generation ~1.81s; tests/test_r04_repair.py 1.79s (elapsed 2.51s); 7-file targeted suite 7.59s; remaining tracked CPU suite 190.86s + 71.66s (29 modules total); T1 solo boundary timing 0.2623-0.6501s per case.",
+  "evidence": [
+    {
+      "path": "production/evidence/R04/audit_epochs.json",
+      "sha256": "4b79cdd13a97427979d78d7403834f0b698d156aa2ec32e0c6e4b26f4a4aa64c"
+    },
+    {
+      "path": "tests/test_r04_audit_epochs.py",
+      "sha256": "9f2a4ef377b5b249a7b8305fe09f5f39f6407aba52d28502c6f364546e1e1fc9"
+    },
+    {
+      "path": "tests/test_r04_repair.py",
+      "sha256": "ad0ff18e2cadf325879fec7caf346bdd053f7ccdc906d3296867003546cbc5bd"
+    },
+    {
+      "path": "tests/test_reentry.py",
+      "sha256": "39224cafdea562531513318c8c45bd0d21d42e0c6cfeecd1e9a34bf69f1065d2"
+    },
+    {
+      "path": "src/clipr_net/gate.py",
+      "sha256": "410e06d83a4aa0eb8291fd8a0ff4c5ab890fdac9dad55335e20aaa5ff71cc3f2"
+    },
+    {
+      "path": "src/clipr_net/policies.py",
+      "sha256": "22c1fea1b3f00d7cca49e158e0a2b7e59064d9600b9fe80e3105ba11758f27df"
+    },
+    {
+      "path": "src/clipr_net/reentry.py",
+      "sha256": "35bb1ce8285840bbb700fea34012d2f2f3da1b89018884c4377a24cdc16ede4a"
+    },
+    {
+      "path": "tests/test_gate.py",
+      "sha256": "88900ea0cfa317275fddbe797a513c133f09a8c6a1d48f6ad04c84893262afe3"
+    },
+    {
+      "path": "tests/test_gate_repair.py",
+      "sha256": "14068a27b524c75ed5f9d84133cbef55e23b24aca9eb9f237103114749306d87"
+    }
+  ],
+  "results": {
+    "commit": "f025ff43614776be45cd6663db5cc15c78eafc81",
+    "verdict": "PASS",
+    "evidence_schema": "clipr-net/r04-audit-epochs/1",
+    "evidence_criteria": "13/13 True",
+    "totals": {
+      "blocks": 339,
+      "withdrawals": 3,
+      "resets": 2,
+      "epochs": 5,
+      "audit_reads": 320,
+      "audit_cost": 6.4,
+      "alpha_spent": 0.041666666667,
+      "ordinary_paid_calls": 3,
+      "ordinary_paid_calls_while_withdrawn": 0,
+      "reconstructions": 3,
+      "reconstructions_while_withdrawn": 0,
+      "treatments_1": 166,
+      "coin_region": [
+        131,
+        189
+      ]
+    },
+    "null": {
+      "owners": 200,
+      "max_epochs": 4,
+      "epochs_run": 800,
+      "false_resets": 0,
+      "reject_at": 22
+    },
+    "licence": {
+      "alarm": 7,
+      "lam": 0.4,
+      "window": 32,
+      "state_after_149": "probation",
+      "state_after_150": "licensed",
+      "clean_audits_needed": 150,
+      "analytic_clean_audits_needed": 150
+    },
+    "epochs": [
+      {
+        "epoch": 1,
+        "case": "opposite_sign",
+        "outcome": "failed",
+        "prefix": 64,
+        "size": 64,
+        "lower_net": -1.682937338951,
+        "next_scope": null,
+        "refused": null
+      },
+      {
+        "epoch": 2,
+        "case": "cost_only",
+        "outcome": "failed",
+        "prefix": 64,
+        "size": 64,
+        "lower_net": -0.560331020255,
+        "next_scope": null,
+        "refused": null
+      },
+      {
+        "epoch": 3,
+        "case": "missing_bit",
+        "outcome": "censored",
+        "prefix": 40,
+        "size": 64,
+        "lower_net": 0.127407623879,
+        "next_scope": null,
+        "refused": null
+      },
+      {
+        "epoch": 4,
+        "case": "duplicates_then_pass",
+        "outcome": "reset",
+        "prefix": 64,
+        "size": 64,
+        "lower_net": 0.260935006418,
+        "next_scope": "audit-4-202",
+        "refused": null
+      },
+      {
+        "epoch": 5,
+        "case": "compound_reentry",
+        "outcome": "reset",
+        "prefix": 64,
+        "size": 64,
+        "lower_net": 0.251532056568,
+        "next_scope": "audit-5-271",
+        "refused": null
+      }
+    ],
+    "tracked_cpu_suite": {
+      "modules": 29,
+      "summary": "689 passed, 7 skipped, 26 subtests passed, 1 warning, 1 expected pre-R05 failed",
+      "sole_failure": "tests/test_release_artifacts.py::test_release_files_are_built_from_this_tree (board.py)",
+      "sole_warning": "UserWarning: Sparse invariant checks are implicitly disabled (tests/test_gate_repair.py:267)"
+    },
+    "independent_checks": "93/93 PASS, 0 FAIL",
+    "repo_invariants": "SHA256SUMS OK, frozen evidence untouched, version 1.0.1rc1 and direct/mlp unchanged, 3 host-local untracked files unchanged (status_porcelain sha256 282a5387cc053002294fb012f20e6e8b259a853d7200fbb0047a07f0fa4299f7)"
+  },
+  "failures_and_uncertainty": [
+    "expected non-blocking failure: tests/test_release_artifacts.py::test_release_files_are_built_from_this_tree fails on board.py because packages/v1.0.1rc1 predates R02/R03/R04 (rebuilt in R05)",
+    "benign warning: PyTorch UserWarning (sparse invariant checks implicitly disabled) emitted by tests/test_gate_repair.py:267",
+    "deliberate narrowing (D3-03): MismatchMonitor(alarm=None) refuses inputs outside w * q.bit_length() <= 131072 or alpha_den.bit_length() <= 131072 with ContractError, including some exact base results (small float tolerances relative to decimal length, Fraction tolerances at any value, Fraction alphas with denominator > 131072 bits); explicit alarm stays unrestricted",
+    "CUDA cross-device failure path in TransferReuse.decide was not exercised in this CPU-only run (CUDA_VISIBLE_DEVICES=''; CPU failure paths 5/5 PASS, CUDA variant deferred to R05 tests/test_cuda.py)",
+    "pre-existing residual deferred to R05: MismatchMonitor.upper() raises OverflowError for Fraction alpha <= 2^-1024 due to math.log(1/alpha) float conversion",
+    "deferred items to R05: D6-09 (d) (release.RESEARCH entry, __init__ module list, evidence-file check in tools/check_roadmap.py) and 1.0.1rc2 rebuild/version bump",
+    "open non-blocking researcher question RQ1 (D6-08): licensed keeps registered v1.0.0 withdrawal semantics (option (a) default, documented); options (b) new opt-in policy with direct fallback and (c) re-registering licensed remain open",
+    "commit f025ff4 and this record remain local only until push"
+  ],
+  "findings": [
+    "All R04 defects (D3-03, D6-02, D6-03) and evidence gap D6-09 (a) are fixed and independently verified with zero relaxed tolerances (93/93 checks PASS; 29/29 regressions PASS vs 23 failed on base 23aae74).",
+    "Ordinary paid calls and reconstructions are strictly 0 across all withdrawn blocks and all 5 audit epochs (320 audit reads metered separately, alpha_spent=0.041666666667, 0/800 null false resets).",
+    "Exact default alarm agrees 420/420 on the exact grid and 112/112 on the D3-03 decimal grid, reducing poc06 mismatches from 64 to 1 (safe decimal tie (0.01, 1e-16, 8) -> 8 vs binary 9).",
+    "Default policy direct/mlp, alarm 7, and MismatchMonitor's 149/150 clean-audit licence criterion remain unchanged."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "zero ordinary paid calls from withdrawal block, audits metered separately, restart only on complete positive cost-adjusted lower bound, failed epochs keep direct without refunding alpha, defaults and 150-audit licence unchanged",
+    "observed": "13/13 criteria PASS in production/evidence/R04/audit_epochs.json (byte-identical x2, tamper rejected), 93/93 independent checks PASS, 689 passed / 7 skipped / 1 expected pre-R05 artifact failure across 29 tracked CPU modules",
+    "verdict": "PASS"
+  },
+  "remote_and_backup_receipt": {
+    "local_branch": "repair/v1.0.1-through-v1.3.0 at f025ff43614776be45cd6663db5cc15c78eafc81 (code tip before this doc commit)",
+    "origin_state": "7 commits ahead of origin/repair/v1.0.1-through-v1.3.0 (df097474a58048a454b9a9b0d9ac55d81142c0f3); local commit only, not pushed",
+    "backup_host_state": "not yet mirrored past df097474 (sync occurs on push)"
+  },
+  "scope": "Covers src/clipr_net/{gate,policies,reentry}.py, tests/{test_r04_repair,test_r04_audit_epochs,test_reentry}.py, and production/evidence/R04/audit_epochs.json on Linux x86_64 CPU only. Version remains 1.0.1rc1 and default remains direct/mlp. Does not alter licensed, cache.py, frozen studies/production/ data, packages/, or production/nodes/P*.json.",
+  "verdict_class": "IMPLEMENTATION_VERIFIED",
+  "status": "passed",
+  "outcome": "Commit f025ff4 passes all R04 withdrawal/re-entry, exact default alarm, atomic guard contrast, closed finish, and deterministic audit_epochs.json checks with only the expected pre-R05 release artifact mismatch.",
+  "next": [
+    "R05"
+  ],
+  "utc": "2026-12-25T13:04:44Z"
+}

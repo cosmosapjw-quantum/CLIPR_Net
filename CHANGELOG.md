@@ -139,6 +139,48 @@ GPU-G0 D8a/D8b/D8c fixes).
   `D5-03` frozen-record declaration) and `production/nodes/R03.json` for
   verification evidence.
 
+Withdrawal and re-entry hardening (R04: `f025ff4`). Package version stays
+`1.0.1rc1` and the default policy stays `direct`/`mlp` until the `1.0.1rc2`
+rebuild (R05).
+
+* Compute the default `MismatchMonitor` alarm (`alarm=None`) exactly with
+  integer upper-tail arithmetic (`D3-03`): require a non-`bool` integer
+  `window` converted to Python `int` before arithmetic; keep `Fraction`
+  arguments exact and read other numbers as their shortest round-trip decimal
+  via `Fraction(repr(float(x)))`; re-check `(0, 1)` after conversion; require
+  `w * q.bit_length() <= 131072` and reduced `alpha` denominator bit length
+  `<= 131072`, otherwise raise `ContractError("alarm must be given explicitly
+  ...")` (deliberate narrowing; explicit `alarm` remains unrestricted). This
+  eliminates `OverflowError` and off-by-one/late/early float alarms while
+  keeping defaults `(0.10, 0.05, 32) -> alarm 7` and the clean-audit licence
+  bound (`149` `probation`, `150` `licensed`).
+* Make `Policy._guard` contrast updates atomic (`D6-02`): compute `advantage`
+  and `boundary(cumulative, x.shape[1])` before mutating `self.total` or
+  `self.mass`, translate `ValueError` (including `ContractError`) into
+  `ContractError("guard probe block: ...")`, and commit running totals on
+  withdrawal or only after `self.bank.apply(...)` succeeds. Successful calls
+  keep identical floating-point operations and order.
+* Close every complete `GuardReentry.finish()` epoch once (`D6-03`): add
+  `next_scope` and `refused` result keys (default `None`); on a complete
+  positive epoch choose the first unused scope in `audit-{epoch}-{start}[.k]`;
+  catch `ContractError` from `reset_guard`, recording `reset=False` and
+  `refused=str(exc)` without re-raising. Incomplete epochs still raise
+  `ContractError` and remain open until completed or aborted.
+* Add deterministic evidence generator `tests/test_r04_audit_epochs.py`
+  (`clipr-net/r04-audit-epochs/1`, `--write`/`--check`), committed evidence
+  `production/evidence/R04/audit_epochs.json` (`13/13` criteria `PASS`,
+  SHA-256 `4b79cdd13a97427979d78d7403834f0b698d156aa2ec32e0c6e4b26f4a4aa64c`),
+  and `tests/test_r04_repair.py` (29 regression tests; `tests/test_reentry.py`
+  stays unchanged as the `1.0.1rc1` baseline).
+* **Scope clarification (`D6-08` / RQ1):** The `1.0.1rc1` note "Stop paid work
+  on withdrawal" applies to `guard` (with `GuardReentry` audits metered in
+  their own counters). `licensed` retains its registered v1.0.0 behavior: when
+  its transfer licence is withdrawn, live cross-version entries are blocked
+  and each request runs fresh paid reconstruction via `compute()`.
+* See `docs/corrections_ko.md` for R04 errata, the `D3-03` narrowing scope,
+  the `GuardReentry` epoch table, and RQ1; verification evidence is recorded
+  in `production/nodes/R04.json`.
+
 ## 1.0.1rc1 (unreleased)
 
 * Repair stream isolation, journal failures, dense reconstruction loss and near-tie behavior.
