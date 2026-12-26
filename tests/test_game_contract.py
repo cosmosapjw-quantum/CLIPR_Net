@@ -455,6 +455,8 @@ def test_zero_unobserved_sibling_branch_reward_leakage():
         ({"branch_rewards": {"0": 0.0}}, 0),
         ({"branch_rewards": {0: {"branch_rewards": {1: 1.0}}}}, 0),
         (np.array([{"branch_rewards": {0: 0.0, 1: 1.0}}], dtype=object), 0),
+        (np.array([({"branch_rewards": {0: 0.0, 1: 1.0}},)], dtype=[("x", object)]), 0),
+        (np.array([({"branch_rewards": {0: 0.0, 1: 1.0}},)], dtype=[("x", object)]), None),
     ]
     from collections import deque
 
@@ -469,6 +471,8 @@ def test_zero_unobserved_sibling_branch_reward_leakage():
         for bad_field in sorted(FORBIDDEN_SIGNAL_FIELDS)[:4]:
             with pytest.raises(UnobservedBranchError):
                 cache.evaluate(key, lambda f=bad_field: {"meta": {f: 1.0}})
+        with pytest.raises(UnobservedBranchError):
+            cache.evaluate(key, lambda: np.array([({"sibling_rewards": {1: 1.0}},)], dtype=[("x", object)]), observed_action=0)
         for payload, obs_action in leak_cases:
             with pytest.raises(UnobservedBranchError):
                 cache.evaluate(key, lambda p=payload: p, observed_action=obs_action)
@@ -501,6 +505,14 @@ def test_zero_unobserved_sibling_branch_reward_leakage():
         cyclic_clean: dict[str, object] = {"value": 0.0}
         cyclic_clean["self"] = cyclic_clean
         assert cache.evaluate(key, lambda: cyclic_clean, observed_action=None)["value"] == 0.0
+        if enabled:
+            cache.drop_all()
+        # Structured object-dtype ndarray inner arrays must be frozen read-only.
+        struct_val = np.array([(np.array([1.0, 2.0], dtype=np.float32),)], dtype=[("x", object)])
+        frozen_struct = cache.evaluate(key, lambda: struct_val, observed_action=0)
+        assert frozen_struct["x"][0].flags.writeable is False
+        if enabled:
+            cache.drop_all()
 
 
 def test_pure_evaluator_fallback_when_exact_memo_disabled():
@@ -546,6 +558,38 @@ def test_pure_evaluator_fallback_when_exact_memo_disabled():
         cache=None,
     )
     assert ev_none(state) == truth and pure_calls == 3
+
+    # cache=None must still enforce forbidden-field and branch_rewards cleanliness checks.
+    ev_none_leak = GuardedGameEvaluator(
+        game,
+        lambda s: {"v": 0.0},
+        pure_evaluator=lambda s: {"v": 0.0, "branch_rewards": {0: 0.0, 1: 1.0}},
+        contract=sp,
+        evaluator_id="negamax/v1",
+        weights_sha256=w0,
+        generation=0,
+        rng_key=r0,
+        cache=None,
+    )
+    with pytest.raises(UnobservedBranchError):
+        ev_none_leak(state, observed_action=0)
+    with pytest.raises(UnobservedBranchError):
+        ev_none_leak(state, observed_action=None)
+    with pytest.raises(CachePartitionError):
+        ev_none_leak(state, observed_action=False)
+    ev_none_forbid = GuardedGameEvaluator(
+        game,
+        lambda s: {"v": 0.0},
+        pure_evaluator=lambda s: np.array([({"sibling_rewards": {1: 1.0}},)], dtype=[("x", object)]),
+        contract=sp,
+        evaluator_id="negamax/v1",
+        weights_sha256=w0,
+        generation=0,
+        rng_key=r0,
+        cache=None,
+    )
+    with pytest.raises(UnobservedBranchError):
+        ev_none_forbid(state, observed_action=0)
 
     # cross_check_with_pure catches poisoned memo entry and drops cache.
     memo_on = PartitionedGameCache(enabled=True)

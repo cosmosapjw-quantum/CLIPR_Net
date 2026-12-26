@@ -213,6 +213,10 @@ def _snapshot(value: Any) -> Any:
                 for item in obj.flat:
                     _freeze(item)
             obj.setflags(write=False)
+        elif isinstance(obj, np.void) and obj.dtype.hasobject and obj.dtype.names:
+            seen.add(oid)
+            for name in obj.dtype.names:
+                _freeze(obj[name])
         elif isinstance(obj, Mapping):
             seen.add(oid)
             for v in obj.values():
@@ -247,6 +251,10 @@ def _check_no_forbidden(obj: Any, where: str, _seen: set[int] | None = None) -> 
         _seen.add(oid)
         for item in obj.flat:
             _check_no_forbidden(item, where, _seen)
+    elif isinstance(obj, np.void) and obj.dtype.hasobject and obj.dtype.names:
+        _seen.add(oid)
+        for name in obj.dtype.names:
+            _check_no_forbidden(obj[name], where, _seen)
 
 
 def _check_branch_rewards(
@@ -287,6 +295,10 @@ def _check_branch_rewards(
         _seen.add(oid)
         for item in obj.flat:
             _check_branch_rewards(item, observed_action, where, _seen)
+    elif isinstance(obj, np.void) and obj.dtype.hasobject and obj.dtype.names:
+        _seen.add(oid)
+        for name in obj.dtype.names:
+            _check_branch_rewards(obj[name], observed_action, where, _seen)
 
 
 def _check_legal_mask(mask: Any, actions: int) -> np.ndarray:
@@ -1324,7 +1336,11 @@ class GuardedGameEvaluator:
                     observed_action=observed_action,
                     history_dependent=self.history_dependent,
                 )
-            return _snapshot(_run_pure())
+            obs_action = None if observed_action is None else _require_nonneg_int(observed_action, "observed_action")
+            fresh = _run_pure()
+            _check_no_forbidden(fresh, "GuardedGameEvaluator output")
+            _check_branch_rewards(fresh, obs_action, "GuardedGameEvaluator output")
+            return _snapshot(fresh)
 
         return self.cache.evaluate(
             key,
