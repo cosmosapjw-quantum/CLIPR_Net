@@ -1,0 +1,184 @@
+regime,experiment_type,variant,comp_wiring,local_encoder,latent_mode,rewire_each_step,top_k,latent_iters,seed,params,accuracy,loss,edges_executed_eval,edges_possible_eval,rows_executed_eval,rows_possible_eval,edge_exec_ratio,comp_edges_executed_eval,router_scores_eval,dense_mask_bypass,notes
+cond_2hop_dynamic,architecture,ws_lin_dyn_t3_rew,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.570312,0.8894,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,causal_intervention,intact,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.570312,0.8894,9216,23040,256,256,0.4,1792,23040,False,unperturbed baseline
+cond_2hop_dynamic,causal_intervention,zero_comp_weights,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.566406,0.888516,9216,23040,256,256,0.4,0,23040,False,G_comp bypassed
+cond_2hop_dynamic,causal_intervention,rewire_comp_dag,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.558594,0.924014,9216,23040,256,256,0.4,1792,23040,False,do(G_comp <- rewired_ws)
+cond_2hop_dynamic,causal_intervention,chain_comp_dag,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.566406,0.933576,9216,23040,256,256,0.4,1280,23040,False,do(G_comp <- fixed_chain)
+cond_2hop_dynamic,causal_intervention,drop_comp_skips,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.574219,0.837902,9216,23040,256,256,0.4,768,23040,False,drop non-chain G_comp edges
+cond_2hop_dynamic,causal_intervention,zero_local_encoder,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.4375,3.341132,9216,23040,256,256,0.4,1792,23040,False,zero local encoder output
+cond_2hop_dynamic,causal_intervention,row_prune_50pct,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.539062,0.882272,4608,23040,128,256,0.2,896,11520,False,50% rows pruned from relational branch
+cond_2hop_dynamic,causal_intervention,row_prune_0pct_active,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.519531,0.814186,0,23040,0,256,0.0,0,0,False,all rows pruned (direct path only)
+cond_2hop_dynamic,causal_intervention,zero_latent_weights,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.53125,0.883818,0,23040,256,256,0.0,1792,23040,False,G_latent message weights zeroed
+cond_2hop_dynamic,causal_intervention,permute_latent_edges,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.5625,0.87713,9216,23040,256,256,0.4,1792,23040,False,random degree-matched edges
+cond_2hop_dynamic,causal_intervention,swap_latent_edges_xprime,randwire_ws,linear,dynamic_topk,True,2,3,22030101,9472,0.546875,0.883556,9216,23040,256,256,0.4,1792,0,False,do(G_latent <- G_latent(x_rolled))
+cond_2hop_dynamic,causal_intervention,iters_0,randwire_ws,linear,dynamic_topk,True,0,0,22030101,9472,0.53125,0.883818,0,0,256,256,0.0,1792,0,False,eval trained ckpt at T=0
+cond_2hop_dynamic,causal_intervention,iters_1,randwire_ws,linear,dynamic_topk,True,2,1,22030101,9472,0.554688,0.932824,3072,7680,256,256,0.4,1792,7680,False,eval trained ckpt at T=1
+cond_2hop_dynamic,causal_intervention,iters_2,randwire_ws,linear,dynamic_topk,True,2,2,22030101,9472,0.566406,0.922689,6144,15360,256,256,0.4,1792,15360,False,eval trained ckpt at T=2
+cond_2hop_dynamic,causal_intervention,iters_3_norewire,randwire_ws,linear,dynamic_topk,False,2,3,22030101,9472,0.535156,0.890769,9216,23040,256,256,0.4,1792,7680,False,T=3 cached step-0 edges
+cond_2hop_dynamic,architecture,ws_lin_dyn_t3_norew,randwire_ws,linear,dynamic_topk,False,2,3,22030101,9472,0.703125,1.1185,9216,23040,256,256,0.4,1792,7680,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_dyn_t2_rew,randwire_ws,linear,dynamic_topk,True,2,2,22030101,9472,0.691406,1.003377,6144,15360,256,256,0.4,1792,15360,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_dyn_t1,randwire_ws,linear,dynamic_topk,True,2,1,22030101,9472,0.621094,1.688486,3072,7680,256,256,0.4,1792,7680,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_dyn_t0,randwire_ws,linear,none,True,0,0,22030101,4720,0.746094,0.713652,0,0,256,256,0.0,1792,0,False,trained_eval
+cond_2hop_dynamic,architecture,chain_lin_dyn_t3_rew,fixed_chain,linear,dynamic_topk,True,2,3,22030101,9470,0.582031,0.999857,9216,23040,256,256,0.4,1280,23040,False,trained_eval
+cond_2hop_dynamic,architecture,rescomp_lin_dyn_t3_rew,fixed_resnet,linear,dynamic_topk,True,2,3,22030101,9472,0.59375,1.178851,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,architecture,ws_resnet_dyn_t3_rew,randwire_ws,resnet,dynamic_topk,True,2,3,22030101,12400,0.523438,5.461826,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,architecture,ws_cnn_dyn_t3_rew,randwire_ws,cnn,dynamic_topk,True,2,3,22030101,12400,0.476562,7.777399,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_fixed_ring_t3,randwire_ws,linear,fixed_ring,False,2,3,22030101,9472,0.53125,1.478085,9216,23040,256,256,0.4,1792,0,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_fixed_all_t1,randwire_ws,linear,fixed_all,False,5,1,22030101,9472,0.917969,0.246347,7680,7680,256,256,1.0,1792,0,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_sel_attn_k2_t3,randwire_ws,linear,self_attention,True,2,3,22030101,8272,0.628906,0.990575,9216,27648,256,256,0.333333,1792,27648,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_full_attn_t3,randwire_ws,linear,self_attention,True,6,3,22030101,8272,0.671875,2.397967,27648,27648,256,256,1.0,1792,27648,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_dyn_t3_rew,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.597656,0.73524,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,causal_intervention,intact,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.597656,0.73524,9216,23040,256,256,0.4,1792,23040,False,unperturbed baseline
+cond_2hop_dynamic,causal_intervention,zero_comp_weights,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.601562,0.734883,9216,23040,256,256,0.4,0,23040,False,G_comp bypassed
+cond_2hop_dynamic,causal_intervention,rewire_comp_dag,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.597656,0.734925,9216,23040,256,256,0.4,1792,23040,False,do(G_comp <- rewired_ws)
+cond_2hop_dynamic,causal_intervention,chain_comp_dag,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.597656,0.735151,9216,23040,256,256,0.4,1280,23040,False,do(G_comp <- fixed_chain)
+cond_2hop_dynamic,causal_intervention,drop_comp_skips,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.597656,0.73488,9216,23040,256,256,0.4,768,23040,False,drop non-chain G_comp edges
+cond_2hop_dynamic,causal_intervention,zero_local_encoder,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.46875,0.719456,9216,23040,256,256,0.4,1792,23040,False,zero local encoder output
+cond_2hop_dynamic,causal_intervention,row_prune_50pct,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.597656,0.734147,4608,23040,128,256,0.2,896,11520,False,50% rows pruned from relational branch
+cond_2hop_dynamic,causal_intervention,row_prune_0pct_active,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.597656,0.732879,0,23040,0,256,0.0,0,0,False,all rows pruned (direct path only)
+cond_2hop_dynamic,causal_intervention,zero_latent_weights,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.601562,0.73511,0,23040,256,256,0.0,1792,23040,False,G_latent message weights zeroed
+cond_2hop_dynamic,causal_intervention,permute_latent_edges,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.601562,0.736553,9216,23040,256,256,0.4,1792,23040,False,random degree-matched edges
+cond_2hop_dynamic,causal_intervention,swap_latent_edges_xprime,randwire_ws,linear,dynamic_topk,True,2,3,22030102,9472,0.601562,0.736904,9216,23040,256,256,0.4,1792,0,False,do(G_latent <- G_latent(x_rolled))
+cond_2hop_dynamic,causal_intervention,iters_0,randwire_ws,linear,dynamic_topk,True,0,0,22030102,9472,0.601562,0.73511,0,0,256,256,0.0,1792,0,False,eval trained ckpt at T=0
+cond_2hop_dynamic,causal_intervention,iters_1,randwire_ws,linear,dynamic_topk,True,2,1,22030102,9472,0.601562,0.736739,3072,7680,256,256,0.4,1792,7680,False,eval trained ckpt at T=1
+cond_2hop_dynamic,causal_intervention,iters_2,randwire_ws,linear,dynamic_topk,True,2,2,22030102,9472,0.601562,0.736746,6144,15360,256,256,0.4,1792,15360,False,eval trained ckpt at T=2
+cond_2hop_dynamic,causal_intervention,iters_3_norewire,randwire_ws,linear,dynamic_topk,False,2,3,22030102,9472,0.601562,0.7366,9216,23040,256,256,0.4,1792,7680,False,T=3 cached step-0 edges
+cond_2hop_dynamic,architecture,ws_lin_dyn_t3_norew,randwire_ws,linear,dynamic_topk,False,2,3,22030102,9472,0.78125,0.878525,9216,23040,256,256,0.4,1792,7680,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_dyn_t2_rew,randwire_ws,linear,dynamic_topk,True,2,2,22030102,9472,0.667969,1.187841,6144,15360,256,256,0.4,1792,15360,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_dyn_t1,randwire_ws,linear,dynamic_topk,True,2,1,22030102,9472,0.679688,1.33469,3072,7680,256,256,0.4,1792,7680,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_dyn_t0,randwire_ws,linear,none,True,0,0,22030102,4720,0.699219,1.231082,0,0,256,256,0.0,1792,0,False,trained_eval
+cond_2hop_dynamic,architecture,chain_lin_dyn_t3_rew,fixed_chain,linear,dynamic_topk,True,2,3,22030102,9470,0.625,0.814229,9216,23040,256,256,0.4,1280,23040,False,trained_eval
+cond_2hop_dynamic,architecture,rescomp_lin_dyn_t3_rew,fixed_resnet,linear,dynamic_topk,True,2,3,22030102,9472,0.582031,0.780857,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,architecture,ws_resnet_dyn_t3_rew,randwire_ws,resnet,dynamic_topk,True,2,3,22030102,12400,0.578125,4.021091,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,architecture,ws_cnn_dyn_t3_rew,randwire_ws,cnn,dynamic_topk,True,2,3,22030102,12400,0.546875,6.322336,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_fixed_ring_t3,randwire_ws,linear,fixed_ring,False,2,3,22030102,9472,0.636719,1.040007,9216,23040,256,256,0.4,1792,0,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_fixed_all_t1,randwire_ws,linear,fixed_all,False,5,1,22030102,9472,0.964844,0.242379,7680,7680,256,256,1.0,1792,0,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_sel_attn_k2_t3,randwire_ws,linear,self_attention,True,2,3,22030102,8272,0.597656,0.772668,9216,27648,256,256,0.333333,1792,27648,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_full_attn_t3,randwire_ws,linear,self_attention,True,6,3,22030102,8272,0.625,0.76856,27648,27648,256,256,1.0,1792,27648,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_dyn_t3_rew,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.621094,0.991523,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,causal_intervention,intact,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.621094,0.991523,9216,23040,256,256,0.4,1792,23040,False,unperturbed baseline
+cond_2hop_dynamic,causal_intervention,zero_comp_weights,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.640625,0.917866,9216,23040,256,256,0.4,0,23040,False,G_comp bypassed
+cond_2hop_dynamic,causal_intervention,rewire_comp_dag,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.628906,0.946678,9216,23040,256,256,0.4,1792,23040,False,do(G_comp <- rewired_ws)
+cond_2hop_dynamic,causal_intervention,chain_comp_dag,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.648438,0.895617,9216,23040,256,256,0.4,1280,23040,False,do(G_comp <- fixed_chain)
+cond_2hop_dynamic,causal_intervention,drop_comp_skips,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.640625,0.975287,9216,23040,256,256,0.4,768,23040,False,drop non-chain G_comp edges
+cond_2hop_dynamic,causal_intervention,zero_local_encoder,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.492188,3.82215,9216,23040,256,256,0.4,1792,23040,False,zero local encoder output
+cond_2hop_dynamic,causal_intervention,row_prune_50pct,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.613281,0.936088,4608,23040,128,256,0.2,896,11520,False,50% rows pruned from relational branch
+cond_2hop_dynamic,causal_intervention,row_prune_0pct_active,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.542969,0.931409,0,23040,0,256,0.0,0,0,False,all rows pruned (direct path only)
+cond_2hop_dynamic,causal_intervention,zero_latent_weights,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.558594,1.026344,0,23040,256,256,0.0,1792,23040,False,G_latent message weights zeroed
+cond_2hop_dynamic,causal_intervention,permute_latent_edges,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.554688,1.14959,9216,23040,256,256,0.4,1792,23040,False,random degree-matched edges
+cond_2hop_dynamic,causal_intervention,swap_latent_edges_xprime,randwire_ws,linear,dynamic_topk,True,2,3,22030103,9472,0.609375,1.153759,9216,23040,256,256,0.4,1792,0,False,do(G_latent <- G_latent(x_rolled))
+cond_2hop_dynamic,causal_intervention,iters_0,randwire_ws,linear,dynamic_topk,True,0,0,22030103,9472,0.558594,1.026344,0,0,256,256,0.0,1792,0,False,eval trained ckpt at T=0
+cond_2hop_dynamic,causal_intervention,iters_1,randwire_ws,linear,dynamic_topk,True,2,1,22030103,9472,0.601562,0.959872,3072,7680,256,256,0.4,1792,7680,False,eval trained ckpt at T=1
+cond_2hop_dynamic,causal_intervention,iters_2,randwire_ws,linear,dynamic_topk,True,2,2,22030103,9472,0.644531,0.867923,6144,15360,256,256,0.4,1792,15360,False,eval trained ckpt at T=2
+cond_2hop_dynamic,causal_intervention,iters_3_norewire,randwire_ws,linear,dynamic_topk,False,2,3,22030103,9472,0.605469,1.020942,9216,23040,256,256,0.4,1792,7680,False,T=3 cached step-0 edges
+cond_2hop_dynamic,architecture,ws_lin_dyn_t3_norew,randwire_ws,linear,dynamic_topk,False,2,3,22030103,9472,0.960938,0.13098,9216,23040,256,256,0.4,1792,7680,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_dyn_t2_rew,randwire_ws,linear,dynamic_topk,True,2,2,22030103,9472,0.71875,1.021989,6144,15360,256,256,0.4,1792,15360,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_dyn_t1,randwire_ws,linear,dynamic_topk,True,2,1,22030103,9472,0.671875,1.359613,3072,7680,256,256,0.4,1792,7680,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_dyn_t0,randwire_ws,linear,none,True,0,0,22030103,4720,0.734375,1.18376,0,0,256,256,0.0,1792,0,False,trained_eval
+cond_2hop_dynamic,architecture,chain_lin_dyn_t3_rew,fixed_chain,linear,dynamic_topk,True,2,3,22030103,9470,0.703125,0.939755,9216,23040,256,256,0.4,1280,23040,False,trained_eval
+cond_2hop_dynamic,architecture,rescomp_lin_dyn_t3_rew,fixed_resnet,linear,dynamic_topk,True,2,3,22030103,9472,0.582031,1.27168,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,architecture,ws_resnet_dyn_t3_rew,randwire_ws,resnet,dynamic_topk,True,2,3,22030103,12400,0.570312,8.697189,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,architecture,ws_cnn_dyn_t3_rew,randwire_ws,cnn,dynamic_topk,True,2,3,22030103,12400,0.53125,9.179449,9216,23040,256,256,0.4,1792,23040,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_fixed_ring_t3,randwire_ws,linear,fixed_ring,False,2,3,22030103,9472,0.652344,1.534581,9216,23040,256,256,0.4,1792,0,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_fixed_all_t1,randwire_ws,linear,fixed_all,False,5,1,22030103,9472,1.0,0.001807,7680,7680,256,256,1.0,1792,0,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_sel_attn_k2_t3,randwire_ws,linear,self_attention,True,2,3,22030103,8272,0.703125,0.965573,9216,27648,256,256,0.333333,1792,27648,False,trained_eval
+cond_2hop_dynamic,architecture,ws_lin_full_attn_t3,randwire_ws,linear,self_attention,True,6,3,22030103,8272,0.722656,0.802795,27648,27648,256,256,1.0,1792,27648,False,trained_eval
+local_fixed_sufficient,architecture,ws_resnet_none_t0,randwire_ws,resnet,none,False,0,0,22030101,6928,0.746094,1.530605,0,0,256,256,0.0,1792,0,False,trained_eval
+local_fixed_sufficient,causal_intervention,intact,randwire_ws,resnet,none,False,0,0,22030101,6928,0.746094,1.530605,0,0,256,256,0.0,1792,0,False,unperturbed baseline
+local_fixed_sufficient,causal_intervention,zero_comp_weights,randwire_ws,resnet,none,False,0,0,22030101,6928,0.757812,1.318684,0,0,256,256,0.0,0,0,False,G_comp bypassed
+local_fixed_sufficient,causal_intervention,rewire_comp_dag,randwire_ws,resnet,none,False,0,0,22030101,6928,0.746094,1.468599,0,0,256,256,0.0,1792,0,False,do(G_comp <- rewired_ws)
+local_fixed_sufficient,causal_intervention,chain_comp_dag,randwire_ws,resnet,none,False,0,0,22030101,6928,0.746094,1.425746,0,0,256,256,0.0,1280,0,False,do(G_comp <- fixed_chain)
+local_fixed_sufficient,causal_intervention,drop_comp_skips,randwire_ws,resnet,none,False,0,0,22030101,6928,0.757812,1.318775,0,0,256,256,0.0,768,0,False,drop non-chain G_comp edges
+local_fixed_sufficient,causal_intervention,zero_local_encoder,randwire_ws,resnet,none,False,0,0,22030101,6928,0.476562,2.755003,0,0,256,256,0.0,1792,0,False,zero local encoder output
+local_fixed_sufficient,causal_intervention,row_prune_50pct,randwire_ws,resnet,none,False,0,0,22030101,6928,0.730469,1.303326,0,0,128,256,0.0,896,0,False,50% rows pruned from relational branch
+local_fixed_sufficient,causal_intervention,row_prune_0pct_active,randwire_ws,resnet,none,False,0,0,22030101,6928,0.738281,0.923878,0,0,0,256,0.0,0,0,False,all rows pruned (direct path only)
+local_fixed_sufficient,architecture,ws_cnn_none_t0,randwire_ws,cnn,none,False,0,0,22030101,6928,0.773438,1.926174,0,0,256,256,0.0,1792,0,False,trained_eval
+local_fixed_sufficient,architecture,chain_resnet_none_t0,fixed_chain,resnet,none,False,0,0,22030101,6926,0.746094,1.581943,0,0,256,256,0.0,1280,0,False,trained_eval
+local_fixed_sufficient,architecture,ws_lin_fixed_ring_t1,randwire_ws,linear,fixed_ring,False,2,1,22030101,9232,0.652344,0.994399,3072,7680,256,256,0.4,1792,0,False,trained_eval
+local_fixed_sufficient,architecture,ws_lin_dyn_t2_rew,randwire_ws,linear,dynamic_topk,True,2,2,22030101,9232,0.582031,0.757905,6144,15360,256,256,0.4,1792,15360,False,trained_eval
+local_fixed_sufficient,architecture,ws_lin_sel_attn_k2_t2,randwire_ws,linear,self_attention,True,2,2,22030101,8032,0.578125,0.771867,6144,18432,256,256,0.333333,1792,18432,False,trained_eval
+local_fixed_sufficient,architecture,ws_resnet_none_t0,randwire_ws,resnet,none,False,0,0,22030102,6928,0.808594,0.903988,0,0,256,256,0.0,1792,0,False,trained_eval
+local_fixed_sufficient,causal_intervention,intact,randwire_ws,resnet,none,False,0,0,22030102,6928,0.808594,0.903988,0,0,256,256,0.0,1792,0,False,unperturbed baseline
+local_fixed_sufficient,causal_intervention,zero_comp_weights,randwire_ws,resnet,none,False,0,0,22030102,6928,0.808594,0.922853,0,0,256,256,0.0,0,0,False,G_comp bypassed
+local_fixed_sufficient,causal_intervention,rewire_comp_dag,randwire_ws,resnet,none,False,0,0,22030102,6928,0.800781,0.902579,0,0,256,256,0.0,1792,0,False,do(G_comp <- rewired_ws)
+local_fixed_sufficient,causal_intervention,chain_comp_dag,randwire_ws,resnet,none,False,0,0,22030102,6928,0.800781,0.907265,0,0,256,256,0.0,1280,0,False,do(G_comp <- fixed_chain)
+local_fixed_sufficient,causal_intervention,drop_comp_skips,randwire_ws,resnet,none,False,0,0,22030102,6928,0.808594,0.922924,0,0,256,256,0.0,768,0,False,drop non-chain G_comp edges
+local_fixed_sufficient,causal_intervention,zero_local_encoder,randwire_ws,resnet,none,False,0,0,22030102,6928,0.484375,1.153945,0,0,256,256,0.0,1792,0,False,zero local encoder output
+local_fixed_sufficient,causal_intervention,row_prune_50pct,randwire_ws,resnet,none,False,0,0,22030102,6928,0.773438,0.772239,0,0,128,256,0.0,896,0,False,50% rows pruned from relational branch
+local_fixed_sufficient,causal_intervention,row_prune_0pct_active,randwire_ws,resnet,none,False,0,0,22030102,6928,0.742188,0.63015,0,0,0,256,0.0,0,0,False,all rows pruned (direct path only)
+local_fixed_sufficient,architecture,ws_cnn_none_t0,randwire_ws,cnn,none,False,0,0,22030102,6928,0.792969,1.761965,0,0,256,256,0.0,1792,0,False,trained_eval
+local_fixed_sufficient,architecture,chain_resnet_none_t0,fixed_chain,resnet,none,False,0,0,22030102,6926,0.8125,1.126054,0,0,256,256,0.0,1280,0,False,trained_eval
+local_fixed_sufficient,architecture,ws_lin_fixed_ring_t1,randwire_ws,linear,fixed_ring,False,2,1,22030102,9232,0.65625,0.773795,3072,7680,256,256,0.4,1792,0,False,trained_eval
+local_fixed_sufficient,architecture,ws_lin_dyn_t2_rew,randwire_ws,linear,dynamic_topk,True,2,2,22030102,9232,0.566406,0.969699,6144,15360,256,256,0.4,1792,15360,False,trained_eval
+local_fixed_sufficient,architecture,ws_lin_sel_attn_k2_t2,randwire_ws,linear,self_attention,True,2,2,22030102,8032,0.601562,0.775188,6144,18432,256,256,0.333333,1792,18432,False,trained_eval
+local_fixed_sufficient,architecture,ws_resnet_none_t0,randwire_ws,resnet,none,False,0,0,22030103,6928,0.796875,1.264099,0,0,256,256,0.0,1792,0,False,trained_eval
+local_fixed_sufficient,causal_intervention,intact,randwire_ws,resnet,none,False,0,0,22030103,6928,0.796875,1.264099,0,0,256,256,0.0,1792,0,False,unperturbed baseline
+local_fixed_sufficient,causal_intervention,zero_comp_weights,randwire_ws,resnet,none,False,0,0,22030103,6928,0.796875,1.218577,0,0,256,256,0.0,0,0,False,G_comp bypassed
+local_fixed_sufficient,causal_intervention,rewire_comp_dag,randwire_ws,resnet,none,False,0,0,22030103,6928,0.808594,1.263527,0,0,256,256,0.0,1792,0,False,do(G_comp <- rewired_ws)
+local_fixed_sufficient,causal_intervention,chain_comp_dag,randwire_ws,resnet,none,False,0,0,22030103,6928,0.804688,1.257607,0,0,256,256,0.0,1280,0,False,do(G_comp <- fixed_chain)
+local_fixed_sufficient,causal_intervention,drop_comp_skips,randwire_ws,resnet,none,False,0,0,22030103,6928,0.796875,1.218639,0,0,256,256,0.0,768,0,False,drop non-chain G_comp edges
+local_fixed_sufficient,causal_intervention,zero_local_encoder,randwire_ws,resnet,none,False,0,0,22030103,6928,0.472656,4.496579,0,0,256,256,0.0,1792,0,False,zero local encoder output
+local_fixed_sufficient,causal_intervention,row_prune_50pct,randwire_ws,resnet,none,False,0,0,22030103,6928,0.710938,1.578587,0,0,128,256,0.0,896,0,False,50% rows pruned from relational branch
+local_fixed_sufficient,causal_intervention,row_prune_0pct_active,randwire_ws,resnet,none,False,0,0,22030103,6928,0.628906,1.646935,0,0,0,256,0.0,0,0,False,all rows pruned (direct path only)
+local_fixed_sufficient,architecture,ws_cnn_none_t0,randwire_ws,cnn,none,False,0,0,22030103,6928,0.8125,1.234751,0,0,256,256,0.0,1792,0,False,trained_eval
+local_fixed_sufficient,architecture,chain_resnet_none_t0,fixed_chain,resnet,none,False,0,0,22030103,6926,0.796875,1.390879,0,0,256,256,0.0,1280,0,False,trained_eval
+local_fixed_sufficient,architecture,ws_lin_fixed_ring_t1,randwire_ws,linear,fixed_ring,False,2,1,22030103,9232,0.648438,1.099216,3072,7680,256,256,0.4,1792,0,False,trained_eval
+local_fixed_sufficient,architecture,ws_lin_dyn_t2_rew,randwire_ws,linear,dynamic_topk,True,2,2,22030103,9232,0.550781,0.779918,6144,15360,256,256,0.4,1792,15360,False,trained_eval
+local_fixed_sufficient,architecture,ws_lin_sel_attn_k2_t2,randwire_ws,linear,self_attention,True,2,2,22030103,8032,0.601562,0.671874,6144,18432,256,256,0.333333,1792,18432,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_fixed_pairs_t1,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.960938,0.072698,1536,7680,256,256,0.2,1792,0,False,trained_eval
+static_longrange_fixed,causal_intervention,intact,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.960938,0.072698,1536,7680,256,256,0.2,1792,0,False,unperturbed baseline
+static_longrange_fixed,causal_intervention,zero_comp_weights,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.925781,0.139235,1536,7680,256,256,0.2,0,0,False,G_comp bypassed
+static_longrange_fixed,causal_intervention,rewire_comp_dag,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.941406,0.097362,1536,7680,256,256,0.2,1792,0,False,do(G_comp <- rewired_ws)
+static_longrange_fixed,causal_intervention,chain_comp_dag,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.941406,0.108229,1536,7680,256,256,0.2,1280,0,False,do(G_comp <- fixed_chain)
+static_longrange_fixed,causal_intervention,drop_comp_skips,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.902344,0.37644,1536,7680,256,256,0.2,768,0,False,drop non-chain G_comp edges
+static_longrange_fixed,causal_intervention,zero_local_encoder,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.5,0.737864,1536,7680,256,256,0.2,1792,0,False,zero local encoder output
+static_longrange_fixed,causal_intervention,row_prune_50pct,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.695312,0.402209,768,7680,128,256,0.1,896,0,False,50% rows pruned from relational branch
+static_longrange_fixed,causal_intervention,row_prune_0pct_active,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.453125,0.717366,0,7680,0,256,0.0,0,0,False,all rows pruned (direct path only)
+static_longrange_fixed,causal_intervention,zero_latent_weights,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.585938,3.071902,0,7680,256,256,0.0,1792,0,False,G_latent message weights zeroed
+static_longrange_fixed,causal_intervention,permute_latent_edges,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.539062,3.521004,1536,7680,256,256,0.2,1792,0,False,random degree-matched edges
+static_longrange_fixed,causal_intervention,swap_latent_edges_xprime,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.960938,0.072698,1536,7680,256,256,0.2,1792,0,False,do(G_latent <- G_latent(x_rolled))
+static_longrange_fixed,causal_intervention,iters_0,randwire_ws,linear,fixed_pairs,False,0,0,22030101,9208,0.585938,3.071902,0,0,256,256,0.0,1792,0,False,eval trained ckpt at T=0
+static_longrange_fixed,causal_intervention,iters_1,randwire_ws,linear,fixed_pairs,False,1,1,22030101,9208,0.960938,0.072698,1536,7680,256,256,0.2,1792,0,False,eval trained ckpt at T=1
+static_longrange_fixed,architecture,chain_lin_fixed_pairs_t1,fixed_chain,linear,fixed_pairs,False,1,1,22030101,9206,0.957031,0.081373,1536,7680,256,256,0.2,1280,0,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_fixed_ring_t2,randwire_ws,linear,fixed_ring,False,2,2,22030101,9208,0.90625,0.230481,6144,15360,256,256,0.4,1792,0,False,trained_eval
+static_longrange_fixed,architecture,ws_resnet_none_t0,randwire_ws,resnet,none,False,0,0,22030101,6856,0.90625,0.375028,0,0,256,256,0.0,1792,0,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_dyn_t2_rew,randwire_ws,linear,dynamic_topk,True,2,2,22030101,9208,0.65625,0.604753,6144,15360,256,256,0.4,1792,15360,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_sel_attn_k2_t2,randwire_ws,linear,self_attention,True,2,2,22030101,8008,0.648438,0.60835,6144,18432,256,256,0.333333,1792,18432,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_fixed_pairs_t1,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.984375,0.031805,1536,7680,256,256,0.2,1792,0,False,trained_eval
+static_longrange_fixed,causal_intervention,intact,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.984375,0.031805,1536,7680,256,256,0.2,1792,0,False,unperturbed baseline
+static_longrange_fixed,causal_intervention,zero_comp_weights,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.992188,0.027716,1536,7680,256,256,0.2,0,0,False,G_comp bypassed
+static_longrange_fixed,causal_intervention,rewire_comp_dag,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.988281,0.030979,1536,7680,256,256,0.2,1792,0,False,do(G_comp <- rewired_ws)
+static_longrange_fixed,causal_intervention,chain_comp_dag,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.988281,0.030922,1536,7680,256,256,0.2,1280,0,False,do(G_comp <- fixed_chain)
+static_longrange_fixed,causal_intervention,drop_comp_skips,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.976562,0.086,1536,7680,256,256,0.2,768,0,False,drop non-chain G_comp edges
+static_longrange_fixed,causal_intervention,zero_local_encoder,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.515625,0.908146,1536,7680,256,256,0.2,1792,0,False,zero local encoder output
+static_longrange_fixed,causal_intervention,row_prune_50pct,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.675781,0.676884,768,7680,128,256,0.1,896,0,False,50% rows pruned from relational branch
+static_longrange_fixed,causal_intervention,row_prune_0pct_active,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.441406,1.265606,0,7680,0,256,0.0,0,0,False,all rows pruned (direct path only)
+static_longrange_fixed,causal_intervention,zero_latent_weights,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.527344,3.040658,0,7680,256,256,0.0,1792,0,False,G_latent message weights zeroed
+static_longrange_fixed,causal_intervention,permute_latent_edges,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.546875,4.000856,1536,7680,256,256,0.2,1792,0,False,random degree-matched edges
+static_longrange_fixed,causal_intervention,swap_latent_edges_xprime,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.984375,0.031805,1536,7680,256,256,0.2,1792,0,False,do(G_latent <- G_latent(x_rolled))
+static_longrange_fixed,causal_intervention,iters_0,randwire_ws,linear,fixed_pairs,False,0,0,22030102,9208,0.527344,3.040658,0,0,256,256,0.0,1792,0,False,eval trained ckpt at T=0
+static_longrange_fixed,causal_intervention,iters_1,randwire_ws,linear,fixed_pairs,False,1,1,22030102,9208,0.984375,0.031805,1536,7680,256,256,0.2,1792,0,False,eval trained ckpt at T=1
+static_longrange_fixed,architecture,chain_lin_fixed_pairs_t1,fixed_chain,linear,fixed_pairs,False,1,1,22030102,9206,0.988281,0.038769,1536,7680,256,256,0.2,1280,0,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_fixed_ring_t2,randwire_ws,linear,fixed_ring,False,2,2,22030102,9208,0.9375,0.136066,6144,15360,256,256,0.4,1792,0,False,trained_eval
+static_longrange_fixed,architecture,ws_resnet_none_t0,randwire_ws,resnet,none,False,0,0,22030102,6856,0.929688,0.327611,0,0,256,256,0.0,1792,0,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_dyn_t2_rew,randwire_ws,linear,dynamic_topk,True,2,2,22030102,9208,0.628906,0.605079,6144,15360,256,256,0.4,1792,15360,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_sel_attn_k2_t2,randwire_ws,linear,self_attention,True,2,2,22030102,8008,0.667969,0.594337,6144,18432,256,256,0.333333,1792,18432,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_fixed_pairs_t1,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.980469,0.060477,1536,7680,256,256,0.2,1792,0,False,trained_eval
+static_longrange_fixed,causal_intervention,intact,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.980469,0.060477,1536,7680,256,256,0.2,1792,0,False,unperturbed baseline
+static_longrange_fixed,causal_intervention,zero_comp_weights,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.976562,0.067774,1536,7680,256,256,0.2,0,0,False,G_comp bypassed
+static_longrange_fixed,causal_intervention,rewire_comp_dag,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.980469,0.06157,1536,7680,256,256,0.2,1792,0,False,do(G_comp <- rewired_ws)
+static_longrange_fixed,causal_intervention,chain_comp_dag,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.980469,0.058462,1536,7680,256,256,0.2,1280,0,False,do(G_comp <- fixed_chain)
+static_longrange_fixed,causal_intervention,drop_comp_skips,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.917969,0.258499,1536,7680,256,256,0.2,768,0,False,drop non-chain G_comp edges
+static_longrange_fixed,causal_intervention,zero_local_encoder,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.445312,6.131675,1536,7680,256,256,0.2,1792,0,False,zero local encoder output
+static_longrange_fixed,causal_intervention,row_prune_50pct,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.753906,0.378466,768,7680,128,256,0.1,896,0,False,50% rows pruned from relational branch
+static_longrange_fixed,causal_intervention,row_prune_0pct_active,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.554688,0.693303,0,7680,0,256,0.0,0,0,False,all rows pruned (direct path only)
+static_longrange_fixed,causal_intervention,zero_latent_weights,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.585938,4.631987,0,7680,256,256,0.0,1792,0,False,G_latent message weights zeroed
+static_longrange_fixed,causal_intervention,permute_latent_edges,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.597656,5.037424,1536,7680,256,256,0.2,1792,0,False,random degree-matched edges
+static_longrange_fixed,causal_intervention,swap_latent_edges_xprime,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.980469,0.060477,1536,7680,256,256,0.2,1792,0,False,do(G_latent <- G_latent(x_rolled))
+static_longrange_fixed,causal_intervention,iters_0,randwire_ws,linear,fixed_pairs,False,0,0,22030103,9208,0.585938,4.631987,0,0,256,256,0.0,1792,0,False,eval trained ckpt at T=0
+static_longrange_fixed,causal_intervention,iters_1,randwire_ws,linear,fixed_pairs,False,1,1,22030103,9208,0.980469,0.060477,1536,7680,256,256,0.2,1792,0,False,eval trained ckpt at T=1
+static_longrange_fixed,architecture,chain_lin_fixed_pairs_t1,fixed_chain,linear,fixed_pairs,False,1,1,22030103,9206,0.972656,0.072314,1536,7680,256,256,0.2,1280,0,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_fixed_ring_t2,randwire_ws,linear,fixed_ring,False,2,2,22030103,9208,0.929688,0.166108,6144,15360,256,256,0.4,1792,0,False,trained_eval
+static_longrange_fixed,architecture,ws_resnet_none_t0,randwire_ws,resnet,none,False,0,0,22030103,6856,0.898438,0.509493,0,0,256,256,0.0,1792,0,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_dyn_t2_rew,randwire_ws,linear,dynamic_topk,True,2,2,22030103,9208,0.632812,0.639605,6144,15360,256,256,0.4,1792,15360,False,trained_eval
+static_longrange_fixed,architecture,ws_lin_sel_attn_k2_t2,randwire_ws,linear,self_attention,True,2,2,22030103,8008,0.621094,0.627748,6144,18432,256,256,0.333333,1792,18432,False,trained_eval

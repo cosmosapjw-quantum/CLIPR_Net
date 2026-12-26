@@ -1,0 +1,2190 @@
+{
+  "causal_interventions": {
+    "cond_2hop_dynamic": {
+      "base_variant": "ws_lin_dyn_t3_rew",
+      "interventions": {
+        "chain_comp_dag": {
+          "accuracy": {
+            "max": 0.648438,
+            "mean": 0.604167,
+            "min": 0.566406,
+            "std": 0.041402
+          },
+          "comp_edges_executed": 1280,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed": 9216,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 0.933576,
+            "mean": 0.854781,
+            "min": 0.735151,
+            "std": 0.105327
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "drop_comp_skips": {
+          "accuracy": {
+            "max": 0.640625,
+            "mean": 0.604167,
+            "min": 0.574219,
+            "std": 0.033678
+          },
+          "comp_edges_executed": 768,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed": 9216,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 0.975287,
+            "mean": 0.849356,
+            "min": 0.73488,
+            "std": 0.120612
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "intact": {
+          "accuracy": {
+            "max": 0.621094,
+            "mean": 0.596354,
+            "min": 0.570312,
+            "std": 0.025416
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed": 9216,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 0.991523,
+            "mean": 0.872054,
+            "min": 0.73524,
+            "std": 0.129019
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "iters_0": {
+          "accuracy": {
+            "max": 0.601562,
+            "mean": 0.563802,
+            "min": 0.53125,
+            "std": 0.035444
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 0,
+          "loss": {
+            "max": 1.026344,
+            "mean": 0.881757,
+            "min": 0.73511,
+            "std": 0.145628
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "iters_1": {
+          "accuracy": {
+            "max": 0.601562,
+            "mean": 0.585937,
+            "min": 0.554688,
+            "std": 0.027063
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed": 3072,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 0.959872,
+            "mean": 0.876478,
+            "min": 0.736739,
+            "std": 0.121771
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "iters_2": {
+          "accuracy": {
+            "max": 0.644531,
+            "mean": 0.604166,
+            "min": 0.566406,
+            "std": 0.039128
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed": 6144,
+          "edges_possible": 15360,
+          "loss": {
+            "max": 0.922689,
+            "mean": 0.842453,
+            "min": 0.736746,
+            "std": 0.095552
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "iters_3_norewire": {
+          "accuracy": {
+            "max": 0.605469,
+            "mean": 0.580729,
+            "min": 0.535156,
+            "std": 0.039516
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed": 9216,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 1.020942,
+            "mean": 0.88277,
+            "min": 0.7366,
+            "std": 0.14234
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "permute_latent_edges": {
+          "accuracy": {
+            "max": 0.601562,
+            "mean": 0.572917,
+            "min": 0.554688,
+            "std": 0.025113
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed": 9216,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 1.14959,
+            "mean": 0.921091,
+            "min": 0.736553,
+            "std": 0.209998
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "rewire_comp_dag": {
+          "accuracy": {
+            "max": 0.628906,
+            "mean": 0.595052,
+            "min": 0.558594,
+            "std": 0.035228
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed": 9216,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 0.946678,
+            "mean": 0.868539,
+            "min": 0.734925,
+            "std": 0.116267
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "row_prune_0pct_active": {
+          "accuracy": {
+            "max": 0.597656,
+            "mean": 0.553385,
+            "min": 0.519531,
+            "std": 0.040091
+          },
+          "comp_edges_executed": 0,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 0.931409,
+            "mean": 0.826158,
+            "min": 0.732879,
+            "std": 0.099805
+          },
+          "rows_executed": 0,
+          "rows_possible": 256
+        },
+        "row_prune_50pct": {
+          "accuracy": {
+            "max": 0.613281,
+            "mean": 0.583333,
+            "min": 0.539062,
+            "std": 0.039128
+          },
+          "comp_edges_executed": 896,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed": 4608,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 0.936088,
+            "mean": 0.850836,
+            "min": 0.734147,
+            "std": 0.104576
+          },
+          "rows_executed": 128,
+          "rows_possible": 256
+        },
+        "swap_latent_edges_xprime": {
+          "accuracy": {
+            "max": 0.609375,
+            "mean": 0.585937,
+            "min": 0.546875,
+            "std": 0.034054
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed": 9216,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 1.153759,
+            "mean": 0.92474,
+            "min": 0.736904,
+            "std": 0.211457
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "zero_comp_weights": {
+          "accuracy": {
+            "max": 0.640625,
+            "mean": 0.602864,
+            "min": 0.566406,
+            "std": 0.037127
+          },
+          "comp_edges_executed": 0,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed": 9216,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 0.917866,
+            "mean": 0.847088,
+            "min": 0.734883,
+            "std": 0.098275
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "zero_latent_weights": {
+          "accuracy": {
+            "max": 0.601562,
+            "mean": 0.563802,
+            "min": 0.53125,
+            "std": 0.035444
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 1.026344,
+            "mean": 0.881757,
+            "min": 0.73511,
+            "std": 0.145628
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "zero_local_encoder": {
+          "accuracy": {
+            "max": 0.492188,
+            "mean": 0.466146,
+            "min": 0.4375,
+            "std": 0.027437
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed": 9216,
+          "edges_possible": 23040,
+          "loss": {
+            "max": 3.82215,
+            "mean": 2.627579,
+            "min": 0.719456,
+            "std": 1.669894
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        }
+      },
+      "n_seeds": 3
+    },
+    "local_fixed_sufficient": {
+      "base_variant": "ws_resnet_none_t0",
+      "interventions": {
+        "chain_comp_dag": {
+          "accuracy": {
+            "max": 0.804688,
+            "mean": 0.783854,
+            "min": 0.746094,
+            "std": 0.03276
+          },
+          "comp_edges_executed": 1280,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 0,
+          "loss": {
+            "max": 1.425746,
+            "mean": 1.196873,
+            "min": 0.907265,
+            "std": 0.264522
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "drop_comp_skips": {
+          "accuracy": {
+            "max": 0.808594,
+            "mean": 0.78776,
+            "min": 0.757812,
+            "std": 0.02659
+          },
+          "comp_edges_executed": 768,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 0,
+          "loss": {
+            "max": 1.318775,
+            "mean": 1.153446,
+            "min": 0.922924,
+            "std": 0.205821
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "intact": {
+          "accuracy": {
+            "max": 0.808594,
+            "mean": 0.783854,
+            "min": 0.746094,
+            "std": 0.033222
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 0,
+          "loss": {
+            "max": 1.530605,
+            "mean": 1.232897,
+            "min": 0.903988,
+            "std": 0.314472
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "rewire_comp_dag": {
+          "accuracy": {
+            "max": 0.808594,
+            "mean": 0.785156,
+            "min": 0.746094,
+            "std": 0.034054
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 0,
+          "loss": {
+            "max": 1.468599,
+            "mean": 1.211568,
+            "min": 0.902579,
+            "std": 0.286565
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "row_prune_0pct_active": {
+          "accuracy": {
+            "max": 0.742188,
+            "mean": 0.703125,
+            "min": 0.628906,
+            "std": 0.064305
+          },
+          "comp_edges_executed": 0,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 0,
+          "loss": {
+            "max": 1.646935,
+            "mean": 1.066988,
+            "min": 0.63015,
+            "std": 0.523281
+          },
+          "rows_executed": 0,
+          "rows_possible": 256
+        },
+        "row_prune_50pct": {
+          "accuracy": {
+            "max": 0.773438,
+            "mean": 0.738282,
+            "min": 0.710938,
+            "std": 0.031974
+          },
+          "comp_edges_executed": 896,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 0,
+          "loss": {
+            "max": 1.578587,
+            "mean": 1.218051,
+            "min": 0.772239,
+            "std": 0.409882
+          },
+          "rows_executed": 128,
+          "rows_possible": 256
+        },
+        "zero_comp_weights": {
+          "accuracy": {
+            "max": 0.808594,
+            "mean": 0.78776,
+            "min": 0.757812,
+            "std": 0.02659
+          },
+          "comp_edges_executed": 0,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 0,
+          "loss": {
+            "max": 1.318684,
+            "mean": 1.153371,
+            "min": 0.922853,
+            "std": 0.205814
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "zero_local_encoder": {
+          "accuracy": {
+            "max": 0.484375,
+            "mean": 0.477864,
+            "min": 0.472656,
+            "std": 0.005967
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 0,
+          "loss": {
+            "max": 4.496579,
+            "mean": 2.801842,
+            "min": 1.153945,
+            "std": 1.671809
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        }
+      },
+      "n_seeds": 3
+    },
+    "static_longrange_fixed": {
+      "base_variant": "ws_lin_fixed_pairs_t1",
+      "interventions": {
+        "chain_comp_dag": {
+          "accuracy": {
+            "max": 0.988281,
+            "mean": 0.970052,
+            "min": 0.941406,
+            "std": 0.025114
+          },
+          "comp_edges_executed": 1280,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed": 1536,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 0.108229,
+            "mean": 0.065871,
+            "min": 0.030922,
+            "std": 0.039182
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "drop_comp_skips": {
+          "accuracy": {
+            "max": 0.976562,
+            "mean": 0.932292,
+            "min": 0.902344,
+            "std": 0.039127
+          },
+          "comp_edges_executed": 768,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed": 1536,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 0.37644,
+            "mean": 0.240313,
+            "min": 0.086,
+            "std": 0.146072
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "intact": {
+          "accuracy": {
+            "max": 0.984375,
+            "mean": 0.975261,
+            "min": 0.960938,
+            "std": 0.012557
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed": 1536,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 0.072698,
+            "mean": 0.054993,
+            "min": 0.031805,
+            "std": 0.020991
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "iters_0": {
+          "accuracy": {
+            "max": 0.585938,
+            "mean": 0.566407,
+            "min": 0.527344,
+            "std": 0.033829
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 0,
+          "loss": {
+            "max": 4.631987,
+            "mean": 3.581516,
+            "min": 3.040658,
+            "std": 0.909869
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "iters_1": {
+          "accuracy": {
+            "max": 0.984375,
+            "mean": 0.975261,
+            "min": 0.960938,
+            "std": 0.012557
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed": 1536,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 0.072698,
+            "mean": 0.054993,
+            "min": 0.031805,
+            "std": 0.020991
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "permute_latent_edges": {
+          "accuracy": {
+            "max": 0.597656,
+            "mean": 0.561198,
+            "min": 0.539062,
+            "std": 0.031815
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed": 1536,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 5.037424,
+            "mean": 4.186428,
+            "min": 3.521004,
+            "std": 0.775055
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "rewire_comp_dag": {
+          "accuracy": {
+            "max": 0.988281,
+            "mean": 0.970052,
+            "min": 0.941406,
+            "std": 0.025114
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed": 1536,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 0.097362,
+            "mean": 0.063304,
+            "min": 0.030979,
+            "std": 0.033225
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "row_prune_0pct_active": {
+          "accuracy": {
+            "max": 0.554688,
+            "mean": 0.483073,
+            "min": 0.441406,
+            "std": 0.062297
+          },
+          "comp_edges_executed": 0,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 1.265606,
+            "mean": 0.892092,
+            "min": 0.693303,
+            "std": 0.323697
+          },
+          "rows_executed": 0,
+          "rows_possible": 256
+        },
+        "row_prune_50pct": {
+          "accuracy": {
+            "max": 0.753906,
+            "mean": 0.708333,
+            "min": 0.675781,
+            "std": 0.040658
+          },
+          "comp_edges_executed": 896,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.1,
+          "edges_executed": 768,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 0.676884,
+            "mean": 0.485853,
+            "min": 0.378466,
+            "std": 0.165863
+          },
+          "rows_executed": 128,
+          "rows_possible": 256
+        },
+        "swap_latent_edges_xprime": {
+          "accuracy": {
+            "max": 0.984375,
+            "mean": 0.975261,
+            "min": 0.960938,
+            "std": 0.012557
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed": 1536,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 0.072698,
+            "mean": 0.054993,
+            "min": 0.031805,
+            "std": 0.020991
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "zero_comp_weights": {
+          "accuracy": {
+            "max": 0.992188,
+            "mean": 0.964844,
+            "min": 0.925781,
+            "std": 0.03472
+          },
+          "comp_edges_executed": 0,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed": 1536,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 0.139235,
+            "mean": 0.078242,
+            "min": 0.027716,
+            "std": 0.056492
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "zero_latent_weights": {
+          "accuracy": {
+            "max": 0.585938,
+            "mean": 0.566407,
+            "min": 0.527344,
+            "std": 0.033829
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed": 0,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 4.631987,
+            "mean": 3.581516,
+            "min": 3.040658,
+            "std": 0.909869
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        },
+        "zero_local_encoder": {
+          "accuracy": {
+            "max": 0.515625,
+            "mean": 0.486979,
+            "min": 0.445312,
+            "std": 0.036921
+          },
+          "comp_edges_executed": 1792,
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed": 1536,
+          "edges_possible": 7680,
+          "loss": {
+            "max": 6.131675,
+            "mean": 2.592562,
+            "min": 0.737864,
+            "std": 3.066144
+          },
+          "rows_executed": 256,
+          "rows_possible": 256
+        }
+      },
+      "n_seeds": 3
+    }
+  },
+  "comp_graphs": {
+    "fixed_chain": {
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "in_degree_stats": {
+        "max": 1,
+        "mean": 1.0,
+        "min": 1
+      },
+      "n_edges": 5,
+      "n_nodes": 6,
+      "possible_dag_edges": 15,
+      "seed": 22031001,
+      "wiring": "fixed_chain",
+      "ws_k": 2,
+      "ws_p": 0.5
+    },
+    "fixed_resnet": {
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "in_degree_stats": {
+        "max": 2,
+        "mean": 1.4,
+        "min": 1
+      },
+      "n_edges": 7,
+      "n_nodes": 6,
+      "possible_dag_edges": 15,
+      "seed": 22031001,
+      "wiring": "fixed_resnet",
+      "ws_k": 2,
+      "ws_p": 0.5
+    },
+    "randwire_dag": {
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "in_degree_stats": {
+        "max": 2,
+        "mean": 1.8,
+        "min": 1
+      },
+      "n_edges": 9,
+      "n_nodes": 6,
+      "possible_dag_edges": 15,
+      "seed": 22031001,
+      "wiring": "randwire_dag",
+      "ws_k": 2,
+      "ws_p": 0.5
+    },
+    "randwire_ws": {
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "in_degree_stats": {
+        "max": 2,
+        "mean": 1.4,
+        "min": 1
+      },
+      "n_edges": 7,
+      "n_nodes": 6,
+      "possible_dag_edges": 15,
+      "seed": 22031001,
+      "wiring": "randwire_ws",
+      "ws_k": 2,
+      "ws_p": 0.5
+    },
+    "randwire_ws6_rewired": {
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "in_degree_stats": {
+        "max": 2,
+        "mean": 1.4,
+        "min": 1
+      },
+      "n_edges": 7,
+      "n_nodes": 6,
+      "possible_dag_edges": 15,
+      "seed": 22031009,
+      "wiring": "randwire_ws",
+      "ws_k": 2,
+      "ws_p": 0.8
+    }
+  },
+  "default_policy": "direct/mlp",
+  "execution_audit": {
+    "cases": {
+      "fixed_ring_k2_t2": {
+        "comp_edges_executed": 112,
+        "comp_edges_possible": 240,
+        "comp_kernel_calls": 5,
+        "comp_rows_executed": 480,
+        "comp_rows_possible": 480,
+        "dense_mask_bypass": false,
+        "edge_exec_ratio": 0.4,
+        "edge_kernel_calls": 2,
+        "edges_executed": 384,
+        "edges_possible": 960,
+        "latent_iters_run": 2,
+        "max_edge_batch_seen": 192,
+        "node_kernel_calls": 2,
+        "node_mlp_rows_executed": 192,
+        "node_mlp_rows_possible": 192,
+        "router_scores_computed": 0,
+        "row_exec_ratio": 1.0,
+        "rows_executed": 16,
+        "rows_possible": 16
+      },
+      "full_attn_k6_t3": {
+        "comp_edges_executed": 112,
+        "comp_edges_possible": 240,
+        "comp_kernel_calls": 5,
+        "comp_rows_executed": 480,
+        "comp_rows_possible": 480,
+        "dense_mask_bypass": false,
+        "edge_exec_ratio": 1.0,
+        "edge_kernel_calls": 3,
+        "edges_executed": 1728,
+        "edges_possible": 1728,
+        "latent_iters_run": 3,
+        "max_edge_batch_seen": 576,
+        "node_kernel_calls": 3,
+        "node_mlp_rows_executed": 288,
+        "node_mlp_rows_possible": 288,
+        "router_scores_computed": 1728,
+        "row_exec_ratio": 1.0,
+        "rows_executed": 16,
+        "rows_possible": 16
+      },
+      "sel_attn_k2_t3": {
+        "comp_edges_executed": 112,
+        "comp_edges_possible": 240,
+        "comp_kernel_calls": 5,
+        "comp_rows_executed": 480,
+        "comp_rows_possible": 480,
+        "dense_mask_bypass": false,
+        "edge_exec_ratio": 0.333333,
+        "edge_kernel_calls": 3,
+        "edges_executed": 576,
+        "edges_possible": 1728,
+        "latent_iters_run": 3,
+        "max_edge_batch_seen": 192,
+        "node_kernel_calls": 3,
+        "node_mlp_rows_executed": 288,
+        "node_mlp_rows_possible": 288,
+        "router_scores_computed": 1728,
+        "row_exec_ratio": 1.0,
+        "rows_executed": 16,
+        "rows_possible": 16
+      },
+      "ws_dyn_k0_t3_full_rows": {
+        "comp_edges_executed": 112,
+        "comp_edges_possible": 240,
+        "comp_kernel_calls": 5,
+        "comp_rows_executed": 480,
+        "comp_rows_possible": 480,
+        "dense_mask_bypass": false,
+        "edge_exec_ratio": 0.0,
+        "edge_kernel_calls": 0,
+        "edges_executed": 0,
+        "edges_possible": 1440,
+        "latent_iters_run": 3,
+        "max_edge_batch_seen": 0,
+        "node_kernel_calls": 0,
+        "node_mlp_rows_executed": 0,
+        "node_mlp_rows_possible": 288,
+        "router_scores_computed": 1440,
+        "row_exec_ratio": 1.0,
+        "rows_executed": 16,
+        "rows_possible": 16
+      },
+      "ws_dyn_k2_t0_full_rows": {
+        "comp_edges_executed": 112,
+        "comp_edges_possible": 240,
+        "comp_kernel_calls": 5,
+        "comp_rows_executed": 480,
+        "comp_rows_possible": 480,
+        "dense_mask_bypass": false,
+        "edge_exec_ratio": 0.0,
+        "edge_kernel_calls": 0,
+        "edges_executed": 0,
+        "edges_possible": 0,
+        "latent_iters_run": 0,
+        "max_edge_batch_seen": 0,
+        "node_kernel_calls": 0,
+        "node_mlp_rows_executed": 0,
+        "node_mlp_rows_possible": 0,
+        "router_scores_computed": 0,
+        "row_exec_ratio": 1.0,
+        "rows_executed": 16,
+        "rows_possible": 16
+      },
+      "ws_dyn_k2_t1_full_rows": {
+        "comp_edges_executed": 112,
+        "comp_edges_possible": 240,
+        "comp_kernel_calls": 5,
+        "comp_rows_executed": 480,
+        "comp_rows_possible": 480,
+        "dense_mask_bypass": false,
+        "edge_exec_ratio": 0.4,
+        "edge_kernel_calls": 1,
+        "edges_executed": 192,
+        "edges_possible": 480,
+        "latent_iters_run": 1,
+        "max_edge_batch_seen": 192,
+        "node_kernel_calls": 1,
+        "node_mlp_rows_executed": 96,
+        "node_mlp_rows_possible": 96,
+        "router_scores_computed": 480,
+        "row_exec_ratio": 1.0,
+        "rows_executed": 16,
+        "rows_possible": 16
+      },
+      "ws_dyn_k2_t3_full_rows": {
+        "active_row_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "comp_edges_executed": 112,
+        "comp_edges_possible": 240,
+        "comp_edges_trace": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "comp_kernel_calls": 5,
+        "comp_rows_executed": 480,
+        "comp_rows_possible": 480,
+        "dense_mask_bypass": false,
+        "edge_exec_ratio": 0.4,
+        "edge_kernel_calls": 3,
+        "edge_trace_per_iter": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "edges_executed": 576,
+        "edges_possible": 1440,
+        "latent_iters_run": 3,
+        "max_edge_batch_seen": 192,
+        "node_kernel_calls": 3,
+        "node_mlp_rows_executed": 288,
+        "node_mlp_rows_possible": 288,
+        "router_scores_computed": 1440,
+        "row_exec_ratio": 1.0,
+        "rows_executed": 16,
+        "rows_possible": 16
+      },
+      "ws_dyn_k2_t3_rows_0pct": {
+        "comp_edges_executed": 0,
+        "comp_edges_possible": 0,
+        "comp_kernel_calls": 0,
+        "comp_rows_executed": 0,
+        "comp_rows_possible": 0,
+        "dense_mask_bypass": false,
+        "edge_exec_ratio": 0.0,
+        "edge_kernel_calls": 0,
+        "edges_executed": 0,
+        "edges_possible": 1440,
+        "latent_iters_run": 3,
+        "max_edge_batch_seen": 0,
+        "node_kernel_calls": 0,
+        "node_mlp_rows_executed": 0,
+        "node_mlp_rows_possible": 288,
+        "router_scores_computed": 0,
+        "row_exec_ratio": 0.0,
+        "rows_executed": 0,
+        "rows_possible": 16
+      },
+      "ws_dyn_k2_t3_rows_25pct": {
+        "comp_edges_executed": 28,
+        "comp_edges_possible": 60,
+        "comp_kernel_calls": 5,
+        "comp_rows_executed": 120,
+        "comp_rows_possible": 120,
+        "dense_mask_bypass": false,
+        "edge_exec_ratio": 0.1,
+        "edge_kernel_calls": 3,
+        "edges_executed": 144,
+        "edges_possible": 1440,
+        "latent_iters_run": 3,
+        "max_edge_batch_seen": 48,
+        "node_kernel_calls": 3,
+        "node_mlp_rows_executed": 72,
+        "node_mlp_rows_possible": 288,
+        "router_scores_computed": 360,
+        "row_exec_ratio": 0.25,
+        "rows_executed": 4,
+        "rows_possible": 16
+      },
+      "ws_dyn_k2_t3_rows_50pct": {
+        "comp_edges_executed": 56,
+        "comp_edges_possible": 120,
+        "comp_kernel_calls": 5,
+        "comp_rows_executed": 240,
+        "comp_rows_possible": 240,
+        "dense_mask_bypass": false,
+        "edge_exec_ratio": 0.2,
+        "edge_kernel_calls": 3,
+        "edges_executed": 288,
+        "edges_possible": 1440,
+        "latent_iters_run": 3,
+        "max_edge_batch_seen": 96,
+        "node_kernel_calls": 3,
+        "node_mlp_rows_executed": 144,
+        "node_mlp_rows_possible": 288,
+        "router_scores_computed": 720,
+        "row_exec_ratio": 0.5,
+        "rows_executed": 8,
+        "rows_possible": 16
+      }
+    },
+    "dense_mask_detector_negative_control": {
+      "dense_edges_flagged": true,
+      "unpruned_rows_flagged": true
+    },
+    "pruned_row_isolation": {
+      "active_out_max_abs_diff_under_1e5_pruned_shift": 0.0,
+      "active_rows": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "dense_mask_bypass": false,
+      "edges_executed": 288,
+      "edges_possible": 1440,
+      "pruned_input_max_abs_grad_from_active_loss": 0.0,
+      "pruned_rows": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "rows_executed": 8,
+      "rows_possible": 16
+    }
+  },
+  "limitations": [
+    "Compact CPU synthetic benchmarks (N=6 sites, 3 disjoint seeds per regime); no CUDA timing speedup or large-scale vision/game claim is made.",
+    "Dynamic top-k routing computes lightweight O(B * N * (N - 1)) dot-product scores (reported explicitly as router_scores_computed) prior to sparse physical gathering for the nonlinear edge MLP kernel (edges_executed).",
+    "In cond_2hop_dynamic (small N=6), hard non-differentiable top-k=2 suffers training gradient starvation while dense uniform fixed_all (k=5, T=1, 100% edges executed) outperforms hard sparse dynamic_topk; no claim is made that sparse dynamic top-k beats dense graphs on small N=6.",
+    "In cond_2hop_dynamic, discrete octahedron keys make linear kernel=1 site encoding substantially cleaner than spatial conv kernel=(1,3), which blurs adjacent site keys.",
+    "Fixed graphs are reported honestly as sufficient on local_fixed_sufficient (ResNet/CNN T=0) and static_longrange_fixed (fixed_pairs k=1, T=1, 20% edges executed), and dense fixed_all suffices on cond_2hop_dynamic at N=6."
+  ],
+  "node": "A03",
+  "regime_summaries": {
+    "cond_2hop_dynamic": {
+      "any_fixed_including_dense_sufficient": true,
+      "best_dense_fixed_acc_mean": 0.960938,
+      "best_dense_fixed_graph": "ws_lin_fixed_all_t1",
+      "best_dynamic_acc_mean": 0.815104,
+      "best_dynamic_graph": "ws_lin_dyn_t3_norew",
+      "best_fixed_acc_mean": 0.726562,
+      "best_fixed_graph": "ws_lin_dyn_t0",
+      "epochs": 90,
+      "fixed_graph_sufficient": false,
+      "fixed_minus_dynamic_acc": -0.088542,
+      "n_seeds": 3,
+      "n_test": 256,
+      "n_train": 512,
+      "variants": {
+        "chain_lin_dyn_t3_rew": {
+          "accuracy": {
+            "max": 0.703125,
+            "mean": 0.636719,
+            "min": 0.582031,
+            "std": 0.061392
+          },
+          "comp_edges_executed_eval": 1280,
+          "comp_wiring": "fixed_chain",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 9216,
+          "edges_possible_eval": 23040,
+          "latent_iters": 3,
+          "latent_mode": "dynamic_topk",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 0.999857,
+            "mean": 0.917947,
+            "min": 0.814229,
+            "std": 0.094716
+          },
+          "params": 9470,
+          "rewire_each_step": true,
+          "router_scores_eval": 23040,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "rescomp_lin_dyn_t3_rew": {
+          "accuracy": {
+            "max": 0.59375,
+            "mean": 0.585938,
+            "min": 0.582031,
+            "std": 0.006766
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "fixed_resnet",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 9216,
+          "edges_possible_eval": 23040,
+          "latent_iters": 3,
+          "latent_mode": "dynamic_topk",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 1.27168,
+            "mean": 1.077129,
+            "min": 0.780857,
+            "std": 0.260744
+          },
+          "params": 9472,
+          "rewire_each_step": true,
+          "router_scores_eval": 23040,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_cnn_dyn_t3_rew": {
+          "accuracy": {
+            "max": 0.546875,
+            "mean": 0.518229,
+            "min": 0.476562,
+            "std": 0.03692
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 9216,
+          "edges_possible_eval": 23040,
+          "latent_iters": 3,
+          "latent_mode": "dynamic_topk",
+          "local_encoder": "cnn",
+          "loss": {
+            "max": 9.179449,
+            "mean": 7.759728,
+            "min": 6.322336,
+            "std": 1.428638
+          },
+          "params": 12400,
+          "rewire_each_step": true,
+          "router_scores_eval": 23040,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_lin_dyn_t0": {
+          "accuracy": {
+            "max": 0.746094,
+            "mean": 0.726562,
+            "min": 0.699219,
+            "std": 0.024395
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed_eval": 0,
+          "edges_possible_eval": 0,
+          "latent_iters": 0,
+          "latent_mode": "none",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 1.231082,
+            "mean": 1.042831,
+            "min": 0.713652,
+            "std": 0.286058
+          },
+          "params": 4720,
+          "rewire_each_step": true,
+          "router_scores_eval": 0,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 0
+        },
+        "ws_lin_dyn_t1": {
+          "accuracy": {
+            "max": 0.679688,
+            "mean": 0.657552,
+            "min": 0.621094,
+            "std": 0.031815
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 3072,
+          "edges_possible_eval": 7680,
+          "latent_iters": 1,
+          "latent_mode": "dynamic_topk",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 1.688486,
+            "mean": 1.46093,
+            "min": 1.33469,
+            "std": 0.197463
+          },
+          "params": 9472,
+          "rewire_each_step": true,
+          "router_scores_eval": 7680,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_lin_dyn_t2_rew": {
+          "accuracy": {
+            "max": 0.71875,
+            "mean": 0.692708,
+            "min": 0.667969,
+            "std": 0.025416
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 6144,
+          "edges_possible_eval": 15360,
+          "latent_iters": 2,
+          "latent_mode": "dynamic_topk",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 1.187841,
+            "mean": 1.071069,
+            "min": 1.003377,
+            "std": 0.101555
+          },
+          "params": 9472,
+          "rewire_each_step": true,
+          "router_scores_eval": 15360,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_lin_dyn_t3_norew": {
+          "accuracy": {
+            "max": 0.960938,
+            "mean": 0.815104,
+            "min": 0.703125,
+            "std": 0.132198
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 9216,
+          "edges_possible_eval": 23040,
+          "latent_iters": 3,
+          "latent_mode": "dynamic_topk",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 1.1185,
+            "mean": 0.709335,
+            "min": 0.13098,
+            "std": 0.515041
+          },
+          "params": 9472,
+          "rewire_each_step": false,
+          "router_scores_eval": 7680,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_lin_dyn_t3_rew": {
+          "accuracy": {
+            "max": 0.621094,
+            "mean": 0.596354,
+            "min": 0.570312,
+            "std": 0.025416
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 9216,
+          "edges_possible_eval": 23040,
+          "latent_iters": 3,
+          "latent_mode": "dynamic_topk",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 0.991523,
+            "mean": 0.872055,
+            "min": 0.73524,
+            "std": 0.129019
+          },
+          "params": 9472,
+          "rewire_each_step": true,
+          "router_scores_eval": 23040,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_lin_fixed_all_t1": {
+          "accuracy": {
+            "max": 1.0,
+            "mean": 0.960938,
+            "min": 0.917969,
+            "std": 0.041155
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 1.0,
+          "edges_executed_eval": 7680,
+          "edges_possible_eval": 7680,
+          "latent_iters": 1,
+          "latent_mode": "fixed_all",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 0.246347,
+            "mean": 0.163511,
+            "min": 0.001807,
+            "std": 0.140054
+          },
+          "params": 9472,
+          "rewire_each_step": false,
+          "router_scores_eval": 0,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 5
+        },
+        "ws_lin_fixed_ring_t3": {
+          "accuracy": {
+            "max": 0.652344,
+            "mean": 0.606771,
+            "min": 0.53125,
+            "std": 0.065868
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 9216,
+          "edges_possible_eval": 23040,
+          "latent_iters": 3,
+          "latent_mode": "fixed_ring",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 1.534581,
+            "mean": 1.350891,
+            "min": 1.040007,
+            "std": 0.270711
+          },
+          "params": 9472,
+          "rewire_each_step": false,
+          "router_scores_eval": 0,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_lin_full_attn_t3": {
+          "accuracy": {
+            "max": 0.722656,
+            "mean": 0.673177,
+            "min": 0.625,
+            "std": 0.048841
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 1.0,
+          "edges_executed_eval": 27648,
+          "edges_possible_eval": 27648,
+          "latent_iters": 3,
+          "latent_mode": "self_attention",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 2.397967,
+            "mean": 1.323108,
+            "min": 0.76856,
+            "std": 0.931013
+          },
+          "params": 8272,
+          "rewire_each_step": true,
+          "router_scores_eval": 27648,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 6
+        },
+        "ws_lin_sel_attn_k2_t3": {
+          "accuracy": {
+            "max": 0.703125,
+            "mean": 0.643229,
+            "min": 0.597656,
+            "std": 0.054174
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.333333,
+          "edges_executed_eval": 9216,
+          "edges_possible_eval": 27648,
+          "latent_iters": 3,
+          "latent_mode": "self_attention",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 0.990575,
+            "mean": 0.909605,
+            "min": 0.772668,
+            "std": 0.119248
+          },
+          "params": 8272,
+          "rewire_each_step": true,
+          "router_scores_eval": 27648,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_resnet_dyn_t3_rew": {
+          "accuracy": {
+            "max": 0.578125,
+            "mean": 0.557292,
+            "min": 0.523438,
+            "std": 0.029578
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 9216,
+          "edges_possible_eval": 23040,
+          "latent_iters": 3,
+          "latent_mode": "dynamic_topk",
+          "local_encoder": "resnet",
+          "loss": {
+            "max": 8.697189,
+            "mean": 6.060035,
+            "min": 4.021091,
+            "std": 2.394758
+          },
+          "params": 12400,
+          "rewire_each_step": true,
+          "router_scores_eval": 23040,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        }
+      }
+    },
+    "local_fixed_sufficient": {
+      "any_fixed_including_dense_sufficient": true,
+      "best_dense_fixed_acc_mean": null,
+      "best_dense_fixed_graph": null,
+      "best_dynamic_acc_mean": 0.59375,
+      "best_dynamic_graph": "ws_lin_sel_attn_k2_t2",
+      "best_fixed_acc_mean": 0.792969,
+      "best_fixed_graph": "ws_cnn_none_t0",
+      "epochs": 55,
+      "fixed_graph_sufficient": true,
+      "fixed_minus_dynamic_acc": 0.199219,
+      "n_seeds": 3,
+      "n_test": 256,
+      "n_train": 384,
+      "variants": {
+        "chain_resnet_none_t0": {
+          "accuracy": {
+            "max": 0.8125,
+            "mean": 0.785156,
+            "min": 0.746094,
+            "std": 0.03472
+          },
+          "comp_edges_executed_eval": 1280,
+          "comp_wiring": "fixed_chain",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed_eval": 0,
+          "edges_possible_eval": 0,
+          "latent_iters": 0,
+          "latent_mode": "none",
+          "local_encoder": "resnet",
+          "loss": {
+            "max": 1.581943,
+            "mean": 1.366292,
+            "min": 1.126054,
+            "std": 0.228937
+          },
+          "params": 6926,
+          "rewire_each_step": false,
+          "router_scores_eval": 0,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 0
+        },
+        "ws_cnn_none_t0": {
+          "accuracy": {
+            "max": 0.8125,
+            "mean": 0.792969,
+            "min": 0.773438,
+            "std": 0.019531
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed_eval": 0,
+          "edges_possible_eval": 0,
+          "latent_iters": 0,
+          "latent_mode": "none",
+          "local_encoder": "cnn",
+          "loss": {
+            "max": 1.926174,
+            "mean": 1.640963,
+            "min": 1.234751,
+            "std": 0.361245
+          },
+          "params": 6928,
+          "rewire_each_step": false,
+          "router_scores_eval": 0,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 0
+        },
+        "ws_lin_dyn_t2_rew": {
+          "accuracy": {
+            "max": 0.582031,
+            "mean": 0.566406,
+            "min": 0.550781,
+            "std": 0.015625
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 6144,
+          "edges_possible_eval": 15360,
+          "latent_iters": 2,
+          "latent_mode": "dynamic_topk",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 0.969699,
+            "mean": 0.835841,
+            "min": 0.757905,
+            "std": 0.116446
+          },
+          "params": 9232,
+          "rewire_each_step": true,
+          "router_scores_eval": 15360,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_lin_fixed_ring_t1": {
+          "accuracy": {
+            "max": 0.65625,
+            "mean": 0.652344,
+            "min": 0.648438,
+            "std": 0.003906
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 3072,
+          "edges_possible_eval": 7680,
+          "latent_iters": 1,
+          "latent_mode": "fixed_ring",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 1.099216,
+            "mean": 0.955803,
+            "min": 0.773795,
+            "std": 0.166108
+          },
+          "params": 9232,
+          "rewire_each_step": false,
+          "router_scores_eval": 0,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_lin_sel_attn_k2_t2": {
+          "accuracy": {
+            "max": 0.601562,
+            "mean": 0.59375,
+            "min": 0.578125,
+            "std": 0.013532
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.333333,
+          "edges_executed_eval": 6144,
+          "edges_possible_eval": 18432,
+          "latent_iters": 2,
+          "latent_mode": "self_attention",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 0.775188,
+            "mean": 0.739643,
+            "min": 0.671874,
+            "std": 0.058713
+          },
+          "params": 8032,
+          "rewire_each_step": true,
+          "router_scores_eval": 18432,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_resnet_none_t0": {
+          "accuracy": {
+            "max": 0.808594,
+            "mean": 0.783854,
+            "min": 0.746094,
+            "std": 0.033222
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed_eval": 0,
+          "edges_possible_eval": 0,
+          "latent_iters": 0,
+          "latent_mode": "none",
+          "local_encoder": "resnet",
+          "loss": {
+            "max": 1.530605,
+            "mean": 1.232897,
+            "min": 0.903988,
+            "std": 0.314472
+          },
+          "params": 6928,
+          "rewire_each_step": false,
+          "router_scores_eval": 0,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 0
+        }
+      }
+    },
+    "static_longrange_fixed": {
+      "any_fixed_including_dense_sufficient": true,
+      "best_dense_fixed_acc_mean": null,
+      "best_dense_fixed_graph": null,
+      "best_dynamic_acc_mean": 0.645833,
+      "best_dynamic_graph": "ws_lin_sel_attn_k2_t2",
+      "best_fixed_acc_mean": 0.97526,
+      "best_fixed_graph": "ws_lin_fixed_pairs_t1",
+      "epochs": 55,
+      "fixed_graph_sufficient": true,
+      "fixed_minus_dynamic_acc": 0.329427,
+      "n_seeds": 3,
+      "n_test": 256,
+      "n_train": 384,
+      "variants": {
+        "chain_lin_fixed_pairs_t1": {
+          "accuracy": {
+            "max": 0.988281,
+            "mean": 0.972656,
+            "min": 0.957031,
+            "std": 0.015625
+          },
+          "comp_edges_executed_eval": 1280,
+          "comp_wiring": "fixed_chain",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed_eval": 1536,
+          "edges_possible_eval": 7680,
+          "latent_iters": 1,
+          "latent_mode": "fixed_pairs",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 0.081373,
+            "mean": 0.064152,
+            "min": 0.038769,
+            "std": 0.022444
+          },
+          "params": 9206,
+          "rewire_each_step": false,
+          "router_scores_eval": 0,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 1
+        },
+        "ws_lin_dyn_t2_rew": {
+          "accuracy": {
+            "max": 0.65625,
+            "mean": 0.639323,
+            "min": 0.628906,
+            "std": 0.014789
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 6144,
+          "edges_possible_eval": 15360,
+          "latent_iters": 2,
+          "latent_mode": "dynamic_topk",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 0.639605,
+            "mean": 0.616479,
+            "min": 0.604753,
+            "std": 0.020029
+          },
+          "params": 9208,
+          "rewire_each_step": true,
+          "router_scores_eval": 15360,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_lin_fixed_pairs_t1": {
+          "accuracy": {
+            "max": 0.984375,
+            "mean": 0.97526,
+            "min": 0.960938,
+            "std": 0.012557
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.2,
+          "edges_executed_eval": 1536,
+          "edges_possible_eval": 7680,
+          "latent_iters": 1,
+          "latent_mode": "fixed_pairs",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 0.072698,
+            "mean": 0.054993,
+            "min": 0.031805,
+            "std": 0.020991
+          },
+          "params": 9208,
+          "rewire_each_step": false,
+          "router_scores_eval": 0,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 1
+        },
+        "ws_lin_fixed_ring_t2": {
+          "accuracy": {
+            "max": 0.9375,
+            "mean": 0.924479,
+            "min": 0.90625,
+            "std": 0.016263
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.4,
+          "edges_executed_eval": 6144,
+          "edges_possible_eval": 15360,
+          "latent_iters": 2,
+          "latent_mode": "fixed_ring",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 0.230481,
+            "mean": 0.177552,
+            "min": 0.136066,
+            "std": 0.048236
+          },
+          "params": 9208,
+          "rewire_each_step": false,
+          "router_scores_eval": 0,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_lin_sel_attn_k2_t2": {
+          "accuracy": {
+            "max": 0.667969,
+            "mean": 0.645833,
+            "min": 0.621094,
+            "std": 0.023546
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.333333,
+          "edges_executed_eval": 6144,
+          "edges_possible_eval": 18432,
+          "latent_iters": 2,
+          "latent_mode": "self_attention",
+          "local_encoder": "linear",
+          "loss": {
+            "max": 0.627748,
+            "mean": 0.610145,
+            "min": 0.594337,
+            "std": 0.016778
+          },
+          "params": 8008,
+          "rewire_each_step": true,
+          "router_scores_eval": 18432,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 2
+        },
+        "ws_resnet_none_t0": {
+          "accuracy": {
+            "max": 0.929688,
+            "mean": 0.911458,
+            "min": 0.898438,
+            "std": 0.016263
+          },
+          "comp_edges_executed_eval": 1792,
+          "comp_wiring": "randwire_ws",
+          "dense_mask_bypass": false,
+          "edge_exec_ratio": 0.0,
+          "edges_executed_eval": 0,
+          "edges_possible_eval": 0,
+          "latent_iters": 0,
+          "latent_mode": "none",
+          "local_encoder": "resnet",
+          "loss": {
+            "max": 0.509493,
+            "mean": 0.404044,
+            "min": 0.327611,
+            "std": 0.094349
+          },
+          "params": 6856,
+          "rewire_each_step": false,
+          "router_scores_eval": 0,
+          "rows_executed_eval": 256,
+          "rows_possible_eval": 256,
+          "top_k": 0
+        }
+      }
+    }
+  },
+  "schema_version": 1,
+  "seed_disjointness": {
+    "a02_collisions": [],
+    "a02_seed_count": 6,
+    "a03_seeds": [
+      22030011,
+      22030101,
+      22030102,
+      22030103,
+      22031001,
+      22031009,
+      22032001
+    ],
+    "checked_files": [
+      "production/evidence/J01/protocol.json",
+      "production/evidence/J02/scaling.json",
+      "production/evidence/J03/null_coverage.json",
+      "production/evidence/J04/transitions.json",
+      "production/evidence/J05/calibration.json",
+      "production/evidence/J06/lock.json",
+      "production/evidence/A02/intervention.json"
+    ],
+    "j_collisions": [],
+    "ok": true,
+    "prior_stream_seed_count": 160,
+    "v1_overlap": []
+  },
+  "version": "1.2.0.dev0"
+}
