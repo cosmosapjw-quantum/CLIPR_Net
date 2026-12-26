@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased (1.2.0.dev0)
+
+* Bump package version from `1.1.0rc1` to `1.2.0.dev0` in `pyproject.toml`,
+  `src/clipr_net/__init__.py`, and `tests/test_cli.py` to open the `v1.2.0`
+  representation-sufficiency line (`A01`–`A06`). `policies.DEFAULT` remains
+  `direct` and `DEFAULT_STYLE` remains `mlp`; all new modules remain
+  research-only.
+* `A01`: add research-only `studies/arch/witness.py`,
+  `tests/test_arch_sufficiency.py`, and deterministic
+  `production/evidence/A01/witness.json` providing exhaustive exact-enumeration
+  `Fraction` witnesses (cross-checked in NumPy and against
+  `clipr_net.decision.recover`/`action`) of both insufficient summary-statistic
+  pairs under role exchange (positive exact Bayes regret lower bound strictly
+  scoped to the declared summary statistics — no universal lower bound over all
+  GNNs or MLPs) and sufficient relational-statistic controls (exact Bayes
+  regret lower bound `0`).
+
 ## 1.1.0rc1 (2026-12-26)
 
 Release candidate consolidating joint weak-term discovery work (`J01`–`J08`).

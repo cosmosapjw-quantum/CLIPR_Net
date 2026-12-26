@@ -1,0 +1,154 @@
+{
+  "node": "A01",
+  "title": "Relational statistic sufficiency: exhaustive exact-enumeration insufficient pairs and sufficient controls",
+  "purpose": "Open the 1.2.0.dev0 representation-sufficiency line (A01-A06) by constructing exhaustive pure-Python Fraction witnesses (cross-checked in NumPy and against clipr_net.decision.recover/action) of (a) pairs sharing identical marginal, pairwise, labeled degree-2, and code-aligned reconstruction residual (rho_M^2) summaries whose Bayes-optimal action flips under role exchange (strictly positive exact Bayes regret lower bound), and (b) sufficient relational-statistic controls whose exact Bayes regret lower bound is 0.",
+  "problem_and_hypothesis": "Summary statistics such as one-variable marginals, two-variable marginals, degree-2 input-pair-to-outcome statistics, and code-aligned reconstruction residual magnitude rho_M^2 do not preserve role-bound relational structure when a task contains role-conditioned higher-order interactions (such as s_r * mux(s_a, s_u, s_v) under role exchange u <-> v). Within the declared summary-statistic observation model, this creates a strictly positive Bayes regret lower bound (1/16 at B=3/5, 7/80 at B=1/2), whereas adding the declared role-bound relational statistic restores exact zero Bayes regret. No universal lower bound over all GNNs, MLPs, CNNs, or raw-sample learners is claimed.",
+  "motivation_link": "Implements roadmap A01 strictly under its pass and fail rules: exact equality of declared statistics and positive Bayes regret lower bound on insufficient pairs, exact zero Bayes regret on sufficient controls, explicit narrowing of scope when a pair only matches weaker summaries (W2 spectrum-only, W3/P4 unlabeled deg-2 only), and explicit non-claim of any universal GNN/MLP lower bound while keeping policies.DEFAULT='direct' and DEFAULT_STYLE='mlp' unchanged.",
+  "failure_conditions": [
+    "any insufficient witness failing exact Fraction equality on its declared marginal, pairwise, labeled deg-2 (W1), or rho_M^2 summaries",
+    "any insufficient witness failing role-exchange symmetry or failing to yield a strictly positive exact Bayes regret lower bound",
+    "any sufficient control failing to yield exact Bayes regret 0/1",
+    "any claim of a universal lower bound over all GNNs, MLPs, CNNs, or raw-sample learners",
+    "import clipr_net or studies.arch.witness pulling in torch, default policy drifting from direct/mlp, frozen files modified, or host-local identifiers leaking into tracked files"
+  ],
+  "input": {
+    "depends_on": [
+      "J08"
+    ],
+    "base_commit": "bf04b9b26cbbd033b79b2da47399b47d3cf2c2f7",
+    "base_tree": "9465dafd5e1fffd3a2ec146be3deb7dd2e277743",
+    "data_sha256": {
+      "pyproject.toml": "ed6f936bab353a0bc48fff6fd11ee8ab1bc91c9d3f45116d0925d89c2dd694e4",
+      "src/clipr_net/__init__.py": "637c143d5df17e2f4eb1111d1462741195e61a0235508d60b7698b4cc31aad0f",
+      "tests/test_cli.py": "5382e1090628baed4bf6ae8000398b9ecc3518926f61da18b145796a4a9f42e7",
+      "CHANGELOG.md": "824f797efca1dab16b0e304968549985455f366affbde0271a124146bf4ae2a5",
+      "studies/arch/witness.py": "74a5fa1a1b388310ad7b910933d4f36d1c12955ac517c5c495d8f84037ed6ea1",
+      "tests/test_arch_sufficiency.py": "7bd18b5d82d928c58b62b5a3820d0fb8caa2a066d3a521704a2df99eecf9c469",
+      "production/README.md": "af26eab8e2a921991420b8216375c54d0449df7e64b0d2c60291a2526394c28a",
+      "production/evidence/A01/witness.json": "7570077ed9edf2e14d4d09c4d559f4ebae642ddfa0f1ae57f99502018408c6bb"
+    }
+  },
+  "definitions_and_premises": "Uniform binary contexts X ~ Unif({0,1}^d) with signed coordinates s_i = 2*X_i - 1, binary outcome Y | X=x ~ Bernoulli(p1(x)) for arm 1 versus constant baseline arm 0 with reward B = 3/5 (matching clipr_net.decision.BASE; symmetric sensitivity check B = 1/2). Coordinate convention matches clipr_net.decision.BITS and studies/joint/generators.py: d=6 uses (r,u,w,v,m,a) at bits (0,1,2,3,4,5) and d=4 uses (r,u,v,a) embedded at (0,1,3,5). Exact Fraction code-aligned residual is rho_M^2 = 2^{-d} sum_x (p1(x) - recover(p1, M)(x))^2. The lower bound applies strictly to decision rules pi(x, S(P)) in [0,1] whose distributional knowledge of P is restricted to the declared summary statistic S(P).",
+  "derivation_or_counterexamples": "Primary pair W1: Q+(x) = 1/2 + (7/20)*s_r*mux(s_a,s_u,s_v) and Q-(x) = 1/2 + (7/20)*s_r*mux(s_a,s_v,s_u) = Q+(swap_{u,v}(x)). Both share identical Fourier magnitudes |hat_f(S)| = 7/40 on {{r,u},{r,v},{r,a,u},{r,a,v}}, so by exact enumeration (and Parseval identity) all 1-way marginals P(X_i), P(Y)=1/2, all 2-way marginals P(X_i,X_j), P(X_i,Y), all labeled 3-way input-pair-output marginals P(X_i,X_j,Y) (degree-2 Fourier), and all 2^d individual rho_M^2 residuals (all 64 masks on d=6; all 16 masks on d=4) agree identically. Role exchange u <-> v flips the Bayes-optimal action on exactly 1/2 of contexts (32/64 on d=6; 8/16 on d=4), giving exact uniform-prior Bayes regret (and tight two-point minimax regret) 1/16 = 0.0625 at B=3/5 (0-1 error 1/4) and 7/80 = 0.0875 at B=1/2. Exhaustive d=4 enumeration over all 65,536 Boolean functions proves the fiber matching (deg<=2, all 16 rho_M^2) has exact size 2 ({Q+, Q-}); exhaustive enumeration over all 65,536 deterministic policies confirms min avg/max regret 0.0625 (1 unique minimizer at B=3/5; 256 minimizers at B=1/2). Secondary pairs honestly scope weaker summaries: W2 (s_r*s_u*s_a vs s_r*s_v*s_a) matches deg<=2 (all 0) and cardinality-grouped rho_M^2 spectrum (d=4 fiber size 8, regret 1/8) but differs on 8 asymmetric masks; W3 (repo P4=(E,G)) matches marginals, pairwise, unlabeled deg-2 spectrum, and all 64 rho_M^2 but differs on labeled deg-2 pairs {u,a} and {v,a}. Sufficient controls C1-C5 all yield exact Bayes regret 0/1: C1 adds (rua,rva) to shrink the d=4 Boolean fiber of Q+ and Q- to size 1 each; C2 covers a 41-point non-Boolean rational grid with max fiber 1; C3 uses 6-bit decision.recover with mask ruva (43) giving rho2=0/1 and 0/64 errors; C4 adds pm (1/20)*s_r*s_u*s_v*s_w showing decision sufficiency even when distributions are distinct and rho_{ruva}^2 = 1/400 > 0; C5 shows the same deg<=2 summary that fails on W1 succeeds on all 42 signed degree-1 and degree-2 6-bit tasks (max fiber 1).",
+  "implementation": "Bumped version to 1.2.0.dev0 in pyproject.toml, src/clipr_net/__init__.py, and tests/test_cli.py (CHANGELOG.md updated under Unreleased (1.2.0.dev0)). Added research-only studies/arch/witness.py (pure-Python Fraction exact enumerator + NumPy/clipr_net.decision cross-check, torch-free), tests/test_arch_sufficiency.py, and deterministic 2x byte-identical production/evidence/A01/witness.json (26,121 B). Updated production/README.md with the A01-A06 table and A01 row. policies.DEFAULT remains 'direct' and DEFAULT_STYLE remains 'mlp'.",
+  "commands": [
+    "PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.witness --out production/evidence/A01/witness.json",
+    "PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.witness --out /tmp/a01_witness_check2.json && cmp production/evidence/A01/witness.json /tmp/a01_witness_check2.json",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_arch_sufficiency.py tests/test_cli.py tests/test_decision.py tests/test_contract.py tests/test_roadmap.py tests/test_production_records.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08 A01",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_release_artifacts.py"
+  ],
+  "regression_tests": [
+    "tests/test_arch_sufficiency.py, tests/test_cli.py, tests/test_decision.py, tests/test_contract.py, tests/test_roadmap.py, tests/test_production_records.py: 41 passed, 26 subtests passed in 138.91s (0 failed)."
+  ],
+  "independent_controls": "All 6-bit exact Fraction recover/rho2/action values cross-checked against clipr_net.decision.recover and clipr_net.decision.action across all 64 masks (max recover abs error <= 2.22e-16, max rho2 abs error <= 2.78e-17, 0 action mismatches); 4-bit exact Bayes regret independently confirmed by brute-force enumeration of all 65,536 deterministic policies and all 65,536 Boolean functions; P4=(E,G) cross-checked against studies/joint/generators.py::_matched_member_table; amplitude-below-margin control (c=1/20 < B-1/2=1/10) verifies expected witness breakdown (0 disagreements, regret 0/1); 2x byte-identical witness.json confirmed.",
+  "seeds_and_splits": "Pure deterministic exact enumeration (no pseudo-random seeds, no train/test splits, no sampling variance).",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128 (unimported by clipr_net and studies.arch.witness), NumPy 2.4.4, SciPy 1.18.0, CPU-only (CUDA_VISIBLE_DEVICES='', single-threaded BLAS/OMP)"
+  },
+  "compute_cost": "CPU single-thread only; 2x witness.json generation <2s; targeted pytest suite 138.91s; evidence footprint 26,121 bytes (<200 KiB limit and <5 MiB cap).",
+  "evidence": [
+    {
+      "path": "production/evidence/A01/witness.json",
+      "sha256": "7570077ed9edf2e14d4d09c4d559f4ebae642ddfa0f1ae57f99502018408c6bb"
+    },
+    {
+      "path": "studies/arch/witness.py",
+      "sha256": "74a5fa1a1b388310ad7b910933d4f36d1c12955ac517c5c495d8f84037ed6ea1"
+    },
+    {
+      "path": "tests/test_arch_sufficiency.py",
+      "sha256": "7bd18b5d82d928c58b62b5a3820d0fb8caa2a066d3a521704a2df99eecf9c469"
+    }
+  ],
+  "results": {
+    "version": "1.2.0.dev0",
+    "default_policy": "direct/mlp",
+    "torch_imported_by_clipr_net": false,
+    "universal_gnn_mlp_lower_bound_claimed": false,
+    "witness_bytes": 26121,
+    "witness_2x_byte_identical": true,
+    "W1_mux_role_exchange_6bit": {
+      "marginals_equal": true,
+      "pairwise_P_XX_equal": true,
+      "pairwise_P_XY_equal": true,
+      "labeled_deg2_P_XXY_equal": true,
+      "all_64_masks_rho2_equal": true,
+      "bayes_regret_base_3_5": "1/16",
+      "minimax_tight_at_uniform_prior": true,
+      "bayes_error_base_3_5": "1/4",
+      "bayes_regret_base_1_2": "7/80",
+      "one_char_mask_regret": "1/8",
+      "one_char_mask_rho2": "49/400",
+      "decision_api_action_mismatches": 0
+    },
+    "W1_mux_role_exchange_4bit": {
+      "boolean_universe": 65536,
+      "fiber_size_deg_le2": 2,
+      "fiber_size_deg_le2_and_all_16_rho2": 2,
+      "policies_enumerated": 65536,
+      "min_avg_regret_base_3_5": "1/16",
+      "min_max_regret_base_3_5": "1/16",
+      "n_minimizers_base_3_5": 1,
+      "min_avg_regret_base_1_2": "7/80",
+      "n_minimizers_base_1_2": 256
+    },
+    "W2_parity_role_exchange_6bit": {
+      "labeled_deg2_P_XXY_equal": true,
+      "all_64_masks_rho2_equal": false,
+      "diff_rho2_mask_count": 8,
+      "rho2_cardinality_spectrum_equal": true,
+      "bayes_regret_base_3_5": "1/16",
+      "d4_spectrum_fiber_size": 8,
+      "d4_spectrum_fiber_regret": "1/8"
+    },
+    "W3_repo_p4_mux_6bit": {
+      "labeled_deg2_P_XXY_equal": false,
+      "labeled_deg2_diffs": [
+        "u,a",
+        "v,a"
+      ],
+      "unlabeled_deg2_spectrum_equal": true,
+      "all_64_masks_rho2_equal": true,
+      "bayes_regret_base_3_5": "1/16"
+    },
+    "sufficient_controls_exact_regret": {
+      "C1_role_bound_triple_4bit": "0/1",
+      "C2_linear_relational_span_4bit": "0/1",
+      "C3_role_bound_recover_6bit": "0/1",
+      "C4_decision_sufficient_noninjective_6bit": "0/1",
+      "C5_pairwise_sufficient_control_6bit": "0/1"
+    },
+    "boundary_collapse_c_1_20": {
+      "disagree_count": 0,
+      "bayes_regret": "0/1"
+    }
+  },
+  "failures_and_uncertainty": [
+    "No universal lower bound over all GNNs, MLPs, CNNs, or learners with access to raw labeled (X, Y) samples is claimed; positive lower bounds hold strictly within the declared summary-statistic observation model.",
+    "W2 (pure degree-3 parity) matches only the cardinality-grouped rho_M^2 spectrum (8 asymmetric masks differ), and W3 (repo P4=(E,G)) matches only the unlabeled degree-2 spectrum ({u,a} and {v,a} labeled correlations flip sign); only W1 matches all 1-way, 2-way, labeled deg-2, and all individual rho_M^2 residuals simultaneously.",
+    "When amplitude drops below B - 1/2 = 1/10 (tested at c = 1/20), arm 0 dominates everywhere and the witness collapses to regret 0/1 as expected."
+  ],
+  "findings": [
+    "W1 provides an exact, exhaustive finite-domain separation showing that matching all 1-way, 2-way, labeled deg-2 input-pair-output statistics, and all individual code-aligned residuals rho_M^2 still leaves a role-exchange ambiguity with exact Bayes/minimax regret 1/16 at B=3/5 (7/80 at B=1/2).",
+    "Adding declared role-bound relational statistics (C1-C4) or restricting the task family to degree <= 2 (C5) yields exact Bayes regret 0/1; C4 additionally confirms decision sufficiency does not require distribution injectivity or zero residual.",
+    "No frozen P*.json, R*.json, J*.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, or default direct/mlp behavior was modified."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Compute exact equality of declared marginal, pairwise, and code-aligned residual summaries alongside a strictly positive Bayes regret lower bound under role exchange, and obtain exact Bayes regret 0 on sufficient controls, without claiming any universal GNN/MLP lower bound.",
+    "observed": "W1 matches all 1-way, 2-way, labeled deg-2 (P_XXY), and all 64/16 individual rho_M^2 residuals identically with exact Bayes/minimax regret 1/16 (B=3/5) and 7/80 (B=1/2), verified by exhaustive 65,536-function and 65,536-policy enumeration on d=4 and clipr_net.decision cross-checks on d=6; weaker-summary pairs W2 and W3/P4 explicitly narrow their scope; sufficient controls C1-C5 all yield exact Bayes regret 0/1; witness.json is 26,121 B and 2x byte-identical.",
+    "verdict": "PASS"
+  },
+  "scope": "Research-only A01 exact finite-domain witnesses for 1.2.0.dev0. Leaves frozen P*.json, R*.json, J*.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and the 3 untracked host-local files untouched. Does not establish any universal lower bound over all GNNs or MLPs and does not execute A02-A06 neural interventions.",
+  "verdict_class": "PROVED_WITHIN_ASSUMPTIONS",
+  "status": "passed",
+  "outcome": "A01 established exhaustive pure-Python Fraction witnesses (cross-checked in NumPy and clipr_net.decision) for insufficient summary statistics (exact Bayes regret 1/16 at B=3/5, 7/80 at B=1/2 under role exchange, strictly scoped to declared statistics) and sufficient relational-statistic controls (exact Bayes regret 0/1), stored deterministically in production/evidence/A01/witness.json.",
+  "next": [
+    "A02",
+    "A03"
+  ],
+  "utc": "2026-12-26T05:30:34Z"
+}
