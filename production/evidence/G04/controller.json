@@ -35,10 +35,10 @@
   ],
   "feature_schema": "clipr-quartz-cpu-features/1",
   "markov_control_training": {
-    "final_loss": 0.95143,
+    "final_loss": 0.953916,
     "param_count": 387,
-    "used_samples": 117,
-    "weights_sha256": "d8f8c61a25b00708ed1ff97aa1ad4a5dae12988ada4746a989cb6f86933a2978"
+    "used_samples": 114,
+    "weights_sha256": "4ad3b400c1d082a6cf65f2f521c8f2a7f8f834f5561898179aa968bb54853aae"
   },
   "node": "G04",
   "schema": "clipr-g04-controller/1",
@@ -62,7 +62,7 @@
     "way": "cpu"
   },
   "summary": {
-    "active_decision_flips": 7,
+    "active_decision_flips": 3,
     "clean_wrongful_withdrawal_episode_rate": {
       "high": 1.0,
       "k": 40,
@@ -75,13 +75,13 @@
     "delayed_censoring_passed": true,
     "fault_return_latency_ticks": {
       "achievable": true,
-      "censored": 1,
-      "exact_coverage": 0.956441,
-      "lower": 10.0,
-      "median": 10.0,
-      "n": 42,
-      "returned": 41,
-      "upper": 10.0
+      "censored": 3,
+      "exact_coverage": 0.951126,
+      "lower": 11.0,
+      "median": 11.0,
+      "n": 50,
+      "returned": 47,
+      "upper": 11.0
     },
     "g01_pathless_aliasing_blocked": true,
     "markov_control_flips": 0,
@@ -93,8 +93,8 @@
   "training": {
     "canonical_roundtrip_ok": true,
     "epochs": 40,
-    "final_loss": 0.800396,
-    "first_loss": 1.776175,
+    "final_loss": 0.825286,
+    "first_loss": 1.771026,
     "hidden_dim": 24,
     "lr": 0.03,
     "no_pt_binary_committed": true,
@@ -107,16 +107,17 @@
     "torch_vs_numpy_max_abs_diff": 1.9073486328125e-06,
     "training_data": {
       "cutoff_tick": 147,
-      "dataset_sha256": "006065a4baca070ab1f00b6e527f8f297294632906a192a929e42b53ef37906d",
-      "dropped_future_or_pending": 64,
+      "dataset_sha256": "38f512ae7961bb6af8944378ab03fe7a65c47e84d0c233c4107ceab3966ff7e1",
+      "dropped_future_or_pending": 67,
       "dropped_missing_receipt": 29,
       "dropped_unlabeled": 0,
       "history_mode": "trajectory",
-      "max_used_issued_tick": 145,
-      "used_samples": 117
+      "max_used_issued_tick": 141,
+      "max_used_release_tick": 146,
+      "used_samples": 114
     },
     "weights_bytes": 1925,
-    "weights_sha256": "994b32e02ef67b2f09ca204b859008d0dc125b2baadf77673dd4ba73005d9980",
+    "weights_sha256": "2b0a414f17a6bba3f71e28f0d7c8cb6a78535a502fc88b023e32549afb901845",
     "withdraw_label_base_rate": 0.62381
   }
 }

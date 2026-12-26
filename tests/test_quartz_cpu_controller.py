@@ -180,7 +180,12 @@ def test_authority_separation_path_gate_and_reset():
     assert score_diff > 1e-6
     gate = enforce_path_safety_gate(
         ctrl,
-        {"active_max_score_diff": score_diff, "active_max_adjusted_value_diff": 0.0, "active_decision_flips": 0},
+        {
+            "active_max_score_diff": score_diff,
+            "active_max_adjusted_value_diff": 0.0,
+            "active_decision_flips": 0,
+            "quartz_active_eval_flips": 0,
+        },
     )
     assert gate["contaminated"] and gate["effective_mode"] == "observe_only"
     with pytest.raises(ContractError, match="restricted"):
@@ -219,6 +224,133 @@ def test_overrun_fallback_and_withdrawal_tracker():
     assert tr.step(3, withdraw_signal=False, fault_active=False, audit_released=True)["returned_to_active"]
     iv = tr.latency_summary(coverage=0.95)
     assert iv["returned"] == 1 and iv["median"] == 3.0
+
+
+def test_delay_zero_propensity_gate_and_game_id_regressions():
+    rows = _synthetic_records(24)
+
+    # 1) Delay-0 self-leak must be rejected both via from_mapping and direct dataclass construction.
+    with pytest.raises(ContractError, match="release_tick"):
+        TelemetryRecord.from_mapping({**rows[0], "release_tick": rows[0]["issued_tick"]})
+    with pytest.raises(ContractError, match="release_tick"):
+        TelemetryRecord(
+            game_id="g0",
+            issued_tick=5,
+            ply=1,
+            legal_count=8,
+            root_value=0.0,
+            sims_total=64,
+            early_stopped=False,
+            block0_overrun=False,
+            deadline_miss=False,
+            wall_ms=1.0,
+            release_tick=5,
+            audit_error_bit=1,
+        )
+    # game_end_tick must be strictly after issued_tick and <= release_tick.
+    with pytest.raises(ContractError, match="game_end_tick"):
+        TelemetryRecord.from_mapping({**rows[0], "game_end_tick": rows[0]["issued_tick"]})
+    with pytest.raises(ContractError, match="game_end_tick"):
+        TelemetryRecord.from_mapping({**rows[0], "game_end_tick": rows[0]["issued_tick"] + 4, "release_tick": rows[0]["issued_tick"] + 2})
+
+    # Flipping a row's own audit_error_bit must never shift its own feat[11].
+    flip_rows = [dict(r) for r in rows]
+    flip_rows[0]["audit_error_bit"] = 1 - int(flip_rows[0]["audit_error_bit"])
+    x_a, _, _ = build_prefix_training_samples(rows, cutoff_tick=20)
+    x_b, _, _ = build_prefix_training_samples(flip_rows, cutoff_tick=20)
+    assert float(x_a[0, 11]) == float(x_b[0, 11])
+
+    # 2) DelayedAuditLedger.release_ready must enforce propensity positivity and real chosen_move.
+    ledger_prop = DelayedAuditLedger(min_propensity=0.20)
+    ledger_prop.record_issued({**rows[0], "propensity": 0.01, "receipt_missing": False, "audit_error_bit": 1, "chosen_move": 3})
+    with pytest.raises(ContractError, match="propensity"):
+        ledger_prop.release_ready(10)
+    assert ledger_prop.released_history == []
+    assert ledger_prop.audit_err_ema == 0.0
+
+    ledger_cm = DelayedAuditLedger(min_propensity=0.20)
+    ledger_cm.record_issued({**rows[0], "propensity": 0.25, "receipt_missing": False, "audit_error_bit": 1, "chosen_move": None})
+    with pytest.raises(ContractError, match="chosen_move"):
+        ledger_cm.release_ready(10)
+    assert ledger_cm.released_history == []
+
+    # Valid chosen_move and propensity >= min_propensity release cleanly.
+    ledger_ok = DelayedAuditLedger(min_propensity=0.20)
+    ledger_ok.record_issued({**rows[0], "propensity": 0.25, "receipt_missing": False, "audit_error_bit": 1, "chosen_move": 5})
+    rel_ok = ledger_ok.release_ready(10)
+    assert len(rel_ok) == 1 and rel_ok[0].chosen_move == 5 and rel_ok[0].propensity == 0.25
+
+    # 3) enforce_path_safety_gate must fail closed on missing keys, NaN, Inf, negatives, bools, and non-mappings.
+    cfg, tens, _ = train_cpu_controller(rows, cutoff_tick=20, seed=26040905, epochs=6)
+    clean_audit = {
+        "active_max_score_diff": 0.0,
+        "active_max_adjusted_value_diff": 0.0,
+        "active_decision_flips": 0,
+        "quartz_active_eval_flips": 0,
+    }
+    c_clean = QuartzCpuController(cfg, tens, mode="active")
+    assert enforce_path_safety_gate(c_clean, clean_audit)["contaminated"] is False
+    assert c_clean.mode == "active" and not c_clean.authority_restricted
+
+    bad_audits = [
+        {},
+        {**clean_audit, "active_max_score_diff": float("nan")},
+        {**clean_audit, "active_max_adjusted_value_diff": float("inf")},
+        {**clean_audit, "active_max_score_diff": -0.01},
+        {**clean_audit, "active_decision_flips": True},
+        {**clean_audit, "quartz_active_eval_flips": -1},
+        {k: v for k, v in clean_audit.items() if k != "quartz_active_eval_flips"},
+        None,
+    ]
+    for bad in bad_audits:
+        c_bad = QuartzCpuController(cfg, tens, mode="active")
+        gate = enforce_path_safety_gate(c_bad, bad)  # type: ignore[arg-type]
+        assert gate["contaminated"] is True
+        assert gate["effective_mode"] == "observe_only"
+        assert c_bad.mode == "observe_only" and c_bad.authority_restricted
+
+    # 4) read_outcome_at must never collide across games sharing issued_tick.
+    col = DelayedAuditLedger()
+    col.record_issued({**rows[0], "game_id": "gA", "issued_tick": 0, "release_tick": 2, "receipt_missing": False, "audit_error_bit": 1, "released_outcome": 1.0})
+    col.record_issued({**rows[0], "game_id": "gB", "issued_tick": 0, "release_tick": 2, "receipt_missing": False, "audit_error_bit": 0, "released_outcome": -1.0})
+    with pytest.raises(ContractError, match="ambiguous issued_tick"):
+        col.read_outcome_at(0, now_tick=5)
+    with pytest.raises(ContractError, match="duplicate telemetry key"):
+        col.record_issued({**rows[0], "game_id": "gA", "issued_tick": 0, "release_tick": 2, "receipt_missing": False, "audit_error_bit": 0})
+    ra = col.read_outcome_at(0, now_tick=5, game_id="gA")
+    rb = col.read_outcome_at(0, now_tick=5, game_id="gB")
+    assert ra["released"] and ra["game_id"] == "gA" and ra["audit_error_bit"] == 1 and ra["released_outcome"] == 1.0
+    assert rb["released"] and rb["game_id"] == "gB" and rb["audit_error_bit"] == 0 and rb["released_outcome"] == -1.0
+
+
+@real_quartz
+def test_real_quartz_terminal_release_after_game_end(tmp_path):
+    study_dir = ROOT / "studies" / "games"
+    if str(study_dir) not in sys.path:
+        sys.path.insert(0, str(study_dir))
+    import quartz_cpu as g04_study
+
+    with QuartzServer(REAL_QUARTZ, cwd=str(tmp_path), timeout=10.0) as server:
+        records, _, total_ticks = g04_study._collect_quartz_games(server, n_games=12, seed=26040911, iters=32)
+    cutoff = int(total_ticks * 0.70)
+    assert records
+    for r in records:
+        assert r["issued_tick"] < r["game_end_tick"] < r["release_tick"]
+        TelemetryRecord.from_mapping(r)
+    unfinished_gids = {r["game_id"] for r in records if r["game_end_tick"] > cutoff}
+    assert all(r["release_tick"] > cutoff for r in records if r["game_id"] in unfinished_gids)
+
+    # Perturbing terminal outcomes of game g000 must leave feat[11] of every ply in g000 unchanged.
+    mut = [dict(r) for r in records]
+    for r in mut:
+        if r["game_id"] == "g000":
+            r["audit_error_bit"] = 1 - int(r["audit_error_bit"])
+            r["released_outcome"] = -float(r["released_outcome"])
+    x1, _, m1 = build_prefix_training_samples(records, cutoff_tick=total_ticks + 10)
+    x2, _, m2 = build_prefix_training_samples(mut, cutoff_tick=total_ticks + 10)
+    g000_len = sum(1 for r in records if r["game_id"] == "g000" and not r["receipt_missing"])
+    assert g000_len > 0 and m1["used_samples"] == m2["used_samples"]
+    assert np.array_equal(x1[:g000_len, 11], x2[:g000_len, 11])
 
 
 @real_quartz

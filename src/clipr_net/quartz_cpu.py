@@ -123,6 +123,7 @@ _ALLOWED_EXTRA_KEYS = frozenset(
         "requested_iters",
         "chosen_move",
         "propensity",
+        "game_end_tick",
         "release_tick",
         "receipt_missing",
         "audit_withdraw_label",
@@ -253,6 +254,7 @@ class TelemetryRecord:
     requested_iters: int = 64
     chosen_move: int | None = None
     propensity: float = 1.0
+    game_end_tick: int | None = None
     release_tick: int | None = None
     receipt_missing: bool = False
     audit_withdraw_label: int | None = None
@@ -261,6 +263,22 @@ class TelemetryRecord:
     audit_error_bit: int | None = None
     rule_id: str = "mnk_3x3_3"
     evaluator_id: str = "quartz_cpu_stat"
+
+    def __post_init__(self) -> None:
+        issued = _strict_int(self.issued_tick, "issued_tick", minimum=0)
+        prop = _strict_float(self.propensity, "propensity")
+        if not (0.0 < prop <= 1.0):
+            raise ContractError(f"propensity must lie in (0, 1], got {prop}")
+        if self.release_tick is not None:
+            rel = _strict_int(self.release_tick, "release_tick", minimum=issued + 1)
+        else:
+            rel = None
+        if self.game_end_tick is not None:
+            gend = _strict_int(self.game_end_tick, "game_end_tick", minimum=issued + 1)
+            if rel is not None and rel < gend:
+                raise ContractError(
+                    f"release_tick ({rel}) must be >= game_end_tick ({gend})"
+                )
 
     @classmethod
     def from_mapping(cls, raw: Mapping[str, Any]) -> TelemetryRecord:
@@ -298,12 +316,23 @@ class TelemetryRecord:
         if not (0.0 < propensity <= 1.0):
             raise ContractError(f"propensity must lie in (0, 1], got {propensity}")
 
+        gend_raw = raw.get("game_end_tick")
+        game_end_tick: int | None
+        if gend_raw is None:
+            game_end_tick = None
+        else:
+            game_end_tick = _strict_int(gend_raw, "game_end_tick", minimum=issued_tick + 1)
+
         rel_raw = raw.get("release_tick")
         release_tick: int | None
         if rel_raw is None:
             release_tick = None
         else:
-            release_tick = _strict_int(rel_raw, "release_tick", minimum=issued_tick)
+            release_tick = _strict_int(rel_raw, "release_tick", minimum=issued_tick + 1)
+            if game_end_tick is not None and release_tick < game_end_tick:
+                raise ContractError(
+                    f"release_tick ({release_tick}) must be >= game_end_tick ({game_end_tick})"
+                )
 
         receipt_missing = _strict_bool(raw.get("receipt_missing", False), "receipt_missing")
 
@@ -340,6 +369,7 @@ class TelemetryRecord:
             requested_iters=_strict_int(raw.get("requested_iters", 64), "requested_iters", minimum=1),
             chosen_move=chosen_move,
             propensity=propensity,
+            game_end_tick=game_end_tick,
             release_tick=release_tick,
             receipt_missing=receipt_missing,
             audit_withdraw_label=opt_bit("audit_withdraw_label"),
@@ -440,7 +470,10 @@ class DelayedAuditLedger:
         self._registry = default_game_contract_registry()
         self._contracts_by_delay: dict[int, SingleReadoutContract] = {}
         self._min_propensity = _strict_float(min_propensity, "min_propensity")
+        if not (1e-12 <= self._min_propensity <= 1.0):
+            raise ContractError(f"min_propensity must lie in [1e-12, 1.0], got {self._min_propensity}")
         self._issued: list[TelemetryRecord] = []
+        self._issued_keys: set[tuple[str, int]] = set()
         self._released_keys: set[tuple[str, int]] = set()
         self.released_history: list[TelemetryRecord] = []
         self.blocked_future_reads = 0
@@ -472,26 +505,50 @@ class DelayedAuditLedger:
             if "forbidden signal field" in str(exc):
                 self.blocked_forbidden_fields += 1
             raise
+        ikey = (rec.game_id, rec.issued_tick)
+        if ikey in self._issued_keys:
+            raise ContractError(f"duplicate telemetry key (game_id={rec.game_id!r}, issued_tick={rec.issued_tick})")
+        self._issued_keys.add(ikey)
         self._issued.append(rec)
         return rec
 
-    def read_outcome_at(self, issued_tick: int, *, now_tick: int) -> dict[str, Any]:
+    def read_outcome_at(
+        self,
+        issued_tick: int,
+        *,
+        now_tick: int,
+        game_id: str | None = None,
+    ) -> dict[str, Any]:
         """Attempt to read an issued tick's audit receipt at ``now_tick``."""
         t_issue = _strict_int(issued_tick, "issued_tick", minimum=0)
         t_now = _strict_int(now_tick, "now_tick", minimum=0)
-        matches = [r for r in self._issued if r.issued_tick == t_issue]
-        if not matches:
-            self.blocked_future_reads += 1
-            return {"status": "absent", "released": False}
-        rec = matches[-1]
+        if game_id is not None:
+            if not isinstance(game_id, str) or not game_id.strip():
+                raise ContractError("game_id must be a nonempty string")
+            matches = [r for r in self._issued if r.game_id == game_id and r.issued_tick == t_issue]
+            if not matches:
+                self.blocked_future_reads += 1
+                return {"status": "absent", "released": False, "game_id": game_id}
+        else:
+            matches = [r for r in self._issued if r.issued_tick == t_issue]
+            if not matches:
+                self.blocked_future_reads += 1
+                return {"status": "absent", "released": False}
+            if len(matches) > 1:
+                gids = sorted({r.game_id for r in matches})
+                raise ContractError(
+                    f"ambiguous issued_tick={t_issue} across games {gids}; specify game_id"
+                )
+        rec = matches[0]
         if rec.release_tick is None or t_now < rec.release_tick:
             self.blocked_future_reads += 1
-            return {"status": "censored_pending", "released": False}
+            return {"status": "censored_pending", "released": False, "game_id": rec.game_id}
         if rec.receipt_missing:
-            return {"status": "missing_receipt", "released": False}
+            return {"status": "missing_receipt", "released": False, "game_id": rec.game_id}
         return {
             "status": "released",
             "released": True,
+            "game_id": rec.game_id,
             "audit_withdraw_label": rec.audit_withdraw_label,
             "audit_stop_label": rec.audit_stop_label,
             "released_outcome": rec.released_outcome,
@@ -512,17 +569,28 @@ class DelayedAuditLedger:
                 self._released_keys.add(rkey)
                 self.missing_receipt_count += 1
                 continue
+            if rec.release_tick <= rec.issued_tick:
+                raise ContractError(
+                    f"release_tick ({rec.release_tick}) must be > issued_tick ({rec.issued_tick})"
+                )
+            if rec.propensity < self._min_propensity:
+                raise ContractError(
+                    f"propensity {rec.propensity} below min_propensity {self._min_propensity}"
+                )
             # Validate single-bit audit readout through G01 contract when bit present.
             if rec.audit_error_bit is not None:
+                if rec.chosen_move is None:
+                    raise ContractError("chosen_move is required to validate single-bit audit readout")
                 delay = rec.release_tick - rec.issued_tick
                 max_hist_action = (max(rec.move_path) + 1) if rec.move_path else 1
-                n_actions = max(9, rec.legal_count, max_hist_action)
+                max_chosen = rec.chosen_move + 1
+                n_actions = max(9, rec.legal_count, max_hist_action, max_chosen)
                 sig = SingleReadoutSignal(
                     tick=rec.issued_tick,
                     context=np.asarray([rec.root_value, float(rec.ply)], dtype=np.float32),
                     legal_mask=np.ones(n_actions, dtype=bool),
-                    chosen_action=0,
-                    propensity=max(self._min_propensity, rec.propensity),
+                    chosen_action=rec.chosen_move,
+                    propensity=rec.propensity,
                     reward_bit=int(rec.audit_error_bit),
                     release_tick=rec.release_tick,
                     observed_at_tick=t_now,
@@ -563,10 +631,12 @@ def build_prefix_training_samples(
 
     Each sample ``i`` uses:
     - Features computed strictly from pre-decision telemetry at ``issued_tick``
-      plus prior plies inside the same ``game_id`` and prior *released* audit
-      errors (``release_tick <= issued_tick`` and ``not receipt_missing``).
-    - Targets released on or before ``cutoff_tick`` (``release_tick <= cutoff_tick``
-      and ``issued_tick < cutoff_tick`` and ``not receipt_missing``).
+      plus prior plies inside the same ``game_id`` and strictly past *released*
+      audit errors (``issued_tick_src < issued_tick``, ``release_tick > issued_tick_src``,
+      ``release_tick <= issued_tick``, and ``not receipt_missing``).
+    - Targets released on or before ``cutoff_tick`` (``release_tick <= cutoff_tick``,
+      ``release_tick > issued_tick``, ``issued_tick < cutoff_tick``,
+      ``game_end_tick <= cutoff_tick`` when present, and ``not receipt_missing``).
     """
     t_cut = _strict_int(cutoff_tick, "cutoff_tick", minimum=0)
     if history_mode not in HISTORY_MODES:
@@ -586,8 +656,9 @@ def build_prefix_training_samples(
     dropped_missing = 0
     dropped_unlabeled = 0
     used_ticks: list[int] = []
+    used_release_ticks: list[int] = []
 
-    # Pre-index released error bits for strictly causal lookup before each issued_tick.
+    # Pre-index strictly delayed released error bits for causal lookup before each issued_tick.
     release_events = sorted(
         (
             r.release_tick,
@@ -597,7 +668,9 @@ def build_prefix_training_samples(
         )
         for r in parsed
         if r.release_tick is not None
+        and r.release_tick > r.issued_tick
         and r.release_tick <= t_cut
+        and (r.game_end_tick is None or r.game_end_tick <= t_cut)
         and not r.receipt_missing
         and r.audit_error_bit is not None
     )
@@ -610,7 +683,7 @@ def build_prefix_training_samples(
         while rel_ptr < len(release_events) and release_events[rel_ptr][0] <= rec.issued_tick:
             _, rgid, itick, ebit = release_events[rel_ptr]
             ckey = (rgid, itick)
-            if ckey not in consumed_audit_keys:
+            if itick < rec.issued_tick and ckey not in consumed_audit_keys:
                 released_audit_ema = 0.7 * released_audit_ema + 0.3 * float(ebit)
                 consumed_audit_keys.add(ckey)
             rel_ptr += 1
@@ -622,7 +695,12 @@ def build_prefix_training_samples(
         if rec.receipt_missing:
             dropped_missing += 1
             continue
-        if rec.release_tick is None or rec.release_tick > t_cut:
+        if (
+            rec.release_tick is None
+            or rec.release_tick <= rec.issued_tick
+            or rec.release_tick > t_cut
+            or (rec.game_end_tick is not None and rec.game_end_tick > t_cut)
+        ):
             dropped_future += 1
             continue
         if (
@@ -636,6 +714,7 @@ def build_prefix_training_samples(
         xs.append(feat)
         ys.append([float(rec.audit_withdraw_label), float(rec.audit_stop_label), float(residual)])
         used_ticks.append(rec.issued_tick)
+        used_release_ticks.append(rec.release_tick)
 
     if not xs:
         x_arr = np.zeros((0, FEATURE_DIM), dtype=np.float32)
@@ -652,6 +731,7 @@ def build_prefix_training_samples(
         "dropped_missing_receipt": int(dropped_missing),
         "dropped_unlabeled": int(dropped_unlabeled),
         "max_used_issued_tick": max(used_ticks) if used_ticks else None,
+        "max_used_release_tick": max(used_release_ticks) if used_release_ticks else None,
         "dataset_sha256": sha256_bytes(x_arr.tobytes() + y_arr.tobytes()),
     }
     return x_arr, y_arr, meta
@@ -1226,14 +1306,65 @@ def enforce_path_safety_gate(
     *,
     tol: float = 1e-6,
 ) -> dict[str, Any]:
-    """Apply the G04 fail rule: restrict to ``observe_only`` on path contamination."""
-    max_score_diff = float(path_audit.get("active_max_score_diff", 0.0))
-    max_adj_val_diff = float(path_audit.get("active_max_adjusted_value_diff", 0.0))
-    decision_flips = int(path_audit.get("active_decision_flips", 0))
-    quartz_eval_flips = int(path_audit.get("quartz_active_eval_flips", 0))
+    """Apply the G04 fail rule: fail closed to ``observe_only`` on contamination or bad audit."""
+    tol_f = _strict_float(tol, "tol")
+    if tol_f < 0.0:
+        raise ContractError(f"tol must be >= 0, got {tol_f}")
+
+    audit_errors: list[str] = []
+    if not isinstance(path_audit, Mapping):
+        audit_errors.append("path_audit_not_mapping")
+        parsed_floats: dict[str, float] = {}
+        parsed_ints: dict[str, int] = {}
+    else:
+        parsed_floats = {}
+        for k in ("active_max_score_diff", "active_max_adjusted_value_diff"):
+            if k not in path_audit:
+                audit_errors.append(f"missing:{k}")
+                continue
+            v = path_audit[k]
+            if isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, float, np.integer, np.floating)):
+                audit_errors.append(f"invalid_type:{k}")
+                continue
+            fv = float(v)
+            if not math.isfinite(fv) or fv < 0.0:
+                audit_errors.append(f"non_finite_or_negative:{k}")
+                continue
+            parsed_floats[k] = fv
+
+        parsed_ints = {}
+        for k in ("active_decision_flips", "quartz_active_eval_flips"):
+            if k not in path_audit:
+                audit_errors.append(f"missing:{k}")
+                continue
+            v = path_audit[k]
+            if isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, np.integer)):
+                audit_errors.append(f"invalid_type:{k}")
+                continue
+            iv = int(v)
+            if iv < 0:
+                audit_errors.append(f"negative:{k}")
+                continue
+            parsed_ints[k] = iv
+
+    if audit_errors:
+        controller.restrict_to_observe_only("invalid_or_missing_path_audit")
+        return {
+            "contaminated": True,
+            "tolerance": tol_f,
+            "authority_restricted": controller.authority_restricted,
+            "effective_mode": controller.mode,
+            "restriction_reason": controller.restriction_reason,
+            "audit_errors": audit_errors,
+        }
+
+    max_score_diff = parsed_floats["active_max_score_diff"]
+    max_adj_val_diff = parsed_floats["active_max_adjusted_value_diff"]
+    decision_flips = parsed_ints["active_decision_flips"]
+    quartz_eval_flips = parsed_ints["quartz_active_eval_flips"]
     contaminated = bool(
-        max_score_diff > tol
-        or max_adj_val_diff > tol
+        max_score_diff > tol_f
+        or max_adj_val_diff > tol_f
         or decision_flips > 0
         or quartz_eval_flips > 0
     )
@@ -1241,8 +1372,9 @@ def enforce_path_safety_gate(
         controller.restrict_to_observe_only("path_dependent_evaluation_contamination")
     return {
         "contaminated": contaminated,
-        "tolerance": tol,
+        "tolerance": tol_f,
         "authority_restricted": controller.authority_restricted,
         "effective_mode": controller.mode,
         "restriction_reason": controller.restriction_reason,
+        "audit_errors": [],
     }

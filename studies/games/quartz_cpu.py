@@ -156,7 +156,7 @@ def _collect_quartz_games(
                         "board_key": bkey,
                         "requested_iters": iters,
                         "chosen_move": chosen,
-                        "propensity": 0.5,
+                        "propensity": round(1.0 / max(1, leg_cnt), 6),
                         "_mover": mover,
                     }
                 )
@@ -166,19 +166,21 @@ def _collect_quartz_games(
             moves.append(act)
             state = game.play(state, act)
         outcome_p1 = float(game.outcome(state) or 0.0)
+        game_end_tick = tick
         for row in game_rows:
             mover = row.pop("_mover")
             rel_out = outcome_p1 if mover == 1 else -outcome_p1
             delay = int((1, 2, 4)[(row["issued_tick"]) % 3])
             missing = bool(row["issued_tick"] % 5 == 4)
             abs_err = abs(rel_out - row["root_value"])
-            # Causal synthetic audit target derived strictly from terminal released outcome.
+            # Terminal-outcome audit receipts are released strictly after game_end_tick.
             withdraw_lbl = 1 if (row["block0_overrun"] or row["deadline_miss"] or abs_err > 1.05) else 0
             stop_lbl = 1 if (row["early_stopped"] or abs(row["root_value"]) >= 0.75) else 0
             err_bit = 1 if abs_err > 0.90 else 0
             row.update(
                 {
-                    "release_tick": row["issued_tick"] + delay,
+                    "game_end_tick": game_end_tick,
+                    "release_tick": game_end_tick + delay,
                     "receipt_missing": missing,
                     "audit_withdraw_label": withdraw_lbl,
                     "audit_stop_label": stop_lbl,
@@ -417,25 +419,31 @@ def _run_new_game_reset(arch_cfg: dict[str, Any], tensors: dict[str, np.ndarray]
     for i in range(n_pairs):
         prior = by_game[gids[2 * i]]
         target = by_game[gids[2 * i + 1]]
-        c_poison = QuartzCpuController(arch_cfg, tensors, mode="observe_only", rng_seed=SEED_RESET + i)
+        c_poison = QuartzCpuController(arch_cfg, tensors, mode="observe_only", cpu_budget_us=500_000, rng_seed=SEED_RESET + i)
         # Feed heavily mutated/overrun prior game history and released audit errors.
+        max_dirty_release = 0
         for j, rec in enumerate(prior):
+            rel_t = int(rec["issued_tick"]) + 1
+            max_dirty_release = max(max_dirty_release, rel_t)
             dirty = {
                 **rec,
                 "root_value": -0.99 if j % 2 == 0 else 0.99,
                 "block0_overrun": True,
                 "deadline_miss": True,
                 "wall_ms": 19.5,
-                "release_tick": rec["issued_tick"],
+                "game_end_tick": max(int(rec.get("game_end_tick", rel_t)), rel_t),
+                "release_tick": max(int(rec.get("game_end_tick", rel_t)), rel_t),
                 "receipt_missing": False,
                 "audit_error_bit": 1,
             }
             c_poison.ledger.record_issued(dirty)
             c_poison.step(dirty)
+        c_poison.ledger.release_ready(max(max_dirty_release, max(int(r.get("game_end_tick", r["issued_tick"] + 1)) for r in prior)))
+        assert c_poison.ledger.audit_err_ema > 0.0
         c_poison.reset_game(target[0]["game_id"], reset_audit_state=True)
-        if c_poison.history_snapshot()["steps"] != 0:
+        if c_poison.history_snapshot()["steps"] != 0 or c_poison.history_snapshot()["audit_err_ema"] != 0.0:
             steps_after_reset_nonzero += 1
-        c_fresh = QuartzCpuController(arch_cfg, tensors, mode="observe_only", rng_seed=SEED_RESET + i)
+        c_fresh = QuartzCpuController(arch_cfg, tensors, mode="observe_only", cpu_budget_us=500_000, rng_seed=SEED_RESET + i)
         c_fresh.reset_game(target[0]["game_id"], reset_audit_state=True)
         for rec in target:
             dp = c_poison.step(rec)
@@ -470,9 +478,50 @@ def _run_delayed_censoring(records: list[dict[str, Any]], cutoff_tick: int) -> d
     for rec in subset:
         pre_tick = max(0, int(rec["release_tick"]) - 1)
         if pre_tick < int(rec["release_tick"]):
-            out = ledger.read_outcome_at(int(rec["issued_tick"]), now_tick=pre_tick)
+            out = ledger.read_outcome_at(int(rec["issued_tick"]), now_tick=pre_tick, game_id=str(rec["game_id"]))
             if out["released"]:
                 premature_released += 1
+
+    # Verify terminal release causality and zero unfinished-game admission at cutoff_tick.
+    terminal_before_game_end = sum(
+        1
+        for r in records
+        if int(r["release_tick"]) <= int(r["game_end_tick"]) or int(r["game_end_tick"]) <= int(r["issued_tick"])
+    )
+    unfinished_gids = {str(r["game_id"]) for r in records if int(r["game_end_tick"]) > cutoff_tick}
+    unfinished_admitted = sum(
+        1
+        for r in records
+        if str(r["game_id"]) in unfinished_gids
+        and not r["receipt_missing"]
+        and int(r["release_tick"]) <= cutoff_tick
+    )
+
+    # Verify cross-game same-tick read ambiguity fails closed and game_id separates receipts.
+    col_ledger = DelayedAuditLedger()
+    col_a = {**subset[0], "game_id": "col_a", "issued_tick": 0, "game_end_tick": 1, "release_tick": 2, "receipt_missing": False, "audit_error_bit": 1}
+    col_b = {**subset[0], "game_id": "col_b", "issued_tick": 0, "game_end_tick": 1, "release_tick": 2, "receipt_missing": False, "audit_error_bit": 0}
+    col_ledger.record_issued(col_a)
+    col_ledger.record_issued(col_b)
+    same_tick_collision_blocked = False
+    try:
+        col_ledger.read_outcome_at(0, now_tick=5)
+    except ContractError:
+        same_tick_collision_blocked = True
+    ra = col_ledger.read_outcome_at(0, now_tick=5, game_id="col_a")
+    rb = col_ledger.read_outcome_at(0, now_tick=5, game_id="col_b")
+    same_tick_game_id_separated = (
+        ra["released"] and rb["released"] and ra["audit_error_bit"] == 1 and rb["audit_error_bit"] == 0
+    )
+
+    # Verify G01 propensity positivity is never silently clamped.
+    prop_ledger = DelayedAuditLedger(min_propensity=0.20)
+    prop_ledger.record_issued({**subset[0], "game_id": "prop_bad", "issued_tick": 0, "game_end_tick": 1, "release_tick": 2, "receipt_missing": False, "propensity": 0.01, "audit_error_bit": 1})
+    low_propensity_rejected = False
+    try:
+        prop_ledger.release_ready(5)
+    except ContractError:
+        low_propensity_rejected = True
 
     # Release strictly up to mid-horizon.
     mid_tick = subset[len(subset) // 2]["issued_tick"]
@@ -525,16 +574,28 @@ def _run_delayed_censoring(records: list[dict[str, Any]], cutoff_tick: int) -> d
         "subset_size": len(subset),
         "premature_released": premature_released,
         "missing_receipts_leaked": missing_leaked,
+        "terminal_before_game_end": terminal_before_game_end,
+        "unfinished_games_admitted": unfinished_admitted,
+        "same_tick_collision_blocked": same_tick_collision_blocked,
+        "same_tick_game_id_separated": same_tick_game_id_separated,
+        "low_propensity_rejected": low_propensity_rejected,
         "mid_horizon_stats": mid_stats,
         "end_horizon_stats": end_stats,
         "forbidden_probes_total": len(probes),
         "forbidden_probes_rejected": forbidden_rejected,
         "cutoff_tick": cutoff_tick,
+        "max_used_issued_tick": meta_orig["max_used_issued_tick"],
+        "max_used_release_tick": meta_orig["max_used_release_tick"],
         "prefix_dataset_sha256": meta_orig["dataset_sha256"],
         "prefix_invariant_under_future_perturbation": prefix_invariant,
         "passed": bool(
             premature_released == 0
             and missing_leaked == 0
+            and terminal_before_game_end == 0
+            and unfinished_admitted == 0
+            and same_tick_collision_blocked
+            and same_tick_game_id_separated
+            and low_propensity_rejected
             and forbidden_rejected == len(probes)
             and prefix_invariant
             and end_stats["missing_receipt_count"] > 0
@@ -561,7 +622,7 @@ def _run_withdrawal_and_return(arch_cfg: dict[str, Any], tensors: dict[str, np.n
 
     for ep in range(n_episodes):
         # 1) Clean/null regime: no true degradation, only bounded jitter in telemetry.
-        ctrl = QuartzCpuController(arch_cfg, tensors, mode="active", rng_seed=SEED_WITHDRAW + ep)
+        ctrl = QuartzCpuController(arch_cfg, tensors, mode="active", cpu_budget_us=500_000, rng_seed=SEED_WITHDRAW + ep)
         ctrl.reset_game(f"clean_{ep}")
         clean_tracker.reset_episode()
         ep_wrongful = False
@@ -594,7 +655,7 @@ def _run_withdrawal_and_return(arch_cfg: dict[str, Any], tensors: dict[str, np.n
         clean_tracker.close_episode()
 
         # 2) Transient-degradation regime: fault burst on ticks 8..12, then clean recovery.
-        ctrl_f = QuartzCpuController(arch_cfg, tensors, mode="active", rng_seed=SEED_WITHDRAW + 100 + ep)
+        ctrl_f = QuartzCpuController(arch_cfg, tensors, mode="active", cpu_budget_us=500_000, rng_seed=SEED_WITHDRAW + 100 + ep)
         ctrl_f.reset_game(f"fault_{ep}")
         fault_tracker.reset_episode()
         detected = False
@@ -764,8 +825,8 @@ def main() -> int:
                 records, cutoff_tick=cutoff_tick, seed=SEED_TRAIN, epochs=40, lr=0.03, hidden_dim=24, history_mode="markov_only",
             )
 
-            ctrl_traj = QuartzCpuController(arch_cfg, tensors, rng_seed=SEED_TRAIN)
-            ctrl_markov = QuartzCpuController(mk_cfg, mk_tensors, history_mode="markov_only", rng_seed=SEED_TRAIN)
+            ctrl_traj = QuartzCpuController(arch_cfg, tensors, cpu_budget_us=500_000, rng_seed=SEED_TRAIN)
+            ctrl_markov = QuartzCpuController(mk_cfg, mk_tensors, history_mode="markov_only", cpu_budget_us=500_000, rng_seed=SEED_TRAIN)
             assert ctrl_traj.mode == DEFAULT_AUTHORITY_MODE == "observe_only"
 
             path_audit = _run_path_dependence(server, ctrl_traj, ctrl_markov)
