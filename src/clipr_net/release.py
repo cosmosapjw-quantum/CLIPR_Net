@@ -77,6 +77,11 @@ RESEARCH = (
                    "optional unchecked fast-forward, and fail-closed weight swap/deadline guards. Never "
                    "loads QUARTZ Gen2 checkpoints. Unused by default direct/mlp.",
      "G03"),
+    ("quartz_cpu", "Research-only lightweight CPU feedback controller trained strictly on past released "
+                   "QUARTZ search/audit telemetry with lazy torch import, observe_only/active authority "
+                   "separation (default observe_only), delayed-receipt censoring, G01 memo partitioning, "
+                   "and fail-safe overrun/path-contamination restriction. Unused by default direct/mlp.",
+     "G04"),
 )
 
 # Per-module stability and honest evidence level for every module under clipr_net.
@@ -110,6 +115,8 @@ MODULE_STATUS = (
      "Lazy-imported SingleReadoutContract/SelfPlayContract registry, 7-identifier GameMemoKey, and fail-closed PartitionedGameCache"),
     ("quartz_gpu", "research_only", "NUMERICALLY_CHECKED", "G03",
      "Lazy-torch CLIPR GPU QZ173 worker for QUARTZ tictactoe; parity/hook/fault verified, no Gen2 or strength claim"),
+    ("quartz_cpu", "research_only", "NUMERICALLY_CHECKED", "G04",
+     "Lazy-torch CPU feedback controller on released QUARTZ telemetry; defaults to observe_only on path contamination"),
     ("joint", "research_only", "NEGATIVE_RESULT", "J01, J02, J03, J07",
      "DTOs/commitments/MEI verified; locked J07 lost to direct_reinvest_steps and cheap_proxy"),
     ("reentry", "research_only", "NUMERICALLY_CHECKED", "J04",

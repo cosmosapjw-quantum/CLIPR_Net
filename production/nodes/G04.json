@@ -1,0 +1,271 @@
+{
+  "node": "G04",
+  "title": "Research-only CPU feedback controller over released QUARTZ 1.3.0 telemetry",
+  "purpose": "Train a lightweight PyTorch CPU feedback controller (clipr_net.quartz_cpu, 387 params, lazy torch import) strictly on past released QUARTZ 1.3.0 search/audit telemetry with zero future or unread information, separate authority explicitly into observe_only (default) and active modes, reuse G01 SingleReadoutContract and 7-identifier PartitionedGameCache partitioning, and execute all five G04 safety evaluations: (a) same-position different move paths, (b) new-game state reset, (c) delayed-feedback censoring and missing receipts, (d) wrongful withdrawal rate and return latency intervals, and (e) CPU budget overrun fail-safe fallback.",
+  "problem_and_hypothesis": "A trajectory-conditioned CPU feedback controller trained on past released search telemetry could alter search budgets or residual values depending on the move order used to reach a transposition state, contaminating state evaluations even when the underlying QUARTZ stat observer is invariant at fixed iterations. Separating observe_only from active authority, gating active promotion on a same-position transposition check, resetting per-game state strictly on new games, censoring unreleased/missing audit receipts, and bypassing to observe_only on CPU overruns should fail closed and keep default direct/mlp unaffected.",
+  "motivation_link": "Implements roadmap G04 under its pass and fail rules: train a lightweight controller strictly on past released search/audit information, separate observe_only and active authority, test same-position different paths, new-game reset, delayed censoring, wrongful withdrawal rate, return latency, and CPU budget overruns, and restrict to observe_only whenever path dependence contaminates state evaluation.",
+  "failure_conditions": [
+    "bare import clipr_net or clipr_net.quartz_cpu importing torch, or default policy drifting from direct/mlp",
+    "controller training reading future ticks, unreleased receipts, missing receipts, or forbidden signal fields",
+    "active path exhibiting path-dependent evaluation contamination while remaining promoted as active default",
+    "new-game reset leaking prior game telemetry, history steps, or audit state across games",
+    "CPU budget overruns, exceptions, or non-finite outputs failing to bypass cleanly to observe_only",
+    "any .pt binary committed, evidence >= 500 KiB, or public-safe hygiene violation"
+  ],
+  "input": {
+    "depends_on": [
+      "G01"
+    ],
+    "base_commit": "1c98339b0c376a1363a37aef323a24cd64210245",
+    "base_tree": "b1a0b6dba9e27441e5ff978f50911ba2408201f3",
+    "external_binary_name": "mcts_demo",
+    "external_binary_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+    "external_server_api": {
+      "api_version": "1.1",
+      "name": "quartz-mcts",
+      "version": "1.3.0"
+    },
+    "data_sha256": {
+      "production/nodes/G01.json": "768c5e00b574c09fa3b5f1d812f6214a00f0bb67391416862423b5cbf0204263",
+      "src/clipr_net/__init__.py": "b9195fabd9a55e6bc24088e0a29d53291477c36f30219ab2c4020ed1df80fbfc",
+      "src/clipr_net/release.py": "95a1f358a8f3a046dd87b46ef8d0a144fe3aa1463432960250d1e537405702c8",
+      "src/clipr_net/quartz_cpu.py": "6e60e0908a2ff8ef4f83cd537fcb591c813f5887357d7acd8aecb21939db5835",
+      "studies/games/quartz_cpu.py": "53f7a66df02fa211591885cc341bcb88187e0b656f09803288e5d83481cae8b4",
+      "tests/test_quartz_cpu_controller.py": "c011ba03deedb9528475aed2574f8f0a6f57c7e391f3097a9894d7819d383b91",
+      "tests/test_cli.py": "2eab2fea56e9818bd1d4d64901f09b5d0ecb1911d6d5ad94bc7aadee9e3206f5",
+      "production/evidence/G04/controller.json": "53670a8eab76b5ee99351b48758be5aae9a418d746643e4b16cbe9a5cc783871",
+      "production/evidence/G04/cpu_trace.json": "45090bf4909f4a02be1e39fba3b77fa86626c2232fff5edeec3d8503c842dad1"
+    }
+  },
+  "definitions_and_premises": "TelemetryRecord enforces a strict allowlist of search/audit fields and rejects G01 FORBIDDEN_SIGNAL_FIELDS recursively. DelayedAuditLedger keys receipts by (game_id, issued_tick), keeps outcomes censored until now_tick >= release_tick, excludes missing receipts without zero imputation, and validates released single-bit audit readouts through G01 SingleReadoutContract. build_prefix_training_samples keeps strictly samples with issued_tick < cutoff_tick, release_tick <= cutoff_tick, and receipt_missing=False, reading only audit errors released on or before each sample's issued_tick. CLPRCPU01 is a timestamp-free canonical little-endian float32 weight format verified by SHA-256. QuartzCpuController defaults to mode='observe_only' (applied_to_search=False), partitions memo entries with G01 7-identifier GameMemoKey / PartitionedGameCache, and enforces permanent fail-closed restriction to observe_only via enforce_path_safety_gate on path-dependent contamination or repeated CPU budget overruns. Training games use real QUARTZ 1.3.0 way='cpu' (observer_kind='stat', no external observer binary loaded) with uniform-random legal moves and deterministic proxy_wall_ms = 0.05 * sims_total for reproducible non-timed training evidence; live host timings are separated under timed_measurements.",
+  "derivation_or_counterexamples": "Measured contamination on 12 MNK(3,3,3) transposition pairs: (1) Real QUARTZ 1.3.0 way='cpu' (observer_kind='stat', clear_cache=True, fixed iters=64) showed 0/12 intrinsic diffs. (2) Under G01 PartitionedGameCache, omitting path_key while switching observed_path raised CachePartitionError (pathless aliasing blocked), while path-keyed entries separated cleanly (2 distinct entries). (3) The trained trajectory controller in diagnostic active mode exhibited active_max_score_diff=0.230285, active_max_adjusted_value_diff=0.038713, and 7/12 decision flips across identical boards reached via different move orders, whereas the markov_only control (history slice zeroed) achieved exact 0.0 max diff and 0/12 flips. (4) Feeding a path-dependent budget shift (8 vs 64 iters) to real QUARTZ 1.3.0 caused 1/12 evaluation divergence (pair 8: [0,2,1,3] vs [1,3,0,2], root_value diff 0.096552). Per the G04 fail rule, enforce_path_safety_gate locked effective_default_mode='observe_only' with restriction_reason='path_dependent_evaluation_contamination'. (5) Off-policy uniform-random legal rollout labels produced a 62.38% withdraw_label_base_rate (normal draw/loss swings after winning positions), driving a 40/40 (1.0, Wilson 95% CI [0.912378, 1.0]) clean-regime wrongful withdrawal episode rate—an honest secondary reason not to promote active authority.",
+  "implementation": "Added research-only src/clipr_net/quartz_cpu.py (lazy torch import; CliprCpuFeedbackMLP 12->24->3, 387 params; CLPRCPU01 serializer; TelemetryRecord, DelayedAuditLedger, build_prefix_training_samples, WithdrawalLeaseTracker reusing reentry.order_statistic_interval, QuartzCpuController with observe_only/active separation and G01 PartitionedGameCache, enforce_path_safety_gate). Updated src/clipr_net/__init__.py docstring (no eager import), src/clipr_net/release.py (RESEARCH + MODULE_STATUS entry quartz_cpu as research_only/NUMERICALLY_CHECKED), and tests/test_cli.py (known_nodes adds G04). Added studies/games/quartz_cpu.py and tests/test_quartz_cpu_controller.py. Left QUARTZ directory read-only, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and all frozen files untouched.",
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<quartz_release_mcts_demo> CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES='' .venv/bin/python -B studies/games/quartz_cpu.py",
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<quartz_release_mcts_demo> CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES='' .venv/bin/python -B studies/games/quartz_cpu.py --out-dir /tmp/clipr-g04-check2 && cmp production/evidence/G04/controller.json /tmp/clipr-g04-check2/controller.json && rm -rf /tmp/clipr-g04-check2",
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<quartz_release_mcts_demo> CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_quartz_cpu_controller.py tests/test_quartz.py tests/test_game_contract.py tests/test_cli.py tests/test_roadmap.py tests/test_production_records.py tests/test_release_artifacts.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08 A01 A02 A03 A04 A05 A06 G01 G02 G03 G04"
+  ],
+  "regression_tests": [
+    "tests/test_quartz_cpu_controller.py, tests/test_quartz.py, tests/test_game_contract.py, tests/test_cli.py, tests/test_roadmap.py, tests/test_production_records.py, tests/test_release_artifacts.py: 46 passed, 1 skipped, 26 subtests passed (0 failed). Covers lazy torch import, defaults unchanged, causal prefix invariance, delayed censoring and missing receipts, forbidden-field rejection, deterministic CLPRCPU01 roundtrip, observe_only vs active separation, path-dependence safety gate restriction, new-game reset parity, CPU overrun and exception/NaN bypass, withdrawal latency interval, real QUARTZ telemetry schema, evidence compactness (<500 KiB), public-safe hygiene, and SHA256SUMS integrity."
+  ],
+  "independent_controls": [
+    "markov_only control controller (history indices 6..11 zeroed, weights_sha256=d8f8c61a25b00708ed1ff97aa1ad4a5dae12988ada4746a989cb6f86933a2978): 0.0 max diff, 0/12 flips",
+    "real QUARTZ 1.3.0 way='cpu' fixed-iters=64 baseline (observer_kind='stat', no external observer loaded): 0/12 intrinsic transposition diffs",
+    "G01 PartitionedGameCache control: pathless aliasing raises CachePartitionError; path-keyed entries remain separated (2 entries)",
+    "causal future-perturbation control: mutating all pending/future/missing records leaves prefix dataset_sha256 identical (006065a4...)",
+    "2x byte-identical controller.json rebuild verified via cmp (3,404 B)"
+  ],
+  "seeds_and_splits": {
+    "seed_range": "26040101-26040910 (disjoint from v1.0.0, R01-R06, J01-J08, A01-A06, G01, G02, and G03 2603xxxx)",
+    "data_seed": 26040101,
+    "train_seed": 26040201,
+    "quartz_seed_base": 26040301,
+    "reset_seed_base": 26040401,
+    "withdraw_seed_base": 26040501,
+    "cutoff_tick": 147,
+    "total_collected_ticks": 210,
+    "unit_test_seeds": "26040901-26040910"
+  },
+  "environment": {
+    "binary_name": "mcts_demo",
+    "binary_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+    "clipr_version": "1.3.0.dev0",
+    "cuda_visible_devices": "",
+    "defaults": {
+      "policy": "direct",
+      "style": "mlp"
+    },
+    "numpy": "2.4.4",
+    "python": "3.12.13",
+    "server_info": {
+      "api_version": "1.1",
+      "name": "quartz-mcts",
+      "version": "1.3.0"
+    },
+    "torch": "2.11.0+cu128",
+    "torch_imported_by_clipr_net": false,
+    "torch_imported_by_quartz_cpu": false
+  },
+  "compute_cost": {
+    "total_study_wall_ms": 1526.083,
+    "param_count": 387,
+    "weights_bytes": 1925,
+    "evidence_bytes": {
+      "controller.json": 3404,
+      "cpu_trace.json": 11000
+    },
+    "no_pt_binary_committed": true
+  },
+  "evidence": [
+    {
+      "path": "production/evidence/G04/controller.json",
+      "sha256": "53670a8eab76b5ee99351b48758be5aae9a418d746643e4b16cbe9a5cc783871"
+    },
+    {
+      "path": "production/evidence/G04/cpu_trace.json",
+      "sha256": "45090bf4909f4a02be1e39fba3b77fa86626c2232fff5edeec3d8503c842dad1"
+    },
+    {
+      "path": "src/clipr_net/quartz_cpu.py",
+      "sha256": "6e60e0908a2ff8ef4f83cd537fcb591c813f5887357d7acd8aecb21939db5835"
+    },
+    {
+      "path": "studies/games/quartz_cpu.py",
+      "sha256": "53f7a66df02fa211591885cc341bcb88187e0b656f09803288e5d83481cae8b4"
+    },
+    {
+      "path": "tests/test_quartz_cpu_controller.py",
+      "sha256": "c011ba03deedb9528475aed2574f8f0a6f57c7e391f3097a9894d7819d383b91"
+    }
+  ],
+  "results": {
+    "pytest": "46 passed, 1 skipped, 26 subtests passed (0 failed)",
+    "authority_policy": {
+      "declared_default_mode": "observe_only",
+      "effective_default_mode": "observe_only",
+      "authority_restricted": true,
+      "restriction_reason": "path_dependent_evaluation_contamination",
+      "active_authority_promoted": false
+    },
+    "training": {
+      "weights_sha256": "994b32e02ef67b2f09ca204b859008d0dc125b2baadf77673dd4ba73005d9980",
+      "param_count": 387,
+      "tensor_count": 4,
+      "weights_bytes": 1925,
+      "used_samples": 117,
+      "dropped_future_or_pending": 64,
+      "dropped_missing_receipt": 29,
+      "max_used_issued_tick": 145,
+      "cutoff_tick": 147,
+      "dataset_sha256": "006065a4baca070ab1f00b6e527f8f297294632906a192a929e42b53ef37906d",
+      "first_loss": 1.776175,
+      "final_loss": 0.800396,
+      "torch_vs_numpy_max_abs_diff": 1.9073486328125e-06,
+      "withdraw_label_base_rate": 0.62381,
+      "stop_label_base_rate": 0.614286,
+      "rebuild_sha256_match": true,
+      "canonical_roundtrip_ok": true,
+      "controller_json_2x_byte_identical": true
+    },
+    "path_dependence": {
+      "n_pairs": 12,
+      "quartz_fixed_iters_intrinsic_diffs": 0,
+      "g01_pathless_aliasing_blocked": true,
+      "g01_path_keyed_separated": true,
+      "observe_only_search_param_diffs": 0,
+      "active_max_score_diff": 0.230285,
+      "active_max_adjusted_value_diff": 0.038713,
+      "active_decision_flips": 7,
+      "markov_control_max_diff": 0.0,
+      "markov_control_flips": 0,
+      "quartz_active_eval_flips": 1,
+      "quartz_active_max_rv_diff": 0.096552
+    },
+    "new_game_reset": {
+      "n_pairs": 16,
+      "max_output_diff": 0.0,
+      "cross_game_leaks": 0,
+      "steps_after_reset_nonzero": 0,
+      "passed": true
+    },
+    "delayed_censoring": {
+      "subset_size": 80,
+      "premature_released": 0,
+      "missing_receipts_leaked": 0,
+      "blocked_future_reads": 80,
+      "missing_receipt_count": 16,
+      "released_count": 64,
+      "forbidden_probes_rejected": 6,
+      "forbidden_probes_total": 6,
+      "prefix_invariant_under_future_perturbation": true,
+      "passed": true
+    },
+    "withdrawal_and_return": {
+      "n_episodes": 40,
+      "horizon_ticks": 40,
+      "clean_audits_to_return": 5,
+      "clean_wrongful_withdrawal_episode_rate": {
+        "k": 40,
+        "n": 40,
+        "rate": 1.0,
+        "low": 0.912378,
+        "high": 1.0
+      },
+      "clean_wrongful_withdrawal_entry_count": 75,
+      "clean_return_latency_ticks": {
+        "n": 75,
+        "returned": 53,
+        "censored": 22,
+        "median": 10.0,
+        "lower": 10.0,
+        "upper": 13.0,
+        "exact_coverage": 0.963045
+      },
+      "fault_detected_episodes": {
+        "k": 40,
+        "n": 40,
+        "rate": 1.0,
+        "low": 0.912378,
+        "high": 1.0
+      },
+      "fault_wrongful_outside_burst": 2,
+      "fault_premature_returns": 0,
+      "fault_return_latency_ticks": {
+        "n": 42,
+        "returned": 41,
+        "censored": 1,
+        "median": 10.0,
+        "lower": 10.0,
+        "upper": 10.0,
+        "exact_coverage": 0.956441
+      }
+    },
+    "cpu_budget_overrun": {
+      "tight_1us_all_bypassed": true,
+      "tight_1us_restricted_to_observe_only": true,
+      "tight_1us_overrun_count": 4,
+      "simulated_overrun_bypass_ok": true,
+      "fault_injection_bypass_ok": true,
+      "passed": true
+    },
+    "timed_measurements": {
+      "quartz_cpu_wall_ms_p50": 0.0969,
+      "quartz_cpu_wall_ms_p95": 0.2204,
+      "controller_step_us_p50": 49.934,
+      "controller_step_us_p95": 63.724,
+      "controller_step_us_max": 82.265,
+      "controller_live_overruns": 0,
+      "controller_cpu_budget_us": 2000
+    }
+  },
+  "failures_and_uncertainty": [
+    "G04 fail rule triggered honestly: trajectory-conditioned active control contaminated same-position transpositions (active_max_score_diff=0.230285, active_max_adjusted_value_diff=0.038713, 7/12 decision flips, and 1/12 real QUARTZ budget-shift evaluation flip with root_value diff 0.096552). Active authority is NOT promoted and remains permanently restricted to observe_only.",
+    "Off-policy uniform-random legal rollouts produced a high audit withdraw_label_base_rate (0.62381), causing 40/40 clean-regime episodes (75/1600 ticks) to experience at least one wrongful withdrawal (Wilson 95% CI [0.912378, 1.0]) with 22 right-censored non-returns in the 40-tick horizon. On-policy calibration is deferred to future work and not claimed here.",
+    "The Python controller runs alongside QUARTZ 1.3.0 way='cpu' (observer_kind='stat') consuming JSON-lines telemetry; it does not replace QUARTZ's compiled Rust ObserverModel166 binary.",
+    "Scope is MNK(3,3,3) / tictactoe lane only with deterministic proxy_wall_ms during training and separate live timed_measurements; no playing-strength claim is made."
+  ],
+  "findings": [
+    "Lightweight 387-param CPU feedback MLP (CLPRCPU01 weights 994b32e02ef6..., rebuilt byte-identically; controller.json 2x byte-identical) trained strictly on 117 released past samples (64 pending/future and 29 missing receipts excluded; max_used_issued_tick=145 < cutoff_tick=147).",
+    "Path-dependence audit proved contamination in diagnostic active mode (7/12 flips, max score diff 0.230285, max adj-value diff 0.038713, real QUARTZ budget-shift flip 1/12 at rv_diff 0.096552) vs 0.0 diff in the markov_only control and 0/12 intrinsic diffs in fixed-iters QUARTZ stat mode; enforce_path_safety_gate locked observe_only.",
+    "New-game reset passed 16/16 poisoned-vs-fresh pairs with 0.0 max output diff and 0 cross-game leaks.",
+    "Delayed censoring passed with 0 premature reads, 0 missing receipts leaked (16 dropped), 6/6 forbidden signal probes rejected, and exact prefix dataset SHA-256 invariance under future-tail perturbation.",
+    "CPU budget overrun, simulated overhead, exception, and NaN fault injections all bypassed cleanly to observe_only; live controller step latency measured p50/p95/max = 49.93/63.72/82.27 us (0/60 overruns under 2000 us budget)."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Train a lightweight controller strictly on past released search/audit telemetry; separate observe_only and active authority; run same-position different-path, new-game reset, delayed censoring, wrongful withdrawal rate/return latency, and CPU overrun tests; if active path exhibits path-dependent evaluation contamination, force observe_only default and record why.",
+    "observed": "Trained 387-param CLPRCPU01 controller strictly on 117 past released telemetry rows (max_used_issued_tick=145 < cutoff_tick=147; 64 future/pending and 29 missing excluded; controller.json 3,404 B 2x byte-identical); path-dependence audit detected contamination in diagnostic active mode (7/12 flips, score diff 0.230285, adj-value diff 0.038713, QUARTZ budget-shift flip 1/12 rv_diff 0.096552; markov_only control 0.0/0 flips) and enforced observe_only restriction per fail rule (active_authority_promoted=false); new-game reset 16/16 exact 0.0 diff / 0 leaks; delayed censoring 0 premature / 0 missing leaked / 6/6 forbidden rejected / prefix SHA invariant; clean wrongful withdrawal episode rate 40/40 (95% CI [0.912378, 1.0], 75 entries, high 0.62381 off-policy label base rate disclosed) and fault return latency median 10.0 ticks (95% CI [10.0, 10.0], 1 censored, 0 premature returns); CPU overrun/exception/NaN all bypassed to observe_only (live p50=49.934 us, 0/60 overruns at 2000 us); 46 passed, 1 skipped, 26 subtests passed (0 failed); direct/mlp default retained.",
+    "verdict": "passed"
+  },
+  "scope": "Research-only G04 CPU feedback controller safeguard study for 1.3.0.dev0 on Linux x86-64 CPU (CUDA_VISIBLE_DEVICES=''), QUARTZ 1.3.0 (API 1.1, tictactoe lane, observer_kind='stat'). Does not replace QUARTZ's Rust ObserverModel166, promote active authority, or claim playing strength. policies.DEFAULT='direct', DEFAULT_STYLE='mlp', bare import clipr_net, and import clipr_net.quartz_cpu remain torch-free and unchanged.",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "Completed all five G04 CPU feedback controller safety evaluations against real QUARTZ 1.3.0 telemetry; detected path-dependent evaluation contamination in trajectory-conditioned active mode (7/12 flips, 1/12 real QUARTZ budget-shift flip) and honestly enforced observe_only restriction per the G04 fail rule, with zero cross-game leakage, zero delayed/missing-receipt leakage, quantified wrongful withdrawal/return-latency intervals, and 100% fail-safe CPU overrun bypass.",
+  "next": [
+    "G05"
+  ],
+  "utc": "2026-12-26T08:29:40Z"
+}

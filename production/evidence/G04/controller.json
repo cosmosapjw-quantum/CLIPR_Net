@@ -1,0 +1,122 @@
+{
+  "arch_cfg": {
+    "arch": "clipr_quartz_cpu_feedback_mlp_v1",
+    "feature_schema": "clipr-quartz-cpu-features/1",
+    "hidden_dim": 24,
+    "history_mode": "trajectory",
+    "in_dim": 12,
+    "out_dim": 3
+  },
+  "authority_policy": {
+    "active_authority_promoted": false,
+    "authority_restricted": true,
+    "declared_default_mode": "observe_only",
+    "effective_default_mode": "observe_only",
+    "restriction_reason": "path_dependent_evaluation_contamination"
+  },
+  "clipr_version": "1.3.0.dev0",
+  "defaults": {
+    "policy": "direct",
+    "style": "mlp"
+  },
+  "feature_names": [
+    "ply_norm",
+    "legal_frac",
+    "root_value",
+    "sims_norm",
+    "early_stopped",
+    "overrun_flag",
+    "hist_mean_root_value",
+    "hist_mean_sims_norm",
+    "hist_early_stop_rate",
+    "hist_wall_norm",
+    "hist_move_order_ema",
+    "audit_released_err_ema"
+  ],
+  "feature_schema": "clipr-quartz-cpu-features/1",
+  "markov_control_training": {
+    "final_loss": 0.95143,
+    "param_count": 387,
+    "used_samples": 117,
+    "weights_sha256": "d8f8c61a25b00708ed1ff97aa1ad4a5dae12988ada4746a989cb6f86933a2978"
+  },
+  "node": "G04",
+  "schema": "clipr-g04-controller/1",
+  "seeds": {
+    "data_seed": 26040101,
+    "quartz_seed_base": 26040301,
+    "reset_seed_base": 26040401,
+    "train_seed": 26040201,
+    "withdraw_seed_base": 26040501
+  },
+  "server_identity": {
+    "binary_name": "mcts_demo",
+    "binary_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+    "external_observer_loaded": false,
+    "observer_kind": "stat",
+    "server_info": {
+      "api_version": "1.1",
+      "name": "quartz-mcts",
+      "version": "1.3.0"
+    },
+    "way": "cpu"
+  },
+  "summary": {
+    "active_decision_flips": 7,
+    "clean_wrongful_withdrawal_episode_rate": {
+      "high": 1.0,
+      "k": 40,
+      "low": 0.912378,
+      "n": 40,
+      "rate": 1.0
+    },
+    "cpu_overrun_fallback_passed": true,
+    "cutoff_tick": 147,
+    "delayed_censoring_passed": true,
+    "fault_return_latency_ticks": {
+      "achievable": true,
+      "censored": 1,
+      "exact_coverage": 0.956441,
+      "lower": 10.0,
+      "median": 10.0,
+      "n": 42,
+      "returned": 41,
+      "upper": 10.0
+    },
+    "g01_pathless_aliasing_blocked": true,
+    "markov_control_flips": 0,
+    "new_game_reset_passed": true,
+    "path_contaminated": true,
+    "quartz_active_eval_flips": 1,
+    "total_collected_ticks": 210
+  },
+  "training": {
+    "canonical_roundtrip_ok": true,
+    "epochs": 40,
+    "final_loss": 0.800396,
+    "first_loss": 1.776175,
+    "hidden_dim": 24,
+    "lr": 0.03,
+    "no_pt_binary_committed": true,
+    "param_count": 387,
+    "rebuild_sha256_match": true,
+    "rollout_action_policy": "uniform_random_legal_off_policy",
+    "seed": 26040201,
+    "stop_label_base_rate": 0.614286,
+    "tensor_count": 4,
+    "torch_vs_numpy_max_abs_diff": 1.9073486328125e-06,
+    "training_data": {
+      "cutoff_tick": 147,
+      "dataset_sha256": "006065a4baca070ab1f00b6e527f8f297294632906a192a929e42b53ef37906d",
+      "dropped_future_or_pending": 64,
+      "dropped_missing_receipt": 29,
+      "dropped_unlabeled": 0,
+      "history_mode": "trajectory",
+      "max_used_issued_tick": 145,
+      "used_samples": 117
+    },
+    "weights_bytes": 1925,
+    "weights_sha256": "994b32e02ef67b2f09ca204b859008d0dc125b2baadf77673dd4ba73005d9980",
+    "withdraw_label_base_rate": 0.62381
+  }
+}
