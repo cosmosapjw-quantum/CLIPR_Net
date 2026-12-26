@@ -17,7 +17,7 @@
     "depends_on": [
       "A01"
     ],
-    "base_commit": "df290b50826cc5e93f91b086881d82",
+    "base_commit": "df290b50826cc5e93f91f9e98167c70086881d82",
     "base_tree": "8e74e1307ac78e7f051f5616cd6d02a1ee8927bf",
     "data_sha256": {
       "src/clipr_net/alin.py": "37576dcd41d1c54a7dc83eb6ca60181314b2f9ffcb6c7644428622d2d96d9c2d",
@@ -85,16 +85,76 @@
     "prior_stream_seeds_checked": 160,
     "a02_seeds_checked": 6,
     "execution_audit_summary": {
-      "ws_dyn_k2_t3_full_rows": [576, 1440, 16, 16, false],
-      "ws_dyn_k2_t1_full_rows": [192, 480, 16, 16, false],
-      "ws_dyn_k2_t0_full_rows": [0, 0, 16, 16, false],
-      "ws_dyn_k0_t3_full_rows": [0, 1440, 16, 16, false],
-      "ws_dyn_k2_t3_rows_50pct": [288, 1440, 8, 16, false],
-      "ws_dyn_k2_t3_rows_25pct": [144, 1440, 4, 16, false],
-      "ws_dyn_k2_t3_rows_0pct": [0, 1440, 0, 16, false],
-      "sel_attn_k2_t3": [576, 1728, 16, 16, false],
-      "full_attn_k6_t3": [1728, 1728, 16, 16, false],
-      "fixed_ring_k2_t2": [384, 960, 16, 16, false],
+      "ws_dyn_k2_t3_full_rows": [
+        576,
+        1440,
+        16,
+        16,
+        false
+      ],
+      "ws_dyn_k2_t1_full_rows": [
+        192,
+        480,
+        16,
+        16,
+        false
+      ],
+      "ws_dyn_k2_t0_full_rows": [
+        0,
+        0,
+        16,
+        16,
+        false
+      ],
+      "ws_dyn_k0_t3_full_rows": [
+        0,
+        1440,
+        16,
+        16,
+        false
+      ],
+      "ws_dyn_k2_t3_rows_50pct": [
+        288,
+        1440,
+        8,
+        16,
+        false
+      ],
+      "ws_dyn_k2_t3_rows_25pct": [
+        144,
+        1440,
+        4,
+        16,
+        false
+      ],
+      "ws_dyn_k2_t3_rows_0pct": [
+        0,
+        1440,
+        0,
+        16,
+        false
+      ],
+      "sel_attn_k2_t3": [
+        576,
+        1728,
+        16,
+        16,
+        false
+      ],
+      "full_attn_k6_t3": [
+        1728,
+        1728,
+        16,
+        16,
+        false
+      ],
+      "fixed_ring_k2_t2": [
+        384,
+        960,
+        16,
+        16,
+        false
+      ],
       "dense_mask_detector_edges_flagged": true,
       "dense_mask_detector_rows_flagged": true,
       "pruned_row_forward_diff": 0.0,
