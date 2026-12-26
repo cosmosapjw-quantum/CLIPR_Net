@@ -56,7 +56,7 @@ RECOUNT_NODES = (
     + [f"G0{i}" for i in range(1, 6)]
 )
 RESEARCH_LAZY_MODS = ("capsule", "alin", "joint", "game_contract", "quartz_gpu", "quartz_cpu")
-EXPECTED_VERSION = "1.3.0.dev0"
+EXPECTED_VERSION = "1.3.0rc1"
 ROLLBACK_SEQUENCE = (
     ("v1.0.0", "1.0.0", "packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl"),
     ("v1.0.1", "1.0.1", "packages/v1.0.1/clipr_net-1.0.1-py3-none-any.whl"),

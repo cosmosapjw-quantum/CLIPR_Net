@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "version": "1.3.0rc1",
+  "target_version": "1.3.0",
+  "tag": "v1.3.0",
+  "prerelease_tag_not_created": "v1.3.0rc1",
+  "repository": "https://github.com/cosmosapjw-quantum/CLIPR_Net",
+  "release_branch": "repair/v1.0.1-through-v1.3.0",
+  "status": "held_before_tag",
+  "hold_reason": "pending publication approval and second-host backup restore verification",
+  "g06_commit": "be06c542fa966345f5cc890205a0b29829c1b1ab",
+  "g06_tree": "8e993473ef1e0d9d8320535a20b8e361c9c5527f",
+  "build_source_commit_note": "packages/v1.3.0rc1 is built reproducibly from Commit A (the commit introducing this file) in Commit B. No shipped file is modified after Commit A.",
+  "packages_dir": "packages/v1.3.0rc1",
+  "asset_digests_source": "packages/v1.3.0rc1/BUILD.json and packages/v1.3.0rc1/SHA256SUMS hold the authoritative final digests for clipr_net-1.3.0rc1-py3-none-any.whl and clipr_net-1.3.0rc1.tar.gz.",
+  "assets_expected": [
+    "packages/v1.3.0rc1/clipr_net-1.3.0rc1-py3-none-any.whl",
+    "packages/v1.3.0rc1/clipr_net-1.3.0rc1.tar.gz",
+    "packages/v1.3.0rc1/BUILD.json",
+    "packages/v1.3.0rc1/SHA256SUMS"
+  ],
+  "default_policy": {
+    "policy": "direct",
+    "style": "mlp"
+  },
+  "experimental_only_modules": [
+    "clipr_net.game_contract (lazy-imported; research_only)",
+    "clipr_net.quartz_gpu (lazy torch import; research_only; never loads QUARTZ Gen2)",
+    "clipr_net.quartz_cpu (lazy torch import; research_only; default observe_only; active OFF)",
+    "clipr_net.capsule (lazy-imported; research_only)",
+    "clipr_net.alin (lazy-imported; research_only)",
+    "clipr_net.joint (research_only)",
+    "clipr_net.reentry (research_only)",
+    "clipr_net.reuse, clipr_net.locked, clipr_net.experiment, clipr_net.world (0.x study modules; research_only)",
+    "stream policies other than 'direct' (gated by research=True)",
+    "network styles other than 'mlp' (gated by research=True)",
+    "active CPU controller mode and cpu_plus_gpu combination (OFF by default)"
+  ],
+  "g01_to_g06_summary": {
+    "G01": {
+      "status": "passed",
+      "verdict_class": "IMPLEMENTATION_VERIFIED",
+      "commit": "4cb56788343ba8d8dbf74f84061abfc298658795",
+      "initial_commit": "7f799ac4f460f339dc052a5fed89115161220928",
+      "hardening_commit": "22549b40d8c785ecc14dad13b01586024693497a",
+      "game_contract_evidence_sha256": "a9cc804750aaf9af9a223e70305cffd2938398a65a4833c401d48db58a250bc4",
+      "game_contract_py_sha256": "da9d5ea9bec31c2d7fce6766392922908f3f12797691ee1c978f10400f182dc1",
+      "note": "Separate SingleReadoutContract/SelfPlayContract registry, 7-key GameMemoKey, fail-closed PartitionedGameCache and SiblingBranchGuard; torch-free lazy import"
+    },
+    "G02": {
+      "status": "passed",
+      "verdict_class": "NUMERICALLY_CHECKED",
+      "commit": "eee4da90d3294d4eb6c2acb83c4c85589769a71a",
+      "selfplay_lock_sha256": "00f34fe5ada85ffbbe536d1ea3677edce6e336b4c5777b567f1e5ffea9eecc32",
+      "games_xz_sha256": "bfdd00ee064334dcb1f4a4c9a8b4c38d298b480be03ca17f48460bbb800b4126",
+      "arena_json_sha256": "fe64efd74bbd78f3fc56f2a53a948e04efd2ee733d44330178ae584064fc5b88",
+      "note": "2,568 replayed games; fixed sims=32 beats uniform_puct on 5 games, lags heuristic_ab on MNK, loses/ties equal-wall-time incl. training cost (CPU 13.76 s, CUDA 36.75 s); no equal-wall-time AlphaZero claim; 3x3 minimax diagnostic_only"
+    },
+    "G03": {
+      "status": "passed",
+      "verdict_class": "NUMERICALLY_CHECKED",
+      "commit": "1c98339b0c376a1363a37aef323a24cd64210245",
+      "weights_json_sha256": "fc6f77cc4bc73c6be11cc2dc50198ff010a88d0b92495845fb0b763224743d88",
+      "gpu_trace_sha256": "97a880c6d6903c6d8a7861239962bb46413db8b76a51a352e1afe41e29031c5b",
+      "quartz_gpu_py_sha256": "1fd84077f2330092d95f99df445cb304f3b3f8f79aac88c35d1e35df9a15878a",
+      "note": "CLIPR QZ173 PyTorch GPU worker (CLPRW01, lazy torch import), live forward hooks, parity <=3.43e-7, 7/7 faults passed; never loads external QUARTZ Gen2"
+    },
+    "G04": {
+      "status": "passed",
+      "verdict_class": "NUMERICALLY_CHECKED",
+      "commit": "6a5c271c1ad5d35aeea6e4c1cacf13efa7114ed2",
+      "initial_commit": "1968d8301c6f422f2edc6907a54488b8627ccf9a",
+      "controller_json_sha256": "472be2f27327fac109c0566755edb4de2c0d5e328e7e76d4b88385c8845d4b19",
+      "cpu_trace_sha256": "555d39fa882756a9a3ba6d3b2277ea83923fb5e8551f5456ed8c8caa315de86f",
+      "quartz_cpu_py_sha256": "594f98ed928319ca65c8f7831a3d23256e0dfc1bf432aff97e392355ca8edf32",
+      "note": "CLPRCPU01 trained strictly on past released QUARTZ telemetry (lazy torch import); path-contamination audit locked effective_default_mode=observe_only"
+    },
+    "G05": {
+      "status": "passed",
+      "verdict_class": "NUMERICALLY_CHECKED",
+      "commit": "1aa48208f584987a832553cd71b301a861fa1fd1",
+      "initial_commit": "fc55eb279a039199296fb877e952de3abeacaebe",
+      "four_way_csv_sha256": "99484aa422f60afbd3bf8087a73fe3e94b31661e687420ca3803e05e679a2580",
+      "parity_json_sha256": "4f12c6b1ae3f1dacad950608e09aab4c95e4432c68c418920ee109a18efbc8c8",
+      "note": "Matched 2x2 factorial + separate external quartz_gen2_ref (is_clipr_model=false); all paired 95% CIs cross 0; direct vs quartz_prod confound disclosed; active CPU and cpu_plus_gpu stay OFF by default"
+    },
+    "G06": {
+      "status": "passed",
+      "verdict_class": "NUMERICALLY_CHECKED",
+      "commit": "be06c542fa966345f5cc890205a0b29829c1b1ab",
+      "tree": "8e993473ef1e0d9d8320535a20b8e361c9c5527f",
+      "audit_json_sha256": "70bad4ef1b28cf922c7143f6a8a3d67aeb6e82af825f173f32592f976c559939",
+      "rollback_log_sha256": "7a771a1d9458ce62d043ada6c67523286648e905b533622ac6a8c00987b267d4",
+      "note": "Independent recount of 34 nodes/161 entries (0 mismatches), 0 false capability claims, 0 hygiene hits, soak, SIGTERM mid-WAL exact resume, 6/6 wheel progression incl. v1.0.0 rollback, break-even table, and fallback checks"
+    }
+  },
+  "historical_v1_0_0": {
+    "tag": "v1.0.0",
+    "annotated_tag": "e95961a59e8ca8704c41ba94cd6803142685910c",
+    "release_commit": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+    "release_tree": "ee697d904c05e263f58f1c953f19a735bea69f38"
+  },
+  "gates": {
+    "predecessor_nodes_g01_to_g06": "passed (G01 IMPLEMENTATION_VERIFIED; G02-G06 NUMERICALLY_CHECKED)",
+    "default_policy_direct_mlp": "passed (kept 'direct'/'mlp'; active CPU controller and cpu_plus_gpu OFF by default)",
+    "module_status_coverage": "passed (all 28 modules tagged in release.MODULE_STATUS with honest G01-G07 citations)",
+    "docs_theory_code_alignment": "passed (README.md, docs/api.md, ARCHITECTURE.md, CHANGELOG.md, production/README.md aligned to 1.3.0rc1)",
+    "frozen_evidence_intact": "passed (P*.json, R*.json, J*.json, A*.json, G01.json..G06.json, packages/v0.*..v1.2.0rc1, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, tests/test_boundary_repair.py untouched)",
+    "public_hygiene": "passed (0 secrets, host paths, account identifiers, or internal tags in tracked changes)",
+    "reproducible_build_and_install": "executed in Commit B (build_release.py HEAD --out packages/v1.3.0rc1 and --verify)",
+    "remote_branch_fast_forward": "pending push after Commit B verification (local commits only; no push, no tags, no Release)",
+    "second_host_backup_restore": "UNVERIFIED (blocks public tagging and GitHub Release)",
+    "publication_approval": "PENDING (blocks public v1.3.0rc1 / v1.3.0 tag and GitHub Release)"
+  },
+  "open_notes_non_blocking": [
+    "No equal-wall-time AlphaZero claim: G02 GeneralAZNet loses or ties equal-wall baselines once training cost is included (13.76 s CPU, 36.75 s CUDA) and shows held-out MNK value miscalibration; 3x3 minimax is diagnostic_only.",
+    "Active CPU controller and cpu_plus_gpu remain OFF by default: G04 path-contamination gate locks quartz_cpu to observe_only, and G05 matched 2x2 factorial 95% CIs all cross 0 (direct vs quartz_prod confound disclosed).",
+    "No Gen2-as-CLIPR-GPU claim: external QUARTZ checkpoint fit174_gen2_s1941_mean.pt has is_clipr_model=false and is never loaded by clipr_net.quartz_gpu (CLPRW01).",
+    "Explicitly invalid QUARTZ_BIN fails closed on 'quartz client' with QuartzUnavailable: no_binary (G06); unset QUARTZ_BIN skips cleanly while 'clipr stream' stays direct/mlp on CPU.",
+    "ALINModel is not AMP-supported on CPU or CUDA; CapsuleConceptualField(unbinding='gram') is not AMP-supported on CUDA; use FP32 or FP64.",
+    "CliprBoard and RelationalBoard derive static DAG wiring (self.parents) from seed, which is not stored in state_dict; instantiate checkpoints with the matching seed.",
+    "studies/games/rc_audit.py line 59 EXPECTED_VERSION was updated from 1.3.0.dev0 to 1.3.0rc1 so live G06 capability audit tests pass after the version bump; production/nodes/G06.json and production/evidence/G06/{audit.json,rollback.log} remain untouched (historical rc_audit.py SHA-256 verified at g06_commit)."
+  ],
+  "resume_commands": [
+    "# 1. On the second (backup) host, fetch and verify the pushed Commit B release branch:",
+    "git -C <backup-checkout> fetch origin --tags",
+    "git -C <backup-checkout> checkout --detach origin/repair/v1.0.1-through-v1.3.0",
+    "git -C <backup-checkout> rev-parse HEAD HEAD^{tree}",
+    "sha256sum --quiet -c <backup-checkout>/SHA256SUMS",
+    "python3 -B <backup-checkout>/tools/build_release.py --verify <backup-checkout>/packages/v1.3.0rc1",
+    "# 2. Confirm exact match between workstation HEAD/tree, remote HEAD/tree, and backup host HEAD/tree.",
+    "# 3. Only after explicit publication approval and second-host backup restore verification, tag and publish prerelease v1.3.0rc1:",
+    "git tag -a v1.3.0rc1 <commit-b-sha> -m \"CLIPR-Net 1.3.0rc1 (game contracts, QUARTZ adapters, integrated RC audit; default direct/mlp)\"",
+    "git push origin refs/tags/v1.3.0rc1",
+    "gh release create v1.3.0rc1 packages/v1.3.0rc1/clipr_net-1.3.0rc1-py3-none-any.whl packages/v1.3.0rc1/clipr_net-1.3.0rc1.tar.gz packages/v1.3.0rc1/BUILD.json packages/v1.3.0rc1/SHA256SUMS --repo cosmosapjw-quantum/CLIPR_Net --prerelease --title \"CLIPR-Net 1.3.0rc1\" --notes-file <release-notes-md>",
+    "# 4. For final v1.3.0 (only after explicit approval to finalize 1.3.0rc1 -> 1.3.0 without changing defaults):",
+    "# Bump version 1.3.0rc1 -> 1.3.0 in Commit A-final, rebuild packages/v1.3.0 in Commit B-final, re-verify, then:",
+    "git tag -a v1.3.0 <final-commit-b-sha> -m \"CLIPR-Net 1.3.0\"",
+    "git push origin refs/tags/v1.3.0",
+    "gh release create v1.3.0 packages/v1.3.0/clipr_net-1.3.0-py3-none-any.whl packages/v1.3.0/clipr_net-1.3.0.tar.gz packages/v1.3.0/BUILD.json packages/v1.3.0/SHA256SUMS --repo cosmosapjw-quantum/CLIPR_Net --title \"CLIPR-Net 1.3.0\" --notes-file <release-notes-final-md>"
+  ],
+  "utc": "2026-12-26T09:46:23Z"
+}

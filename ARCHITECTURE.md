@@ -1,11 +1,11 @@
 # Architecture — CLIPR-Net
 
-Snapshot at commit `98b1b38` (package version `1.0.1rc1`, untagged corrective candidate based on `v1.0.0`).
-Grounded in repository tree, module docstrings, imports, and `docs/api.md`.
+Snapshot for release candidate `1.3.0rc1` (held before public `v1.3.0` tag pending publication approval and second-host backup restore verification; built from Commit A on top of `G06` commit `be06c54`).
+Grounded in the repository tree, module docstrings, AST imports, `src/clipr_net/release.py`, `docs/api.md`, and node records `P0`–`P11`, `R01`–`R06`, `J01`–`J08`, `A01`–`A06`, and `G01`–`G07`.
 
 ## System Architecture
 
-### Module Structure
+### Module Structure (28 modules + `__init__.py`)
 
 ```mermaid
 %%{init: {'theme': 'neutral'}}%%
@@ -17,7 +17,7 @@ graph TD
     model["model"]
   end
   subgraph L1["Boundary & Execution"]
-    world["world"]
+    world["world (research)"]
     ledger["ledger (R02)"]
     sixbit["sixbit (R02)"]
     board["board"]
@@ -26,17 +26,23 @@ graph TD
     games["games"]
   end
   subgraph L2["Control, Reuse & Adapters"]
-    locked["locked"]
-    reuse["reuse"]
+    locked["locked (research)"]
+    reuse["reuse (research)"]
     policies["policies"]
-    reentry["reentry"]
+    reentry["reentry (research, J04)"]
+    joint["joint (research, J01-J03)"]
+    capsule["capsule (research, lazy, A02)"]
+    alin["alin (research, lazy, A03)"]
+    game_contract["game_contract (research, lazy, G01)"]
     search["search"]
     quartz["quartz"]
-    experiment["experiment"]
+    quartz_gpu["quartz_gpu (research, lazy torch, G03)"]
+    quartz_cpu["quartz_cpu (research, lazy torch, G04)"]
+    experiment["experiment (research)"]
   end
   subgraph L3["Entrypoints & Checks"]
     stream["stream (R02)"]
-    release["release"]
+    release["release (1.3.0rc1)"]
     selfcheck["selfcheck"]
     cli["cli"]
     init["__init__"]
@@ -68,12 +74,25 @@ graph TD
   policies --> reuse
   reentry --> contract
   reentry --> decision
+  joint --> contract
+  capsule --> contract
+  capsule --> model
+  alin --> contract
+  game_contract --> cache
+  game_contract --> contract
+  game_contract --> games
   search --> cache
   search --> contract
   search --> cost
   quartz --> cache
   quartz --> contract
   quartz --> games
+  quartz_gpu --> contract
+  quartz_gpu --> games
+  quartz_gpu --> quartz
+  quartz_cpu --> contract
+  quartz_cpu --> game_contract
+  quartz_cpu --> reentry
   experiment --> decision
   experiment --> world
   stream --> contract
@@ -92,20 +111,22 @@ graph TD
   selfcheck --> quartz
   selfcheck --> search
 
-  style contract fill:#1e90ff,stroke:#1565c0,color:#fff
-  style ledger fill:#1e90ff,stroke:#1565c0,color:#fff
-  style sixbit fill:#1e90ff,stroke:#1565c0,color:#fff
-  style stream fill:#1e90ff,stroke:#1565c0,color:#fff
+  style capsule fill:#f59e0b,stroke:#b45309,color:#111
+  style alin fill:#f59e0b,stroke:#b45309,color:#111
+  style joint fill:#f59e0b,stroke:#b45309,color:#111
+  style game_contract fill:#f59e0b,stroke:#b45309,color:#111
+  style quartz_gpu fill:#f59e0b,stroke:#b45309,color:#111
+  style quartz_cpu fill:#f59e0b,stroke:#b45309,color:#111
 ```
 
-Blue nodes were modified in the R02 commits (`2700396`, and `contract.py` again at `98b1b38`). Additional `cli` edges (`contract`, `experiment`, `locked`, `policies`, `reuse`) and `selfcheck` edges (`contract`, `decision.estimate`, `games`, `policies`, `reuse`, `sixbit`, `stream`, `world`) are listed in the table below. `import clipr_net` loads NumPy only; modules that fit or run networks import PyTorch lazily.
+Amber nodes (`capsule`, `alin`, `joint`, `game_contract`, `quartz_gpu`, `quartz_cpu`) are research-only and never imported by bare `import clipr_net`. Bare `import clipr_net` loads NumPy only and stays torch-free (`G06` verified). `quartz_gpu` and `quartz_cpu` additionally defer `import torch` until runtime calls. Additional `cli` edges (`contract`, `experiment`, `locked`, `policies`, `reuse`) and `selfcheck` edges (`contract`, `decision.estimate`, `games`, `policies`, `reuse`, `sixbit`, `stream`, `world`) are listed in the module table below.
 
-### Function Call Graph (Main Stream & Selective Paths)
+### Function Call Graph (Default Stream & Research Game Paths)
 
 ```mermaid
 %%{init: {'theme': 'neutral'}}%%
 graph TD
-  A["cli.main"] --> B["stream.run"]
+  A["cli.main"] --> B["stream.run (default direct/mlp)"]
   B --> C["stream.learner"]
   B --> D["sixbit.environment"]
   B --> E["BlockTableController"]
@@ -117,20 +138,19 @@ graph TD
   I --> J["CliprBoard"]
   C --> K["decision.action"]
   C --> L["Policy.table"]
-  L --> M["Bank.apply / screen"]
-  L --> N["TransferReuse.decide"]
+  L --> M["Bank.apply / screen (research=True)"]
+  L --> N["TransferReuse.decide (consent=True)"]
   N --> O["MismatchMonitor"]
   L --> P["Policy._guard"]
   P --> Q["locked.boundary"]
 
-  style B fill:#1e90ff,stroke:#1565c0,color:#fff
-  style C fill:#1e90ff,stroke:#1565c0,color:#fff
-  style D fill:#1e90ff,stroke:#1565c0,color:#fff
-  style E fill:#1e90ff,stroke:#1565c0,color:#fff
-  style F fill:#1e90ff,stroke:#1565c0,color:#fff
+  G1["studies/games/quartz_2x2.py"] --> QG["QuartzGpuWorker (CLPRW01, QZ173)"]
+  G1 --> QC["QuartzCpuController (default observe_only)"]
+  QC --> GC["game_contract (7-key memo)"]
+  QG --> QS["QuartzServer (mcts_demo 1.3.0)"]
 ```
 
-### Data Flow
+### Data Flow & Authority Separation
 
 ```mermaid
 %%{init: {'theme': 'neutral'}}%%
@@ -148,84 +168,100 @@ graph TD
   DEC --> GATE{"Gate or Guard?"}
   GATE -->|"direct (default)"| TBL["Direct action table"]
   GATE -->|"research policy"| MEM["cache / Bank / Meter"]
-  MEM --> TBL
-  TBL --> LOG["StreamLog (auditor)"]
-  LOG --> COST["Score & cost summary"]
 ```
 
-Note: `ledger.Ledger` is not imported by `stream.run`; it sits beside `contract` to turn unreliable transports (late, early, duplicate, foreign, missing responses) into the clean `contract` semantics. Similarly, `board.RelationalBoard` is not called by `stream.run` (which fits `model.CliprBoard` via `locked.fit`); `board.py` adds per-row skippable relational execution and `cost.Meter` accounting over `model.CliprBoard`-compatible weights (`BoardConfig.legacy`).
+Pseudocode alignment (matching runtime defaults and fail-closed contracts):
 
-## `src/clipr_net` Module Map
+```text
+# Default stream path (policies.DEFAULT == "direct", DEFAULT_STYLE == "mlp"):
+on each tick t:
+    context, legal <- isolated copy from env.context(t)
+    choice <- controller.act(t, context, legal)       # propensity in (0, 1], valid legal action
+    bit <- env.read(t, choice.action)                 # single delayed outcome; no unread arms
+    release (fb) at t + delay via on_release before controller.observe(fb)
 
-One line per module (23 modules total). Internal deps are relative imports inside `src/clipr_net`.
+# Research-only self-play and QUARTZ telemetry separation (G01-G05):
+game_contract.SingleReadoutContract != game_contract.SelfPlayContract
+memo_key <- (state_key, path_key, rng_key, rule_id, weights_sha256, generation, evaluator_id)
+if path_contamination_detected or overrun or non_finite:
+    quartz_cpu.mode <- "observe_only"                 # active CPU and cpu_plus_gpu stay OFF
+```
 
-| Module | Role | Main public types / functions | Internal deps | Changed in R02 |
+Note: `ledger.Ledger` sits beside `contract` to turn unreliable transports (late, early, duplicate, foreign, missing responses) into clean `contract` semantics. `board.RelationalBoard` adds per-row skippable relational execution and `cost.Meter` accounting over `model.CliprBoard`-compatible weights (`BoardConfig.legacy`). External QUARTZ Gen2 (`fit174_gen2_s1941_mean.pt`, `is_clipr_model=false`) is never loaded by `clipr_net.quartz_gpu`.
+
+## `src/clipr_net` Module Map (29 files: `__init__.py` + 28 modules)
+
+Internal deps are relative imports inside `src/clipr_net`. Stability and evidence levels match `release.MODULE_STATUS`.
+
+| Module | Stability | Evidence level | Record | Main role & internal deps |
 | --- | --- | --- | --- | --- |
-| `__init__.py` | Lazy package facade (NumPy-only on import); `__version__ = "1.0.1rc1"` | `action`, `proposal`, `recover`, `advantage`, `estimate`, `radius` | `decision` | — |
-| `board.py` | Direct trunk plus per-row skippable relational branch with certificate | `BoardConfig`, `NumericalError`, `RelationalBoard`, `decide`, `sfl_loss` | `contract`, `cost`, `model` | — |
-| `cache.py` | Canonical hashing, exact same-version memo, consent-gated cross-version reuse | `CacheCorrupt`, `ExactMemo`, `TransferReuse`, `state_key` | `contract` | — |
-| `cli.py` | `clipr` console entrypoint (`stream`, `info`, `check`, and 0.x commands) | `main` | `contract`, `experiment`, `locked`, `policies`, `release`, `reuse`, `selfcheck`, `stream` | — |
-| `contract.py` | Enforced observation boundary, stream driver, counterfactual leak check | `StreamContract`, `Choice`, `Feedback`, `Environment`, `Controller`, `StreamLog`, `TapeEnvironment`, `ContractError`, `LeakError`, `run_stream`, `leak_check` | none | Yes (`2700396`, `98b1b38`) |
-| `cost.py` | Per-phase wall/CPU time, call/row counts, bounded quantiles, peak RSS | `Meter`, `NULL`, `percentile`, `peak_memory` | none | — |
-| `decision.py` | Pure finite-cube (6-bit, 4-arm) Walsh/sketch/advantage primitives | `action`, `proposal`, `recover`, `estimate`, `advantage`, `radius` | none | — |
-| `experiment.py` | Original 0.x matched single-read experiment runner (`MODES`, timed/fixed) | `network`, `build_detector`, `monitor`, `fit`, `select`, `run`, `suite` | `decision`, `world` | — |
-| `games.py` | Alternating zero-sum game interface, exhaustive solver, match runner | `MNK`, `Ring`, `solve`, `play_game` | `contract` | — |
-| `gate.py` | Exact (`Fraction`) decision-value arithmetic and reuse-licence monitor | `MismatchMonitor`, `pregate`, `information_value`, `plan`, `call_probability`, `backward`, `transport_radius`, `transport_verdict`, `hoeffding_radius`, `safe_horizon` | `contract` | — |
-| `ledger.py` | Single-writer, journaled, exactly-once feedback ledger with expiry/recovery | `Ledger`, `Receipt`, `LedgerFull`, `LedgerCorrupt` | `contract` | Yes (`2700396`) |
-| `locked.py` | Precommitted contrast fitting (`mlp`, `cnn`, `full`) and time-uniform boundary | `boundary`, `fit`, `pair`, `run_trial` | `decision`, `model`, `world` | — |
-| `model.py` | Small grid neural predictors (MLP, CNN, relational capsule/ALIN variants) | `CliprBoard`, `squash` | none | — |
-| `policies.py` | Six-bit block policies; sets `DEFAULT="direct"`, `DEFAULT_STYLE="mlp"` | `Policy`, `requests`, `ARCHIVED`, `NEW`, `SINGLE_FIT`, `RESEARCH`, `DEFAULT`, `DEFAULT_STYLE` | `cache`, `contract`, `decision`, `gate`, `locked`, `reuse` | — |
-| `quartz.py` | POSIX-pipe JSON-lines client (API 1.x, lane `tictactoe`) for QUARTZ server | `QuartzServer`, `QuartzMemo`, `QuartzPlayer`, `TicTacToe`, `QuartzError`, `QuartzUnavailable`, `WAYS`, `observed_way` | `cache`, `contract`, `games` | — |
-| `reentry.py` | Opt-in randomized fair-coin audit epochs for a withdrawn `guard` policy | `GuardReentry`, `Trial` | `contract`, `decision` | — |
-| `release.py` | Declarative support table (`SUPPORTED`, `RESEARCH`, `NOT_SUPPORTED`) and env report | `describe`, `SUPPORTED`, `RESEARCH`, `NOT_SUPPORTED` | `__init__`, `policies` | — |
-| `reuse.py` | Archived single-fit screening bank and geometric lifetime retention | `Bank`, `lifetime`, `conditional`, `trial`, `diagnose` | `decision`, `locked`, `world` | — |
-| `search.py` | Deterministic PUCT search with memoized policy/value evaluation | `Search`, `NetEvaluator`, `TableEvaluator`, `Result`, `greedy` | `cache`, `contract`, `cost` | — |
-| `selfcheck.py` | Ten self-contained installation checks run by `clipr check` | `run` | `board`, `cache`, `contract`, `decision`, `games`, `ledger`, `policies`, `quartz`, `reuse`, `search`, `sixbit`, `stream`, `world` | — |
-| `sixbit.py` | Vectorized 6-bit simulator exposed as tick tapes and block controller | `BlockTableController`, `decode`, `tapes`, `environment` | `contract`, `decision`, `world` | Yes (`2700396`) |
-| `stream.py` | Contract-checked 6-bit stream runner gating research options via `research=True` | `STYLES`, `learner`, `run` | `contract`, `decision`, `locked`, `policies`, `sixbit`, `world` | Yes (`2700396`) |
-| `world.py` | Exogenous 6-bit environment schedule and block evaluation helper | `schedule`, `environment`, `world`, `block` | `decision` | — |
-
-Key R02 refinements at `98b1b38` (evidence: `production/evidence/R02/replay.json`, schema `clipr-net/r02-replay/1`, verdict `PASS`):
-- `contract.py`: two-pass `leak_check` (flip + seeded redraw), U+001F population refusal, strict bool/propensity checks, `on_release` before `observe`, and (`98b1b38`) ending a `TapeEnvironment` once `run_stream` has read at least once.
-- `ledger.py`: integer range checks, serialize-before-mutate, unbuffered single-write journal handles, explicit `check()` (survives `-O`), safe `recover()` validation, symlink-preserving compaction, integer-only bits, cleanup on failed constructor.
-- `sixbit.py` / `stream.py`: learner table validation and defensive copy, `MAX_SEED` and bool/kind guards.
+| `__init__.py` | facade | — | — | NumPy-only package facade; `__version__ = "1.3.0rc1"`. Deps: `decision`. |
+| `alin.py` | `research_only` | `NUMERICALLY_CHECKED` | `A03, A04, A05, A06` | Lazy-imported decoupled `G_latent(x)` and `G_comp` with sparse forward hooks. Deps: `contract`. |
+| `board.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P3, R03, A04, A06` | Direct trunk plus skippable relational branch (`BoardConfig`, `RelationalBoard`). Deps: `contract`, `cost`, `model`. |
+| `cache.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P4, R03, R04` | `ExactMemo` and consent-gated `TransferReuse`. Deps: `contract`. |
+| `cli.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P9, R05` | `clipr` CLI (`stream`, `info`, `check`, 0.x commands). Deps: `contract`, `experiment`, `locked`, `policies`, `release`, `reuse`, `selfcheck`, `stream`. |
+| `contract.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P1, R02` | Enforced observation boundary, `run_stream`, two-pass `leak_check`. Deps: none. |
+| `cost.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P5, R03, J05` | Phase `Meter`, `peak_memory`, and CUDA `EventMeter`. Deps: none. |
+| `decision.py` | `stable` | `PROVED_WITHIN_ASSUMPTIONS` | `P0, A01` | Pure 6-bit/4-arm estimator cross-checked against exact `Fraction` witnesses. Deps: none. |
+| `experiment.py` | `research_only` | `NUMERICALLY_CHECKED` | `P0` | 0.x split-sample study helper. Deps: `decision`, `world`. |
+| `game_contract.py` | `research_only` | `IMPLEMENTATION_VERIFIED` | `G01, G02` | Lazy-imported `SingleReadoutContract`/`SelfPlayContract`, 7-key `GameMemoKey`, fail-closed `PartitionedGameCache`, `SiblingBranchGuard`. Deps: `cache`, `contract`, `games`. |
+| `games.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P7, R02` | `MNK`, `Ring`, exhaustive `solve`, `play_game`. Deps: `contract`. |
+| `gate.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P4, R04` | Exact `Fraction` decision-value arithmetic and `MismatchMonitor`. Deps: `contract`. |
+| `joint.py` | `research_only` | `NEGATIVE_RESULT` | `J01, J02, J03, J07` | Two-arm probe/release DTOs, commitments, delayed ledger, MEI helpers. Deps: `contract`. |
+| `ledger.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P2, R02` | Single-writer journaled exactly-once feedback ledger with recovery. Deps: `contract`. |
+| `locked.py` | `research_only` | `NUMERICALLY_CHECKED` | `P0` | 0.x locked policy evaluation study module. Deps: `decision`, `model`, `world`. |
+| `model.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P3, R02, A06` | v1.0 `CliprBoard` reference model and unit-scaled `squash`. Deps: none. |
+| `policies.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P6, R02` | Sets `DEFAULT="direct"`, `DEFAULT_STYLE="mlp"`; gates non-defaults via `research=True`. Deps: `cache`, `contract`, `decision`, `gate`, `locked`, `reuse`. |
+| `quartz.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P8, R03, G06` | POSIX-pipe JSON-lines client (API 1.x, lane `tictactoe`) for QUARTZ server. Deps: `cache`, `contract`, `games`. |
+| `quartz_cpu.py` | `research_only` | `NUMERICALLY_CHECKED` | `G04, G05` | Lazy-torch CPU feedback controller on released QUARTZ telemetry; default `observe_only`. Deps: `contract`, `game_contract`, `reentry`. |
+| `quartz_gpu.py` | `research_only` | `NUMERICALLY_CHECKED` | `G03, G05` | Lazy-torch CLIPR GPU `QZ173` worker (`CLPRW01`), live forward-hook telemetry. Deps: `contract`, `games`, `quartz`. |
+| `reentry.py` | `research_only` | `NUMERICALLY_CHECKED` | `J04, G06` | Opt-in `GuardReentry`, `PipeAlphaBudget`, `ELondTracker`, hash-chained WAL `PersistentErrorBudget`, `LeaseStateMachine`. Deps: `contract`, `decision`. |
+| `release.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P9, R05, J08, A06, G07` | `SUPPORTED`, `RESEARCH`, `MODULE_STATUS` (28), `NOT_SUPPORTED`, `describe()`. Deps: `__init__`, `policies`. |
+| `reuse.py` | `research_only` | `NUMERICALLY_CHECKED` | `P0` | 0.x single-fit screening bank and geometric lifetime retention. Deps: `decision`, `locked`, `world`. |
+| `search.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P7, R03, R05` | Deterministic PUCT with memoized `NetEvaluator`. Deps: `cache`, `contract`, `cost`. |
+| `selfcheck.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P9, G06` | Ten self-contained installation checks run by `clipr check`. Deps: `board`, `cache`, `contract`, `decision`, `games`, `ledger`, `policies`, `quartz`, `reuse`, `search`, `sixbit`, `stream`, `world`. |
+| `sixbit.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P1, P6` | Six-bit stream simulator exposed as tick tapes and block controller. Deps: `contract`, `decision`, `world`. |
+| `stream.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P6, R02` | Contract-checked 6-bit stream runner (`STYLES`, `learner`, `run`). Deps: `contract`, `decision`, `locked`, `policies`, `sixbit`, `world`. |
+| `world.py` | `research_only` | `NUMERICALLY_CHECKED` | `P0` | 0.x synthetic 6-bit environment schedule helper. Deps: `decision`. |
+| `capsule.py` | `research_only` | `NUMERICALLY_CHECKED` | `A02, A04, A05, A06` | Lazy-imported content × role Conceptual Field with Gram/adjoint unbinding and zero-leakage masked decoding. Deps: `contract`, `model`. |
 
 ## Object-Level Evaluation vs External Meta-Control
 
 | Layer | Modules / Components | Permitted information | Responsibility |
 | --- | --- | --- | --- |
-| Environment / truth | `world`, `sixbit.environment`, `TapeEnvironment` | Latent probabilities, change points, full tapes, legal masks | Emit isolated `(context, legal)` and single-bit `read(tick, action)` only |
-| Object-level evaluation | `model.CliprBoard`, `board.RelationalBoard`, `games`, `search.Search`, `quartz.QuartzServer`, `ExactMemo` | Current input/state, legal set, model weights/version, exact same-key cache | Compute logits, action tables, priors/values, or legal moves without policy control logic |
-| External meta-control | `decision`, `gate`, `cache.TransferReuse`, `reuse.Bank`, `policies.Policy`, `reentry.GuardReentry`, `stream.learner` | Released feedback, propensities, predeclared bounds, audit statistics | Decide whether to run relational/conditional work, license cross-version reuse, withdraw `guard`, or run opt-in re-entry audits |
-| Post-stream auditor | `contract.StreamLog`, `contract.leak_check`, `studies/production/audit.py` | Full log, tapes, locked protocol/design, counterfactual perturbations | Verify information isolation, recompute scores/contrasts, and apply release rules; unreachable from `Controller` |
+| Environment / truth | `world`, `sixbit.environment`, `TapeEnvironment` | Latent probabilities, change points, tapes, legal masks | Emit isolated `(context, legal)` and single-bit `read(tick, action)` only |
+| Object-level evaluation | `model.CliprBoard`, `board.RelationalBoard`, `capsule`, `alin`, `games`, `search.Search`, `quartz.QuartzServer`, `quartz_gpu`, `ExactMemo`, `PartitionedGameCache` | Current input/state, legal set, weights/version, 7-key memo | Compute logits, priors/values, or legal moves without policy control logic |
+| External meta-control | `decision`, `gate`, `cache.TransferReuse`, `reuse.Bank`, `policies.Policy`, `reentry`, `joint`, `quartz_cpu`, `stream.learner` | Released feedback, propensities, predeclared bounds, past audit telemetry | Gate relational work, manage reuse licences/withdrawals, or observe QUARTZ search telemetry (`observe_only` by default) |
+| Post-stream auditor | `contract.StreamLog`, `contract.leak_check`, `studies/production/audit.py`, `studies/games/rc_audit.py` | Full log, tapes, locked protocols, committed raw evidence | Verify isolation, recompute raw statistics independently, and audit hygiene/rollback; unreachable from `Controller` |
 
-`model.py` and `board.py` contain no controller or outcome-testing code. `ExactMemo` caches identical outputs for the same key and version; `TransferReuse` (transplanting across refits) is external meta-control, off unless `consent=True` and licensed by `MismatchMonitor` on audited calls. `Policy._guard` stops ordinary `Bank` calls from the triggering block; `GuardReentry` audits contiguous future epochs via private fair coins outside `Bank`, and `Policy.reset_guard(scope=...)` requires a caller-declared fresh scope.
+## Studies and Node Records
 
-## Studies
+| Directory | Key scripts | Purpose & status |
+| --- | --- | --- |
+| `studies/production/` | `run.py`, `audit.py`, `cost.py`, `search_check.py`, `quartz_check.py` | Immutable `v1.0.0` evidence (`P5`–`P8`) and `R01`–`R05` audit baseline. |
+| `studies/joint/` | `generators.py`, `screen.py`, etc. | `J01`–`J07` joint weak-term discovery studies (`J07`: `NEGATIVE_RESULT` vs `direct_reinvest_steps` and `cheap_proxy`). |
+| `studies/arch/` | `witness.py`, `binding.py`, `operators.py`, `frontier.py` | `A01`–`A05` exact insufficiency witnesses, Conceptual Field, sparse ALIN, operator ablation, and CPU/CUDA frontier. |
+| `studies/games/` | `az_general.py`, `quartz_gpu.py`, `quartz_cpu.py`, `quartz_2x2.py`, `rc_audit.py` | `G02`–`G06` self-play/equal-wall arena, CLIPR GPU `QZ173` worker, CPU feedback controller, matched 2×2 factorial, and integrated RC audit. |
+| Other 14 study dirs | `azlock` .. `reuse` | Historical 0.x studies preserved verbatim. |
 
-| Directory | Scripts | Package deps | Purpose & status |
-| --- | --- | --- | --- |
-| `studies/production/` | `run.py`, `audit.py`, `cost.py`, `search_check.py`, `quartz_check.py`, `policies.py` (compat shim) | `clipr_net.{locked,reuse,world,decision,board,cache,cost,games,search,quartz,policies}` | Registered `v1.0.0` evaluation (P5–P8): CPU/CUDA selective cost (`cost_*.json.xz`), 128-seed policy comparison (`confirm_*.xz`, `confirm_*.json`, `PROTOCOL.md`, `design.json`), tic-tac-toe PUCT (`search_check.json.xz`), QUARTZ server 1.3.0 check (`quartz_check.json.xz`). Immutable evidence; `audit.py` replays tables independently of `run.py`. |
-| `studies/joint/` | `screen.py` | NumPy only (no `clipr_net` imports) | Exploratory one-arm Walsh-prefix joint screen (`README_KO.md`): separates discovery split (`n_F`) from holdout test split (`n_H`) with three Hoeffding bounds against `{0, 1, g_1}`; online policies do not call it. |
-| Other 14 study dirs | `azlock`, `azopen`, `azreuse`, `azsleep`, `azvalue`, `certify`, `components`, `early`, `locked`, `memorycheck`, `qgain`, `qlock`, `qreuse`, `reuse` | Historical 0.x studies | Preserved research records covering early dispatch, component ablations, finite-memory checks, search/QUARTZ proxies, and locked/reuse protocols. |
-
-`production/` holds node records `nodes/P0.json`–`nodes/P11.json` (`P0`–`P10` passed; `P11` records the pre-publication attempt prior to `v1.0.0` publication recorded in `production/publication.json`), `production/evidence/R02/replay.json`, and `production/verification_1.0.1rc1.json`.
+`production/nodes/` holds records `P0`–`P11`, `R01`–`R06` (`R06` held before tag), `J01`–`J08` (`J08` held before tag), `A01`–`A06` (`A06` held before tag), and `G01`–`G07` (`G07` held before `v1.3.0` tag pending publication approval and second-host backup restore verification).
 
 ## Tools
 
-| Script | Role | Key inputs / outputs |
-| --- | --- | --- |
-| `tools/check_roadmap.py` | Validates `production/roadmap.json` (schema 1, target `1.3.0`, acyclic DAG, no orphans or milestone bypasses across `1.0.1: R06`, `1.1.0: J08`, `1.2.0: A06`, `1.3.0: G07`) and reports `ready`/`blocked` sets for `--done`. | Reads `production/roadmap.json`; prints JSON. Checks structure only, not pass status. |
-| `tools/build_release.py` | Reproducibly exports `COMMIT` via `git archive`, pins `setuptools==84.2.1` and `SOURCE_DATE_EPOCH`, builds wheel + normalized sdist (`uv build` or `python -m build`), verifies shipped files against the tree, writes `SHA256SUMS` and `BUILD.json`. `--verify DIR` rebuilds and checks `bytes` and `members`. | Outputs to `packages/v<version>/` (or `--out`); prints JSON. |
-| `tools/checksums.sh` | Rewrites repo-root `SHA256SUMS` with sorted SHA-256 digests of every tracked file from `git ls-files -z` except `SHA256SUMS`. | Updates `SHA256SUMS`; checked by `tests/test_release_artifacts.py`. |
-| Other `tools/` | `install_check.sh`, `rollback_drill.sh`, `stage.sh`, `replay.py`, `summarize.py`, `figure.py` | Clean-install test, upgrade/rollback drill, clean-clone staging, offline Value refit, 0.x summary and figure. |
+| Script | Role |
+| --- | --- |
+| `tools/check_roadmap.py` | Validates `production/roadmap.json` (schema 1, target `1.3.0`, acyclic DAG across milestones `1.0.1: R06`, `1.1.0: J08`, `1.2.0: A06`, `1.3.0: G07`) and reports `ready`/`blocked`. |
+| `tools/build_release.py` | Reproducibly exports `COMMIT` via `git archive`, pins `setuptools==84.2.1` and `SOURCE_DATE_EPOCH`, builds wheel + normalized sdist, verifies `bytes` and `members` with `--verify DIR`. |
+| `tools/checksums.sh` | Rewrites repo-root `SHA256SUMS` for every tracked file except `SHA256SUMS`. |
 
-## Experimental and Research Surfaces
+## Negative Results, Limits, and Non-Claims (through `1.3.0rc1`)
 
-Per `src/clipr_net/release.py` and `studies/production/README.md`:
-- **Default supported path**: `policy="direct"`, `style="mlp"` on `clipr_net.stream` (`clipr stream`), plus verified interfaces `contract`, `ledger`, `board` (certificate for skipped rows; `select="strict"` for dense reference on uncertain batches), `gate`/`cache.ExactMemo`, `cost`, `games`/`search`, and `quartz` (Linux POSIX pipes, API 1.x, lane `tictactoe`, server 1.3.0).
-- **Research-gated stream features (`research=True` / `--research`)**: all 9 non-default policies (`always`, `proxy`, `fresh`, `ttl`, `reuse`, `forever`, `random`, `licensed`, `guard`), non-`mlp` styles (`cnn`, `full`), and custom `chooser` objects.
-- **Unproven / opt-in mechanisms**: `cache.TransferReuse` (cross-version reuse, off without `consent`; no licence earned in 16-block streams), `board.RelationalBoard` selective execution as a speedup (slower than dense on GPU in 30/36 measured configs), `reentry.GuardReentry` (opt-in randomized audit epochs), `studies/joint/screen.py` (exploratory offline screen), `clipr demo | study | locked | reuse` (0.x commands), and all 14 historical study directories.
-- **Explicitly unsupported**: QUARTZ lanes other than `tictactoe`, QUARTZ server versions other than 1.3.0 / API 1.1, non-Linux/x86-64 platforms, cross-host bit-identical relational refits, and claims of playing strength or general selective-recovery advantage.
-- **Tracked examples**: `examples/{stream_default,selective_board,search_memo,ledger_feedback}.py`.
-- **Roadmap milestones** (`production/roadmap.json`): `1.0.1` (6 nodes, gate `R06`), `1.1.0` (8 nodes, gate `J08`), `1.2.0` (6 nodes, gate `A06`), `1.3.0` (7 nodes, gate `G07`).
+Per `src/clipr_net/release.py` and `G06` cost break-even synthesis (`production/evidence/G06/audit.json`):
+- **Default stays `direct`/`mlp`**: no research arm (`R03`, `J05`/`J07`, `A05`, `G02`, `G05`) qualifies to replace `policies.DEFAULT="direct"` and `DEFAULT_STYLE="mlp"`.
+- **Selective execution & joint discovery (`P6`, `R03`, `J07`)**: GPU selective execution was slower than dense in 30/36 measured configs (`P5`); `J07` `joint_discovery_reentry` beat `best_unary` (`+1.7101 pp`) but lost to `direct_reinvest_steps` (`-1.1309 pp`) and `cheap_proxy` (`-1.6763 pp`); CUDA `mux` safety `FAIL`; equal-compute gate `11/15` (`canceled_cost_curve_only`).
+- **Representation sufficiency (`A01`–`A05`)**: `A01` witnesses apply strictly to declared summary statistics (not a universal GNN/MLP lower bound); `rf_reduced` beats `rf_full` on `role_transport` but loses to `cnn_matched` on `order_dependent` and `direct` on `stat_sufficient`; `ALINModel` is not AMP-supported on CPU/CUDA and `CapsuleConceptualField(unbinding='gram')` is not AMP-supported on CUDA.
+- **No equal-wall-time AlphaZero claim (`G02`)**: once training cost (`13.76 s` CPU, `36.75 s` CUDA) is included, `GeneralAZNet` loses or ties equal-wall baselines and exhibits held-out MNK value miscalibration (`mnk_5x5_4` ECE `0.6485`); `3x3` minimax is `diagnostic_only`.
+- **No Gen2-as-CLIPR-GPU claim (`G03`/`G05`)**: external QUARTZ checkpoint `fit174_gen2_s1941_mean.pt` (`is_clipr_model=false`) is strictly separate from CLIPR `CliprQuartzPatternNet` (`CLPRW01`).
+- **Active CPU controller and `cpu_plus_gpu` OFF by default (`G04`/`G05`/`G06`)**: `G04` path-contamination audit (`3/12` flips) locks `quartz_cpu.DEFAULT_AUTHORITY_MODE="observe_only"`; `G05` matched 2×2 factorial 95% CIs all cross `0` (and `direct` vs `quartz_prod` confound is disclosed explicitly).
+- **Platform & fallback limits (`G06`)**: Linux x86-64 only (`quartz` needs POSIX pipes); QUARTZ API 1.1 / server 1.3.0 / lane `tictactoe` only; unset `QUARTZ_BIN` skips `'quartz client'` cleanly, whereas an invalid explicit `QUARTZ_BIN` fails closed with `QuartzUnavailable: no_binary` while `clipr stream` stays `direct`/`mlp` on CPU.
+- **Release hold (`G07`)**: `packages/v1.3.0rc1` is built reproducibly from Commit A in Commit B; public `v1.3.0rc1` / `v1.3.0` tags and GitHub Release are held pending publication approval and second-host backup restore verification.

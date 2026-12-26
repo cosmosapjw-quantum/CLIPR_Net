@@ -1,6 +1,8 @@
 # Interfaces, types and shapes
 
-Release 1.2.0rc1. Default policy stays `direct`/`mlp`. Every module is
+Release 1.3.0rc1 (held before public `v1.3.0` tag). Default policy stays
+`direct`/`mlp`; active CPU controller and `cpu_plus_gpu` stay OFF by default.
+Every module is
 imported as `clipr_net.<name>`. `import clipr_net`
 loads NumPy only; modules that fit or evaluate a network import PyTorch when
 they are used. Errors of use raise `clipr_net.contract.ContractError`, a
@@ -379,6 +381,45 @@ and `randwire_ws` shows no gain over `fixed_chain`. In `A05`, `rf_full`
 (`ALIN+SFL+CRS+LC+binding+HR`, `1,940` params, `10,708` MACs) is strictly
 Pareto-dominated by `rf_reduced` (`binding+HR`, `888` params, `5,220` MACs).
 
+## game_contract (research-only, lazy-imported)
+
+Formal observation contracts and strict 7-identifier memo partitioning (`G01`,
+`G02`). Not imported by `import clipr_net`, torch-free, and unused by default
+`direct`/`mlp`.
+
+| Object / function | Contract |
+|---|---|
+| `SingleReadoutContract`, `SelfPlayContract`, `default_game_contract_registry()` | separate registries for delayed single-bit bandit/stream signals (logged positive propensity, no unread outcomes or trajectory targets) vs policy/value game trajectories (legal-masked policy summing to 1, terminal/delayed outcome, no unread outcomes or unobserved sibling-branch rewards) |
+| `GameMemoKey`, `build_game_memo_key(...)`, `KEY_FIELDS` | partitions strictly on `(state_key, path_key, rng_key, rule_id, weights_sha256, generation, evaluator_id)`; `path_key=None` allowed only for strictly Markov evaluation |
+| `PartitionedGameCache`, `SiblingBranchGuard`, `GuardedGameEvaluator` | fail-closed cache (`CachePartitionError`, `UnobservedBranchError`) rejecting missing/mismatched identifiers, path-dependent state aliasing, forbidden signal fields (incl. nested containers and structured `np.void`), and unobserved sibling-branch rewards; `cache=None` or `enabled=False` falls back to pure evaluator |
+
+## quartz_gpu (research-only, lazy torch import)
+
+CLIPR PyTorch GPU pattern-network worker speaking the QUARTZ `QZ173`
+`bin_io_fast_unix` protocol (`QZ173B01` / `QZ173R01`) over a short `AF_UNIX`
+socket (`<108 B`) to `mcts_demo --server` (`G03`, `G05`). Importing `clipr_net`
+or `clipr_net.quartz_gpu` does not import `torch`. Never loads external QUARTZ
+Gen2 checkpoints (`is_clipr_model=false`).
+
+| Object / function | Contract |
+|---|---|
+| `build_clipr_quartz_net`, `train_clipr_quartz_weights`, `save_canonical_weights`, `load_canonical_weights`, `weights_digest_from_sha256` | canonical timestamp-free `CLPRW01` weights (`54,262` params) with deterministic SHA-256 identity |
+| `QuartzGpuWorker`, `paired_quartz_gpu_server`, `make_short_sock_path`, `qz173_roundtrip` | tracks live forward-hook telemetry (`live_rpc_calls`, `live_gpu_forwards`, `live_forward_hook_calls`) separately from warm server cache hits; optional `fast_unchecked` mode cuts GPU-CPU syncs `4->1`; fails closed on weight swaps and deadlines |
+| `encode_tictactoe_planes`, `encode_mnk_tictactoe_planes`, `eval_reference_cpu`, `configure_deterministic_runtime` | deterministic plane encoding and CPU FP32 parity reference (`<=1.19e-7` policy / `<=3.43e-7` value in `G03`) |
+
+## quartz_cpu (research-only, lazy torch import)
+
+Lightweight CPU feedback controller trained strictly on past released QUARTZ
+search/audit telemetry (`G04`, `G05`). Importing `clipr_net` or
+`clipr_net.quartz_cpu` does not import `torch`. Reuses `game_contract`
+forbidden fields, `SingleReadoutContract`, and 7-identifier memo partitioning.
+
+| Object / function | Contract |
+|---|---|
+| `DEFAULT_AUTHORITY_MODE = "observe_only"`, `AUTHORITY_MODES = ("observe_only", "active")`, `enforce_path_safety_gate(...)` | separates authority explicitly; path-dependence contamination locks effective default mode to `observe_only` and refuses promotion to `active` (`active` and `cpu_plus_gpu` stay OFF by default after `G04`/`G05`) |
+| `QuartzCpuController`, `ControllerDecision`, `TelemetryRecord`, `DelayedAuditLedger`, `WithdrawalLeaseTracker` | delayed-receipt censoring, new-game reset isolation, and fail-safe bypass to `observe_only` on CPU budget overrun, inference error, or non-finite output |
+| `build_prefix_training_samples`, `train_cpu_controller`, `save_controller_weights`, `load_controller_weights` | strict prefix-only training (`CLPRCPU01`, `387` params) excluding pending/future/missing records and unfinished games |
+
 ## games and search
 
 A game provides `actions`, `shape`, `initial()`, `legal(state) -> bool vector`,
@@ -465,12 +506,19 @@ reads the server's pipe with `select` and needs a POSIX system.
 
 ## release and selfcheck
 
-`release.describe() -> dict`: version, defaults, `supported`, `research`,
-`module_status` (per-module `stability` in `stable`/`research_only` and honest
+`release.describe() -> dict`: version (`1.3.0rc1`), defaults (`direct`/`mlp`),
+`supported`, `research`, `module_status` (all 28 modules under `clipr_net`
+tagged with `stability` in `stable`/`research_only` and honest
 `evidence_level` in `PROVED_WITHIN_ASSUMPTIONS`/`IMPLEMENTATION_VERIFIED`/
-`NUMERICALLY_CHECKED`/`NEGATIVE_RESULT`), `not_supported`, and the running
+`NUMERICALLY_CHECKED`/`NEGATIVE_RESULT`, citing `P0`–`P11`, `R01`–`R05`,
+`J01`–`J08`, `A01`–`A06`, and `G01`–`G07`), `not_supported` (including
+non-claims for `G02` equal-wall-time AlphaZero, `G03`/`G05` Gen2 separation,
+and `G04`/`G05`/`G06` default-OFF active CPU / `cpu_plus_gpu`), and the running
 environment. `selfcheck.run(names=None) -> list` of `{name, ok, detail,
-seconds}`; `ok` is `None` for a check that cannot run here.
+seconds}`; `ok` is `None` for a check that cannot run here. Unset `QUARTZ_BIN`
+skips `'quartz client'` cleanly; an explicitly invalid `QUARTZ_BIN` fails
+closed with `QuartzUnavailable: no_binary` while `clipr stream` stays
+`direct`/`mlp` on CPU.
 
 ## Command line
 

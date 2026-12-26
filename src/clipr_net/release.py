@@ -1,4 +1,4 @@
-"""Scope of release 1.3.0.dev0 (following 1.2.0rc1), research features, and non-claims.
+"""Scope of release 1.3.0rc1 (following 1.2.0rc1; held before tag), research features, and non-claims.
 
 Each entry names the node record under ``production/nodes`` of the source
 checkout that holds its evidence. "Supported" means the interface is stable
@@ -70,18 +70,21 @@ RESEARCH = (
                       "(bandit/stream, single delayed bit, logged propensity, no unread outcomes) and "
                       "SelfPlayContract (policy/value trajectory, terminal/delayed outcome, legal mask), "
                       "7-identifier GameMemoKey partitioning, fail-closed PartitionedGameCache, and "
-                      "SiblingBranchGuard. Unused by default direct/mlp. Not imported by default.",
-     "G01"),
+                      "SiblingBranchGuard. Used by G02 self-play/arena; unused by default direct/mlp. "
+                      "Not imported by default.",
+     "G01, G02"),
     ("quartz_gpu", "Research-only CLIPR PyTorch GPU pattern-network QZ173 worker (bin_io_fast_unix) with "
-                   "lazy torch import, deterministic canonical weights, live forward-hook RPC telemetry, "
-                   "optional unchecked fast-forward, and fail-closed weight swap/deadline guards. Never "
-                   "loads QUARTZ Gen2 checkpoints. Unused by default direct/mlp.",
-     "G03"),
+                   "lazy torch import, deterministic canonical weights (CLPRW01), live forward-hook RPC "
+                   "telemetry, optional unchecked fast-forward, and fail-closed weight swap/deadline guards. "
+                   "Never loads QUARTZ Gen2 checkpoints (G05 keeps external Gen2 separate as is_clipr_model=false). "
+                   "Unused by default direct/mlp.",
+     "G03, G05"),
     ("quartz_cpu", "Research-only lightweight CPU feedback controller trained strictly on past released "
                    "QUARTZ search/audit telemetry with lazy torch import, observe_only/active authority "
                    "separation (default observe_only), delayed-receipt censoring, G01 memo partitioning, "
-                   "and fail-safe overrun/path-contamination restriction. Unused by default direct/mlp.",
-     "G04"),
+                   "and fail-safe overrun/path-contamination restriction. Active mode and cpu_plus_gpu stay "
+                   "OFF by default (G04 gate; G05 2x2 factorial CIs cross 0). Unused by default direct/mlp.",
+     "G04, G05"),
 )
 
 # Per-module stability and honest evidence level for every module under clipr_net.
@@ -101,26 +104,29 @@ MODULE_STATUS = (
     ("policies", "stable", "IMPLEMENTATION_VERIFIED", "P6, R02", "Release default direct/mlp; other policies gated by research=True"),
     ("games", "stable", "IMPLEMENTATION_VERIFIED", "P7, R02", "MNK and Ring game interfaces"),
     ("search", "stable", "IMPLEMENTATION_VERIFIED", "P7, R03, R05", "Deterministic PUCT with memoized NetEvaluator"),
-    ("quartz", "stable", "IMPLEMENTATION_VERIFIED", "P8, R03", "POSIX client for QUARTZ server API 1.x (tictactoe lane)"),
+    ("quartz", "stable", "IMPLEMENTATION_VERIFIED", "P8, R03, G06",
+     "POSIX client for QUARTZ server API 1.x (tictactoe lane); G06 verified missing/invalid binary fallback"),
     ("cli", "stable", "IMPLEMENTATION_VERIFIED", "P9, R05", "Command-line entry point"),
-    ("selfcheck", "stable", "IMPLEMENTATION_VERIFIED", "P9", "Installed-package self-check suite"),
-    ("release", "stable", "IMPLEMENTATION_VERIFIED", "P9, R05, J08, A06", "Support table, evidence tags, and environment probe"),
+    ("selfcheck", "stable", "IMPLEMENTATION_VERIFIED", "P9, G06",
+     "Installed-package self-check suite (verified 6/6 wheel progression and v1.0.0 rollback in G06)"),
+    ("release", "stable", "IMPLEMENTATION_VERIFIED", "P9, R05, J08, A06, G07",
+     "Support table, evidence tags, and environment probe (1.3.0rc1 held before tag)"),
     ("decision", "stable", "PROVED_WITHIN_ASSUMPTIONS", "P0, A01",
      "Original estimator cross-checked against exact Fraction insufficiency/sufficiency witnesses (A01)"),
     ("capsule", "research_only", "NUMERICALLY_CHECKED", "A02, A04, A05, A06",
      "Lazy-imported content x role Conceptual Field; strong under role swaps/rotations, loses on mean-sufficient/order tasks"),
     ("alin", "research_only", "NUMERICALLY_CHECKED", "A03, A04, A05, A06",
      "Lazy-imported decoupled G_latent/G_comp with sparse hooks; dense uniform beats hard top-2 on 2-hop dynamic task"),
-    ("game_contract", "research_only", "IMPLEMENTATION_VERIFIED", "G01",
+    ("game_contract", "research_only", "IMPLEMENTATION_VERIFIED", "G01, G02",
      "Lazy-imported SingleReadoutContract/SelfPlayContract registry, 7-identifier GameMemoKey, and fail-closed PartitionedGameCache"),
-    ("quartz_gpu", "research_only", "NUMERICALLY_CHECKED", "G03",
-     "Lazy-torch CLIPR GPU QZ173 worker for QUARTZ tictactoe; parity/hook/fault verified, no Gen2 or strength claim"),
-    ("quartz_cpu", "research_only", "NUMERICALLY_CHECKED", "G04",
-     "Lazy-torch CPU feedback controller on released QUARTZ telemetry; defaults to observe_only on path contamination"),
+    ("quartz_gpu", "research_only", "NUMERICALLY_CHECKED", "G03, G05",
+     "Lazy-torch CLIPR GPU QZ173 worker for QUARTZ tictactoe; parity/hook/fault and 2x2 factorial checked, no Gen2 or strength claim"),
+    ("quartz_cpu", "research_only", "NUMERICALLY_CHECKED", "G04, G05",
+     "Lazy-torch CPU feedback controller on released QUARTZ telemetry; observe_only by default, active/cpu_plus_gpu OFF"),
     ("joint", "research_only", "NEGATIVE_RESULT", "J01, J02, J03, J07",
      "DTOs/commitments/MEI verified; locked J07 lost to direct_reinvest_steps and cheap_proxy"),
-    ("reentry", "research_only", "NUMERICALLY_CHECKED", "J04",
-     "Opt-in GuardReentry and lease/WAL extensions; unused by default direct/mlp"),
+    ("reentry", "research_only", "NUMERICALLY_CHECKED", "J04, G06",
+     "Opt-in GuardReentry and lease/WAL extensions (G06 SIGTERM resume verified); unused by default direct/mlp"),
     ("reuse", "research_only", "NUMERICALLY_CHECKED", "P0", "0.x single-fit reuse study module"),
     ("locked", "research_only", "NUMERICALLY_CHECKED", "P0", "0.x locked policy evaluation study module"),
     ("experiment", "research_only", "NUMERICALLY_CHECKED", "P0", "0.x split-sample study helper"),
@@ -140,7 +146,17 @@ NOT_SUPPORTED = (
     "and CapsuleConceptualField with unbinding='gram' on CUDA (linalg.solve dtype mismatch RuntimeError); "
     "use FP32 or FP64",
     "Any universal lower bound over all GNNs/MLPs from A01 (witnesses apply strictly to the declared summary statistics)",
-    "Any claim of playing strength, general advantage of selective recovery, or promoting capsule/alin/rf_full over direct/mlp",
+    "Any equal-wall-time AlphaZero claim (G02: including training cost, 13.76 s CPU and 36.75 s CUDA, GeneralAZNet "
+    "loses or ties equal-wall baselines and shows held-out MNK value miscalibration; 3x3 minimax is diagnostic_only)",
+    "Active CPU controller or cpu_plus_gpu enabled by default (OFF by default: G04 path-contamination gate locks "
+    "quartz_cpu to observe_only; G05 2x2 factorial 95% CIs all cross 0 and keep unverified paths off; G06 cost "
+    "break-even confirms no default promotion over direct/mlp)",
+    "Any Gen2-as-CLIPR-GPU claim (G03/G05: external QUARTZ checkpoint fit174_gen2_s1941_mean.pt has is_clipr_model=false "
+    "and is never loaded by clipr_net.quartz_gpu, which uses its own canonical CLPRW01 weights)",
+    "Explicitly invalid QUARTZ_BIN passes silently: clipr check fails closed on 'quartz client' with "
+    "QuartzUnavailable: no_binary (G06); unset QUARTZ_BIN skips cleanly and clipr stream stays direct/mlp on CPU",
+    "Any claim of playing strength, general advantage of selective recovery, or promoting capsule/alin/rf_full/"
+    "game_contract/quartz_gpu/quartz_cpu over direct/mlp",
 )
 
 

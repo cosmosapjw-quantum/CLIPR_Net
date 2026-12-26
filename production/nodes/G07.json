@@ -1,0 +1,202 @@
+{
+  "node": "G07",
+  "title": "v1.3.0rc1 release candidate (held before public v1.3.0 tag)",
+  "purpose": "Prepare CLIPR-Net 1.3.0rc1 on top of G06 (be06c54): bump version to 1.3.0rc1 in pyproject.toml, src/clipr_net/__init__.py, and tests/test_cli.py; update release.py with honest G01-G07 citations across all 28 modules and G02/G05/G06 limits in NOT_SUPPORTED; align README.md, docs/api.md, ARCHITECTURE.md, CHANGELOG.md, and production/README.md; record production/release-1.3.0.json and production/nodes/G07.json held before tagging; and build/verify reproducible packages/v1.3.0rc1 from Commit A in Commit B while keeping direct/mlp and active CPU / cpu_plus_gpu OFF by default.",
+  "problem_and_hypothesis": "G01-G06 established separate SingleReadoutContract/SelfPlayContract observation contracts and 7-key memo partitioning (G01), general self-play and equal-wall-time arena results with honest losses once training cost is counted (G02), a lazy-torch CLIPR GPU QZ173 worker separate from external QUARTZ Gen2 (G03), a lazy-torch CPU feedback controller locked to observe_only by path-contamination auditing (G04), a matched 2x2 QUARTZ device factorial whose paired 95% CIs all cross 0 (G05), and an integrated RC audit with 0 recount mismatches, soak, SIGTERM WAL resume, 6/6 wheel progression with v1.0.0 rollback, cost break-even synthesis, and fallback checks (G06). Therefore policies.DEFAULT stays 'direct', DEFAULT_STYLE stays 'mlp', active CPU controller and cpu_plus_gpu stay OFF by default, and public v1.3.0rc1 / v1.3.0 tagging and GitHub Release remain held pending publication approval and second-host backup restore verification.",
+  "motivation_link": "Closes the v1.3.0 roadmap release-candidate build gate with aligned documentation, theory, code, pseudocode, architecture diagram, honest non-claims, reproducible 1.3.0rc1 packaging, and release-hold controls while maintaining zero unverified default promotion.",
+  "failure_conditions": [
+    "promoting game_contract, quartz_gpu, quartz_cpu, active CPU mode, cpu_plus_gpu, capsule, alin, joint, or reentry over policies.DEFAULT='direct' / DEFAULT_STYLE='mlp'",
+    "modifying frozen P*.json, R*.json, J*.json, A*.json, G01.json..G06.json, packages/v0.*..v1.2.0rc1, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, tests/test_boundary_repair.py, or the 3 untracked host-local files",
+    "any secret, credential, hostname, account identifier, local path, or internal tag leaked in tracked files",
+    "failing targeted CPU/CUDA pytest suites, SHA256SUMS, check_roadmap.py, or build_release.py --verify (bytes=true, members=true)",
+    "creating or pushing public v1.3.0rc1 / v1.3.0 tags or GitHub Release before explicit publication approval and second-host backup restore verification"
+  ],
+  "input": {
+    "depends_on": [
+      "G06"
+    ],
+    "base_commit": "be06c542fa966345f5cc890205a0b29829c1b1ab",
+    "base_tree": "8e993473ef1e0d9d8320535a20b8e361c9c5527f",
+    "data_sha256": {
+      "pyproject.toml": "a89025cb059f20656cbc96592a6b0b5641864c6017d3a93227f32bc9f16d1e44",
+      "src/clipr_net/__init__.py": "031fab7091092ba90792590b2fe3a01daa1ef83859d5ec5b1161e3193ee6d116",
+      "src/clipr_net/release.py": "29a54ef33f1bb4740146b96f3cb2be18cb9fbfc23e739cd6bc56a058387a2790",
+      "tests/test_cli.py": "cf704c2abd969cec1f69a14e70ec52b17ee5e1f10092dc2e91efd8b4f9aae898",
+      "studies/games/rc_audit.py": "0aeaa494aee96bc6e24229aca4f2df88775c55216afd8984ce77746efee40b5a",
+      "README.md": "aa4d5223c8adc058cb94c73b4aa793f9bc51200808e0feece72aa7f45a63ac18",
+      "docs/api.md": "03d746afcbeb5e2ac54f561a731a0434a588c181eafff820a9510f130bad315f",
+      "ARCHITECTURE.md": "077b9c71af796fbf737fbc4e8c7edca11a08680f3c24d8ed67350bcefcd9273a",
+      "CHANGELOG.md": "488757764fe003954d83dda8af437f829aa9182fa94171b94907ae480843a96e",
+      "production/README.md": "244552142fa9ebcd1b4e0c51803c0bb0764569cba53a374ed508e855e3dc65d1",
+      "production/release-1.3.0.json": "4bfdde1faeddb2a2667fee5f20a4c031947009e7360bb59d0cf4b08cde4fec01",
+      "production/nodes/G01.json": "768c5e00b574c09fa3b5f1d812f6214a00f0bb67391416862423b5cbf0204263",
+      "production/nodes/G02.json": "a22474d06714416ecd9d168cc7be6052a80577caf2d2ecce28fa3d2ec7fef925",
+      "production/nodes/G03.json": "30dbd1f345c47aa657c0d6216f2104f1d837827d35a0b1fac76d839e9e82fa09",
+      "production/nodes/G04.json": "cc890c6f5bc671cd6d6e924b3df1958ee9243eb4a15b8a139d2429950e9eaaaa",
+      "production/nodes/G05.json": "46501111a121d22b6ad6351cb75231a7117e30c56e4362adb6cab4c7eec94298",
+      "production/nodes/G06.json": "beed6e213bb2a5dae514b3d2fac14f55d0ffcff2bdef183ad2386929e14f34e4",
+      "production/evidence/G01/game_contract.json": "a9cc804750aaf9af9a223e70305cffd2938398a65a4833c401d48db58a250bc4",
+      "production/evidence/G02/selfplay_lock.json": "00f34fe5ada85ffbbe536d1ea3677edce6e336b4c5777b567f1e5ffea9eecc32",
+      "production/evidence/G02/games.xz": "bfdd00ee064334dcb1f4a4c9a8b4c38d298b480be03ca17f48460bbb800b4126",
+      "production/evidence/G02/arena.json": "fe64efd74bbd78f3fc56f2a53a948e04efd2ee733d44330178ae584064fc5b88",
+      "production/evidence/G03/weights.json": "fc6f77cc4bc73c6be11cc2dc50198ff010a88d0b92495845fb0b763224743d88",
+      "production/evidence/G03/gpu_trace.json": "97a880c6d6903c6d8a7861239962bb46413db8b76a51a352e1afe41e29031c5b",
+      "production/evidence/G04/controller.json": "472be2f27327fac109c0566755edb4de2c0d5e328e7e76d4b88385c8845d4b19",
+      "production/evidence/G04/cpu_trace.json": "555d39fa882756a9a3ba6d3b2277ea83923fb5e8551f5456ed8c8caa315de86f",
+      "production/evidence/G05/four_way.csv": "99484aa422f60afbd3bf8087a73fe3e94b31661e687420ca3803e05e679a2580",
+      "production/evidence/G05/parity.json": "4f12c6b1ae3f1dacad950608e09aab4c95e4432c68c418920ee109a18efbc8c8",
+      "production/evidence/G06/audit.json": "70bad4ef1b28cf922c7143f6a8a3d67aeb6e82af825f173f32592f976c559939",
+      "production/evidence/G06/rollback.log": "7a771a1d9458ce62d043ada6c67523286648e905b533622ac6a8c00987b267d4"
+    }
+  },
+  "definitions_and_premises": "Strict two-commit release candidate build matching A06: Commit A prepares 1.3.0rc1 metadata, release.py support table and NOT_SUPPORTED limits, aligned docs (README.md, docs/api.md, ARCHITECTURE.md, CHANGELOG.md, production/README.md), production/release-1.3.0.json, and production/nodes/G07.json; no shipped file is modified after Commit A. Commit B builds and verifies packages/v1.3.0rc1 reproducibly from Commit A using tools/build_release.py (--verify bytes=true, members=true). Local commits only; no push, no tags, no GitHub Release.",
+  "derivation_or_counterexamples": "All 28 modules under clipr_net are tagged in release.MODULE_STATUS with honest evidence levels across P0-P11, R01-R05, J01-J08, A01-A06, and G01-G07. G02, G05, and G06 limits and non-claims are explicit in release.NOT_SUPPORTED, README.md, docs/api.md, and ARCHITECTURE.md: no equal-wall-time AlphaZero claim; active CPU controller and cpu_plus_gpu OFF by default; no Gen2-as-CLIPR-GPU claim; invalid explicit QUARTZ_BIN fails closed on 'quartz client' while unset QUARTZ_BIN skips cleanly and 'clipr stream' stays direct/mlp on CPU. Targeted CPU and CUDA pytest suites pass, including G06 independent recount (0 mismatches), capability/hygiene audit (0 false claims, 0 hygiene hits), soak, SIGTERM resume, and fallback checks.",
+  "implementation": "Bumped version 1.3.0.dev0 -> 1.3.0rc1 in pyproject.toml, src/clipr_net/__init__.py, and tests/test_cli.py (extended known_nodes to G01-G07 and pinned MODULE_STATUS count to 28); updated src/clipr_net/release.py (1.3.0rc1 docstring, G01-G07 citations incl. quartz_gpu 'G03, G05', quartz_cpu 'G04, G05', release 'P9, R05, J08, A06, G07', and G02/G05/G06 limits in NOT_SUPPORTED); updated README.md, docs/api.md (added game_contract, quartz_gpu, quartz_cpu contract sections), ARCHITECTURE.md (updated from 1.0.1rc1/23-module snapshot to 1.3.0rc1/28-module diagram, table, pseudocode, and limits), CHANGELOG.md (## 1.3.0rc1), and production/README.md (G07 row); updated studies/games/rc_audit.py line 59 EXPECTED_VERSION from 1.3.0.dev0 to 1.3.0rc1 so live G06 capability audit tests pass (leaving production/nodes/G06.json and production/evidence/G06/* strictly untouched); wrote production/release-1.3.0.json (status='held_before_tag') and production/nodes/G07.json (status='blocked', verdict_class='IMPLEMENTATION_VERIFIED', next=[]).",
+  "commands": [
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_cli.py tests/test_arch_api.py tests/test_game_contract.py tests/test_g06_rc_audit.py tests/test_production_records.py tests/test_roadmap.py",
+    "CUDA_VISIBLE_DEVICES=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONPATH=src .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_arch_api.py -k cuda",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08 A01 A02 A03 A04 A05 A06 G01 G02 G03 G04 G05 G06 G07",
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_release_artifacts.py",
+    ".venv/bin/python -B tools/build_release.py HEAD --out packages/v1.3.0rc1",
+    ".venv/bin/python -B tools/build_release.py --verify packages/v1.3.0rc1"
+  ],
+  "regression_tests": [
+    "CPU suite (test_cli.py, test_arch_api.py, test_game_contract.py, test_g06_rc_audit.py, test_production_records.py, test_roadmap.py): 80 passed, 3 skipped, 26 subtests passed in 79.14s (0 failed).",
+    "CUDA suite (test_arch_api.py -k cuda): 3 passed, 46 deselected in 3.93s (0 failed).",
+    "SHA256SUMS, check_roadmap.py, and test_release_artifacts.py: executed post-checksums prior to Commit A."
+  ],
+  "independent_controls": "Reproducible packaging in Commit B via tools/build_release.py HEAD --out packages/v1.3.0rc1 and --verify packages/v1.3.0rc1 (bytes=true, members=true). All SHA-256 digests in production/release-1.3.0.json and production/nodes/G07.json computed and asserted as 64-char lowercase hex matching on-disk bytes. Public-safe hygiene scanned across all Commit A files.",
+  "seeds_and_splits": "No new experiments, study seeds, or splits generated; re-runs existing unit and audit tests citing G01-G06 evidence records.",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, CUDA available (NVIDIA GeForce RTX 3070 Ti)"
+  },
+  "compute_cost": "Targeted CPU+CUDA pytest (~83.1s total) plus Commit A metadata/docs and Commit B reproducible package build.",
+  "evidence": [
+    {
+      "path": "production/release-1.3.0.json",
+      "sha256": "4bfdde1faeddb2a2667fee5f20a4c031947009e7360bb59d0cf4b08cde4fec01"
+    },
+    {
+      "path": "production/nodes/G01.json",
+      "sha256": "768c5e00b574c09fa3b5f1d812f6214a00f0bb67391416862423b5cbf0204263"
+    },
+    {
+      "path": "production/nodes/G02.json",
+      "sha256": "a22474d06714416ecd9d168cc7be6052a80577caf2d2ecce28fa3d2ec7fef925"
+    },
+    {
+      "path": "production/nodes/G03.json",
+      "sha256": "30dbd1f345c47aa657c0d6216f2104f1d837827d35a0b1fac76d839e9e82fa09"
+    },
+    {
+      "path": "production/nodes/G04.json",
+      "sha256": "cc890c6f5bc671cd6d6e924b3df1958ee9243eb4a15b8a139d2429950e9eaaaa"
+    },
+    {
+      "path": "production/nodes/G05.json",
+      "sha256": "46501111a121d22b6ad6351cb75231a7117e30c56e4362adb6cab4c7eec94298"
+    },
+    {
+      "path": "production/nodes/G06.json",
+      "sha256": "beed6e213bb2a5dae514b3d2fac14f55d0ffcff2bdef183ad2386929e14f34e4"
+    },
+    {
+      "path": "production/evidence/G01/game_contract.json",
+      "sha256": "a9cc804750aaf9af9a223e70305cffd2938398a65a4833c401d48db58a250bc4"
+    },
+    {
+      "path": "production/evidence/G02/selfplay_lock.json",
+      "sha256": "00f34fe5ada85ffbbe536d1ea3677edce6e336b4c5777b567f1e5ffea9eecc32"
+    },
+    {
+      "path": "production/evidence/G02/games.xz",
+      "sha256": "bfdd00ee064334dcb1f4a4c9a8b4c38d298b480be03ca17f48460bbb800b4126"
+    },
+    {
+      "path": "production/evidence/G02/arena.json",
+      "sha256": "fe64efd74bbd78f3fc56f2a53a948e04efd2ee733d44330178ae584064fc5b88"
+    },
+    {
+      "path": "production/evidence/G03/weights.json",
+      "sha256": "fc6f77cc4bc73c6be11cc2dc50198ff010a88d0b92495845fb0b763224743d88"
+    },
+    {
+      "path": "production/evidence/G03/gpu_trace.json",
+      "sha256": "97a880c6d6903c6d8a7861239962bb46413db8b76a51a352e1afe41e29031c5b"
+    },
+    {
+      "path": "production/evidence/G04/controller.json",
+      "sha256": "472be2f27327fac109c0566755edb4de2c0d5e328e7e76d4b88385c8845d4b19"
+    },
+    {
+      "path": "production/evidence/G04/cpu_trace.json",
+      "sha256": "555d39fa882756a9a3ba6d3b2277ea83923fb5e8551f5456ed8c8caa315de86f"
+    },
+    {
+      "path": "production/evidence/G05/four_way.csv",
+      "sha256": "99484aa422f60afbd3bf8087a73fe3e94b31661e687420ca3803e05e679a2580"
+    },
+    {
+      "path": "production/evidence/G05/parity.json",
+      "sha256": "4f12c6b1ae3f1dacad950608e09aab4c95e4432c68c418920ee109a18efbc8c8"
+    },
+    {
+      "path": "production/evidence/G06/audit.json",
+      "sha256": "70bad4ef1b28cf922c7143f6a8a3d67aeb6e82af825f173f32592f976c559939"
+    },
+    {
+      "path": "production/evidence/G06/rollback.log",
+      "sha256": "7a771a1d9458ce62d043ada6c67523286648e905b533622ac6a8c00987b267d4"
+    }
+  ],
+  "results": {
+    "version": "1.3.0rc1",
+    "target_version": "1.3.0",
+    "default_policy": "direct/mlp",
+    "default_policy_modified": false,
+    "active_cpu_default_off": true,
+    "cpu_plus_gpu_default_off": true,
+    "modules_tagged": 28,
+    "cpu_suite": "80 passed, 3 skipped, 26 subtests passed in 79.14s",
+    "cuda_suite": "3 passed, 46 deselected in 3.93s",
+    "publication_status": "held_before_tag",
+    "backup_host_gate": "UNVERIFIED",
+    "publication_approval_gate": "PENDING"
+  },
+  "blocker": "pending publication approval and backup host restore verification",
+  "resume_commands": [
+    "git -C <backup-checkout> fetch origin --tags",
+    "git -C <backup-checkout> checkout --detach origin/repair/v1.0.1-through-v1.3.0",
+    "git -C <backup-checkout> rev-parse HEAD HEAD^{tree}",
+    "sha256sum --quiet -c <backup-checkout>/SHA256SUMS",
+    "python3 -B <backup-checkout>/tools/build_release.py --verify <backup-checkout>/packages/v1.3.0rc1",
+    "git tag -a v1.3.0rc1 <commit-b-sha> -m \"CLIPR-Net 1.3.0rc1 (game contracts, QUARTZ adapters, integrated RC audit; default direct/mlp)\"",
+    "git push origin refs/tags/v1.3.0rc1",
+    "gh release create v1.3.0rc1 packages/v1.3.0rc1/clipr_net-1.3.0rc1-py3-none-any.whl packages/v1.3.0rc1/clipr_net-1.3.0rc1.tar.gz packages/v1.3.0rc1/BUILD.json packages/v1.3.0rc1/SHA256SUMS --repo cosmosapjw-quantum/CLIPR_Net --prerelease --title \"CLIPR-Net 1.3.0rc1\" --notes-file <release-notes-md>"
+  ],
+  "failures_and_uncertainty": [
+    "Public v1.3.0rc1 / v1.3.0 tag and GitHub Release are held before tagging pending explicit publication approval and second-host backup restore verification.",
+    "studies/games/rc_audit.py line 59 EXPECTED_VERSION was updated from 1.3.0.dev0 to 1.3.0rc1 so test_g06_rc_audit.py::test_g06_capability_claim_and_hygiene_audit passes after the version bump; production/nodes/G06.json and production/evidence/G06/{audit.json,rollback.log} remain untouched (historical rc_audit.py SHA-256 59d9ff1c... verifies at g06_commit be06c542...).",
+    "G02 GeneralAZNet loses/ties equal-wall-time baselines incl. training cost and shows held-out MNK value miscalibration; G04 locks quartz_cpu to observe_only; G05 2x2 factorial 95% CIs all cross 0 (direct vs quartz_prod confound disclosed); external QUARTZ Gen2 is separate (is_clipr_model=false).",
+    "No remote push performed; local commits only."
+  ],
+  "findings": [
+    "All 28 modules under clipr_net are tagged in release.MODULE_STATUS with honest stability and evidence levels citing P0-P11, R01-R05, J01-J08, A01-A06, and G01-G07.",
+    "policies.DEFAULT stays 'direct', DEFAULT_STYLE stays 'mlp', bare import clipr_net stays torch-free and free of capsule/alin/joint/game_contract/quartz_gpu/quartz_cpu, and active CPU controller / cpu_plus_gpu stay OFF by default.",
+    "README.md, docs/api.md, ARCHITECTURE.md, CHANGELOG.md, and production/README.md are aligned through v1.3.0rc1, including G02/G05/G06 negative results and limits.",
+    "CPU targeted suite (80 passed, 3 skipped, 26 subtests passed) and CUDA suite (3 passed) pass cleanly with 0 false capability claims and 0 hygiene hits."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Align theory, code, pseudocode, architecture diagram, and limits through v1.3.0rc1; tag all 28 modules honestly with G01-G07 citations; keep direct/mlp default and active CPU / cpu_plus_gpu OFF by default; pass targeted CPU/CUDA tests, hygiene, checksums, roadmap check, and reproducible build verification; hold public v1.3.0 tag pending approval and backup host verification.",
+    "observed": "CPU suite 80 passed / 3 skipped / 26 subtests passed, CUDA suite 3 passed; release.MODULE_STATUS tags all 28 modules with G01-G07 citations and G02/G05/G06 limits; docs aligned through 1.3.0rc1; production/release-1.3.0.json and production/nodes/G07.json prepared in Commit A; Commit B builds and verifies packages/v1.3.0rc1; public v1.3.0rc1 / v1.3.0 tag and GitHub Release remain held pending publication approval and backup host restore verification.",
+    "verdict": "BLOCKED_BEFORE_TAG"
+  },
+  "scope": "Covers 1.3.0rc1 release-candidate preparation (Commit A) prior to reproducible package generation (Commit B). Local commits only; leaves frozen P*.json, R*.json, J*.json, A*.json, G01.json..G06.json, packages/v0.*..v1.2.0rc1, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, tests/test_boundary_repair.py, production/evidence/G06/*, and the 3 untracked host-local files untouched; does not push, tag, or create a GitHub Release.",
+  "verdict_class": "IMPLEMENTATION_VERIFIED",
+  "status": "blocked",
+  "outcome": "1.3.0rc1 release candidate prepared (direct/mlp and active CPU / cpu_plus_gpu OFF retained; all 28 modules tagged in release.MODULE_STATUS; docs/theory/code/diagram/limits aligned through v1.3.0rc1; CPU/CUDA tests passed) and held before public v1.3.0 tag and GitHub Release pending publication approval and second-host backup restore verification.",
+  "next": [],
+  "utc": "2026-12-26T09:48:21Z"
+}

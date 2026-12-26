@@ -1,12 +1,17 @@
 # Changelog
 
-## Unreleased (1.3.0.dev0)
+## 1.3.0rc1 (2026-12-26)
 
-Opens the `1.3.0` game observation-contract and evaluation series (`G01`–`G07`).
-`policies.DEFAULT` remains `direct` and `DEFAULT_STYLE` remains `mlp`.
+Release candidate consolidating game observation contracts, self-play/equal-wall
+evaluation, CLIPR GPU/CPU QUARTZ adapters, matched 2x2 device factorial, and
+integrated RC audit (`G01`–`G07`). `policies.DEFAULT` remains `direct` and
+`DEFAULT_STYLE` remains `mlp`; active CPU controller and `cpu_plus_gpu` stay
+OFF by default; all `v1.0.x`, `v1.1.0rc1`, and `v1.2.0rc1` interfaces remain
+backwards compatible.
 
-* Bump package version from `1.2.0rc1` to `1.3.0.dev0` in `pyproject.toml`,
-  `src/clipr_net/__init__.py`, and `tests/test_cli.py`.
+* Bump package version from `1.3.0.dev0` to `1.3.0rc1` in `pyproject.toml`,
+  `src/clipr_net/__init__.py`, and `tests/test_cli.py` (with `known_nodes`
+  extended to `G01`–`G07` and `MODULE_STATUS` count pinned at `28`).
 * `G01`: add research-only lazy-imported `src/clipr_net/game_contract.py`
   (`import clipr_net` remains torch-free) registering two distinct formal
   contracts — `SingleReadoutContract` (single delayed bit, logged propensity,
@@ -17,8 +22,50 @@ Opens the `1.3.0` game observation-contract and evaluation series (`G01`–`G07`
   `PartitionedGameCache`, `SiblingBranchGuard`, `GuardedGameEvaluator` (with
   pure-evaluator fallback when exact memo is disabled), `tests/test_game_contract.py`,
   and deterministic `production/evidence/G01/game_contract.json`.
-* Tag `game_contract` as `research_only` / `IMPLEMENTATION_VERIFIED` (`G01`)
-  in `src/clipr_net/release.py` and extend `known_nodes` in `tests/test_cli.py`.
+* `G02`: add `studies/games/az_general.py` and `tests/test_az_general.py`
+  (12,002-param `GeneralAZNet`, `2,568` replayed games in
+  `production/evidence/G02/games.xz`, `arena.json`, `selfplay_lock.json`).
+  Fixed `sims=32` beats `uniform_puct` on all 5 games, lags `heuristic_ab` on
+  MNK, and loses/ties equal-wall-time baselines once training cost (`13.76 s`
+  CPU, `36.75 s` CUDA) is included; held-out MNK value miscalibration disclosed
+  and `3x3` minimax kept strictly `diagnostic_only`.
+* `G03`: add research-only lazy-torch `src/clipr_net/quartz_gpu.py`
+  (`CliprQuartzPatternNet`, canonical `CLPRW01`, `QZ173` `bin_io_fast_unix`
+  worker with live forward-hook telemetry, optional `fast_unchecked` mode, and
+  `7/7` fault checks; `production/evidence/G03/{weights,gpu_trace}.json`).
+  Never loads external QUARTZ Gen2 checkpoints.
+* `G04`: add research-only lazy-torch `src/clipr_net/quartz_cpu.py`
+  (`CLPRCPU01`, `387` params trained strictly on past released QUARTZ
+  telemetry; `production/evidence/G04/{controller,cpu_trace}.json`). Active
+  path-dependence audit detected contamination (`3/12` flips), locking
+  `effective_default_mode=observe_only` with fail-safe overrun/NaN bypass.
+* `G05`: run matched 2x2 factorial (`direct`, `cpu_only`, `gpu_only`,
+  `cpu_plus_gpu`) plus separate external `quartz_gen2_ref`
+  (`is_clipr_model=false`) in `studies/games/quartz_2x2.py`
+  (`production/evidence/G05/{four_way.csv,parity.json}`). All paired 95% CIs
+  cross `0`; `direct` vs `quartz_prod` confound disclosed explicitly; active
+  CPU controller and `cpu_plus_gpu` remain OFF by default.
+* `G06`: run independent integrated RC audit in `studies/games/rc_audit.py`
+  (`production/evidence/G06/{audit.json,rollback.log}`): `34` nodes / `161`
+  evidence entries recounted with `0` mismatches, `0` false capability claims,
+  `0` hygiene hits, 20-episode soak, real `SIGTERM` mid-WAL exact resume, `6/6`
+  wheel progression including rollback to `v1.0.0`, cost break-even table, and
+  graceful missing-engine/CPU fallback checks.
+* `G07`:
+  * Update `src/clipr_net/release.py` (`1.3.0rc1`, honest `G01`–`G07` citations
+    across `RESEARCH` and `MODULE_STATUS`, and `G02`/`G05`/`G06` limits in
+    `NOT_SUPPORTED`), `README.md`, `docs/api.md`, `ARCHITECTURE.md`, and
+    `production/README.md`.
+  * Update `studies/games/rc_audit.py` line 59 `EXPECTED_VERSION` to
+    `1.3.0rc1` for live RC audit tests (leaving `production/nodes/G06.json`
+    and `production/evidence/G06/*` untouched).
+  * Record `production/release-1.3.0.json` (`status='held_before_tag'`) and
+    `production/nodes/G07.json` (`status='blocked'`,
+    `verdict_class='IMPLEMENTATION_VERIFIED'`), with `packages/v1.3.0rc1` built
+    reproducibly from Commit A in Commit B.
+* **Tag / GitHub Release hold:** public `v1.3.0rc1` / `v1.3.0` tag and GitHub
+  Release are held before tagging pending publication approval and second-host
+  backup restore verification.
 
 ## 1.2.0rc1 (2026-12-26)
 

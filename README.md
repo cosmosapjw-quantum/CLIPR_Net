@@ -1,18 +1,24 @@
 # CLIPR-Net
 
-**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.2.0rc1 (release candidate; public `v1.2.0` tag held pending publication approval and backup host verification)
+**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.3.0rc1 (release candidate; public `v1.3.0` tag held pending publication approval and backup host verification)
 
 [Audit corrections](docs/corrections_ko.md) · [Research plan to v1.3.0](docs/roadmap_v1.3.0_ko.md)
 
 Install this candidate from source with `python -m pip install .`. Versioned
 commands below describe the historical 1.0.0 experiment and artifacts.
 Its tag and original data remain immutable. Corrected behavior needs new
-measurements. Direct/MLP remains the default after both the locked `J07`
-confirmation (`NEGATIVE_RESULT` vs `direct_reinvest_steps` and `cheap_proxy`)
-and the `A01`–`A05` representation-sufficiency studies (`rf_reduced` wins
+measurements. Direct/MLP remains the default after the locked `J07`
+confirmation (`NEGATIVE_RESULT` vs `direct_reinvest_steps` and `cheap_proxy`),
+the `A01`–`A05` representation-sufficiency studies (`rf_reduced` wins
 role-transport/swap regimes while losing on order-dependent and
-stat-sufficient tasks); `joint`, `reentry`, `capsule`, and `alin` remain
-research-only.
+stat-sufficient tasks), and the `G01`–`G06` game-contract and QUARTZ series
+(no equal-wall-time AlphaZero claim in `G02`; `G03` CLIPR GPU worker never
+loads external QUARTZ Gen2; `G04` path-contamination gate locks `quartz_cpu`
+to `observe_only`; `G05` matched 2×2 factorial CIs cross 0 so active CPU
+controller and `cpu_plus_gpu` remain OFF by default; `G06` audit verifies
+0 recount mismatches, soak, SIGTERM resume, and `v1.0.0` rollback).
+`joint`, `reentry`, `capsule`, `alin`, `game_contract`, `quartz_gpu`, and
+`quartz_cpu` remain research-only.
 
 Can a learner predict when recovering a relation will change its decision for the better? Each decision reveals just the chosen outcome, after a delay. No policy sees the outcomes of actions it did not take. Release 1.0.0 puts a checked interface around that research code: a stream contract with an enforced information boundary, an exactly-once feedback ledger, a board model whose relational branch can be skipped per row, an exact memo, a game-search adapter and a client of the QUARTZ engine.
 
@@ -69,6 +75,10 @@ The [examples](examples) run as they are: `stream_default.py`, `selective_board.
 | `stream`, `policies` | Six-bit stream runner with the release default |
 | `games`, `search` | Game interface and deterministic PUCT with memoized evaluation |
 | `quartz` | Client of the QUARTZ server (API 1.x, lane `tictactoe`) |
+| `reentry`, `joint` | Research-only randomized audit/WAL extensions and two-arm probe/commitment helpers |
+| `capsule`, `alin` | Research-only lazy-imported Conceptual Field and decoupled latent-GNN/DAG modules |
+| `game_contract` | Research-only lazy-imported observation contracts and 7-identifier memo partitioning |
+| `quartz_gpu`, `quartz_cpu` | Research-only lazy-torch CLIPR GPU `QZ173` worker (`CLPRW01`, never Gen2) and CPU controller (default `observe_only`) |
 
 "Supported" means a stable interface whose stated property was verified. It is not a claim that a feature improves a learner; the [release notes](docs/release_1.0.0.md) list what is a research feature and what is not supported.
 
