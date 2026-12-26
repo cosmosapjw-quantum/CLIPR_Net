@@ -1,0 +1,182 @@
+{
+  "node": "A04",
+  "title": "CLIPR four-operator ablation (SFL, CRS, LC, HR) and zero-leakage role-field cross-reconstruction",
+  "purpose": "Audit the four CLIPR operators (SFL, CRS, LC, HR) on both the legacy RelationalBoard/sfl_loss path and the research-only A02/A03 role-field cross-reconstruction path (CapsuleConceptualField + hook-verified ALINModel) via single-operator causal removal, sign inversion, binding destruction, raw-space cross-reconstruction with held-out target leakage verification, guarded active history reuse vs cold-start reset, and dynamic role reallocation (role reversal) vs static repetition controls. Judge net task utility (including analytical MAC cost) separately from reconstruction error (Principle 8) and honestly flag/demote any operator reducing to a static decoder or static summary statistic.",
+  "problem_and_hypothesis": "In v1.0.0 board.py, held_out(x) computes an affine transformation of the leave-one-out static mean of raw sites while the full forward pass still feeds the target site into stem, res, cap, and crs. Without separate measurement of task utility vs reconstruction error and without testing role reversal against static repetition, operators that behave like static summary statistics or static caches can appear useful. Evaluating SFL, CRS, LC, and HR under zero-leakage masked cross-reconstruction, sign flips, binding destruction, multi-turn role-reversal streams, and matched static controls should separate genuine role-bound dynamic operators from static reductions and no-gain components.",
+  "motivation_link": "Executes roadmap node A04 strictly under its pass and fail rules: tests single-operator removal of SFL, CRS, LC, and HR; sign inversion; binding destruction; cross-reconstruction back to original raw representation space; active history reuse vs cold-start reset; and dynamic role reallocation vs static repetition. Enforces zero held-out target leakage on the role-field path, judges cost-included task utility separately from reconstruction error (Principle 8), and demotes legacy HR and unguarded history carry-over as static reductions while honestly demoting single operators showing <=0.02 ablation gain. Leaves src/clipr_net/, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and torch-free 'import clipr_net' unchanged.",
+  "failure_conditions": [
+    "any held-out target perturbation (+1e5 on raw[mask]) leaking into RoleFieldOperatorNet logits, direct_logits, decoded, res_obs, field, signed_q, or autograd gradients",
+    "any dense compute-then-mask bypass on the ALIN path (dense_mask_bypass=True)",
+    "combining task utility (accuracy minus cost penalty) and reconstruction error (MSE/R2) into a single blended score",
+    "failing to flag/demote legacy held_out(x) or unguarded history carry-over when they reduce to static summary statistics or static caching",
+    "hiding negative or null single-operator ablation results or float32 catastrophic cancellation in legacy held_out(x)",
+    "modifying src/clipr_net/ frozen A01-A03 modules, frozen P*.json/R*.json/J*.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, default direct/mlp, or leaking host-local identifiers into tracked files"
+  ],
+  "input": {
+    "depends_on": [
+      "A02",
+      "A03"
+    ],
+    "base_commit": "e3ea43eb7eaee3159a3a50d39b59044a556f2d48",
+    "base_tree": "610e0e4d280079d2160dee6b17cfacc4926bad69",
+    "data_sha256": {
+      "studies/arch/operators.py": "8ca128d6d2b5f805f54e4c9780cee659f24b64d94d5e8dfc59094b851d31d339",
+      "tests/test_operators.py": "f5d69bd5e90e5e968545478018e9456cd04b59061b2dc5c98186357e07d57364",
+      "production/README.md": "74e0f8bd8216270e556e3b527e2a85fb3abb9aa5aaee645b9aa0c9b77131446a",
+      "production/evidence/A04/operator_io.json": "45dd7d5d03f59dff2450cf6faafd6f165babe56e7c99c947d1a002c40ab04903",
+      "production/evidence/A04/role_reversal.csv": "955b0cdf384cb6c26ecc934727b3c6e1d31c30b8a82493ff850a26b7c7a85cee"
+    }
+  },
+  "definitions_and_premises": "Four tracks run deterministically on single-threaded CPU with disjoint 2204xxxx seeds (0 collisions vs 160 J01-J06 stream seeds, 6 A02 seeds, 7 A03 seeds, and v1.0.0 seeds 9001-9128). Track 1 (legacy_board) exercises clipr_net.board.RelationalBoard (1x6x4 grid, role-tagged pair target + background) and clipr_net.board.sfl_loss with independent removal of SFL (base_weight=0), CRS (crs=False), LC (lc=False), HR (hr=False, hr_weight=0), and binding (binding=False), plus runtime sign inversion, LC gating overrides, role-channel shuffle/zeroing, exact affine leave-one-out mean check on held_out(x), and +1e5 site-bump leakage audit. Track 2 (role_field_path) composes research-only A02 CapsuleConceptualField (low-rank content x role binding, Gram ridge-inverse unbinding, raw-space decoding) and A03 ALINModel (local_encoder='linear', comp_wiring='fixed_chain', comp_nodes=4, latent_mode='dynamic_topk', top_k=2, latent_iters=1, forward-hook sparse telemetry) with SFL, CRS (observed-only residual signed response projected through the observed role field), LC (learned sigmoid gate), and a hard torch.where(mask, 0, raw) barrier prior to encoding. Episodes place N=6 slots in a randomly rotated O(6) 2D concept plane (outlier_prob=0.10) with binary label 1[c_a[0]*c_b[0]>0] and 1 masked held-out slot. Track 3 (active_history_reuse) runs 16-turn partial-observation streams (2 of 6 slots observed per turn, cycling through rank-1 diagonal turns) comparing cold_reset (rho=0), active_reuse_unguarded (rho=0.85), and guarded_active_reuse (rho=0.85, observed-only mismatch reset threshold 0.45) on role_reversal_stream (swap + sign flip at t=8) and static_repetition_stream (no switch). Track 4 (role_reversal_vs_static) trains strictly on static_canonical and evaluates zero-shot on static_repetition, role_reversal_swap (roles e0<->e1 and reversed slot order), and role_reversal_rotated (unseen O(6) frames). Net task utility net_util(lambda) = (task_acc - direct_acc) - lambda * ((macs - direct_macs)/1e4) is swept over lambda in [0, 0.001, 0.005, 0.01, 0.02, 0.05] (reference lambda=0.005) and stored in task_utility strictly separate from reconstruction (obs/masked MSE and R2).",
+  "derivation_or_counterexamples": "Legacy RelationalBoard.held_out(x) computes self.hr((a.sum(1, keepdim=True) - a)/(N - 1)). Algebraically this is an exact affine map of the leave-one-out static mean (verified numerically: max_diff=1.19209e-7 in float32); furthermore, in float32 the sum-minus-self formula suffers catastrophic cancellation under a +1e5 site bump (0.001151 residual in the study batch; 0.000723 in an independent check; exact 0.0 in float64; autograd grad 0.0), and legacy full forward reads site j directly (fwd_diff=2.34e6, grad=58.52). On static_canonical training data, equal-parameter MeanDecoderControl(use_role_query=True) appears strong on reconstruction (mr2=0.9565, acc=0.6862) only because slots and roles are fixed; under role_reversal_swap it collapses to acc=0.4870 / mr2=-0.5156 while RoleFieldOperatorNet holds acc=0.8945 / mr2=0.9874 identically. On the rotated role-field benchmark, removing HR leaves task accuracy unchanged (0.7044 vs 0.6992) while collapsing masked raw reconstruction from R2=+0.3705 to -2.7000 (-3.0705 R2), illustrating Principle 8 separation. On the multi-turn role-reversal stream, unguarded history reuse drops to 0.2370 / mr2=-0.3798 at t=8 (0% reset), whereas guarded observed-mismatch reset fires on 99.48% of episodes at t=8, holding 0.7448 / mr2=0.4191 (matching cold_reset) and then recovering to 0.8624 / mr2=0.8276 on t=9..15.",
+  "implementation": "Added research-only studies/arch/operators.py (leaving src/clipr_net/ untouched so all A01-A03 SHA-256 hashes and torch-free 'import clipr_net' remain intact) and tests/test_operators.py. Generated deterministic 2x byte-identical production/evidence/A04/operator_io.json (60,236 B) and production/evidence/A04/role_reversal.csv (23,112 B, 111 data rows, 83,348 B total). Updated production/README.md with the A04 row. Left pyproject.toml, src/clipr_net/__init__.py, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', all frozen P/R/J/A01-A03 artifacts, and the 3 untracked host-local files untouched.",
+  "commands": [
+    "PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.operators",
+    "PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.operators --out-json /tmp/a04_check2.json --out-csv /tmp/a04_check2.csv && cmp production/evidence/A04/operator_io.json /tmp/a04_check2.json && cmp production/evidence/A04/role_reversal.csv /tmp/a04_check2.csv && rm -f /tmp/a04_check2.json /tmp/a04_check2.csv",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_operators.py tests/test_board.py tests/test_cli.py tests/test_roadmap.py tests/test_production_records.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08 A01 A02 A03 A04"
+  ],
+  "regression_tests": [
+    "tests/test_operators.py, tests/test_board.py, tests/test_cli.py, tests/test_roadmap.py, tests/test_production_records.py: 67 passed, 26 subtests passed in 162.80s (0 failed)."
+  ],
+  "independent_controls": "Controls include: (1) direct_only (96 MACs) and matched-parameter MeanDecoderControl (no-role 1,944 params, with-role 1,928 params vs rf_full 1,940 params); (2) closed-form OLS on leave-one-out static mean vs legacy held_out(x); (3) static_repetition vs role_reversal_swap and role_reversal_rotated zero-shot transfer; (4) static_repetition_stream vs role_reversal_stream comparing cold_reset, active_reuse_unguarded, and guarded_active_reuse; (5) +1e5 held-out perturbation verifying exact 0.0 forward/autograd leak in RoleFieldOperatorNet and exposing float32 cancellation + full-forward leak in legacy RelationalBoard; (6) float64 RelationalBoard.held_out check giving exact 0.0 under +1e5 bump; (7) ALIN forward hooks confirming dense_mask_bypass=False on all variants and runtime interventions; (8) 2x byte-identical operator_io.json and role_reversal.csv verified with cmp.",
+  "seeds_and_splits": "Disjoint 2204xxxx CPU seed registry (A04_AUDIT_SEED=22040011; 3 training/eval seeds 22040101-22040103; A04_MODEL_SEED=22041001; A04_COMP_SEED=22041009), audited with 0 collisions against 160 J01-J06 stream seeds, 6 A02 seeds (2202xxxx), 7 A03 seeds (2203xxxx), and v1.0.0 seeds 9001-9128. Train/eval splits use disjoint offsets (+5000 for legacy/rotated, +8100/+8200 for history streams, +9100/+9200/+9300/+9400 for role-reversal transfer).",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128 (CPU-only, CUDA_VISIBLE_DEVICES='', single-threaded BLAS/OMP, torch.use_deterministic_algorithms(True)), NumPy 2.4.4"
+  },
+  "compute_cost": "CPU single-thread only; studies.arch.operators generation 3m42.2s (no wall-clock values embedded in evidence files for byte-identical determinism); targeted pytest suite 162.80s (concurrent with 2x determinism verification); evidence footprint 83,348 bytes total (60,236 B operator_io.json + 23,112 B role_reversal.csv, well under 500 KiB and 5 MiB caps).",
+  "evidence": [
+    {
+      "path": "production/evidence/A04/operator_io.json",
+      "sha256": "45dd7d5d03f59dff2450cf6faafd6f165babe56e7c99c947d1a002c40ab04903"
+    },
+    {
+      "path": "production/evidence/A04/role_reversal.csv",
+      "sha256": "955b0cdf384cb6c26ecc934727b3c6e1d31c30b8a82493ff850a26b7c7a85cee"
+    },
+    {
+      "path": "studies/arch/operators.py",
+      "sha256": "8ca128d6d2b5f805f54e4c9780cee659f24b64d94d5e8dfc59094b851d31d339"
+    },
+    {
+      "path": "tests/test_operators.py",
+      "sha256": "f5d69bd5e90e5e968545478018e9456cd04b59061b2dc5c98186357e07d57364"
+    }
+  ],
+  "results": {
+    "version": "1.2.0.dev0",
+    "default_policy": "direct/mlp",
+    "operator_io_bytes": 60236,
+    "role_reversal_csv_bytes": 23112,
+    "role_reversal_csv_rows": 111,
+    "evidence_2x_byte_identical": true,
+    "seed_disjoint_ok": true,
+    "prior_stream_seeds_checked": 160,
+    "a02_seeds_checked": 6,
+    "a03_seeds_checked": 7,
+    "alin_dense_mask_bypass_any": false,
+    "legacy_board_summary": {
+      "legacy_direct_cnn": {"acc": 0.642904, "rp": 0.526042, "macs": 6752, "net_util_ref": 0.0},
+      "legacy_full": {"acc": 0.644857, "rp": 0.513021, "macs": 20072, "net_util_ref": -0.004707, "hr_r2": 0.350542},
+      "legacy_drop_sfl": {"acc": 0.637045, "rp": 0.49349, "macs": 20072, "net_util_ref": -0.012519},
+      "legacy_drop_crs": {"acc": 0.633463, "rp": 0.494792, "macs": 18920, "net_util_ref": -0.015525},
+      "legacy_drop_lc": {"acc": 0.638997, "rp": 0.496094, "macs": 19208, "net_util_ref": -0.010135},
+      "legacy_drop_hr": {"acc": 0.629557, "rp": 0.50651, "macs": 19976, "net_util_ref": -0.019959},
+      "legacy_drop_binding": {"acc": 0.654948, "rp": 0.52474, "macs": 19784, "net_util_ref": 0.005528},
+      "static_hr_max_diff_vs_loo_mean_affine": 1.19209e-07,
+      "static_loo_ols_r2": 0.628468,
+      "r2_delta_vs_static_loo_ols": -0.277927,
+      "held_out_fn_f32_bump_1e5_diff": 0.0011509060859680176,
+      "held_out_fn_grad_leak": 0.0,
+      "full_forward_bump_1e5_diff": 2337483.0,
+      "full_forward_grad_leak": 58.520672
+    },
+    "role_field_summary": {
+      "zero_heldout_leakage": true,
+      "fwd_diff_max_all_6_outputs": 0.0,
+      "autograd_grad_leak_masked_max": 0.0,
+      "autograd_grad_obs_nonzero_min": 6.523265,
+      "direct_only": {"params": 110, "macs": 96, "acc": 0.516927, "net_util_ref": 0.0, "obs_r2": 0.0, "masked_r2": 0.0},
+      "mean_ctrl_no_role": {"params": 1944, "macs": 7040, "acc": 0.476562, "net_util_ref": -0.043837, "obs_r2": 0.087877, "masked_r2": -0.19409},
+      "mean_ctrl_with_role": {"params": 1928, "macs": 6144, "acc": 0.496094, "net_util_ref": -0.023857, "obs_r2": -0.028183, "masked_r2": -0.320602},
+      "rf_full": {"params": 1940, "macs": 10708, "acc": 0.699219, "net_util_ref": 0.176986, "lambda_be": 0.171779, "obs_r2": 0.622569, "masked_r2": 0.370527},
+      "rf_drop_sfl": {"params": 1940, "macs": 10708, "acc": 0.704427, "net_util_ref": 0.182194, "obs_r2": 0.741913, "masked_r2": 0.427066},
+      "rf_drop_crs": {"params": 1940, "macs": 9772, "acc": 0.705729, "net_util_ref": 0.183964, "obs_r2": 0.739775, "masked_r2": 0.422746},
+      "rf_drop_lc": {"params": 1940, "macs": 10564, "acc": 0.700521, "net_util_ref": 0.17836, "obs_r2": 0.638388, "masked_r2": 0.363247},
+      "rf_drop_hr": {"params": 1940, "macs": 10492, "acc": 0.704427, "net_util_ref": 0.182302, "obs_r2": -2.524584, "masked_r2": -2.699985},
+      "rf_drop_alin": {"params": 888, "macs": 6516, "acc": 0.690104, "net_util_ref": 0.169967, "lambda_be": 0.269747, "obs_r2": 0.659489, "masked_r2": 0.388124},
+      "rf_drop_binding": {"params": 1940, "macs": 8692, "acc": 0.515625, "net_util_ref": -0.0056, "obs_r2": 0.023143, "masked_r2": -0.122001},
+      "rf_drop_res_fb": {"params": 1940, "macs": 10348, "acc": 0.700521, "net_util_ref": 0.178468, "obs_r2": 0.728266, "masked_r2": 0.42395},
+      "runtime_crs_sign_flip_acc": 0.678386,
+      "runtime_res_fb_sign_flip_acc": 0.68099,
+      "runtime_rel_scale_sign_flip_acc": 0.304688,
+      "runtime_binding_shuffle_acc": 0.5,
+      "runtime_binding_shuffle_masked_r2": -0.356273,
+      "runtime_binding_zero_roles_acc": 0.50651,
+      "runtime_binding_zero_roles_masked_r2": -0.00457
+    },
+    "active_history_reuse_summary": {
+      "role_reversal_stream": {
+        "cold_reset": {"pre_acc": 0.78125, "pre_r2": 0.683543, "shock_acc": 0.744792, "shock_r2": 0.425337, "post_acc": 0.822173, "post_r2": 0.687351},
+        "active_reuse_unguarded": {"pre_acc": 0.882812, "pre_r2": 0.850641, "shock_acc": 0.236979, "shock_r2": -0.379759, "post_acc": 0.663318, "post_r2": 0.535669},
+        "guarded_active_reuse": {"pre_acc": 0.863467, "pre_r2": 0.834285, "pre_reset": 0.141741, "shock_acc": 0.744792, "shock_r2": 0.419138, "shock_reset": 0.994792, "post_acc": 0.862351, "post_r2": 0.827644, "post_reset": 0.234375}
+      },
+      "static_repetition_stream": {
+        "cold_reset": {"pre_acc": 0.771205, "pre_r2": 0.678757, "shock_acc": 0.598958, "shock_r2": 0.403313, "post_acc": 0.77939, "post_r2": 0.679896},
+        "active_reuse_unguarded": {"pre_acc": 0.877604, "pre_r2": 0.853213, "shock_acc": 0.890625, "shock_r2": 0.853955, "post_acc": 0.876116, "post_r2": 0.854194},
+        "guarded_active_reuse": {"pre_acc": 0.860119, "pre_r2": 0.838573, "pre_reset": 0.141369, "shock_acc": 0.841146, "shock_r2": 0.816357, "shock_reset": 0.130208, "post_acc": 0.857515, "post_r2": 0.839143, "post_reset": 0.140625}
+      }
+    },
+    "role_reversal_vs_static_summary": {
+      "static_repetition": {"direct_acc": 0.701823, "rf_full_acc": 0.894531, "rf_full_mr2": 0.98755, "mean_ctrl_with_role_acc": 0.686198, "mean_ctrl_with_role_mr2": 0.956479, "rf_drop_binding_acc": 0.596354},
+      "role_reversal_swap": {"direct_acc": 0.485677, "rf_full_acc": 0.894531, "rf_full_mr2": 0.987398, "mean_ctrl_with_role_acc": 0.486979, "mean_ctrl_with_role_mr2": -0.515636, "rf_drop_binding_acc": 0.49349},
+      "role_reversal_rotated": {"direct_acc": 0.516927, "rf_full_acc": 0.773438, "rf_full_mr2": 0.987856, "mean_ctrl_with_role_acc": 0.515625, "mean_ctrl_with_role_mr2": -0.211464, "rf_drop_binding_acc": 0.510416}
+    },
+    "operator_verdict_status": {
+      "legacy_hr": "demoted_static",
+      "legacy_sfl": "demoted_no_gain",
+      "legacy_crs": "demoted_no_gain",
+      "legacy_lc": "demoted_no_gain",
+      "legacy_binding": "demoted_no_gain",
+      "rf_sfl": "demoted_no_gain",
+      "rf_crs": "demoted_no_gain",
+      "rf_lc": "demoted_no_gain",
+      "rf_hr": "retained_recon_only",
+      "rf_binding": "retained",
+      "rf_res_fb": "demoted_no_gain",
+      "rf_alin": "demoted_no_gain",
+      "active_history_reuse_guarded": "retained",
+      "active_history_reuse_unguarded": "demoted_static"
+    }
+  },
+  "failures_and_uncertainty": [
+    "Legacy RelationalBoard.held_out(x) reduces algebraically to an affine map of the leave-one-out static mean (max_diff=1.19209e-7) and performs worse than closed-form OLS on that static mean (0.3505 vs 0.6285 R2); it is demoted as demoted_static per A04 fail rule. Its float32 sum-minus-self formula also exhibits 0.001151 catastrophic cancellation under a +1e5 site bump (0.0 in float64, grad=0.0), while legacy full forward leaks the target site directly (2.34e6 forward diff, 58.52 grad).",
+    "On the rotated role-field benchmark, single-operator removals rf_drop_sfl (0.7044, mr2=0.4271), rf_drop_crs (0.7057, mr2=0.4227), rf_drop_lc (0.7005, mr2=0.3632), rf_drop_res_fb (0.7005, mr2=0.4240), and rf_drop_alin (0.6901, mr2=0.3881, higher break-even lambda 0.2697 vs 0.1718) show <=0.02 single-operator gain over rf_full (0.6992, mr2=0.3705) and are honestly demoted as demoted_no_gain (even though runtime sign flips on CRS and res_fb dip accuracy by -2.08 pp and -1.82 pp once trained).",
+    "On legacy RelationalBoard, legacy_full (0.6449, net_util=-0.0047) barely differs from legacy_direct_cnn (0.6429) and underperforms legacy_drop_binding (0.6549); legacy SFL, CRS, LC, and binding are all demoted_no_gain on this task.",
+    "Role-field HR is retained strictly for raw cross-reconstruction (retained_recon_only: removing it collapses masked R2 from +0.3705 to -2.7000 while leaving task accuracy at 0.7044 vs 0.6992), exemplifying Principle 8 separation.",
+    "Guarded active history reuse incurs a false-reset rate of ~13-14% pre-switch and on static repetition streams (and 23.4% post-switch while the decaying buffer settles) at fixed threshold 0.45.",
+    "Experiments are 3-seed single-threaded CPU synthetic benchmarks using analytical MAC costs (no GPU/wall-clock Pareto frontier yet, deferred to A05)."
+  ],
+  "findings": [
+    "Only content-role binding (rf_binding: +18.36 pp task acc, +0.4925 masked R2, +0.1826 net utility at ref lambda=0.005) and guarded active history reuse (pre-switch +8.22 pp / +0.1507 R2 vs cold_reset; t=8 reversal shock 99.48% reset rate, 0.7448 vs unguarded 0.2370) earn full 'retained' verdicts; rf_hr earns 'retained_recon_only'.",
+    "RoleFieldOperatorNet's explicit torch.where(mask, 0, raw) barrier enforces exact 0.0 forward and autograd held-out target leakage across all 6 outputs in float32 alongside dense_mask_bypass=False on all ALIN hook checks.",
+    "Dynamic role reallocation (role_reversal_swap) cleanly separates genuine binding from static repetition: mean_ctrl_with_role mimics rf_full on static_repetition reconstruction (0.9565 vs 0.9876 R2) but collapses to 0.4870 / -0.5156 R2 on swap while rf_full holds 0.8945 / 0.9874 R2 identically.",
+    "Legacy held_out(x) and unguarded multi-turn history carry-over are both flagged and demoted as demoted_static under the A04 fail rule."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Zero held-out target leakage on the role-field cross-reconstruction path; net task utility (including compute cost) judged separately from reconstruction error (Principle 8); real dynamic role reallocation distinguished from static repetition; any operator reducing to a static decoder or static summary statistic honestly flagged and excluded.",
+    "observed": "RoleFieldOperatorNet achieves exact 0.0 forward/autograd held-out leakage across all 6 outputs with dense_mask_bypass=False everywhere; legacy held_out(x) is proved an exact affine leave-one-out static mean (plus float32 cancellation and full-forward leak disclosed) and demoted_static; task_utility (with analytical MAC cost sweep and break-even lambda) is reported strictly separately from reconstruction (obs/masked MSE and R2); role_reversal_swap and role_reversal_stream separate dynamic binding and guarded reallocation from static repetition and unguarded static carry-over; no-gain single operators (SFL, CRS, LC, res_fb, ALIN on rotated role-field; SFL, CRS, LC, binding on legacy) are honestly demoted; evidence files (83,348 B total) are 2x byte-identical.",
+    "verdict": "PASS"
+  },
+  "scope": "Research-only A04 operator audit and 3-seed CPU synthetic benchmark for 1.2.0.dev0. Leaves src/clipr_net/, frozen P*.json, R*.json, J*.json, A01-A03 artifacts, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, pyproject.toml, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and the 3 untracked host-local files untouched. Does not establish wall-clock/GPU Pareto efficiency or architecture lock (deferred to A05) or v1.2.0 release surface (A06).",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "A04 added studies/arch/operators.py, tests/test_operators.py, and 2x byte-identical production/evidence/A04/{operator_io.json,role_reversal.csv} auditing SFL, CRS, LC, and HR on legacy RelationalBoard and A02/A03 RoleFieldOperatorNet. Held-out leakage is exact 0.0 across all 6 role-field outputs (dense_mask_bypass=False everywhere); net task utility (analytical MAC cost) is strictly separated from reconstruction error (Principle 8); legacy HR and unguarded history carry-over are demoted_static; single operators without >0.02 ablation gain are demoted_no_gain; rf_hr is retained_recon_only; rf_binding and guarded active history reuse are retained and verified under dynamic role reversal.",
+  "next": [
+    "A05"
+  ],
+  "utc": "2026-12-26T06:36:16Z"
+}

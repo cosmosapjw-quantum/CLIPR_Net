@@ -1,0 +1,2326 @@
+{
+  "node": "A04",
+  "version": "1.2.0.dev0",
+  "default_policy": "direct/mlp",
+  "principle_8_note": "Task utility net of analytical MAC cost is reported separately from reconstruction error (obs/masked MSE and R2). No combined score is computed.",
+  "seed_audit": {
+    "a04_seeds": [
+      22040011,
+      22040101,
+      22040102,
+      22040103,
+      22041001,
+      22041009
+    ],
+    "checked_files": [
+      "production/evidence/J01/protocol.json",
+      "production/evidence/J02/scaling.json",
+      "production/evidence/J03/null_coverage.json",
+      "production/evidence/J04/transitions.json",
+      "production/evidence/J05/calibration.json",
+      "production/evidence/J06/lock.json",
+      "production/evidence/A02/intervention.json",
+      "production/evidence/A03/graph_trace.json"
+    ],
+    "prior_stream_seed_count": 160,
+    "a02_seed_count": 6,
+    "a03_seed_count": 0,
+    "j_collisions": [],
+    "a02_collisions": [],
+    "a03_collisions": [],
+    "v1_overlap": [],
+    "ok": true
+  },
+  "legacy_board": {
+    "direct_macs": 6752,
+    "variants": {
+      "legacy_direct_cnn": {
+        "params": 3224,
+        "macs_per_sample": 6752,
+        "base_weight": 0.0,
+        "hr_weight": 0.0,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.642904,
+            "std": 0.02675,
+            "min": 0.619141,
+            "max": 0.671875
+          },
+          "role_pair_acc": {
+            "mean": 0.526042,
+            "std": 0.031815,
+            "min": 0.503906,
+            "max": 0.5625
+          },
+          "base_acc": {
+            "mean": 0.642904,
+            "std": 0.02675,
+            "min": 0.619141,
+            "max": 0.671875
+          },
+          "delta_acc_vs_direct": 0.0,
+          "delta_macs_vs_direct": 0,
+          "net_util_ref_lam": 0.0,
+          "lambda_break_even_per_10k_macs": null,
+          "net_util_sweep": {
+            "0": 0.0,
+            "0.001": 0.0,
+            "0.005": 0.0,
+            "0.01": 0.0,
+            "0.02": 0.0,
+            "0.05": 0.0
+          }
+        },
+        "reconstruction": {
+          "has_hr": false,
+          "hr_mse": null,
+          "hr_r2": null
+        }
+      },
+      "legacy_full": {
+        "params": 5668,
+        "macs_per_sample": 20072,
+        "base_weight": 0.25,
+        "hr_weight": 0.1,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.644857,
+            "std": 0.008861,
+            "min": 0.634766,
+            "max": 0.651367
+          },
+          "role_pair_acc": {
+            "mean": 0.513021,
+            "std": 0.025114,
+            "min": 0.484375,
+            "max": 0.53125
+          },
+          "base_acc": {
+            "mean": 0.650391,
+            "std": 0.008344,
+            "min": 0.642578,
+            "max": 0.65918
+          },
+          "delta_acc_vs_direct": 0.001953,
+          "delta_macs_vs_direct": 13320,
+          "net_util_ref_lam": -0.004707,
+          "lambda_break_even_per_10k_macs": 0.001466,
+          "net_util_sweep": {
+            "0": 0.001953,
+            "0.001": 0.000621,
+            "0.005": -0.004707,
+            "0.01": -0.011367,
+            "0.02": -0.024687,
+            "0.05": -0.064647
+          }
+        },
+        "reconstruction": {
+          "has_hr": true,
+          "hr_mse": {
+            "mean": 0.154495,
+            "std": 0.013715,
+            "min": 0.144243,
+            "max": 0.170075
+          },
+          "hr_r2": {
+            "mean": 0.350542,
+            "std": 0.06004,
+            "min": 0.283368,
+            "max": 0.398982
+          }
+        }
+      },
+      "legacy_drop_sfl": {
+        "params": 5668,
+        "macs_per_sample": 20072,
+        "base_weight": 0.0,
+        "hr_weight": 0.1,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.637045,
+            "std": 0.019145,
+            "min": 0.619141,
+            "max": 0.657227
+          },
+          "role_pair_acc": {
+            "mean": 0.49349,
+            "std": 0.013718,
+            "min": 0.480469,
+            "max": 0.507812
+          },
+          "base_acc": {
+            "mean": 0.616862,
+            "std": 0.034114,
+            "min": 0.59668,
+            "max": 0.65625
+          },
+          "delta_acc_vs_direct": -0.005859,
+          "delta_macs_vs_direct": 13320,
+          "net_util_ref_lam": -0.012519,
+          "lambda_break_even_per_10k_macs": -0.004398,
+          "net_util_sweep": {
+            "0": -0.005859,
+            "0.001": -0.007191,
+            "0.005": -0.012519,
+            "0.01": -0.019179,
+            "0.02": -0.032499,
+            "0.05": -0.072459
+          }
+        },
+        "reconstruction": {
+          "has_hr": true,
+          "hr_mse": {
+            "mean": 0.158482,
+            "std": 0.01406,
+            "min": 0.149739,
+            "max": 0.1747
+          },
+          "hr_r2": {
+            "mean": 0.333824,
+            "std": 0.06101,
+            "min": 0.26388,
+            "max": 0.376084
+          }
+        }
+      },
+      "legacy_drop_crs": {
+        "params": 5464,
+        "macs_per_sample": 18920,
+        "base_weight": 0.25,
+        "hr_weight": 0.1,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.633463,
+            "std": 0.016116,
+            "min": 0.620117,
+            "max": 0.651367
+          },
+          "role_pair_acc": {
+            "mean": 0.494792,
+            "std": 0.035445,
+            "min": 0.457031,
+            "max": 0.527344
+          },
+          "base_acc": {
+            "mean": 0.63444,
+            "std": 0.016409,
+            "min": 0.620117,
+            "max": 0.652344
+          },
+          "delta_acc_vs_direct": -0.009441,
+          "delta_macs_vs_direct": 12168,
+          "net_util_ref_lam": -0.015525,
+          "lambda_break_even_per_10k_macs": -0.007759,
+          "net_util_sweep": {
+            "0": -0.009441,
+            "0.001": -0.010657,
+            "0.005": -0.015525,
+            "0.01": -0.021609,
+            "0.02": -0.033777,
+            "0.05": -0.070281
+          }
+        },
+        "reconstruction": {
+          "has_hr": true,
+          "hr_mse": {
+            "mean": 0.148747,
+            "std": 0.013377,
+            "min": 0.14071,
+            "max": 0.164189
+          },
+          "hr_r2": {
+            "mean": 0.37476,
+            "std": 0.057747,
+            "min": 0.30817,
+            "max": 0.411069
+          }
+        }
+      },
+      "legacy_drop_lc": {
+        "params": 5512,
+        "macs_per_sample": 19208,
+        "base_weight": 0.25,
+        "hr_weight": 0.1,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.638997,
+            "std": 0.012404,
+            "min": 0.631836,
+            "max": 0.65332
+          },
+          "role_pair_acc": {
+            "mean": 0.496094,
+            "std": 0.003906,
+            "min": 0.492188,
+            "max": 0.5
+          },
+          "base_acc": {
+            "mean": 0.628906,
+            "std": 0.004257,
+            "min": 0.625977,
+            "max": 0.633789
+          },
+          "delta_acc_vs_direct": -0.003907,
+          "delta_macs_vs_direct": 12456,
+          "net_util_ref_lam": -0.010135,
+          "lambda_break_even_per_10k_macs": -0.003136,
+          "net_util_sweep": {
+            "0": -0.003907,
+            "0.001": -0.005152,
+            "0.005": -0.010135,
+            "0.01": -0.016363,
+            "0.02": -0.028819,
+            "0.05": -0.066187
+          }
+        },
+        "reconstruction": {
+          "has_hr": true,
+          "hr_mse": {
+            "mean": 0.154391,
+            "std": 0.014151,
+            "min": 0.145015,
+            "max": 0.170668
+          },
+          "hr_r2": {
+            "mean": 0.351003,
+            "std": 0.061507,
+            "min": 0.280869,
+            "max": 0.395765
+          }
+        }
+      },
+      "legacy_drop_hr": {
+        "params": 5648,
+        "macs_per_sample": 19976,
+        "base_weight": 0.25,
+        "hr_weight": 0.0,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.629557,
+            "std": 0.021974,
+            "min": 0.607422,
+            "max": 0.651367
+          },
+          "role_pair_acc": {
+            "mean": 0.50651,
+            "std": 0.016263,
+            "min": 0.488281,
+            "max": 0.519531
+          },
+          "base_acc": {
+            "mean": 0.630208,
+            "std": 0.018382,
+            "min": 0.618164,
+            "max": 0.651367
+          },
+          "delta_acc_vs_direct": -0.013347,
+          "delta_macs_vs_direct": 13224,
+          "net_util_ref_lam": -0.019959,
+          "lambda_break_even_per_10k_macs": -0.010093,
+          "net_util_sweep": {
+            "0": -0.013347,
+            "0.001": -0.014669,
+            "0.005": -0.019959,
+            "0.01": -0.026571,
+            "0.02": -0.039795,
+            "0.05": -0.079467
+          }
+        },
+        "reconstruction": {
+          "has_hr": false,
+          "hr_mse": null,
+          "hr_r2": null
+        }
+      },
+      "legacy_drop_binding": {
+        "params": 5668,
+        "macs_per_sample": 19784,
+        "base_weight": 0.25,
+        "hr_weight": 0.1,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.654948,
+            "std": 0.005011,
+            "min": 0.649414,
+            "max": 0.65918
+          },
+          "role_pair_acc": {
+            "mean": 0.52474,
+            "std": 0.013718,
+            "min": 0.511719,
+            "max": 0.539062
+          },
+          "base_acc": {
+            "mean": 0.654622,
+            "std": 0.007199,
+            "min": 0.646484,
+            "max": 0.660156
+          },
+          "delta_acc_vs_direct": 0.012044,
+          "delta_macs_vs_direct": 13032,
+          "net_util_ref_lam": 0.005528,
+          "lambda_break_even_per_10k_macs": 0.009242,
+          "net_util_sweep": {
+            "0": 0.012044,
+            "0.001": 0.010741,
+            "0.005": 0.005528,
+            "0.01": -0.000988,
+            "0.02": -0.01402,
+            "0.05": -0.053116
+          }
+        },
+        "reconstruction": {
+          "has_hr": true,
+          "hr_mse": {
+            "mean": 0.154366,
+            "std": 0.013753,
+            "min": 0.145343,
+            "max": 0.170195
+          },
+          "hr_r2": {
+            "mean": 0.351113,
+            "std": 0.059812,
+            "min": 0.282863,
+            "max": 0.3944
+          }
+        }
+      }
+    },
+    "runtime_interventions_on_full": {
+      "intact": {
+        "task_acc": {
+          "mean": 0.644857,
+          "std": 0.008861,
+          "min": 0.634766,
+          "max": 0.651367
+        },
+        "role_pair_acc": {
+          "mean": 0.513021,
+          "std": 0.025114,
+          "min": 0.484375,
+          "max": 0.53125
+        }
+      },
+      "crs_sign_flip": {
+        "task_acc": {
+          "mean": 0.643229,
+          "std": 0.011234,
+          "min": 0.631836,
+          "max": 0.654297
+        },
+        "role_pair_acc": {
+          "mean": 0.520833,
+          "std": 0.050831,
+          "min": 0.46875,
+          "max": 0.570312
+        }
+      },
+      "crs_zero": {
+        "task_acc": {
+          "mean": 0.646159,
+          "std": 0.01035,
+          "min": 0.636719,
+          "max": 0.657227
+        },
+        "role_pair_acc": {
+          "mean": 0.519531,
+          "std": 0.037263,
+          "min": 0.484375,
+          "max": 0.558594
+        }
+      },
+      "lc_ungated_unit": {
+        "task_acc": {
+          "mean": 0.642578,
+          "std": 0.010875,
+          "min": 0.630859,
+          "max": 0.652344
+        },
+        "role_pair_acc": {
+          "mean": 0.503906,
+          "std": 0.021749,
+          "min": 0.480469,
+          "max": 0.523438
+        }
+      },
+      "lc_zero_dropped": {
+        "task_acc": {
+          "mean": 0.646159,
+          "std": 0.01035,
+          "min": 0.636719,
+          "max": 0.657227
+        },
+        "role_pair_acc": {
+          "mean": 0.519531,
+          "std": 0.037263,
+          "min": 0.484375,
+          "max": 0.558594
+        }
+      },
+      "binding_zero_roles": {
+        "task_acc": {
+          "mean": 0.64388,
+          "std": 0.007459,
+          "min": 0.635742,
+          "max": 0.650391
+        },
+        "role_pair_acc": {
+          "mean": 0.5,
+          "std": 0.023438,
+          "min": 0.476562,
+          "max": 0.523438
+        }
+      },
+      "binding_shuffle_role_channels": {
+        "task_acc": {
+          "mean": 0.591471,
+          "std": 0.028461,
+          "min": 0.55957,
+          "max": 0.614258
+        },
+        "role_pair_acc": {
+          "mean": 0.489583,
+          "std": 0.063629,
+          "min": 0.445312,
+          "max": 0.5625
+        }
+      },
+      "update_sign_flip": {
+        "task_acc": {
+          "mean": 0.645182,
+          "std": 0.010889,
+          "min": 0.632812,
+          "max": 0.65332
+        },
+        "role_pair_acc": {
+          "mean": 0.502604,
+          "std": 0.040658,
+          "min": 0.457031,
+          "max": 0.535156
+        }
+      }
+    },
+    "static_hr_audit": {
+      "max_diff_vs_loo_mean_affine": 1.19209e-07,
+      "legacy_hr_r2": {
+        "mean": 0.350542,
+        "std": 0.06004,
+        "min": 0.283368,
+        "max": 0.398982
+      },
+      "static_loo_ols_r2": {
+        "mean": 0.628468,
+        "std": 0.007457,
+        "min": 0.619891,
+        "max": 0.633415
+      },
+      "r2_delta_vs_static_loo_ols": {
+        "mean": -0.277927,
+        "std": 0.053064,
+        "min": -0.336523,
+        "max": -0.233117
+      },
+      "reduces_to_static_summary": true
+    },
+    "leakage_audit": {
+      "held_out_fn_fwd_diff_max": 0.0011509060859680176,
+      "held_out_fn_grad_leak_max": 0.0,
+      "full_forward_fwd_diff_max": 2337483.0,
+      "full_forward_grad_leak_max": 58.520672,
+      "full_forward_zero_leakage": false
+    }
+  },
+  "role_field_path": {
+    "ref_lambda_per_10k_macs": 0.005,
+    "lambda_grid_per_10k_macs": [
+      0.0,
+      0.001,
+      0.005,
+      0.01,
+      0.02,
+      0.05
+    ],
+    "direct_macs": 96,
+    "variants": {
+      "rf_full": {
+        "params": 1940,
+        "macs_per_sample": 10708,
+        "dense_mask_bypass_any": false,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.699219,
+            "std": 0.029491,
+            "min": 0.667969,
+            "max": 0.726562
+          },
+          "delta_acc_vs_direct": 0.182292,
+          "delta_macs_vs_direct": 10612,
+          "net_util_ref_lam": 0.176986,
+          "lambda_break_even_per_10k_macs": 0.171779,
+          "net_util_sweep": {
+            "0": 0.182292,
+            "0.001": 0.181231,
+            "0.005": 0.176986,
+            "0.01": 0.17168,
+            "0.02": 0.161068,
+            "0.05": 0.129232
+          }
+        },
+        "reconstruction": {
+          "obs_mse": {
+            "mean": 0.626699,
+            "std": 0.277736,
+            "min": 0.405289,
+            "max": 0.938329
+          },
+          "obs_r2": {
+            "mean": 0.622569,
+            "std": 0.162081,
+            "min": 0.442408,
+            "max": 0.756546
+          },
+          "masked_mse": {
+            "mean": 1.041685,
+            "std": 0.15084,
+            "min": 0.877504,
+            "max": 1.174137
+          },
+          "masked_r2": {
+            "mean": 0.370527,
+            "std": 0.056561,
+            "min": 0.306024,
+            "max": 0.411645
+          }
+        }
+      },
+      "rf_drop_sfl": {
+        "params": 1940,
+        "macs_per_sample": 10708,
+        "dense_mask_bypass_any": false,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.704427,
+            "std": 0.008132,
+            "min": 0.695312,
+            "max": 0.710938
+          },
+          "delta_acc_vs_direct": 0.1875,
+          "delta_macs_vs_direct": 10612,
+          "net_util_ref_lam": 0.182194,
+          "lambda_break_even_per_10k_macs": 0.176687,
+          "net_util_sweep": {
+            "0": 0.1875,
+            "0.001": 0.186439,
+            "0.005": 0.182194,
+            "0.01": 0.176888,
+            "0.02": 0.166276,
+            "0.05": 0.13444
+          }
+        },
+        "reconstruction": {
+          "obs_mse": {
+            "mean": 0.426903,
+            "std": 0.047594,
+            "min": 0.373696,
+            "max": 0.465422
+          },
+          "obs_r2": {
+            "mean": 0.741913,
+            "std": 0.031671,
+            "min": 0.712627,
+            "max": 0.775524
+          },
+          "masked_mse": {
+            "mean": 0.946087,
+            "std": 0.100353,
+            "min": 0.871783,
+            "max": 1.060245
+          },
+          "masked_r2": {
+            "mean": 0.427066,
+            "std": 0.033069,
+            "min": 0.401349,
+            "max": 0.464369
+          }
+        }
+      },
+      "rf_drop_crs": {
+        "params": 1940,
+        "macs_per_sample": 9772,
+        "dense_mask_bypass_any": false,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.705729,
+            "std": 0.038538,
+            "min": 0.679688,
+            "max": 0.75
+          },
+          "delta_acc_vs_direct": 0.188802,
+          "delta_macs_vs_direct": 9676,
+          "net_util_ref_lam": 0.183964,
+          "lambda_break_even_per_10k_macs": 0.195124,
+          "net_util_sweep": {
+            "0": 0.188802,
+            "0.001": 0.187835,
+            "0.005": 0.183964,
+            "0.01": 0.179126,
+            "0.02": 0.16945,
+            "0.05": 0.140422
+          }
+        },
+        "reconstruction": {
+          "obs_mse": {
+            "mean": 0.430582,
+            "std": 0.034517,
+            "min": 0.391007,
+            "max": 0.454467
+          },
+          "obs_r2": {
+            "mean": 0.739775,
+            "std": 0.023268,
+            "min": 0.719392,
+            "max": 0.765125
+          },
+          "masked_mse": {
+            "mean": 0.953381,
+            "std": 0.099599,
+            "min": 0.873726,
+            "max": 1.06505
+          },
+          "masked_r2": {
+            "mean": 0.422746,
+            "std": 0.029348,
+            "min": 0.398636,
+            "max": 0.455425
+          }
+        }
+      },
+      "rf_drop_lc": {
+        "params": 1940,
+        "macs_per_sample": 10564,
+        "dense_mask_bypass_any": false,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.700521,
+            "std": 0.019269,
+            "min": 0.6875,
+            "max": 0.722656
+          },
+          "delta_acc_vs_direct": 0.183594,
+          "delta_macs_vs_direct": 10468,
+          "net_util_ref_lam": 0.17836,
+          "lambda_break_even_per_10k_macs": 0.175386,
+          "net_util_sweep": {
+            "0": 0.183594,
+            "0.001": 0.182548,
+            "0.005": 0.17836,
+            "0.01": 0.173126,
+            "0.02": 0.162658,
+            "0.05": 0.131254
+          }
+        },
+        "reconstruction": {
+          "obs_mse": {
+            "mean": 0.596121,
+            "std": 0.223467,
+            "min": 0.403374,
+            "max": 0.841068
+          },
+          "obs_r2": {
+            "mean": 0.638388,
+            "std": 0.14244,
+            "min": 0.480686,
+            "max": 0.757696
+          },
+          "masked_mse": {
+            "mean": 1.056662,
+            "std": 0.21075,
+            "min": 0.89152,
+            "max": 1.294028
+          },
+          "masked_r2": {
+            "mean": 0.363247,
+            "std": 0.081707,
+            "min": 0.269347,
+            "max": 0.418146
+          }
+        }
+      },
+      "rf_drop_hr": {
+        "params": 1940,
+        "macs_per_sample": 10492,
+        "dense_mask_bypass_any": false,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.704427,
+            "std": 0.018042,
+            "min": 0.683594,
+            "max": 0.714844
+          },
+          "delta_acc_vs_direct": 0.1875,
+          "delta_macs_vs_direct": 10396,
+          "net_util_ref_lam": 0.182302,
+          "lambda_break_even_per_10k_macs": 0.180358,
+          "net_util_sweep": {
+            "0": 0.1875,
+            "0.001": 0.186461,
+            "0.005": 0.182302,
+            "0.01": 0.177104,
+            "0.02": 0.166708,
+            "0.05": 0.13552
+          }
+        },
+        "reconstruction": {
+          "obs_mse": {
+            "mean": 5.876098,
+            "std": 3.786104,
+            "min": 2.993965,
+            "max": 10.164016
+          },
+          "obs_r2": {
+            "mean": -2.524584,
+            "std": 2.218098,
+            "min": -5.039859,
+            "max": -0.84861
+          },
+          "masked_mse": {
+            "mean": 6.1041,
+            "std": 4.030405,
+            "min": 3.110868,
+            "max": 10.686909
+          },
+          "masked_r2": {
+            "mean": -2.699985,
+            "std": 2.353334,
+            "min": -5.316519,
+            "max": -0.756505
+          }
+        }
+      },
+      "rf_drop_alin": {
+        "params": 888,
+        "macs_per_sample": 6516,
+        "dense_mask_bypass_any": false,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.690104,
+            "std": 0.03276,
+            "min": 0.652344,
+            "max": 0.710938
+          },
+          "delta_acc_vs_direct": 0.173177,
+          "delta_macs_vs_direct": 6420,
+          "net_util_ref_lam": 0.169967,
+          "lambda_break_even_per_10k_macs": 0.269747,
+          "net_util_sweep": {
+            "0": 0.173177,
+            "0.001": 0.172535,
+            "0.005": 0.169967,
+            "0.01": 0.166757,
+            "0.02": 0.160337,
+            "0.05": 0.141077
+          }
+        },
+        "reconstruction": {
+          "obs_mse": {
+            "mean": 0.564187,
+            "std": 0.191952,
+            "min": 0.446756,
+            "max": 0.7857
+          },
+          "obs_r2": {
+            "mean": 0.659489,
+            "std": 0.114221,
+            "min": 0.528036,
+            "max": 0.73452
+          },
+          "masked_mse": {
+            "mean": 1.005286,
+            "std": 0.084445,
+            "min": 0.912224,
+            "max": 1.077028
+          },
+          "masked_r2": {
+            "mean": 0.388124,
+            "std": 0.074648,
+            "min": 0.311673,
+            "max": 0.460828
+          }
+        }
+      },
+      "rf_drop_binding": {
+        "params": 1940,
+        "macs_per_sample": 8692,
+        "dense_mask_bypass_any": false,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.515625,
+            "std": 0.050781,
+            "min": 0.457031,
+            "max": 0.546875
+          },
+          "delta_acc_vs_direct": -0.001302,
+          "delta_macs_vs_direct": 8596,
+          "net_util_ref_lam": -0.0056,
+          "lambda_break_even_per_10k_macs": -0.001514,
+          "net_util_sweep": {
+            "0": -0.001302,
+            "0.001": -0.002161,
+            "0.005": -0.0056,
+            "0.01": -0.009898,
+            "0.02": -0.018494,
+            "0.05": -0.044282
+          }
+        },
+        "reconstruction": {
+          "obs_mse": {
+            "mean": 1.617621,
+            "std": 0.04995,
+            "min": 1.566957,
+            "max": 1.666826
+          },
+          "obs_r2": {
+            "mean": 0.023143,
+            "std": 0.012077,
+            "min": 0.009507,
+            "max": 0.032489
+          },
+          "masked_mse": {
+            "mean": 1.851735,
+            "std": 0.141719,
+            "min": 1.690816,
+            "max": 1.957946
+          },
+          "masked_r2": {
+            "mean": -0.122001,
+            "std": 0.014675,
+            "min": -0.133671,
+            "max": -0.105525
+          }
+        }
+      },
+      "rf_drop_res_fb": {
+        "params": 1940,
+        "macs_per_sample": 10348,
+        "dense_mask_bypass_any": false,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.700521,
+            "std": 0.01846,
+            "min": 0.679688,
+            "max": 0.714844
+          },
+          "delta_acc_vs_direct": 0.183594,
+          "delta_macs_vs_direct": 10252,
+          "net_util_ref_lam": 0.178468,
+          "lambda_break_even_per_10k_macs": 0.179081,
+          "net_util_sweep": {
+            "0": 0.183594,
+            "0.001": 0.182569,
+            "0.005": 0.178468,
+            "0.01": 0.173342,
+            "0.02": 0.16309,
+            "0.05": 0.132334
+          }
+        },
+        "reconstruction": {
+          "obs_mse": {
+            "mean": 0.449459,
+            "std": 0.032618,
+            "min": 0.419596,
+            "max": 0.484267
+          },
+          "obs_r2": {
+            "mean": 0.728266,
+            "std": 0.024382,
+            "min": 0.700992,
+            "max": 0.747952
+          },
+          "masked_mse": {
+            "mean": 0.951845,
+            "std": 0.117671,
+            "min": 0.869704,
+            "max": 1.08665
+          },
+          "masked_r2": {
+            "mean": 0.42395,
+            "std": 0.041504,
+            "min": 0.386439,
+            "max": 0.468537
+          }
+        }
+      },
+      "direct_only": {
+        "params": 110,
+        "macs_per_sample": 96,
+        "dense_mask_bypass_any": false,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.516927,
+            "std": 0.04561,
+            "min": 0.476562,
+            "max": 0.566406
+          },
+          "delta_acc_vs_direct": 0.0,
+          "delta_macs_vs_direct": 0,
+          "net_util_ref_lam": 0.0,
+          "lambda_break_even_per_10k_macs": null,
+          "net_util_sweep": {
+            "0": 0.0,
+            "0.001": 0.0,
+            "0.005": 0.0,
+            "0.01": 0.0,
+            "0.02": 0.0,
+            "0.05": 0.0
+          }
+        },
+        "reconstruction": {
+          "obs_mse": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "obs_r2": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "masked_mse": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "masked_r2": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "mean_ctrl_no_role": {
+        "params": 1944,
+        "macs_per_sample": 7040,
+        "dense_mask_bypass_any": false,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.476562,
+            "std": 0.021749,
+            "min": 0.457031,
+            "max": 0.5
+          },
+          "delta_acc_vs_direct": -0.040365,
+          "delta_macs_vs_direct": 6944,
+          "net_util_ref_lam": -0.043837,
+          "lambda_break_even_per_10k_macs": -0.058129,
+          "net_util_sweep": {
+            "0": -0.040365,
+            "0.001": -0.041059,
+            "0.005": -0.043837,
+            "0.01": -0.047309,
+            "0.02": -0.054253,
+            "0.05": -0.075085
+          }
+        },
+        "reconstruction": {
+          "obs_mse": {
+            "mean": 1.510283,
+            "std": 0.038488,
+            "min": 1.466474,
+            "max": 1.538662
+          },
+          "obs_r2": {
+            "mean": 0.087877,
+            "std": 0.01053,
+            "min": 0.075737,
+            "max": 0.094532
+          },
+          "masked_mse": {
+            "mean": 1.971525,
+            "std": 0.166944,
+            "min": 1.779065,
+            "max": 2.077221
+          },
+          "masked_r2": {
+            "mean": -0.19409,
+            "std": 0.02187,
+            "min": -0.216557,
+            "max": -0.172871
+          }
+        }
+      },
+      "mean_ctrl_with_role": {
+        "params": 1928,
+        "macs_per_sample": 6144,
+        "dense_mask_bypass_any": false,
+        "task_utility": {
+          "task_acc": {
+            "mean": 0.496094,
+            "std": 0.031974,
+            "min": 0.46875,
+            "max": 0.53125
+          },
+          "delta_acc_vs_direct": -0.020833,
+          "delta_macs_vs_direct": 6048,
+          "net_util_ref_lam": -0.023857,
+          "lambda_break_even_per_10k_macs": -0.034446,
+          "net_util_sweep": {
+            "0": -0.020833,
+            "0.001": -0.021437,
+            "0.005": -0.023857,
+            "0.01": -0.026881,
+            "0.02": -0.032929,
+            "0.05": -0.051073
+          }
+        },
+        "reconstruction": {
+          "obs_mse": {
+            "mean": 1.701864,
+            "std": 0.023306,
+            "min": 1.679126,
+            "max": 1.725699
+          },
+          "obs_r2": {
+            "mean": -0.028183,
+            "std": 0.027164,
+            "min": -0.050131,
+            "max": 0.002197
+          },
+          "masked_mse": {
+            "mean": 2.180502,
+            "std": 0.183067,
+            "min": 1.975249,
+            "max": 2.326911
+          },
+          "masked_r2": {
+            "mean": -0.320602,
+            "std": 0.005857,
+            "min": -0.32438,
+            "max": -0.313855
+          }
+        }
+      }
+    },
+    "runtime_interventions_on_full": {
+      "intact": {
+        "task_acc": {
+          "mean": 0.699219,
+          "std": 0.029491,
+          "min": 0.667969,
+          "max": 0.726562
+        },
+        "obs_r2": {
+          "mean": 0.622569,
+          "std": 0.162081,
+          "min": 0.442408,
+          "max": 0.756546
+        },
+        "masked_r2": {
+          "mean": 0.370527,
+          "std": 0.056561,
+          "min": 0.306024,
+          "max": 0.411645
+        },
+        "dense_mask_bypass_any": false
+      },
+      "drop_crs_runtime": {
+        "task_acc": {
+          "mean": 0.703125,
+          "std": 0.003906,
+          "min": 0.699219,
+          "max": 0.707031
+        },
+        "obs_r2": {
+          "mean": 0.622569,
+          "std": 0.162081,
+          "min": 0.442408,
+          "max": 0.756546
+        },
+        "masked_r2": {
+          "mean": 0.370527,
+          "std": 0.056561,
+          "min": 0.306024,
+          "max": 0.411645
+        },
+        "dense_mask_bypass_any": false
+      },
+      "crs_sign_flip": {
+        "task_acc": {
+          "mean": 0.678386,
+          "std": 0.00983,
+          "min": 0.667969,
+          "max": 0.6875
+        },
+        "obs_r2": {
+          "mean": 0.622569,
+          "std": 0.162081,
+          "min": 0.442408,
+          "max": 0.756546
+        },
+        "masked_r2": {
+          "mean": 0.370527,
+          "std": 0.056561,
+          "min": 0.306024,
+          "max": 0.411645
+        },
+        "dense_mask_bypass_any": false
+      },
+      "res_fb_sign_flip": {
+        "task_acc": {
+          "mean": 0.68099,
+          "std": 0.027436,
+          "min": 0.652344,
+          "max": 0.707031
+        },
+        "obs_r2": {
+          "mean": 0.614367,
+          "std": 0.152328,
+          "min": 0.445479,
+          "max": 0.741371
+        },
+        "masked_r2": {
+          "mean": 0.352117,
+          "std": 0.049039,
+          "min": 0.295512,
+          "max": 0.381732
+        },
+        "dense_mask_bypass_any": false
+      },
+      "rel_scale_sign_flip": {
+        "task_acc": {
+          "mean": 0.304688,
+          "std": 0.028169,
+          "min": 0.28125,
+          "max": 0.335938
+        },
+        "obs_r2": {
+          "mean": 0.622569,
+          "std": 0.162081,
+          "min": 0.442408,
+          "max": 0.756546
+        },
+        "masked_r2": {
+          "mean": 0.370527,
+          "std": 0.056561,
+          "min": 0.306024,
+          "max": 0.411645
+        },
+        "dense_mask_bypass_any": false
+      },
+      "lc_ungated_unit": {
+        "task_acc": {
+          "mean": 0.692708,
+          "std": 0.027713,
+          "min": 0.667969,
+          "max": 0.722656
+        },
+        "obs_r2": {
+          "mean": 0.622569,
+          "std": 0.162081,
+          "min": 0.442408,
+          "max": 0.756546
+        },
+        "masked_r2": {
+          "mean": 0.370527,
+          "std": 0.056561,
+          "min": 0.306024,
+          "max": 0.411645
+        },
+        "dense_mask_bypass_any": false
+      },
+      "lc_zero_dropped": {
+        "task_acc": {
+          "mean": 0.703125,
+          "std": 0.003906,
+          "min": 0.699219,
+          "max": 0.707031
+        },
+        "obs_r2": {
+          "mean": 0.622569,
+          "std": 0.162081,
+          "min": 0.442408,
+          "max": 0.756546
+        },
+        "masked_r2": {
+          "mean": 0.370527,
+          "std": 0.056561,
+          "min": 0.306024,
+          "max": 0.411645
+        },
+        "dense_mask_bypass_any": false
+      },
+      "binding_shuffle_roles": {
+        "task_acc": {
+          "mean": 0.5,
+          "std": 0.03125,
+          "min": 0.46875,
+          "max": 0.53125
+        },
+        "obs_r2": {
+          "mean": 0.347274,
+          "std": 0.084924,
+          "min": 0.252325,
+          "max": 0.415976
+        },
+        "masked_r2": {
+          "mean": -0.356273,
+          "std": 0.12462,
+          "min": -0.490083,
+          "max": -0.243528
+        },
+        "dense_mask_bypass_any": false
+      },
+      "binding_zero_roles": {
+        "task_acc": {
+          "mean": 0.50651,
+          "std": 0.011934,
+          "min": 0.496094,
+          "max": 0.519531
+        },
+        "obs_r2": {
+          "mean": -0.003905,
+          "std": 0.00646,
+          "min": -0.011363,
+          "max": -5e-05
+        },
+        "masked_r2": {
+          "mean": -0.00457,
+          "std": 0.004602,
+          "min": -0.009665,
+          "max": -0.000715
+        },
+        "dense_mask_bypass_any": false
+      }
+    },
+    "zero_leakage_audit": {
+      "fwd_diff_max": {
+        "logits": 0.0,
+        "direct_logits": 0.0,
+        "decoded": 0.0,
+        "res_obs": 0.0,
+        "field": 0.0,
+        "signed_q": 0.0
+      },
+      "autograd_grad_leak_masked_max": 0.0,
+      "autograd_grad_obs_nonzero_min": 6.523265,
+      "zero_heldout_leakage": true
+    }
+  },
+  "active_history_reuse": {
+    "role_reversal_stream": {
+      "cold_reset": {
+        "rho": 0.0,
+        "guarded_reset": false,
+        "pre_switch_t1_7": {
+          "task_acc": {
+            "mean": 0.78125,
+            "std": 0.06034,
+            "min": 0.71317,
+            "max": 0.828125
+          },
+          "masked_r2": {
+            "mean": 0.683543,
+            "std": 0.180824,
+            "min": 0.475425,
+            "max": 0.802188
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "switch_shock_t8": {
+          "task_acc": {
+            "mean": 0.744792,
+            "std": 0.023868,
+            "min": 0.71875,
+            "max": 0.765625
+          },
+          "masked_r2": {
+            "mean": 0.425337,
+            "std": 0.106331,
+            "min": 0.302807,
+            "max": 0.493395
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "post_switch_t9_15": {
+          "task_acc": {
+            "mean": 0.822173,
+            "std": 0.020131,
+            "min": 0.801339,
+            "max": 0.841518
+          },
+          "masked_r2": {
+            "mean": 0.687351,
+            "std": 0.177618,
+            "min": 0.482986,
+            "max": 0.804503
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "direct_acc": {
+          "mean": 0.481597,
+          "std": 0.041505,
+          "min": 0.438542,
+          "max": 0.521354
+        }
+      },
+      "active_reuse_unguarded": {
+        "rho": 0.85,
+        "guarded_reset": false,
+        "pre_switch_t1_7": {
+          "task_acc": {
+            "mean": 0.882812,
+            "std": 0.043498,
+            "min": 0.834821,
+            "max": 0.919643
+          },
+          "masked_r2": {
+            "mean": 0.850641,
+            "std": 0.209229,
+            "min": 0.609387,
+            "max": 0.982409
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "switch_shock_t8": {
+          "task_acc": {
+            "mean": 0.236979,
+            "std": 0.070457,
+            "min": 0.164062,
+            "max": 0.304688
+          },
+          "masked_r2": {
+            "mean": -0.379759,
+            "std": 0.099493,
+            "min": -0.475731,
+            "max": -0.277084
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "post_switch_t9_15": {
+          "task_acc": {
+            "mean": 0.663318,
+            "std": 0.064851,
+            "min": 0.591518,
+            "max": 0.717634
+          },
+          "masked_r2": {
+            "mean": 0.535669,
+            "std": 0.134836,
+            "min": 0.380282,
+            "max": 0.621852
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "direct_acc": {
+          "mean": 0.481597,
+          "std": 0.041505,
+          "min": 0.438542,
+          "max": 0.521354
+        }
+      },
+      "guarded_active_reuse": {
+        "rho": 0.85,
+        "guarded_reset": true,
+        "pre_switch_t1_7": {
+          "task_acc": {
+            "mean": 0.863467,
+            "std": 0.076158,
+            "min": 0.776786,
+            "max": 0.919643
+          },
+          "masked_r2": {
+            "mean": 0.834285,
+            "std": 0.237524,
+            "min": 0.560317,
+            "max": 0.982409
+          },
+          "reset_rate": {
+            "mean": 0.141741,
+            "std": 0.245503,
+            "min": 0.0,
+            "max": 0.425223
+          }
+        },
+        "switch_shock_t8": {
+          "task_acc": {
+            "mean": 0.744792,
+            "std": 0.023868,
+            "min": 0.71875,
+            "max": 0.765625
+          },
+          "masked_r2": {
+            "mean": 0.419138,
+            "std": 0.106831,
+            "min": 0.295786,
+            "max": 0.481819
+          },
+          "reset_rate": {
+            "mean": 0.994792,
+            "std": 0.004511,
+            "min": 0.992188,
+            "max": 1.0
+          }
+        },
+        "post_switch_t9_15": {
+          "task_acc": {
+            "mean": 0.862351,
+            "std": 0.042298,
+            "min": 0.813616,
+            "max": 0.889509
+          },
+          "masked_r2": {
+            "mean": 0.827644,
+            "std": 0.240502,
+            "min": 0.550256,
+            "max": 0.977873
+          },
+          "reset_rate": {
+            "mean": 0.234375,
+            "std": 0.253245,
+            "min": 0.085938,
+            "max": 0.526786
+          }
+        },
+        "direct_acc": {
+          "mean": 0.481597,
+          "std": 0.041505,
+          "min": 0.438542,
+          "max": 0.521354
+        }
+      }
+    },
+    "static_repetition_stream": {
+      "cold_reset": {
+        "rho": 0.0,
+        "guarded_reset": false,
+        "pre_switch_t1_7": {
+          "task_acc": {
+            "mean": 0.771205,
+            "std": 0.018271,
+            "min": 0.75558,
+            "max": 0.791295
+          },
+          "masked_r2": {
+            "mean": 0.678757,
+            "std": 0.173758,
+            "min": 0.478645,
+            "max": 0.791391
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "switch_shock_t8": {
+          "task_acc": {
+            "mean": 0.598958,
+            "std": 0.044424,
+            "min": 0.5625,
+            "max": 0.648438
+          },
+          "masked_r2": {
+            "mean": 0.403313,
+            "std": 0.10932,
+            "min": 0.277264,
+            "max": 0.472217
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "post_switch_t9_15": {
+          "task_acc": {
+            "mean": 0.77939,
+            "std": 0.020346,
+            "min": 0.761161,
+            "max": 0.801339
+          },
+          "masked_r2": {
+            "mean": 0.679896,
+            "std": 0.174467,
+            "min": 0.478888,
+            "max": 0.79205
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "direct_acc": {
+          "mean": 0.492708,
+          "std": 0.019785,
+          "min": 0.477604,
+          "max": 0.515104
+        }
+      },
+      "active_reuse_unguarded": {
+        "rho": 0.85,
+        "guarded_reset": false,
+        "pre_switch_t1_7": {
+          "task_acc": {
+            "mean": 0.877604,
+            "std": 0.012243,
+            "min": 0.863839,
+            "max": 0.887277
+          },
+          "masked_r2": {
+            "mean": 0.853213,
+            "std": 0.20594,
+            "min": 0.615727,
+            "max": 0.982517
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "switch_shock_t8": {
+          "task_acc": {
+            "mean": 0.890625,
+            "std": 0.028168,
+            "min": 0.867188,
+            "max": 0.921875
+          },
+          "masked_r2": {
+            "mean": 0.853955,
+            "std": 0.205715,
+            "min": 0.616744,
+            "max": 0.983372
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "post_switch_t9_15": {
+          "task_acc": {
+            "mean": 0.876116,
+            "std": 0.015625,
+            "min": 0.858259,
+            "max": 0.887277
+          },
+          "masked_r2": {
+            "mean": 0.854194,
+            "std": 0.206844,
+            "min": 0.615663,
+            "max": 0.984034
+          },
+          "reset_rate": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "direct_acc": {
+          "mean": 0.492708,
+          "std": 0.019785,
+          "min": 0.477604,
+          "max": 0.515104
+        }
+      },
+      "guarded_active_reuse": {
+        "rho": 0.85,
+        "guarded_reset": true,
+        "pre_switch_t1_7": {
+          "task_acc": {
+            "mean": 0.860119,
+            "std": 0.029196,
+            "min": 0.829241,
+            "max": 0.887277
+          },
+          "masked_r2": {
+            "mean": 0.838573,
+            "std": 0.231267,
+            "min": 0.571808,
+            "max": 0.982517
+          },
+          "reset_rate": {
+            "mean": 0.141369,
+            "std": 0.244858,
+            "min": 0.0,
+            "max": 0.424107
+          }
+        },
+        "switch_shock_t8": {
+          "task_acc": {
+            "mean": 0.841146,
+            "std": 0.059155,
+            "min": 0.773438,
+            "max": 0.882812
+          },
+          "masked_r2": {
+            "mean": 0.816357,
+            "std": 0.270769,
+            "min": 0.503949,
+            "max": 0.983372
+          },
+          "reset_rate": {
+            "mean": 0.130208,
+            "std": 0.225527,
+            "min": 0.0,
+            "max": 0.390625
+          }
+        },
+        "post_switch_t9_15": {
+          "task_acc": {
+            "mean": 0.857515,
+            "std": 0.030141,
+            "min": 0.827009,
+            "max": 0.887277
+          },
+          "masked_r2": {
+            "mean": 0.839143,
+            "std": 0.232883,
+            "min": 0.570511,
+            "max": 0.984034
+          },
+          "reset_rate": {
+            "mean": 0.140625,
+            "std": 0.24357,
+            "min": 0.0,
+            "max": 0.421875
+          }
+        },
+        "direct_acc": {
+          "mean": 0.492708,
+          "std": 0.019785,
+          "min": 0.477604,
+          "max": 0.515104
+        }
+      }
+    }
+  },
+  "role_reversal_vs_static": {
+    "static_repetition": {
+      "rf_full": {
+        "task_acc": {
+          "mean": 0.894531,
+          "std": 0.02067,
+          "min": 0.871094,
+          "max": 0.910156
+        },
+        "direct_acc": {
+          "mean": 0.701823,
+          "std": 0.011934,
+          "min": 0.691406,
+          "max": 0.714844
+        },
+        "obs_r2": {
+          "mean": 0.994428,
+          "std": 0.001605,
+          "min": 0.992914,
+          "max": 0.996111
+        },
+        "masked_r2": {
+          "mean": 0.98755,
+          "std": 0.002532,
+          "min": 0.98481,
+          "max": 0.989802
+        },
+        "masked_mse": {
+          "mean": 0.012168,
+          "std": 0.002271,
+          "min": 0.010006,
+          "max": 0.014535
+        },
+        "net_util_ref_lam": {
+          "mean": 0.187402,
+          "std": 0.031574,
+          "min": 0.150944,
+          "max": 0.205632
+        }
+      },
+      "rf_drop_binding": {
+        "task_acc": {
+          "mean": 0.596354,
+          "std": 0.024808,
+          "min": 0.582031,
+          "max": 0.625
+        },
+        "direct_acc": {
+          "mean": 0.701823,
+          "std": 0.011934,
+          "min": 0.691406,
+          "max": 0.714844
+        },
+        "obs_r2": {
+          "mean": -0.032772,
+          "std": 0.00899,
+          "min": -0.039416,
+          "max": -0.022542
+        },
+        "masked_r2": {
+          "mean": 0.005333,
+          "std": 0.029409,
+          "min": -0.019765,
+          "max": 0.037692
+        },
+        "masked_mse": {
+          "mean": 0.974031,
+          "std": 0.029066,
+          "min": 0.944114,
+          "max": 1.002164
+        },
+        "net_util_ref_lam": {
+          "mean": -0.109767,
+          "std": 0.03472,
+          "min": -0.137111,
+          "max": -0.070704
+        }
+      },
+      "mean_ctrl_no_role": {
+        "task_acc": {
+          "mean": 0.669271,
+          "std": 0.005967,
+          "min": 0.664062,
+          "max": 0.675781
+        },
+        "direct_acc": {
+          "mean": 0.701823,
+          "std": 0.011934,
+          "min": 0.691406,
+          "max": 0.714844
+        },
+        "obs_r2": {
+          "mean": 0.001968,
+          "std": 0.000469,
+          "min": 0.001683,
+          "max": 0.00251
+        },
+        "masked_r2": {
+          "mean": -0.012407,
+          "std": 0.002093,
+          "min": -0.013784,
+          "max": -0.009998
+        },
+        "masked_mse": {
+          "mean": 0.991588,
+          "std": 0.023749,
+          "min": 0.96647,
+          "max": 1.013677
+        },
+        "net_util_ref_lam": {
+          "mean": -0.036024,
+          "std": 0.008132,
+          "min": -0.042535,
+          "max": -0.026909
+        }
+      },
+      "mean_ctrl_with_role": {
+        "task_acc": {
+          "mean": 0.686198,
+          "std": 0.005967,
+          "min": 0.679688,
+          "max": 0.691406
+        },
+        "direct_acc": {
+          "mean": 0.701823,
+          "std": 0.011934,
+          "min": 0.691406,
+          "max": 0.714844
+        },
+        "obs_r2": {
+          "mean": 0.351962,
+          "std": 0.004684,
+          "min": 0.34702,
+          "max": 0.356337
+        },
+        "masked_r2": {
+          "mean": 0.956479,
+          "std": 0.002111,
+          "min": 0.954343,
+          "max": 0.958564
+        },
+        "masked_mse": {
+          "mean": 0.042655,
+          "std": 0.003009,
+          "min": 0.03965,
+          "max": 0.045668
+        },
+        "net_util_ref_lam": {
+          "mean": -0.018649,
+          "std": 0.014084,
+          "min": -0.030368,
+          "max": -0.003024
+        }
+      }
+    },
+    "role_reversal_swap": {
+      "rf_full": {
+        "task_acc": {
+          "mean": 0.894531,
+          "std": 0.011719,
+          "min": 0.882812,
+          "max": 0.90625
+        },
+        "direct_acc": {
+          "mean": 0.485677,
+          "std": 0.025114,
+          "min": 0.457031,
+          "max": 0.503906
+        },
+        "obs_r2": {
+          "mean": 0.994361,
+          "std": 0.00164,
+          "min": 0.992807,
+          "max": 0.996076
+        },
+        "masked_r2": {
+          "mean": 0.987398,
+          "std": 0.002408,
+          "min": 0.984832,
+          "max": 0.989608
+        },
+        "masked_mse": {
+          "mean": 0.012427,
+          "std": 0.001923,
+          "min": 0.010481,
+          "max": 0.014327
+        },
+        "net_util_ref_lam": {
+          "mean": 0.403548,
+          "std": 0.017614,
+          "min": 0.385319,
+          "max": 0.420475
+        }
+      },
+      "rf_drop_binding": {
+        "task_acc": {
+          "mean": 0.49349,
+          "std": 0.040657,
+          "min": 0.460938,
+          "max": 0.539062
+        },
+        "direct_acc": {
+          "mean": 0.485677,
+          "std": 0.025114,
+          "min": 0.457031,
+          "max": 0.503906
+        },
+        "obs_r2": {
+          "mean": -0.030623,
+          "std": 0.009449,
+          "min": -0.040365,
+          "max": -0.021498
+        },
+        "masked_r2": {
+          "mean": -0.000239,
+          "std": 0.031848,
+          "min": -0.028006,
+          "max": 0.034526
+        },
+        "masked_mse": {
+          "mean": 0.990298,
+          "std": 0.031019,
+          "min": 0.971044,
+          "max": 1.026081
+        },
+        "net_util_ref_lam": {
+          "mean": 0.003515,
+          "std": 0.045048,
+          "min": -0.047266,
+          "max": 0.03867
+        }
+      },
+      "mean_ctrl_no_role": {
+        "task_acc": {
+          "mean": 0.488281,
+          "std": 0.039645,
+          "min": 0.445312,
+          "max": 0.523438
+        },
+        "direct_acc": {
+          "mean": 0.485677,
+          "std": 0.025114,
+          "min": 0.457031,
+          "max": 0.503906
+        },
+        "obs_r2": {
+          "mean": 0.002002,
+          "std": 0.000176,
+          "min": 0.001799,
+          "max": 0.002107
+        },
+        "masked_r2": {
+          "mean": -0.011167,
+          "std": 0.001267,
+          "min": -0.012529,
+          "max": -0.010025
+        },
+        "masked_mse": {
+          "mean": 1.001701,
+          "std": 0.041006,
+          "min": 0.954929,
+          "max": 1.031473
+        },
+        "net_util_ref_lam": {
+          "mean": -0.000868,
+          "std": 0.015787,
+          "min": -0.015191,
+          "max": 0.01606
+        }
+      },
+      "mean_ctrl_with_role": {
+        "task_acc": {
+          "mean": 0.486979,
+          "std": 0.033222,
+          "min": 0.449219,
+          "max": 0.511719
+        },
+        "direct_acc": {
+          "mean": 0.485677,
+          "std": 0.025114,
+          "min": 0.457031,
+          "max": 0.503906
+        },
+        "obs_r2": {
+          "mean": -0.516957,
+          "std": 0.0444,
+          "min": -0.567005,
+          "max": -0.482303
+        },
+        "masked_r2": {
+          "mean": -0.515636,
+          "std": 0.134492,
+          "min": -0.660782,
+          "max": -0.395235
+        },
+        "masked_mse": {
+          "mean": 1.502452,
+          "std": 0.164028,
+          "min": 1.407221,
+          "max": 1.691854
+        },
+        "net_util_ref_lam": {
+          "mean": -0.001722,
+          "std": 0.008131,
+          "min": -0.010836,
+          "max": 0.004789
+        }
+      }
+    },
+    "role_reversal_rotated": {
+      "rf_full": {
+        "task_acc": {
+          "mean": 0.773438,
+          "std": 0.003907,
+          "min": 0.769531,
+          "max": 0.777344
+        },
+        "direct_acc": {
+          "mean": 0.516927,
+          "std": 0.023868,
+          "min": 0.496094,
+          "max": 0.542969
+        },
+        "obs_r2": {
+          "mean": 0.994172,
+          "std": 0.001728,
+          "min": 0.992611,
+          "max": 0.996029
+        },
+        "masked_r2": {
+          "mean": 0.987856,
+          "std": 0.002997,
+          "min": 0.98539,
+          "max": 0.991191
+        },
+        "masked_mse": {
+          "mean": 0.012217,
+          "std": 0.003041,
+          "min": 0.009081,
+          "max": 0.015154
+        },
+        "net_util_ref_lam": {
+          "mean": 0.251204,
+          "std": 0.021514,
+          "min": 0.229069,
+          "max": 0.272038
+        }
+      },
+      "rf_drop_binding": {
+        "task_acc": {
+          "mean": 0.510416,
+          "std": 0.027436,
+          "min": 0.484375,
+          "max": 0.539062
+        },
+        "direct_acc": {
+          "mean": 0.516927,
+          "std": 0.023868,
+          "min": 0.496094,
+          "max": 0.542969
+        },
+        "obs_r2": {
+          "mean": -0.03182,
+          "std": 0.009694,
+          "min": -0.040392,
+          "max": -0.021299
+        },
+        "masked_r2": {
+          "mean": -0.002369,
+          "std": 0.020629,
+          "min": -0.022525,
+          "max": 0.018702
+        },
+        "masked_mse": {
+          "mean": 1.009849,
+          "std": 0.051631,
+          "min": 0.957377,
+          "max": 1.060595
+        },
+        "net_util_ref_lam": {
+          "mean": -0.010809,
+          "std": 0.019661,
+          "min": -0.031642,
+          "max": 0.00742
+        }
+      },
+      "mean_ctrl_no_role": {
+        "task_acc": {
+          "mean": 0.514323,
+          "std": 0.019661,
+          "min": 0.496094,
+          "max": 0.535156
+        },
+        "direct_acc": {
+          "mean": 0.516927,
+          "std": 0.023868,
+          "min": 0.496094,
+          "max": 0.542969
+        },
+        "obs_r2": {
+          "mean": 0.001977,
+          "std": 0.000454,
+          "min": 0.00149,
+          "max": 0.002388
+        },
+        "masked_r2": {
+          "mean": -0.010351,
+          "std": 0.001716,
+          "min": -0.011991,
+          "max": -0.008568
+        },
+        "masked_mse": {
+          "mean": 1.017829,
+          "std": 0.045354,
+          "min": 0.965685,
+          "max": 1.048116
+        },
+        "net_util_ref_lam": {
+          "mean": -0.006076,
+          "std": 0.027436,
+          "min": -0.034722,
+          "max": 0.019965
+        }
+      },
+      "mean_ctrl_with_role": {
+        "task_acc": {
+          "mean": 0.515625,
+          "std": 0.033829,
+          "min": 0.496094,
+          "max": 0.554688
+        },
+        "direct_acc": {
+          "mean": 0.516927,
+          "std": 0.023868,
+          "min": 0.496094,
+          "max": 0.542969
+        },
+        "obs_r2": {
+          "mean": -0.211482,
+          "std": 0.018147,
+          "min": -0.225348,
+          "max": -0.190943
+        },
+        "masked_r2": {
+          "mean": -0.211464,
+          "std": 0.00422,
+          "min": -0.215522,
+          "max": -0.207098
+        },
+        "masked_mse": {
+          "mean": 1.2206,
+          "std": 0.059809,
+          "min": 1.151865,
+          "max": 1.260777
+        },
+        "net_util_ref_lam": {
+          "mean": -0.004326,
+          "std": 0.013718,
+          "min": -0.018649,
+          "max": 0.008695
+        }
+      }
+    }
+  },
+  "operator_verdicts": {
+    "legacy_hr": {
+      "task_ablation_delta_acc": 0.0153,
+      "recon_ablation_delta_masked_r2": null,
+      "net_util_delta_at_ref_lam": 0.015252,
+      "reduces_to_static": true,
+      "status": "demoted_static",
+      "reason": "Algebraically exact affine map of leave-one-out static mean (max_diff=1.19209e-07); excluded from role-reconstruction claims per A04 fail rule."
+    },
+    "legacy_sfl": {
+      "task_ablation_delta_acc": 0.007812,
+      "recon_ablation_delta_masked_r2": null,
+      "net_util_delta_at_ref_lam": 0.007812,
+      "reduces_to_static": false,
+      "status": "demoted_no_gain",
+      "reason": "Removing operator causes <=0.02 drop in legacy task accuracy. Shared fit loss trains direct head alongside branch."
+    },
+    "legacy_crs": {
+      "task_ablation_delta_acc": 0.011394,
+      "recon_ablation_delta_masked_r2": null,
+      "net_util_delta_at_ref_lam": 0.010818,
+      "reduces_to_static": false,
+      "status": "demoted_no_gain",
+      "reason": "Removing operator causes <=0.02 drop in legacy task accuracy. Legacy full forward leaks target site into CRS."
+    },
+    "legacy_lc": {
+      "task_ablation_delta_acc": 0.00586,
+      "recon_ablation_delta_masked_r2": null,
+      "net_util_delta_at_ref_lam": 0.005428,
+      "reduces_to_static": false,
+      "status": "demoted_no_gain",
+      "reason": "Removing operator causes <=0.02 drop in legacy task accuracy."
+    },
+    "legacy_binding": {
+      "task_ablation_delta_acc": -0.010091,
+      "recon_ablation_delta_masked_r2": null,
+      "net_util_delta_at_ref_lam": -0.010235,
+      "reduces_to_static": false,
+      "status": "demoted_no_gain",
+      "reason": "Removing operator causes <=0.02 drop in legacy task accuracy."
+    },
+    "rf_sfl": {
+      "task_ablation_delta_acc": -0.005208,
+      "recon_ablation_delta_masked_r2": -0.056539,
+      "net_util_delta_at_ref_lam": -0.005208,
+      "reduces_to_static": false,
+      "status": "demoted_no_gain",
+      "reason": "Removing this operator causes <=0.02 loss in both task accuracy and masked R2."
+    },
+    "rf_crs": {
+      "task_ablation_delta_acc": -0.00651,
+      "recon_ablation_delta_masked_r2": -0.052219,
+      "net_util_delta_at_ref_lam": -0.006978,
+      "reduces_to_static": false,
+      "status": "demoted_no_gain",
+      "reason": "Removing this operator causes <=0.02 loss in both task accuracy and masked R2."
+    },
+    "rf_lc": {
+      "task_ablation_delta_acc": -0.001302,
+      "recon_ablation_delta_masked_r2": 0.00728,
+      "net_util_delta_at_ref_lam": -0.001374,
+      "reduces_to_static": false,
+      "status": "demoted_no_gain",
+      "reason": "Removing this operator causes <=0.02 loss in both task accuracy and masked R2."
+    },
+    "rf_hr": {
+      "task_ablation_delta_acc": -0.005208,
+      "recon_ablation_delta_masked_r2": 3.070512,
+      "net_util_delta_at_ref_lam": -0.005316,
+      "reduces_to_static": false,
+      "status": "retained_recon_only",
+      "reason": "Improves masked raw reconstruction (>0.02 R2) without >0.02 net task gain. vs matched mean_ctrl_with_role: d_acc=0.203125, d_masked_r2=0.691129."
+    },
+    "rf_binding": {
+      "task_ablation_delta_acc": 0.183594,
+      "recon_ablation_delta_masked_r2": 0.492528,
+      "net_util_delta_at_ref_lam": 0.182586,
+      "reduces_to_static": false,
+      "status": "retained",
+      "reason": "Positive task ablation delta and positive net utility delta at ref lambda. role_reversal_swap vs mean_ctrl_with_role: d_acc=0.407552."
+    },
+    "rf_res_fb": {
+      "task_ablation_delta_acc": -0.001302,
+      "recon_ablation_delta_masked_r2": -0.053423,
+      "net_util_delta_at_ref_lam": -0.001482,
+      "reduces_to_static": false,
+      "status": "demoted_no_gain",
+      "reason": "Removing this operator causes <=0.02 loss in both task accuracy and masked R2."
+    },
+    "rf_alin": {
+      "task_ablation_delta_acc": 0.009115,
+      "recon_ablation_delta_masked_r2": -0.017597,
+      "net_util_delta_at_ref_lam": 0.007019,
+      "reduces_to_static": false,
+      "status": "demoted_no_gain",
+      "reason": "Removing this operator causes <=0.02 loss in both task accuracy and masked R2."
+    },
+    "active_history_reuse_guarded": {
+      "pre_switch_delta_acc_vs_cold": 0.082217,
+      "pre_switch_delta_masked_r2_vs_cold": 0.150742,
+      "switch_shock_delta_acc_vs_unguarded": 0.507813,
+      "reduces_to_static": false,
+      "status": "retained",
+      "reason": "Guarded observed-mismatch reset preserves cross-turn memory pre-switch while detecting role reversal at t=8."
+    },
+    "active_history_reuse_unguarded": {
+      "pre_switch_delta_acc_vs_cold": 0.101562,
+      "pre_switch_delta_masked_r2_vs_cold": 0.167098,
+      "switch_shock_delta_acc_vs_guarded": -0.507813,
+      "reduces_to_static": true,
+      "status": "demoted_static",
+      "reason": "Unguarded carry-over fails to reallocate across role reversal; behaves like static cache."
+    }
+  },
+  "checks": {
+    "seed_disjoint_ok": true,
+    "role_field_zero_heldout_leakage": true,
+    "legacy_held_out_fn_zero_leakage": false,
+    "legacy_full_forward_zero_leakage": false,
+    "legacy_hr_reduces_to_static_summary": true,
+    "alin_dense_mask_bypass_any": false,
+    "default_unchanged": true
+  },
+  "csv_row_count": 111
+}
