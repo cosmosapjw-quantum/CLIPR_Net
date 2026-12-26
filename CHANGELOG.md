@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased (1.3.0.dev0)
+
+Opens the `1.3.0` game observation-contract and evaluation series (`G01`–`G07`).
+`policies.DEFAULT` remains `direct` and `DEFAULT_STYLE` remains `mlp`.
+
+* Bump package version from `1.2.0rc1` to `1.3.0.dev0` in `pyproject.toml`,
+  `src/clipr_net/__init__.py`, and `tests/test_cli.py`.
+* `G01`: add research-only lazy-imported `src/clipr_net/game_contract.py`
+  (`import clipr_net` remains torch-free) registering two distinct formal
+  contracts — `SingleReadoutContract` (single delayed bit, logged propensity,
+  no unread outcomes) and `SelfPlayContract` (policy/value trajectory,
+  terminal/delayed outcome, legal mask) — with strict 7-identifier
+  `GameMemoKey` partitioning `(state_key, path_key, rng_key, rule_id,
+  weights_sha256, generation, evaluator_id)`, fail-closed
+  `PartitionedGameCache`, `SiblingBranchGuard`, `GuardedGameEvaluator` (with
+  pure-evaluator fallback when exact memo is disabled), `tests/test_game_contract.py`,
+  and deterministic `production/evidence/G01/game_contract.json`.
+* Tag `game_contract` as `research_only` / `IMPLEMENTATION_VERIFIED` (`G01`)
+  in `src/clipr_net/release.py` and extend `known_nodes` in `tests/test_cli.py`.
+
 ## 1.2.0rc1 (2026-12-26)
 
 Release candidate consolidating representation-sufficiency and architecture

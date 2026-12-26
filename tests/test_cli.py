@@ -29,12 +29,13 @@ def test_self_checks_pass():
 
 def test_support_table_matches_the_package():
     info = release.describe()
-    assert info["version"] == clipr_net.__version__ == "1.2.0rc1"
+    assert info["version"] == clipr_net.__version__ == "1.3.0.dev0"
     assert info["default"] == dict(policy=policies.DEFAULT, style=policies.DEFAULT_STYLE)
     assert info["research_policies"] == list(policies.RESEARCH)
     modules = {name for _, name, _ in pkgutil.iter_modules(clipr_net.__path__)}
     known_nodes = ({f"P{i}" for i in range(12)} | {f"R0{i}" for i in range(1, 7)}
-                   | {f"J0{i}" for i in range(1, 9)} | {f"A0{i}" for i in range(1, 7)})
+                   | {f"J0{i}" for i in range(1, 9)} | {f"A0{i}" for i in range(1, 7)}
+                   | {"G01"})
     for entry in info["supported"] + info["research"]:
         for name in entry["modules"].split(", "):
             assert name.split(".")[0] in modules, name

@@ -1,4 +1,4 @@
-"""Scope of release candidate 1.2.0rc1, what it ships as a research feature, and what it does not claim.
+"""Scope of release 1.3.0.dev0 (following 1.2.0rc1), research features, and non-claims.
 
 Each entry names the node record under ``production/nodes`` of the source
 checkout that holds its evidence. "Supported" means the interface is stable
@@ -66,6 +66,12 @@ RESEARCH = (
              "over fixed_chain. In A05, full rf_full (ALIN+SFL+CRS+LC+binding+HR) is Pareto-dominated by rf_reduced "
              "(binding+HR). Not AMP-supported (CPU/CUDA bfloat16/float16 raise RuntimeError). Not imported by default.",
              "A03, A04, A05, A06"),
+    ("game_contract", "Research-only lazy-imported observation contracts separating SingleReadoutContract "
+                      "(bandit/stream, single delayed bit, logged propensity, no unread outcomes) and "
+                      "SelfPlayContract (policy/value trajectory, terminal/delayed outcome, legal mask), "
+                      "7-identifier GameMemoKey partitioning, fail-closed PartitionedGameCache, and "
+                      "SiblingBranchGuard. Unused by default direct/mlp. Not imported by default.",
+     "G01"),
 )
 
 # Per-module stability and honest evidence level for every module under clipr_net.
@@ -95,6 +101,8 @@ MODULE_STATUS = (
      "Lazy-imported content x role Conceptual Field; strong under role swaps/rotations, loses on mean-sufficient/order tasks"),
     ("alin", "research_only", "NUMERICALLY_CHECKED", "A03, A04, A05, A06",
      "Lazy-imported decoupled G_latent/G_comp with sparse hooks; dense uniform beats hard top-2 on 2-hop dynamic task"),
+    ("game_contract", "research_only", "IMPLEMENTATION_VERIFIED", "G01",
+     "Lazy-imported SingleReadoutContract/SelfPlayContract registry, 7-identifier GameMemoKey, and fail-closed PartitionedGameCache"),
     ("joint", "research_only", "NEGATIVE_RESULT", "J01, J02, J03, J07",
      "DTOs/commitments/MEI verified; locked J07 lost to direct_reinvest_steps and cheap_proxy"),
     ("reentry", "research_only", "NUMERICALLY_CHECKED", "J04",
