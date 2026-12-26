@@ -1,0 +1,322 @@
+{
+  "date_kst": "2026-12-26",
+  "source_commit": "7b81769037170b286cc7374c6ccb970bbb63f51f",
+  "source_tree": "9cda1081df7b59dbb0f159fc59d509a8777cc40e",
+  "version": "1.3.0rc2.dev0",
+  "target": "1.3.0rc2",
+  "publication": "held_before_tag",
+  "default_promotion": false,
+  "review_scope": "Development repair. No technical or scientific release certification.",
+  "tests": [
+    {
+      "test": "CPU, QUARTZ_BIN set, pytest tests --ignore=tests/test_release_artifacts.py. The source regression run began before the separate plan tests were added. Counts overlap with other groups.",
+      "result": "927 passed, 32 skipped, 1 warning, 32 subtests passed in 337.21s (0:05:37)"
+    },
+    {
+      "test": "pytest tests/test_rc2_plan.py tests/test_g06_rc_audit.py tests/test_release_artifacts.py with built packages",
+      "result": "18 passed in 18.26s"
+    },
+    {
+      "test": "Wheel installed offline to separate target; CLIPR_TEST_INSTALLED=1 pytest tests/test_rc2*.py tests/test_cost.py tests/test_g06_rc_audit.py",
+      "result": "73 passed, 6 subtests passed in 24.65s"
+    },
+    {
+      "test": "CUDA enabled; pytest tests/test_{arch_api,arch_frontier,board_repair,cuda,gate_repair,joint_budget,quartz_clipr_gpu,r03_cost,search}.py",
+      "result": "313 passed, 5 warnings in 44.36s"
+    }
+  ],
+  "first_cpu_failure": "test_cost assumed exactly one late sleep. Measured two. The revised test checks all recorded intervals against the deadline and adds an exact +/- 1 ns boundary test. No change to the production clock.",
+  "rebuild": {
+    "origin_umask": "077",
+    "022": {
+      "commit": "7b81769037170b286cc7374c6ccb970bbb63f51f",
+      "source_date_epoch": 1798289982,
+      "version": "1.3.0rc2.dev0",
+      "setuptools": "84.2.1",
+      "python": "3.12.13",
+      "zlib": "1.3.2",
+      "modules": 29,
+      "source_files": 109,
+      "uv": "uv 0.13.14 (x86_64-unknown-linux-gnu)",
+      "verified": "packages/v1.3.0rc2.dev0",
+      "compared": {
+        "clipr_net-1.3.0rc2.dev0-py3-none-any.whl": {
+          "bytes": true,
+          "members": true
+        },
+        "clipr_net-1.3.0rc2.dev0.tar.gz": {
+          "bytes": true,
+          "members": true
+        }
+      }
+    },
+    "002": {
+      "commit": "7b81769037170b286cc7374c6ccb970bbb63f51f",
+      "source_date_epoch": 1798289982,
+      "version": "1.3.0rc2.dev0",
+      "setuptools": "84.2.1",
+      "python": "3.12.13",
+      "zlib": "1.3.2",
+      "modules": 29,
+      "source_files": 109,
+      "uv": "uv 0.13.14 (x86_64-unknown-linux-gnu)",
+      "verified": "packages/v1.3.0rc2.dev0",
+      "compared": {
+        "clipr_net-1.3.0rc2.dev0-py3-none-any.whl": {
+          "bytes": true,
+          "members": true
+        },
+        "clipr_net-1.3.0rc2.dev0.tar.gz": {
+          "bytes": true,
+          "members": true
+        }
+      }
+    }
+  },
+  "rollback": {
+    "passed": true,
+    "steps": [
+      {
+        "step": "v1.0.0",
+        "wheel": "clipr_net-1.0.0-py3-none-any.whl",
+        "wheel_sha256": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+        "version": "1.0.0",
+        "default_policy": "direct",
+        "default_style": "mlp",
+        "bare_torch_imported": false,
+        "imported_from_ephemeral_venv": true,
+        "clipr_check_count": 10,
+        "clipr_check_failed": [],
+        "stream_smoke_ok": true,
+        "ok": true
+      },
+      {
+        "step": "v1.0.1",
+        "wheel": "clipr_net-1.0.1-py3-none-any.whl",
+        "wheel_sha256": "834561b870f239d41882f2680611f7b231a80de5fd80070477fb1bc15364bb05",
+        "version": "1.0.1",
+        "default_policy": "direct",
+        "default_style": "mlp",
+        "bare_torch_imported": false,
+        "imported_from_ephemeral_venv": true,
+        "clipr_check_count": 10,
+        "clipr_check_failed": [],
+        "stream_smoke_ok": true,
+        "ok": true
+      },
+      {
+        "step": "v1.1.0rc1",
+        "wheel": "clipr_net-1.1.0rc1-py3-none-any.whl",
+        "wheel_sha256": "f9a631e3052f96bd11d37bb802d95fd6d2ab24a274f650bee516f16e7305134f",
+        "version": "1.1.0rc1",
+        "default_policy": "direct",
+        "default_style": "mlp",
+        "bare_torch_imported": false,
+        "imported_from_ephemeral_venv": true,
+        "clipr_check_count": 10,
+        "clipr_check_failed": [],
+        "stream_smoke_ok": true,
+        "ok": true
+      },
+      {
+        "step": "v1.2.0rc1",
+        "wheel": "clipr_net-1.2.0rc1-py3-none-any.whl",
+        "wheel_sha256": "28a4c47e618449fc719883a40d0fc42d558087a665f9b6c7f668c2025777c23e",
+        "version": "1.2.0rc1",
+        "default_policy": "direct",
+        "default_style": "mlp",
+        "bare_torch_imported": false,
+        "imported_from_ephemeral_venv": true,
+        "clipr_check_count": 10,
+        "clipr_check_failed": [],
+        "stream_smoke_ok": true,
+        "ok": true
+      },
+      {
+        "step": "v1.3.0rc1",
+        "wheel": "clipr_net-1.3.0rc1-py3-none-any.whl",
+        "wheel_sha256": "3b148fb4f1baef7491c6493b15f773949fd45a501aa111300b79b0415818d7b6",
+        "version": "1.3.0rc1",
+        "default_policy": "direct",
+        "default_style": "mlp",
+        "bare_torch_imported": false,
+        "imported_from_ephemeral_venv": true,
+        "clipr_check_count": 10,
+        "clipr_check_failed": [],
+        "stream_smoke_ok": true,
+        "ok": true
+      },
+      {
+        "step": "checkout",
+        "wheel": "clipr_net-1.3.0rc2.dev0-py3-none-any.whl",
+        "wheel_sha256": "be6405f1ae0c498d18388590acc3026bc5fcbc164b6704b481661043b8a64768",
+        "version": "1.3.0rc2.dev0",
+        "default_policy": "direct",
+        "default_style": "mlp",
+        "bare_torch_imported": false,
+        "imported_from_ephemeral_venv": true,
+        "clipr_check_count": 10,
+        "clipr_check_failed": [],
+        "stream_smoke_ok": true,
+        "ok": true
+      },
+      {
+        "step": "rollback_v1.0.0",
+        "wheel": "clipr_net-1.0.0-py3-none-any.whl",
+        "wheel_sha256": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+        "version": "1.0.0",
+        "default_policy": "direct",
+        "default_style": "mlp",
+        "bare_torch_imported": false,
+        "imported_from_ephemeral_venv": true,
+        "clipr_check_count": 10,
+        "clipr_check_failed": [],
+        "stream_smoke_ok": true,
+        "ok": true
+      }
+    ],
+    "rollback_to_v1_0_0_ok": true,
+    "ephemeral_venv_removed": true,
+    "log_path": "rollback.txt",
+    "log_bytes": 8077,
+    "log_sha256": "09a43cae47ef32acae323662ad957b2ca3e742dc976426f9ba0e770bdbd282f6"
+  },
+  "interruption_from_checkout": {
+    "passed": true,
+    "sock_path_bytes": 34,
+    "sock_path_under_108": true,
+    "sigterm_exit_code": 143,
+    "partial_records": 12,
+    "partial_corrupt_wal_records": 0,
+    "partial_peb_open_ok": true,
+    "resumed_records": 30,
+    "resumed_corrupt_wal_records": 0,
+    "resumed_exit_code": 0,
+    "ref_wal_sha256": "2dd643f5b80ec9477cc305b98755bd6f55c84162be13a0afb8895989470ebdce",
+    "resumed_wal_sha256": "2dd643f5b80ec9477cc305b98755bd6f55c84162be13a0afb8895989470ebdce",
+    "exact_wal_digest_match": true,
+    "ref_peb_snapshot_sha256": "32bbdd16e7a7f7ebe3642ce459f43201de89f964a3b9311953faad9c7f046806",
+    "resumed_peb_snapshot_sha256": "32bbdd16e7a7f7ebe3642ce459f43201de89f964a3b9311953faad9c7f046806",
+    "exact_peb_snapshot_match": true,
+    "orphan_pids": 0,
+    "stderr_p1_tail": "",
+    "leaked_sockets": 0
+  },
+  "bounded_soak_from_checkout": {
+    "passed": true,
+    "stream_policy": "direct",
+    "stream_style": "mlp",
+    "stream_blocks": 4,
+    "episodes": 20,
+    "steps_per_episode": 24,
+    "total_steps": 480,
+    "cache_capacity": 64,
+    "max_cache_len": 64,
+    "cache_len_after_drop": 0,
+    "bounded_cache_ok": true,
+    "observe_only_interventions": 0,
+    "reset_max_prob_diff": 0.0,
+    "contract_errors": 0,
+    "tracemalloc_growth_mib": 0.0904,
+    "tracemalloc_current_mib": 0.0875,
+    "tracemalloc_peak_mib": 0.1653
+  },
+  "independent_replay": {
+    "arena": {
+      "cpu": {
+        "games": 60,
+        "ratio": 0.991739679930102,
+        "wdl": [
+          19,
+          3,
+          38
+        ]
+      },
+      "cuda": {
+        "games": 40,
+        "ratio": 0.9983822387440312,
+        "wdl": [
+          8,
+          0,
+          32
+        ]
+      }
+    },
+    "budget": [
+      {
+        "matched": false,
+        "misses": 1,
+        "null": false,
+        "overlap": 0.0
+      },
+      {
+        "matched": true,
+        "misses": 0,
+        "null": true,
+        "overlap": 0.0
+      },
+      {
+        "matched": true,
+        "misses": 0,
+        "null": false,
+        "overlap": 0.7
+      },
+      {
+        "matched": true,
+        "misses": 0,
+        "null": false,
+        "overlap": 1.0
+      }
+    ],
+    "labels": {
+      "episodes": 32,
+      "label_rows": 210,
+      "used": 114
+    },
+    "quartz": {
+      "cpu_only": [
+        34,
+        28,
+        2
+      ],
+      "cpu_only_diag_active": [
+        34,
+        28,
+        2
+      ],
+      "cpu_plus_gpu": [
+        33,
+        27,
+        4
+      ],
+      "cpu_plus_gpu_diag_active": [
+        35,
+        25,
+        4
+      ],
+      "direct": [
+        34,
+        25,
+        5
+      ],
+      "gpu_only": [
+        34,
+        26,
+        4
+      ],
+      "quartz_gen2_ref": [
+        32,
+        30,
+        2
+      ]
+    }
+  },
+  "limits": [
+    "Historical records are preserved, not re-certified.",
+    "No locked independent sample for benefit or coordinate discovery.",
+    "The role budget pilot includes a training overrun and a reducible quadratic model.",
+    "Zero paid reconstructions in the joint pilot. No estimate of their activated utility.",
+    "One training seed per general-game device. Quartz mixes budgets; active control remains disabled.",
+    "This review applies only to dev0. Require an independent restoration and build for the actual rc2 candidate."
+  ]
+}
