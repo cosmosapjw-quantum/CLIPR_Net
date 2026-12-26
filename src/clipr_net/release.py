@@ -72,6 +72,11 @@ RESEARCH = (
                       "7-identifier GameMemoKey partitioning, fail-closed PartitionedGameCache, and "
                       "SiblingBranchGuard. Unused by default direct/mlp. Not imported by default.",
      "G01"),
+    ("quartz_gpu", "Research-only CLIPR PyTorch GPU pattern-network QZ173 worker (bin_io_fast_unix) with "
+                   "lazy torch import, deterministic canonical weights, live forward-hook RPC telemetry, "
+                   "optional unchecked fast-forward, and fail-closed weight swap/deadline guards. Never "
+                   "loads QUARTZ Gen2 checkpoints. Unused by default direct/mlp.",
+     "G03"),
 )
 
 # Per-module stability and honest evidence level for every module under clipr_net.
@@ -103,6 +108,8 @@ MODULE_STATUS = (
      "Lazy-imported decoupled G_latent/G_comp with sparse hooks; dense uniform beats hard top-2 on 2-hop dynamic task"),
     ("game_contract", "research_only", "IMPLEMENTATION_VERIFIED", "G01",
      "Lazy-imported SingleReadoutContract/SelfPlayContract registry, 7-identifier GameMemoKey, and fail-closed PartitionedGameCache"),
+    ("quartz_gpu", "research_only", "NUMERICALLY_CHECKED", "G03",
+     "Lazy-torch CLIPR GPU QZ173 worker for QUARTZ tictactoe; parity/hook/fault verified, no Gen2 or strength claim"),
     ("joint", "research_only", "NEGATIVE_RESULT", "J01, J02, J03, J07",
      "DTOs/commitments/MEI verified; locked J07 lost to direct_reinvest_steps and cheap_proxy"),
     ("reentry", "research_only", "NUMERICALLY_CHECKED", "J04",

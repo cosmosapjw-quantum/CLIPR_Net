@@ -20,6 +20,7 @@ joint      research-only two-arm probe/release DTOs, commitments, and MEI helper
 capsule    research-only content x role conceptual field (lazy-imported)
 alin       research-only decoupled latent GNN and RandWire DAG (lazy-imported)
 game_contract  research-only observation contracts and 7-key memo partitioning (lazy-imported)
+quartz_gpu     research-only CLIPR PyTorch GPU QZ173 worker for QUARTZ (lazy torch import)
 """
 
 from .decision import action, advantage, estimate, proposal, radius, recover

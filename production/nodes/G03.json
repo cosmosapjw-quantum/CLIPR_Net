@@ -1,0 +1,388 @@
+{
+  "node": "G03",
+  "title": "CLIPR PyTorch GPU pattern-network worker over QUARTZ QZ173 bin_io_fast_unix",
+  "purpose": "Connect a genuine CLIPR PyTorch GPU relational-pattern network (CliprQuartzPatternNet, 54,262 params, trained deterministically on legal tic-tac-toe self-play diagnostic targets and never using QUARTZ Gen2 checkpoints) to the real QUARTZ 1.3.0 server binary (mcts_demo --server) over the QZ173 bin_io_fast_unix AF_UNIX protocol. Verify weight and server SHA-256/digest identity, live forward-hook execution vs warm server cache hits, CPU vs GPU policy/value parity, 100% legal moves, micro-batch and end-to-end latency (strict vs unchecked fast-forward), fault injection, and clean shutdown.",
+  "problem_and_hypothesis": "QUARTZ server move responses report evaluator_loaded=True and gpu_blocks=1 even on warm server cache hits, so configuration fields alone do not prove live GPU evaluation. We test whether a research-only CLIPR PyTorch GPU worker speaking exact QZ173B01/QZ173R01 frames matches CPU FP32 policy/value outputs within 1e-4, fires PyTorch forward hooks on uncached RPCs (and 0 on warm cache hits), reduces GPU-to-CPU syncs from 4 to 1 via an optional unchecked fast-forward path, maintains 100% legal moves under hard 8 ms budgets, and fails closed on unloaded weights, missing files/sockets, SHA mismatches, unsolicited hot swaps, out-of-band swaps, and worker deadline stalls.",
+  "motivation_link": "Implements roadmap G03 under its pass and fail criteria: prove real CLIPR GPU usage via model/server hashes and live forward hooks, compare CPU vs GPU policy/value, test unloaded/swap/timeout faults and micro-batch transfers, keep built-in QUARTZ controls separate from CLIPR GPU, and commit no large .pt binary or undeployed model.",
+  "failure_conditions": [
+    "QUARTZ Gen2 checkpoints or bootstrap fixtures impersonating CLIPR GPU weights",
+    "evaluator_sha256 or weights_digest mismatch between CLPRW01 file, worker hello, and QUARTZ server",
+    "warm server cache hits counted as live GPU forwards or live_forward_hook_calls failing to track forwards",
+    "CPU vs GPU policy or value max abs diff > 1e-4 or legal move rate < 1.0",
+    "unloaded, missing-file, SHA-mismatch, unsolicited/out-of-band hot swap, or deadline fault failing open",
+    "bare import clipr_net or clipr_net.quartz_gpu importing torch, or default policy drifting from direct/mlp",
+    "any .pt binary committed, AF_UNIX path >= 108 B, leaked socket, or public-safe hygiene violation"
+  ],
+  "input": {
+    "depends_on": [
+      "G01"
+    ],
+    "base_commit": "eee4da90d3294d4eb6c2acb83c4c85589769a71a",
+    "base_tree": "d82caa0c3dcbbbed2775ce135d55c3d794da3125",
+    "external_binary_name": "mcts_demo",
+    "external_binary_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+    "external_server_api": {
+      "api_version": "1.1",
+      "name": "quartz-mcts",
+      "version": "1.3.0"
+    },
+    "data_sha256": {
+      "production/nodes/G01.json": "768c5e00b574c09fa3b5f1d812f6214a00f0bb67391416862423b5cbf0204263",
+      "src/clipr_net/__init__.py": "45a9b494077eb32cfab14505bfb7fcf090299248881d33e467851e8f004f4e8c",
+      "src/clipr_net/release.py": "ff0d5811df90e7d4d60e447ec80acdae42b128e5126a00cde07ecfc265f2761d",
+      "src/clipr_net/quartz.py": "055f173ae173b39b4d7839edcffe43624912f11ad176da1ca0db29a1b579ea49",
+      "src/clipr_net/quartz_gpu.py": "1fd84077f2330092d95f99df445cb304f3b3f8f79aac88c35d1e35df9a15878a",
+      "studies/games/quartz_gpu.py": "8127466dfb236ed0c6f190c9e3a7a7b031cd388e37dd6e407ed0f2d675f82e90",
+      "tests/test_quartz_clipr_gpu.py": "038ad966e16bf5142fe9f9e000af62f5837966bad431c47b8a23559b6655d6fc",
+      "tests/test_cli.py": "31d56cff695e6230ae6722b1fe6ac533e92f9ea051f5f9551cfe328e20865fbe",
+      "production/evidence/G03/weights.json": "fc6f77cc4bc73c6be11cc2dc50198ff010a88d0b92495845fb0b763224743d88",
+      "production/evidence/G03/gpu_trace.json": "97a880c6d6903c6d8a7861239962bb46413db8b76a51a352e1afe41e29031c5b"
+    }
+  },
+  "definitions_and_premises": "CLPRW01 is a timestamp-free canonical float32 binary weight format (magic line, sorted JSON manifest, raw little-endian float32 tensor payload); weights_digest is the first 8 bytes of SHA-256 as unsigned little-endian u64 (nonzero, fallback 1). QZ173B01/QZ173R01 frames use 48-byte little-endian headers, lane_id=1 (tictactoe), 17x3x3 = 153 float32 planes matching QUARTZ encode_planes_into (current me/opp, 7 undone history pairs, color plane X=1/O=0), FNV-1a 64-bit input_order_hash, and 5x u64 timing trailers with status bit 1 marking expired_skipped. Warmup runs batch sizes (1, 4, 8, 10, 16) on CUDA before attaching the forward hook so cold cuDNN compilation does not stall timed requests or inflate hook counts. Training targets are seeded uniform-legal tic-tac-toe self-play rollouts (never minimax oracle and never QUARTZ Gen2 data); G03 validates runtime/protocol parity and fault handling, not strategic playing strength.",
+  "derivation_or_counterexamples": "Empirical cold-vs-warm and strict-vs-fast observations on RTX 3070 Ti: (1) Without CUDA shape warmup, the very first bs=1/bs=10 cuDNN launch stalled for 122 ms / 67 ms (and 671 ms on first process init), causing an 8 ms hard-budget timeout; warming (1, 4, 8, 10, 16) before hooking eliminated cold stalls. (2) Under strict mode (3 device-side torch.isfinite/sum .item() checks + 1 D2H copy = 4 syncs), d2h_p50_ms stayed 0.221-0.266 ms; fast_unchecked mode (1 packed D2H copy + host NumPy finiteness check = 1 sync) cut d2h_p50_ms to 0.031-0.037 ms (~6x lower) with 0.0 max abs diff vs strict. (3) Host-load jitter remains visible: in the prior unrecorded load~18 run strict cold_uncached had 1/30 deadline miss (max 8.26 ms), while in the recorded run both strict and fast_unchecked had 0/30 misses (max 6.80 ms and 7.42 ms); micro-batch p50/p95 also exhibited transient host/H2D spikes (fast_unchecked batch_16 p50=7.07 ms with h2d=6.46 ms; strict batch_16/32 p95=11.70/11.57 ms). (4) Warm server cache hits reported evaluator_loaded=True with 0 RPC/GPU/hook deltas.",
+  "implementation": "Added research-only src/clipr_net/quartz_gpu.py (lazy torch import; CliprQuartzPatternNet 2-block 32-ch relational line-pooling ResNet with GroupNorm and GELU; CLPRW01 canonical serializer; QZ173B01/R01 AF_UNIX worker with selectors non-blocking IO, bounded TX buffers, forward-hook counters, optional fast_forward, deadline expired_skipped, and fail-closed weight swap/reconfigure; paired_quartz_gpu_server context manager ensuring PID/socket cleanup). Updated src/clipr_net/__init__.py docstring (no eager import), src/clipr_net/release.py (RESEARCH + MODULE_STATUS entry quartz_gpu as research_only/NUMERICALLY_CHECKED), and tests/test_cli.py (known_nodes adds G03). Left src/clipr_net/quartz.py, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and all frozen files untouched. Added studies/games/quartz_gpu.py and tests/test_quartz_clipr_gpu.py.",
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<quartz_release_mcts_demo> CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -B studies/games/quartz_gpu.py",
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<quartz_release_mcts_demo> CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -B -m pytest -q tests/test_quartz_clipr_gpu.py tests/test_quartz.py tests/test_cuda.py tests/test_cli.py tests/test_roadmap.py tests/test_production_records.py tests/test_release_artifacts.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08 A01 A02 A03 A04 A05 A06 G01 G02 G03"
+  ],
+  "regression_tests": [
+    "tests/test_quartz_clipr_gpu.py, tests/test_quartz.py, tests/test_cuda.py, tests/test_cli.py, tests/test_roadmap.py, tests/test_production_records.py, tests/test_release_artifacts.py: 54 passed, 1 skipped, 26 subtests passed (0 failed). Covers lazy torch import, plane layout/history, short AF_UNIX guard, deterministic CLPRW01 rebuild, public-safe evidence hygiene, live QZ173 hook/warm-cache separation, CPU vs GPU parity, fault injection, and SHA256SUMS integrity."
+  ],
+  "independent_controls": [
+    "Deterministic CPU FP32 reference (eval_reference_cpu) on identical CLPRW01 weights (max abs policy diff 1.192e-07, value diff 3.427e-07, argmax match 1.0)",
+    "Separate QUARTZ built-in direct control (not CLIPR GPU): p50=0.1297 ms, live_gpu_worker_hook_delta=0",
+    "Separate QUARTZ built-in cpu control (not CLIPR GPU, evaluator_loaded=False): p50=0.8268 ms",
+    "External QUARTZ Gen2 .pt checkpoints (model_168_1_event.pt, fit_0_1691_fixed_1.pt): absent on host; never substituted with bootstrap fixtures",
+    "Warm server cache repeat control: evaluator_loaded=True with 0 RPC, 0 GPU forward, and 0 hook deltas"
+  ],
+  "seeds_and_splits": {
+    "seed_range": "26030101-26030933 (disjoint from v1.0.0, R01-R06, J01-J08, A01-A06, G01, and G02 22M-25M/33M seeds)",
+    "primary_weights_seed": 26030101,
+    "swap_fixture_seed": 26030201,
+    "parity_bank_seed": 26030301,
+    "games_seed_base": 26030401,
+    "latency_seed_base": 26030501,
+    "unit_test_seeds": "26030901-26030933"
+  },
+  "environment": {
+    "allow_tf32": false,
+    "binary_name": "mcts_demo",
+    "binary_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+    "clipr_version": "1.3.0.dev0",
+    "cublas_workspace_config": ":4096:8",
+    "cuda": true,
+    "cuda_runtime": "12.8",
+    "cudnn_version": 91900,
+    "defaults": {
+      "policy": "direct",
+      "style": "mlp"
+    },
+    "deterministic_algorithms": true,
+    "driver_version": "620.73.04",
+    "gpu_compute_capability": "8.6",
+    "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
+    "lane": "tictactoe",
+    "lane_id": 1,
+    "numpy": "2.4.4",
+    "protocol": "QZ173/bin_io_fast_unix",
+    "python": "3.12.13",
+    "server_info": {
+      "api_version": "1.1",
+      "name": "quartz-mcts",
+      "version": "1.3.0"
+    },
+    "torch": "2.11.0+cu128"
+  },
+  "compute_cost": {
+    "primary_train_elapsed_ms": 2071.373,
+    "rebuild_elapsed_ms": 262.656,
+    "weight_file_bytes": 220590,
+    "param_count": 54262,
+    "evidence_bytes": {
+      "weights.json": 5026,
+      "gpu_trace.json": 14224
+    },
+    "no_pt_binary_committed": true
+  },
+  "evidence": [
+    {
+      "path": "production/evidence/G03/weights.json",
+      "sha256": "fc6f77cc4bc73c6be11cc2dc50198ff010a88d0b92495845fb0b763224743d88"
+    },
+    {
+      "path": "production/evidence/G03/gpu_trace.json",
+      "sha256": "97a880c6d6903c6d8a7861239962bb46413db8b76a51a352e1afe41e29031c5b"
+    },
+    {
+      "path": "src/clipr_net/quartz_gpu.py",
+      "sha256": "1fd84077f2330092d95f99df445cb304f3b3f8f79aac88c35d1e35df9a15878a"
+    },
+    {
+      "path": "studies/games/quartz_gpu.py",
+      "sha256": "8127466dfb236ed0c6f190c9e3a7a7b031cd388e37dd6e407ed0f2d675f82e90"
+    },
+    {
+      "path": "tests/test_quartz_clipr_gpu.py",
+      "sha256": "038ad966e16bf5142fe9f9e000af62f5837966bad431c47b8a23559b6655d6fc"
+    }
+  ],
+  "results": {
+    "pytest": "54 passed, 1 skipped, 26 subtests passed (0 failed)",
+    "weights": {
+      "weights_sha256": "bfe7a8f1050ce32e7bc02a5d3379b671359ebf4f2a98698560305a1d67c6f44a",
+      "weights_digest": 3378557365126752191,
+      "param_count": 54262,
+      "tensor_count": 33,
+      "weight_file_bytes": 220590,
+      "n_games": 64,
+      "n_positions": 481,
+      "epochs": 4,
+      "final_loss": 1.941942,
+      "rebuild_sha256_match": true,
+      "rebuild_elapsed_ms": 262.656,
+      "swap_fixture_sha256": "dee835707a0bea02790323cc125644a53dc554794f29a7c8a2e2dc5812c32ea5",
+      "no_pt_binary_committed": true
+    },
+    "weight_and_hook_proof": {
+      "configure_evaluator_sha256": "bfe7a8f1050ce32e7bc02a5d3379b671359ebf4f2a98698560305a1d67c6f44a",
+      "configure_weights_digest": 3378557365126752191,
+      "digest_exact_match": true,
+      "move_probe_evaluator_loaded": true,
+      "move_probe_evaluator_sha256": "bfe7a8f1050ce32e7bc02a5d3379b671359ebf4f2a98698560305a1d67c6f44a",
+      "move_probe_observed_way": "gpu",
+      "move_probe_weights_digest": 3378557365126752191,
+      "sha256_exact_match": true,
+      "warm_cache_separation": {
+        "after_clear_cache_move_3": {
+          "evaluator_loaded": true,
+          "gpu_fwd_delta": 1,
+          "hook_delta": 1,
+          "rpc_delta": 1
+        },
+        "fresh_move_1": {
+          "evaluator_loaded": true,
+          "gpu_fwd_delta": 1,
+          "hook_delta": 1,
+          "rpc_delta": 1
+        },
+        "repeat_warm_move_2": {
+          "evaluator_loaded": true,
+          "gpu_fwd_delta": 0,
+          "hook_delta": 0,
+          "rpc_delta": 0
+        }
+      },
+      "weights_digest": 3378557365126752191,
+      "weights_sha256": "bfe7a8f1050ce32e7bc02a5d3379b671359ebf4f2a98698560305a1d67c6f44a"
+    },
+    "cpu_vs_gpu_parity": {
+      "strict": {
+        "argmax_match_rate": 1.0,
+        "hook_calls": 1,
+        "max_abs_policy_diff": 1.192e-07,
+        "max_abs_value_diff": 3.427e-07,
+        "max_policy_sum_err": 8.196e-08,
+        "mean_abs_policy_diff": 5.192e-08,
+        "mean_abs_value_diff": 7.683e-08,
+        "n_positions": 32,
+        "passed": true,
+        "sync_calls_per_batch": 4,
+        "tolerance": 0.0001,
+        "value_range_ok": true
+      },
+      "fast_unchecked": {
+        "argmax_match_rate": 1.0,
+        "hook_calls": 1,
+        "max_abs_policy_diff": 1.192e-07,
+        "max_abs_value_diff": 3.427e-07,
+        "max_policy_sum_err": 8.196e-08,
+        "mean_abs_policy_diff": 5.192e-08,
+        "mean_abs_value_diff": 7.683e-08,
+        "n_positions": 32,
+        "passed": true,
+        "sync_calls_per_batch": 1,
+        "tolerance": 0.0001,
+        "value_range_ok": true
+      },
+      "strict_vs_fast_diff": {
+        "argmax_match_rate": 1.0,
+        "max_abs_policy_diff": 0.0,
+        "max_abs_value_diff": 0.0,
+        "max_policy_sum_err": 8.196e-08,
+        "mean_abs_policy_diff": 0.0,
+        "mean_abs_value_diff": 0.0,
+        "n_positions": 32,
+        "passed": true,
+        "tolerance": 1e-07,
+        "value_range_ok": true
+      }
+    },
+    "microbatch_latency_summary": {
+      "strict_p50_ms": {
+        "batch_1": 1.746,
+        "batch_16": 2.0974,
+        "batch_32": 1.9447,
+        "batch_4": 1.7186,
+        "batch_8": 1.7284
+      },
+      "strict_p95_ms": {
+        "batch_1": 1.9448,
+        "batch_16": 11.6956,
+        "batch_32": 11.5697,
+        "batch_4": 2.4516,
+        "batch_8": 1.8345
+      },
+      "strict_d2h_p50_ms": {
+        "batch_1": 0.2235,
+        "batch_16": 0.2655,
+        "batch_32": 0.2352,
+        "batch_4": 0.2275,
+        "batch_8": 0.2213
+      },
+      "strict_syncs_per_call": 4.0,
+      "fast_p50_ms": {
+        "batch_1": 1.5495,
+        "batch_16": 7.0726,
+        "batch_32": 1.6345,
+        "batch_4": 1.4955,
+        "batch_8": 1.5448
+      },
+      "fast_p95_ms": {
+        "batch_1": 2.1931,
+        "batch_16": 7.0993,
+        "batch_32": 1.6749,
+        "batch_4": 1.551,
+        "batch_8": 7.1112
+      },
+      "fast_d2h_p50_ms": {
+        "batch_1": 0.0362,
+        "batch_16": 0.0314,
+        "batch_32": 0.0369,
+        "batch_4": 0.0369,
+        "batch_8": 0.0363
+      },
+      "fast_syncs_per_call": 1.0
+    },
+    "e2e_latency": {
+      "strict_cold_uncached": {
+        "deadline_miss_count": 0,
+        "live_gpu_fwd_delta": 22,
+        "live_hook_delta": 22,
+        "live_rpc_delta": 22,
+        "max_ms": 6.8032,
+        "mean_ms": 2.4367,
+        "n": 30,
+        "p50_ms": 2.2784,
+        "p95_ms": 6.6989,
+        "p99_ms": 6.7849
+      },
+      "strict_warm_cached": {
+        "deadline_miss_count": 0,
+        "live_gpu_fwd_delta": 0,
+        "live_hook_delta": 0,
+        "live_rpc_delta": 0,
+        "max_ms": 1.4582,
+        "mean_ms": 1.1737,
+        "n": 30,
+        "p50_ms": 1.1487,
+        "p95_ms": 1.3308,
+        "p99_ms": 1.4274
+      },
+      "fast_cold_uncached": {
+        "deadline_miss_count": 0,
+        "live_gpu_fwd_delta": 22,
+        "live_hook_delta": 22,
+        "live_rpc_delta": 22,
+        "max_ms": 7.4199,
+        "mean_ms": 2.3858,
+        "n": 30,
+        "p50_ms": 2.1386,
+        "p95_ms": 6.4559,
+        "p99_ms": 7.1407
+      },
+      "fast_warm_cached": {
+        "deadline_miss_count": 0,
+        "live_gpu_fwd_delta": 0,
+        "live_hook_delta": 0,
+        "live_rpc_delta": 0,
+        "max_ms": 4.6366,
+        "mean_ms": 1.6196,
+        "n": 30,
+        "p50_ms": 1.5877,
+        "p95_ms": 1.8798,
+        "p99_ms": 3.8529
+      }
+    },
+    "legal_move_games": {
+      "color_alternated_pairs": 4,
+      "fallbacks": 0,
+      "games_played": 8,
+      "legal_gpu_moves": 30,
+      "legal_move_rate": 1.0,
+      "live_gpu_fwd_delta": 25,
+      "live_hook_delta": 25,
+      "live_rpc_delta": 25,
+      "note": "Diagnostic game outcomes only; G03 makes no strategic strength claim.",
+      "total_gpu_moves": 30,
+      "wdl_diagnostic_only": {
+        "draw": 3,
+        "loss": 1,
+        "win": 4
+      }
+    },
+    "external_controls": {
+      "quartz_builtin_direct_p50_ms": 0.1297,
+      "quartz_builtin_cpu_p50_ms": 0.8268,
+      "external_gen2_weights_present": false
+    },
+    "fault_injection_passed": {
+      "hash_mismatch": true,
+      "hot_swap_refused_and_reconfigured": true,
+      "missing_evaluator_path": true,
+      "missing_socket": true,
+      "server_deadline_timeout": true,
+      "unloaded_model": true,
+      "worker_deadline_expired_skip": true
+    },
+    "cleanup_check": {
+      "all_servers_closed_via_context_manager": true,
+      "leaked_socket_names": [],
+      "leaked_sockets": 0,
+      "passed": true,
+      "sock_path_bytes": 36,
+      "sock_path_under_108": true
+    }
+  },
+  "failures_and_uncertainty": [
+    "External QUARTZ Gen2 checkpoints (model_168_1_event.pt, fit_0_1691_fixed_1.pt) are absent on this host; built-in QUARTZ direct and cpu controllers serve as separate external controls.",
+    "Without shape warmup for batch sizes (1, 4, 8, 10, 16), initial cuDNN kernel setup took 67-122 ms (671 ms on first process launch) and tripped an 8 ms hard budget; pre-hook warmup resolved this in steady state.",
+    "Under 8 ms wall-clock budgets, shared-host scheduling jitter caused occasional tail spikes (strict batch_16/32 p95 11.70/11.57 ms; fast_unchecked batch_16 p50 7.07 ms with h2d 6.46 ms; an earlier higher-load run saw 1/30 strict cold_uncached deadline miss at 8.26 ms, while the recorded run had 0/30 misses).",
+    "In 30 cold_uncached e2e moves (clear_cache before each move), 22 fired GPU RPCs because 8 positions settled without NN RPC; in 8 games (30 GPU moves), 25 fired GPU RPCs (5 settled without NN RPC). Wall-bounded game outcomes (4 W / 3 D / 1 L vs direct) vary across runs and carry no playing-strength claim.",
+    "Scope is tictactoe lane only (lane_id=1, 17x3x3 planes); multi-lane CUDA Graphs and playing-strength evaluation are outside G03."
+  ],
+  "findings": [
+    "Real CLIPR CLPRW01 weights (bfe7a8f1050c..., 54262 params, rebuilt byte-identically in 262.656 ms) matched QUARTZ server evaluator_sha256 and weights_digest exactly.",
+    "Live PyTorch forward hooks separated real GPU work (fresh=1/1/1, post-clear_cache=1/1/1) from warm server cache hits (evaluator_loaded=True, rpc/fwd/hook=0/0/0).",
+    "CPU vs GPU FP32 parity passed with max abs policy diff 1.192e-07 and value diff 3.427e-07 (tol 1e-4, argmax 1.0); strict vs fast_unchecked diff was exact 0.0.",
+    "fast_unchecked cut GPU-to-CPU syncs from 4 to 1 and reduced d2h_p50_ms from 0.221-0.266 ms to 0.031-0.037 ms (~6x lower), while keeping finite/sum checks on host.",
+    "Legal move rate was 1.0 (30/30, 0 fallbacks across 8 color-alternated games vs direct); all 7 fault-injection checks passed and 0 sockets leaked (sock_path_bytes=36)."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Real CLIPR weights proven via model/server hashes and live execution hooks; CPU vs GPU tolerance (<=1e-4), 100% legal moves, end-to-end latency, micro-batch transfers, and fault injection (unloaded, swap, timeout) all pass; built-in/Gen2 controls stay separate; no undeployed model promoted.",
+    "observed": "CLPRW01 SHA-256 (bfe7a8f1050c...) and weights_digest matched QUARTZ 1.3.0 (binary 09b2386a8388...) exactly; rebuild byte-identical in 262.656 ms; live forward hooks proved fresh/post-clear_cache RPCs vs 0-delta warm cache hits; CPU vs GPU max abs diff 1.192e-07 (policy) / 3.427e-07 (value), argmax 1.0; strict vs fast_unchecked exact 0.0 with syncs 4->1 and d2h ~6x lower; legal rate 1.0 (30/30, 0 fallbacks); cold e2e p50/p95 2.28/6.70 ms (strict) and 2.14/6.46 ms (fast_unchecked), 0/30 misses in recorded run (host-jitter caveat noted); 7/7 fault checks passed; 0 leaked sockets; 54 passed, 1 skipped, 26 subtests passed (0 failed); direct/mlp default retained.",
+    "verdict": "passed"
+  },
+  "scope": "Research-only G03 GPU QZ173 integration for 1.3.0.dev0 on Linux x86-64, CUDA RTX 3070 Ti, QUARTZ 1.3.0 binary (API 1.1), tictactoe lane only. Does not claim strategic playing strength, multi-lane support, CUDA Graph optimization, or Gen2 replacement. Default policies.DEFAULT='direct' and DEFAULT_STYLE='mlp' unchanged; bare import clipr_net and clipr_net.quartz_gpu remain torch-free.",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "Verified research-only CLIPR PyTorch GPU QZ173 worker end-to-end against real QUARTZ 1.3.0 with exact weight/server hash matching, live forward-hook proof vs warm cache hits, CPU/GPU parity (~1e-7), 100% legal moves, strict vs fast_unchecked sync/D2H tradeoff, 7/7 fault-injection guards, and zero leaked sockets or committed .pt binaries.",
+  "next": [
+    "G05"
+  ],
+  "utc": "2026-12-26T08:13:51Z"
+}

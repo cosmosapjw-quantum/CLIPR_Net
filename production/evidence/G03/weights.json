@@ -1,0 +1,303 @@
+{
+  "arch_cfg": {
+    "arch": "clipr_quartz_relational_resnet_v1",
+    "blocks": 2,
+    "board_size": 3,
+    "gn_groups": 4,
+    "in_channels": 17,
+    "n_actions": 9,
+    "value_hidden": 32,
+    "width": 32
+  },
+  "format": "CLPRW01",
+  "minimax_used": false,
+  "no_pt_binary_committed": true,
+  "primary": {
+    "arch_cfg": {
+      "arch": "clipr_quartz_relational_resnet_v1",
+      "blocks": 2,
+      "board_size": 3,
+      "gn_groups": 4,
+      "in_channels": 17,
+      "n_actions": 9,
+      "value_hidden": 32,
+      "width": 32
+    },
+    "batch_size": 64,
+    "epoch_losses": [
+      2.426603,
+      2.223503,
+      2.084889,
+      1.941942
+    ],
+    "epochs": 4,
+    "final_loss": 1.941942,
+    "lr": 0.002,
+    "minimax_used": false,
+    "n_games": 64,
+    "n_positions": 481,
+    "optimizer": "AdamW(weight_decay=1e-4)",
+    "param_count": 54262,
+    "quartz_gen2_used": false,
+    "seed": 26030101,
+    "target_source": "legal_selfplay_rollout_diagnostic_targets",
+    "tensor_count": 33,
+    "train_device": "cpu",
+    "train_elapsed_ms": 2071.373,
+    "weight_file_bytes": 220590,
+    "weights_digest": 3378557365126752191,
+    "weights_sha256": "bfe7a8f1050ce32e7bc02a5d3379b671359ebf4f2a98698560305a1d67c6f44a"
+  },
+  "quartz_gen2_used": false,
+  "rebuild_verification": {
+    "rebuild_elapsed_ms": 262.656,
+    "rebuild_sha256": "bfe7a8f1050ce32e7bc02a5d3379b671359ebf4f2a98698560305a1d67c6f44a",
+    "rebuild_sha256_match": true,
+    "rebuild_under_3s": true
+  },
+  "schema": "clipr-g03-weights/1",
+  "swap_fixture": {
+    "epochs": 3,
+    "n_games": 48,
+    "purpose": "hash_mismatch_and_hot_swap_fault_injection_only",
+    "seed": 26030201,
+    "weights_digest": 209992953122646238,
+    "weights_sha256": "dee835707a0bea02790323cc125644a53dc554794f29a7c8a2e2dc5812c32ea5"
+  },
+  "tensor_manifest": [
+    {
+      "name": "blocks.0.conv1.weight",
+      "shape": [
+        32,
+        32,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "blocks.0.conv2.weight",
+      "shape": [
+        32,
+        32,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "blocks.0.gn1.bias",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.0.gn1.weight",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.0.gn2.bias",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.0.gn2.weight",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.0.rel_gate.bias",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.0.rel_gate.weight",
+      "shape": [
+        32,
+        32,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "blocks.0.rel_proj.bias",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.0.rel_proj.weight",
+      "shape": [
+        32,
+        128,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "blocks.1.conv1.weight",
+      "shape": [
+        32,
+        32,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "blocks.1.conv2.weight",
+      "shape": [
+        32,
+        32,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "blocks.1.gn1.bias",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.1.gn1.weight",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.1.gn2.bias",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.1.gn2.weight",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.1.rel_gate.bias",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.1.rel_gate.weight",
+      "shape": [
+        32,
+        32,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "blocks.1.rel_proj.bias",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "blocks.1.rel_proj.weight",
+      "shape": [
+        32,
+        128,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "pol_conv.bias",
+      "shape": [
+        4
+      ]
+    },
+    {
+      "name": "pol_conv.weight",
+      "shape": [
+        4,
+        32,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "pol_fc.bias",
+      "shape": [
+        9
+      ]
+    },
+    {
+      "name": "pol_fc.weight",
+      "shape": [
+        9,
+        36
+      ]
+    },
+    {
+      "name": "stem_conv.weight",
+      "shape": [
+        32,
+        17,
+        3,
+        3
+      ]
+    },
+    {
+      "name": "stem_gn.bias",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "stem_gn.weight",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "val_conv.bias",
+      "shape": [
+        4
+      ]
+    },
+    {
+      "name": "val_conv.weight",
+      "shape": [
+        4,
+        32,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "val_fc1.bias",
+      "shape": [
+        32
+      ]
+    },
+    {
+      "name": "val_fc1.weight",
+      "shape": [
+        32,
+        36
+      ]
+    },
+    {
+      "name": "val_fc2.bias",
+      "shape": [
+        1
+      ]
+    },
+    {
+      "name": "val_fc2.weight",
+      "shape": [
+        1,
+        32
+      ]
+    }
+  ]
+}
