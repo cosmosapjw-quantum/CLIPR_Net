@@ -1,0 +1,168 @@
+{
+  "node": "A05",
+  "title": "Architecture utility/lifetime frontier across CPU and deterministic CUDA",
+  "purpose": "Lock model configurations, fixed retraining cost accounting, and new independent disjoint seeds (2205xxxx), then benchmark seven architectures (direct selection, full relational Role-Field+ALIN, reduced relational binding+HR core, binding-ablated relational net, standard multi-head Self-Attention, compute-matched positional MLP, and compute-matched 1D CNN/ResNet) on both CPU and deterministic CUDA using clipr_net.cost.EventMeter across (a) role-transport / role-reversal, (b) order-dependent sequences, and (c) fixed-statistic-sufficient tasks.",
+  "problem_and_hypothesis": "A02-A04 established exact O(R) symmetry, sparse ALIN hook telemetry, and single-operator ablations only on single-threaded CPU with analytical MAC counts. Without a locked independent-seed benchmark covering wall-clock/GPU EventMeter cost curves, fixed retraining amortization over deployment lifetime H, compute-matched MLP/CNN/Self-Attention baselines, and explicit negative regimes, architecture claims risk overfitting to role-bound tasks or ignoring host-launch and retraining overheads. We hypothesize that content-role binding (especially the leaner A04 survivor rf_reduced) defines a genuine Pareto validity region under role swaps and unseen O(R) rotations, while losing to CNN/MLP on order-dependent sequences (without positional roles) and to direct on mean-sufficient tasks.",
+  "motivation_link": "Executes roadmap node A05 strictly under its pass and fail rules: locks protocol and disjoint seeds in architecture_lock.json before measurement; reproduces fixed retraining cost, CPU/GPU EventMeter cost curves with zero overlap double counting, per-intervention gains, break-even lifetimes H*, and Pareto validity regions in frontier.csv; retains every losing model and honestly reports negative regimes where direct, MLP, or CNN win. Leaves src/clipr_net/, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', torch-free 'import clipr_net', and all frozen artifacts untouched.",
+  "failure_conditions": [
+    "seed collisions with prior v1.0.0 (9001-9128), J01-J08, or A01-A04 registries",
+    "dropping losing models or hiding negative regimes (order_dependent or stat_sufficient)",
+    "any EventMeter phase overlap double counting (overlap_diff_ms > 1e-5) or dense_mask_bypass != 0",
+    "any nonzero forward perturbation or autograd gradient leak from masked raw[mask] inputs",
+    "combining masked raw reconstruction R^2 into task accuracy or net utility (violating Principle 8)",
+    "claiming relational superiority on tasks where direct, MLP, or CNN dominate, or claiming GPU speedups not supported by measured wall/EventMeter timings",
+    "touching frozen P*.json, R*.json, J*.json, A01-A04.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, default direct/mlp, or leaking host-local identifiers into tracked files"
+  ],
+  "input": {
+    "depends_on": [
+      "A04"
+    ],
+    "base_commit": "bfd3a0b3ed1260a552e79a22d1b2081c4cba48a6",
+    "base_tree": "ad072e25d3b7e57fb98b8c91d0cde2664f9eb9d9",
+    "data_sha256": {
+      "studies/arch/frontier.py": "127afd677713f60e05488a010f48e9104d01eb28ac238f4d8bab100dc20c79f9",
+      "tests/test_arch_frontier.py": "f227ee10f3369c80433ba3a77175363f11664f3b5b9df4737194fa41acaf3103",
+      "production/README.md": "6d6d28ff6e1b095e8bd2b5385df78817ff29a9c8c5a1f5186d4a8cb2ceb1fb0d",
+      "production/evidence/A05/architecture_lock.json": "7ebf287b11aec00f6d16d981441030432523f19ba81ba981799138d946d074c7",
+      "production/evidence/A05/frontier.csv": "fa4597305cac643248fe379cc6e1b73e57efe0de4526aaa1bb92270f9988c7f1"
+    }
+  },
+  "definitions_and_premises": "Locked protocol_sha256=8487b2bbe0ee9b165b71a494481eb74109c38cb21492130be3e4c80386a5cafb fixes N_slots=6, C=6, R=6, d=6, Q=2, outputs=2, n_train=256, n_eval=256, batch_size=64, epochs=90, Adam lr=0.01, warmup=5, infer_timed_iters=20, and 5 disjoint seeds (22050101-22050105; plus audit/model/comp seeds 22050011/22051001/22051009). Seven models are compared: direct (110 params, 96 MACs), rf_full (1,940 params, 10,708 MACs; SFL=0.25, HR=0.35 on role_transport), rf_reduced (888 params, 5,220 MACs; binding+HR only, HR=0.35 on role_transport), rf_no_binding (1,940 params, 8,692 MACs; binding=False ablation of rf_full with SFL=0.25, HR=0.35), self_attn (1,930 params, 10,992 MACs, +2.65% vs rf_full; explicit deterministic MHSA + query cross-attention, no positional encoding), mlp_matched (10,844 params, 10,712 MACs, +0.04%), and cnn_matched (2,902 params, 10,504 MACs, -1.91%; 1D Conv+residual ResNet). Every model receives the identical zero-leakage input barrier x_obs = where(mask, 0, raw). Four non-nested exclusive EventMeter phases (transfer_h2d, train_retrain, infer_eval, transfer_d2h) record CPU and deterministic CUDA (RTX 3070 Ti, CUBLAS_WORKSPACE_CONFIG=:4096:8) costs separately from task accuracy and masked R^2 (Principle 8). Amortized cost per sample over shift-free lifetime H in [64, 256, 1024, 4096, 16384] is retrain_cost_ms*1000/H + infer_us_per_sample, with reference net utility delta_acc - 1e-4 * delta_amort_us_h1024 and break-even lifetime H* where delta_acc overcomes amortized cost vs direct.",
+  "derivation_or_counterexamples": "On role_transport, training strictly on static_canonical produces label 1[c_a[0]*c_b[0]+0.5*c_a[1]>0] with consistent semantics across id_static, role_swap (a<->b, reversed slots, random masked slot), and role_rotated (random O(6) frame, permuted slots, random masked slot). Non-equivariant baselines (direct, mlp_matched, cnn_matched, rf_no_binding, and canonical-coordinate self_attn whose learned projections bind to e0/e1) collapse under role_swap (0.5148-0.6312) and role_rotated (0.4891-0.5102), whereas O(6)-equivariant Gram unbinding holds invariant: rf_reduced 0.9078/0.9086/0.9086 (masked R^2 0.9911-0.9913) and rf_full 0.8602/0.8570/0.8500 CPU (0.8586/0.8578/0.8500 CUDA, R^2 0.9758-0.9767). Because rf_reduced achieves higher accuracy (+4.76 to +5.86 pp), higher R^2, and 2.23x-2.41x cheaper retraining (2021.8 vs 4503.4 ms CPU; 3394.7 vs 8181.2 ms CUDA), it strictly Pareto-dominates rf_full on role_transport. On order_dependent (antisymmetric lag-1 cross-product, neutral uniform roles), reversal flips every true label, so permutation-invariant models satisfy acc(id)+acc(rev)=1.000 identically near 0.50 (direct 0.5047/0.4953, rf_full 0.5023/0.4977, rf_reduced 0.5156/0.4844, self_attn 0.4906/0.5094), while cnn_matched reaches 0.8063/0.8117 (H*=160 CPU) and mlp_matched 0.5820/0.5867 (H*=121 CPU). On stat_sufficient (linear sign of observed mean with random orthogonal distractor roles), direct hits 0.9773 at 151.6 ms CPU (493.4 ms CUDA) retraining and 0.33 us CPU inference, dominating rf_full (0.9758, 3056.6 ms), rf_reduced (0.9320, 1403.0 ms), self_attn (0.9617), mlp_matched (0.9539), and cnn_matched (0.9641).",
+  "implementation": "Added studies/arch/frontier.py (--lock, --run --device {cpu,cuda}, --merge, --summarize, --leak-audit) and tests/test_arch_frontier.py (CPU + CUDA-gated). Generated 2x byte-identical production/evidence/A05/architecture_lock.json (4,968 B) and merged deterministic CPU+CUDA production/evidence/A05/frontier.csv (108,692 B, 420 rows). Updated production/README.md with the A05 row. Left src/clipr_net/, pyproject.toml, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', all frozen P/R/J/A01-A04 artifacts, and the 3 untracked host-local files untouched.",
+  "commands": [
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.frontier --lock",
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.frontier --lock --lock-path /tmp/a05_lock2.json && cmp production/evidence/A05/architecture_lock.json /tmp/a05_lock2.json && rm -f /tmp/a05_lock2.json",
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.frontier --leak-audit",
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.frontier --run --device cpu --out-csv /tmp/a05_cpu.csv",
+    "CUDA_VISIBLE_DEVICES=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.frontier --run --device cuda --out-csv /tmp/a05_cuda.csv",
+    "PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.frontier --merge /tmp/a05_cpu.csv /tmp/a05_cuda.csv --out-csv production/evidence/A05/frontier.csv && rm -f /tmp/a05_cpu.csv /tmp/a05_cuda.csv",
+    "CUDA_VISIBLE_DEVICES=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONPATH=src:. .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_arch_frontier.py tests/test_board.py tests/test_cli.py tests/test_roadmap.py tests/test_production_records.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08 A01 A02 A03 A04 A05"
+  ],
+  "regression_tests": [
+    "tests/test_arch_frontier.py (including live CUDA-gated determinism/EventMeter/leak test), tests/test_board.py, tests/test_cli.py, tests/test_roadmap.py, tests/test_production_records.py: 61 passed, 26 subtests passed in 101.37s (0 failed)."
+  ],
+  "independent_controls": "Controls include: (1) direct (110 params, 96 MACs), rf_no_binding single-switch ablation of rf_full (binding=False, identical loss), rf_reduced survivor core (888 params, 5,220 MACs), self_attn (1,930 params, 10,992 MACs), compute-matched mlp_matched (10,712 MACs, +0.04%), and cnn_matched (10,504 MACs, -1.91%); (2) exact 0.0 forward and autograd held-out leakage audit across all 7 models on CPU and CUDA with dense_mask_bypass=False; (3) EventMeter non-nested phase accounting yielding max_overlap_diff_ms=0.0 across all 420 rows; (4) 2x byte-identical architecture_lock.json verified with cmp; (5) CPU vs deterministic CUDA replication yielding mean |delta_acc|=0.001749 (max 0.027344) across 210 matched cells and identical Pareto frontiers across all 6 (task, split) evaluations.",
+  "seeds_and_splits": "Disjoint 2205xxxx seed registry (A05_AUDIT_SEED=22050011; 5 eval seeds 22050101-22050105; A05_MODEL_SEED=22051001; A05_COMP_SEED=22051009), audited against 160 J01-J07 stream seeds, 6 A02 seeds, 7 A03 seeds, 6 A04 seeds, 251 total prior seed-keyed integers across J01-J07/A01-A04, and v1.0.0 seeds 9001-9128 with 0 collisions. Train/eval splits use disjoint offsets (+1000..+8000).",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, NumPy 2.4.4, single-thread BLAS/OMP, torch.use_deterministic_algorithms(True), CPU (CUDA_VISIBLE_DEVICES='') and CUDA (CUDA_VISIBLE_DEVICES=0, NVIDIA GeForce RTX 3070 Ti, sm_86, 8.24 GB, CUBLAS_WORKSPACE_CONFIG=:4096:8)"
+  },
+  "compute_cost": "CPU benchmark 2m58.6s (210 rows, 49,456 B pre-merge); CUDA benchmark 6m06.6s (210 rows, 59,784 B pre-merge; small N=6 host-launch bound); merged frontier.csv 108,692 B (420 rows, <500 KiB cap); architecture_lock.json 4,968 B; pytest suite 101.37s.",
+  "evidence": [
+    {
+      "path": "production/evidence/A05/architecture_lock.json",
+      "sha256": "7ebf287b11aec00f6d16d981441030432523f19ba81ba981799138d946d074c7"
+    },
+    {
+      "path": "production/evidence/A05/frontier.csv",
+      "sha256": "fa4597305cac643248fe379cc6e1b73e57efe0de4526aaa1bb92270f9988c7f1"
+    },
+    {
+      "path": "studies/arch/frontier.py",
+      "sha256": "127afd677713f60e05488a010f48e9104d01eb28ac238f4d8bab100dc20c79f9"
+    },
+    {
+      "path": "tests/test_arch_frontier.py",
+      "sha256": "f227ee10f3369c80433ba3a77175363f11664f3b5b9df4737194fa41acaf3103"
+    },
+    {
+      "path": "production/README.md",
+      "sha256": "6d6d28ff6e1b095e8bd2b5385df78817ff29a9c8c5a1f5186d4a8cb2ceb1fb0d"
+    }
+  ],
+  "results": {
+    "version": "1.2.0.dev0",
+    "protocol_sha256": "8487b2bbe0ee9b165b71a494481eb74109c38cb21492130be3e4c80386a5cafb",
+    "default_policy": "direct/mlp",
+    "architecture_lock_bytes": 4968,
+    "architecture_lock_2x_byte_identical": true,
+    "frontier_csv_bytes": 108692,
+    "frontier_csv_rows": 420,
+    "seed_disjoint_ok": true,
+    "all_prior_seed_int_count": 251,
+    "dense_mask_bypass_any": false,
+    "max_overlap_diff_ms": 0.0,
+    "all_seven_models_zero_leakage": true,
+    "cpu_vs_cuda_acc_diff": {
+      "mean_abs_diff": 0.001749,
+      "max_abs_diff": 0.027344
+    },
+    "pareto_h1024_wall_identical_cpu_cuda": {
+      "role_transport/id_static": ["direct", "rf_reduced", "mlp_matched"],
+      "role_transport/role_swap": ["direct", "rf_reduced", "mlp_matched"],
+      "role_transport/role_rotated": ["direct", "rf_reduced"],
+      "order_dependent/order_id": ["direct", "mlp_matched", "cnn_matched"],
+      "order_dependent/order_reversed": ["direct", "mlp_matched", "cnn_matched"],
+      "stat_sufficient/stat_id": ["direct", "rf_no_binding"]
+    },
+    "breakeven_horizon_wall_vs_direct_lambda_1e4": {
+      "cpu_role_rotated": {"rf_reduced": 464, "rf_full": 1284, "self_attn": null, "mlp_matched": null, "cnn_matched": null, "rf_no_binding": null},
+      "cuda_role_rotated": {"rf_reduced": 735, "rf_full": 2287, "self_attn": null, "mlp_matched": null, "cnn_matched": null, "rf_no_binding": null},
+      "cpu_order_reversed": {"mlp_matched": 121, "cnn_matched": 160, "rf_reduced": null, "rf_no_binding": 23551, "rf_full": 5783988, "self_attn": 6747},
+      "cpu_stat_id": {"rf_reduced": null, "rf_full": null, "self_attn": null, "mlp_matched": null, "cnn_matched": null, "rf_no_binding": 37994}
+    },
+    "cpu_mean_acc_and_retrain_ms": {
+      "role_transport/id_static": {"direct": [0.7172, 182.5], "rf_full": [0.8602, 4503.4, 0.9766], "rf_reduced": [0.9078, 2021.8, 0.9911], "rf_no_binding": [0.6586, 3975.0, -0.0066], "self_attn": [0.7836, 1297.4], "mlp_matched": [0.8828, 291.2], "cnn_matched": [0.8156, 826.6]},
+      "role_transport/role_swap": {"direct": [0.5148, 182.5], "rf_full": [0.8570, 4503.4, 0.9761], "rf_reduced": [0.9086, 2021.8, 0.9912], "rf_no_binding": [0.5273, 3975.0, 0.0], "self_attn": [0.5414, 1297.4], "mlp_matched": [0.6312, 291.2], "cnn_matched": [0.5437, 826.6]},
+      "role_transport/role_rotated": {"direct": [0.5102, 182.5], "rf_full": [0.8500, 4503.4, 0.9758], "rf_reduced": [0.9086, 2021.8, 0.9913], "rf_no_binding": [0.4914, 3975.0, -0.0015], "self_attn": [0.4891, 1297.4], "mlp_matched": [0.4953, 291.2], "cnn_matched": [0.4930, 826.6]},
+      "order_dependent/order_id": {"direct": [0.5047, 172.4], "rf_full": [0.5023, 3741.1], "rf_reduced": [0.5156, 1680.2], "rf_no_binding": [0.4875, 3694.3], "self_attn": [0.4906, 1074.8], "mlp_matched": [0.5820, 282.4], "cnn_matched": [0.8063, 677.5]},
+      "order_dependent/order_reversed": {"direct": [0.4953, 172.4], "rf_full": [0.4977, 3741.1], "rf_reduced": [0.4844, 1680.2], "rf_no_binding": [0.5125, 3694.3], "self_attn": [0.5094, 1074.8], "mlp_matched": [0.5867, 282.4], "cnn_matched": [0.8117, 677.5]},
+      "stat_sufficient/stat_id": {"direct": [0.9773, 151.6], "rf_full": [0.9758, 3056.6], "rf_reduced": [0.9320, 1403.0], "rf_no_binding": [0.9859, 2746.1], "self_attn": [0.9617, 856.5], "mlp_matched": [0.9539, 222.4], "cnn_matched": [0.9641, 536.5]}
+    },
+    "cuda_mean_acc_and_retrain_ms": {
+      "role_transport/id_static": {"direct": [0.7172, 480.1], "rf_full": [0.8586, 8181.2, 0.9767], "rf_reduced": [0.9078, 3394.7, 0.9911], "rf_no_binding": [0.6578, 6130.0, -0.0066], "self_attn": [0.7836, 1667.7], "mlp_matched": [0.8828, 502.3], "cnn_matched": [0.8156, 1010.2]},
+      "role_transport/role_swap": {"direct": [0.5148, 480.1], "rf_full": [0.8578, 8181.2, 0.9762], "rf_reduced": [0.9086, 3394.7, 0.9912], "rf_no_binding": [0.5273, 6130.0, 0.0], "self_attn": [0.5406, 1667.7], "mlp_matched": [0.6312, 502.3], "cnn_matched": [0.5437, 1010.2]},
+      "role_transport/role_rotated": {"direct": [0.5102, 480.1], "rf_full": [0.8500, 8181.2, 0.9759], "rf_reduced": [0.9086, 3394.7, 0.9913], "rf_no_binding": [0.4906, 6130.0, -0.0015], "self_attn": [0.4891, 1667.7], "mlp_matched": [0.4953, 502.3], "cnn_matched": [0.4930, 1010.2]},
+      "order_dependent/order_id": {"direct": [0.5047, 383.8], "rf_full": [0.5086, 7197.6], "rf_reduced": [0.5148, 3507.5], "rf_no_binding": [0.4891, 6841.0], "self_attn": [0.4820, 1707.0], "mlp_matched": [0.5820, 482.1], "cnn_matched": [0.8063, 802.3]},
+      "order_dependent/order_reversed": {"direct": [0.4953, 383.8], "rf_full": [0.4914, 7197.6], "rf_reduced": [0.4852, 3507.5], "rf_no_binding": [0.5109, 6841.0], "self_attn": [0.5180, 1707.0], "mlp_matched": [0.5867, 482.1], "cnn_matched": [0.8117, 802.3]},
+      "stat_sufficient/stat_id": {"direct": [0.9773, 493.4], "rf_full": [0.9758, 9356.3], "rf_reduced": [0.9320, 4747.5], "rf_no_binding": [0.9859, 8413.5], "self_attn": [0.9617, 2561.5], "mlp_matched": [0.9539, 805.4], "cnn_matched": [0.9641, 1443.1]}
+    },
+    "cuda_role_transport_event_breakdown_ms": {
+      "direct": {"wall": 480.1, "gpu_ev": 480.0, "cpu_submit": 475.1, "cpu_sync": 0.0, "h2d": 1.831, "d2h": 1.708},
+      "rf_full": {"wall": 8181.2, "gpu_ev": 8181.0, "cpu_submit": 8150.4, "cpu_sync": 0.0, "h2d": 1.851, "d2h": 0.073},
+      "rf_reduced": {"wall": 3394.7, "gpu_ev": 3394.5, "cpu_submit": 3389.8, "cpu_sync": 0.0, "h2d": 1.758, "d2h": 0.069},
+      "rf_no_binding": {"wall": 6130.0, "gpu_ev": 6129.8, "cpu_submit": 6126.8, "cpu_sync": 0.0, "h2d": 1.546, "d2h": 0.069},
+      "self_attn": {"wall": 1667.7, "gpu_ev": 1667.6, "cpu_submit": 1666.9, "cpu_sync": 0.0, "h2d": 1.549, "d2h": 0.072},
+      "mlp_matched": {"wall": 502.3, "gpu_ev": 502.2, "cpu_submit": 501.9, "cpu_sync": 0.0, "h2d": 1.66, "d2h": 0.086},
+      "cnn_matched": {"wall": 1010.2, "gpu_ev": 1010.1, "cpu_submit": 1007.3, "cpu_sync": 0.0, "h2d": 1.72, "d2h": 0.085}
+    },
+    "negative_result_regimes": [
+      "order_dependent (neutral roles, reversal flips label): rf_full, rf_reduced, rf_no_binding, self_attn, and direct remain at chance (~0.48-0.52) while cnn_matched achieves 0.8063/0.8117 and mlp_matched 0.5820/0.5867.",
+      "stat_sufficient (mean-sufficient with distractor roles): direct (0.9773, 151.6 ms CPU) dominates rf_full (0.9758, 3056.6 ms), rf_reduced (0.9320, 1403.0 ms), self_attn (0.9617), mlp_matched (0.9539), and cnn_matched (0.9641); rf_no_binding reaches 0.9859 only at H*=37994.",
+      "rf_full vs rf_reduced on role_transport: rf_full (1940 params, 10708 MACs, SFL/CRS/LC/ALIN) is strictly Pareto-dominated by leaner rf_reduced (888 params, 5220 MACs, binding+HR only) on every split and both devices.",
+      "CUDA vs CPU at small N=6/B=64: deterministic CUDA retraining is 1.2x-3.4x slower than single-threaded CPU because 99.6% of elapsed EventMeter time is cpu_submit host kernel-launch overhead (cpu_sync=0.0 ms)."
+    ]
+  },
+  "failures_and_uncertainty": [
+    "NEGATIVE_RESULT on order_dependent (neutral uniform roles): permutation-invariant rf_full (0.5023/0.4977), rf_reduced (0.5156/0.4844), rf_no_binding (0.4875/0.5125), self_attn (0.4906/0.5094), and direct (0.5047/0.4953) cannot detect sequence reversal; cnn_matched (0.8063/0.8117, H*=160 CPU) and mlp_matched (0.5820/0.5867, H*=121 CPU) dominate.",
+    "NEGATIVE_RESULT on stat_sufficient: direct (0.9773, 96 MACs, 151.6 ms CPU retrain) strictly dominates rf_full, rf_reduced, self_attn, mlp_matched, and cnn_matched; only rf_no_binding edges accuracy (0.9859, +0.86 pp) at 18.1x retrain cost (H*=37994).",
+    "NEGATIVE_RESULT for extra operators in rf_full: rf_full (SFL/CRS/LC/ALIN/residual_feedback) is strictly Pareto-dominated by leaner rf_reduced (binding+HR only) on all three role_transport splits across both CPU and CUDA (-4.76 to -5.86 pp accuracy, -0.015 R^2, 2.23x-2.41x slower retrain).",
+    "Self-Attention without positional encoding and with learned canonical coordinate projections collapses under both role_swap (0.5414) and role_rotated (0.4891), failing to provide O(R) role transport.",
+    "At small synthetic scale (N=6, B=64), CUDA EventMeter retraining wall time is 99.6% host launch-submission overhead (cpu_submit_ms), making single-threaded CPU faster than RTX 3070 Ti on every model (1.2x-3.4x); large-scale batched GPU crossovers are outside A05 scope.",
+    "Break-even horizons H* depend on the declared reference cost trade-off lambda=1e-4 acc/us; raw retrain/inference curves and H in [64..16384] amortization columns are stored in frontier.csv so alternative lambda values can be evaluated directly.",
+    "Note that hr_weight=0.35 auxiliary reconstruction loss is applied only to relational decoder models on role_transport (disclosed in architecture_lock.json loss_formula); direct, self_attn, mlp_matched, and cnn_matched optimize pure cross_entropy."
+  ],
+  "findings": [
+    "Validity region is sharp and reproduces identically across CPU and deterministic CUDA (mean |dacc|=0.001749, identical Pareto frontiers on all 6 task/split cells): leaner O(R)-equivariant binding+HR (rf_reduced, 888 params, 5,220 MACs) is the sole non-trivial relational Pareto survivor under role_swap and unseen O(6) role_rotated transport (0.9086 / 0.9913 R^2, H*=464 CPU / 735 CUDA).",
+    "Full relational rf_full (1,940 params, 10,708 MACs) is strictly dominated by rf_reduced on role_transport, reinforcing A04's demotion of SFL/CRS/LC/res_fb/ALIN on this benchmark family.",
+    "Negative regimes cleanly bound where to revert to simpler architectures: cnn_matched wins order_dependent (0.8063/0.8117 vs ~0.50 relational), and direct wins stat_sufficient (0.9773 at 1/20th of rf_full retrain cost).",
+    "EventMeter accounting records zero overlap double counting (max_overlap_diff_ms=0.0), zero dense-mask bypasses, exact 0.0 held-out leakage across all 7 models, and exposes host kernel-launch dominance (99.6% cpu_submit) on small N=6 CUDA runs."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Reproduce fixed retraining cost, CPU/GPU cost curves, per-intervention gain, and architecture validity region on independent disjoint seeds, with honest negative-result disclosure.",
+    "observed": "Locked architecture_lock.json (2x byte-identical, protocol_sha256=8487b2bb, 0 collisions across 251 prior seed ints) and frontier.csv (420 rows, 108,692 B, all 7 models retained, dense_mask_bypass=0, max_overlap_diff_ms=0.0, exact 0.0 held-out leak) reproduce fixed retraining cost, amortized H in [64..16384] CPU and CUDA EventMeter cost curves, break-even H*, per-intervention gains (role_swap, role_rotated, order_reversed), and identical Pareto validity regions across CPU and RTX 3070 Ti; all negative regimes (order_dependent, stat_sufficient, rf_full dominated by rf_reduced, CUDA launch overhead at N=6) are disclosed honestly.",
+    "verdict": "PASS"
+  },
+  "scope": "Research-only A05 locked architecture benchmark on synthetic N=6 tasks across 5 disjoint seeds on CPU and single-GPU deterministic CUDA (RTX 3070 Ti) for 1.2.0.dev0. Leaves src/clipr_net/, frozen P*.json, R*.json, J*.json, A01-A04.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, pyproject.toml, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and the 3 untracked host-local files untouched. Does not establish large-scale batched GPU crossovers or v1.2.0 release surface (A06).",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "A05 locked protocol and 2205xxxx disjoint seeds in architecture_lock.json (2x byte-identical, 0 collisions vs 251 prior seeds) and ran 420-row CPU + deterministic CUDA EventMeter benchmarks (frontier.csv, 108,692 B, zero bypass, zero overlap, exact 0.0 held-out leak, CPU/CUDA mean |dacc|=0.001749). Leaner rf_reduced (binding+HR) defines the role-transport Pareto validity region (0.9086/0.9913 R^2, H*=464 CPU / 735 CUDA) and strictly dominates rf_full; honest NEGATIVE_RESULT regimes confirm cnn_matched wins order_dependent (0.8063/0.8117 vs ~0.50) and direct dominates stat_sufficient (0.9773, 151.6 ms CPU). direct/mlp default retained.",
+  "next": [
+    "A06"
+  ],
+  "utc": "2026-12-26T06:59:53Z"
+}

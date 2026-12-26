@@ -1,0 +1,194 @@
+{
+  "cost_accounting": {
+    "amortization_formula": "retrain_cost_ms * 1000 / H + infer_us_per_sample",
+    "horizon_grid": [
+      64,
+      256,
+      1024,
+      4096,
+      16384
+    ],
+    "meter": "clipr_net.cost.EventMeter",
+    "overlap_tol_ms": 1e-05,
+    "phases_non_nested": [
+      "transfer_h2d",
+      "train_retrain",
+      "infer_eval",
+      "transfer_d2h"
+    ],
+    "principle_8_separate_recon": true,
+    "ref_cost_lambda_per_us": 0.0001,
+    "ref_horizon": 1024,
+    "sync_top_level_entry": true
+  },
+  "default_policy": "direct",
+  "default_style": "mlp",
+  "dimensions": {
+    "content_dim": 6,
+    "n_queries": 2,
+    "n_slots": 6,
+    "outputs": 2,
+    "rank": 6,
+    "role_dim": 6
+  },
+  "expected_csv_rows": 420,
+  "honest_reporting_policy": "All 7 models and all 3 task families (including negative regimes where relational nets lose to direct, CNN, or MLP) are emitted verbatim.",
+  "matched_widths": {
+    "attn_dim": 12,
+    "attn_ff_dim": 20,
+    "attn_heads": 2,
+    "cnn_channels": 16,
+    "cnn_head_hidden": 28,
+    "mlp_h1": 78,
+    "mlp_h2": 52
+  },
+  "model_order": [
+    "direct",
+    "rf_full",
+    "rf_reduced",
+    "rf_no_binding",
+    "self_attn",
+    "mlp_matched",
+    "cnn_matched"
+  ],
+  "models": {
+    "cnn_matched": {
+      "loss_formula": "cross_entropy(logits, labels)",
+      "macs_per_sample": 10504,
+      "macs_ratio_vs_rf_full": 0.9809,
+      "macs_rel_diff_vs_rf_full": -0.0191,
+      "params": 2902
+    },
+    "direct": {
+      "loss_formula": "cross_entropy(logits, labels)",
+      "macs_per_sample": 96,
+      "macs_ratio_vs_rf_full": 0.009,
+      "macs_rel_diff_vs_rf_full": -0.991,
+      "params": 110
+    },
+    "mlp_matched": {
+      "loss_formula": "cross_entropy(logits, labels)",
+      "macs_per_sample": 10712,
+      "macs_ratio_vs_rf_full": 1.0004,
+      "macs_rel_diff_vs_rf_full": 0.0004,
+      "params": 10844
+    },
+    "rf_full": {
+      "loss_formula": "cross_entropy(logits) + 0.25*cross_entropy(direct_logits) + hr_w*mse(decoded, raw)",
+      "macs_per_sample": 10708,
+      "macs_ratio_vs_rf_full": 1.0,
+      "macs_rel_diff_vs_rf_full": 0.0,
+      "params": 1940
+    },
+    "rf_no_binding": {
+      "loss_formula": "cross_entropy(logits) + 0.25*cross_entropy(direct_logits) + hr_w*mse(decoded, raw)",
+      "macs_per_sample": 8692,
+      "macs_ratio_vs_rf_full": 0.8117,
+      "macs_rel_diff_vs_rf_full": -0.1883,
+      "params": 1940
+    },
+    "rf_reduced": {
+      "loss_formula": "cross_entropy(logits) + hr_w*mse(decoded, raw)",
+      "macs_per_sample": 5220,
+      "macs_ratio_vs_rf_full": 0.4875,
+      "macs_rel_diff_vs_rf_full": -0.5125,
+      "params": 888
+    },
+    "self_attn": {
+      "loss_formula": "cross_entropy(logits, labels)",
+      "macs_per_sample": 10992,
+      "macs_ratio_vs_rf_full": 1.0265,
+      "macs_rel_diff_vs_rf_full": 0.0265,
+      "params": 1930
+    }
+  },
+  "node": "A05",
+  "protocol_sha256": "8487b2bbe0ee9b165b71a494481eb74109c38cb21492130be3e4c80386a5cafb",
+  "schema_version": 1,
+  "seed_disjointness": {
+    "a02_collisions": [],
+    "a02_seed_count": 6,
+    "a03_collisions": [],
+    "a03_seed_count": 7,
+    "a04_collisions": [],
+    "a04_seed_count": 6,
+    "a05_seeds": [
+      22050011,
+      22050101,
+      22050102,
+      22050103,
+      22050104,
+      22050105,
+      22051001,
+      22051009
+    ],
+    "all_prior_seed_int_count": 251,
+    "any_prior_seed_collisions": [],
+    "checked_files": [
+      "production/evidence/J01/protocol.json",
+      "production/evidence/J02/scaling.json",
+      "production/evidence/J03/null_coverage.json",
+      "production/evidence/J04/transitions.json",
+      "production/evidence/J05/calibration.json",
+      "production/evidence/J06/lock.json",
+      "production/evidence/J07/contrasts.json",
+      "production/evidence/A01/witness.json",
+      "production/evidence/A02/intervention.json",
+      "production/evidence/A03/graph_trace.json",
+      "production/evidence/A04/operator_io.json"
+    ],
+    "j_collisions": [],
+    "ok": true,
+    "prior_stream_seed_count": 160,
+    "v1_overlap": []
+  },
+  "seeds": {
+    "audit_seed": 22050011,
+    "comp_seed": 22051009,
+    "eval_seeds": [
+      22050101,
+      22050102,
+      22050103,
+      22050104,
+      22050105
+    ],
+    "model_seed_anchor": 22051001
+  },
+  "tasks": {
+    "order_dependent": [
+      "order_id",
+      "order_reversed"
+    ],
+    "role_transport": [
+      "id_static",
+      "role_swap",
+      "role_rotated"
+    ],
+    "stat_sufficient": [
+      "stat_id"
+    ]
+  },
+  "train_config": {
+    "batch_size": 64,
+    "epochs": 90,
+    "infer_timed_iters": 20,
+    "infer_warmup_iters": 5,
+    "lr": 0.01,
+    "n_eval": 256,
+    "n_train": 256,
+    "optimizer": "Adam",
+    "rf_full_sfl_weight": 0.25,
+    "rf_hr_weight_role_transport": 0.35,
+    "role_noise_std": 0.06,
+    "stat_noise_std": 0.5,
+    "stat_weights": [
+      1.0,
+      -0.8,
+      0.6,
+      -0.4,
+      0.3,
+      -0.2
+    ]
+  },
+  "version": "1.2.0.dev0"
+}
