@@ -17,9 +17,11 @@ quartz     client of the QUARTZ server
 reentry    opt-in randomized audits of a withdrawn guard
 release    support table
 joint      research-only two-arm probe/release DTOs, commitments, and MEI helpers
+capsule    research-only content x role conceptual field (lazy-imported)
+alin       research-only decoupled latent GNN and RandWire DAG (lazy-imported)
 """
 
 from .decision import action, advantage, estimate, proposal, radius, recover
 
 __all__ = ["action", "proposal", "recover", "advantage", "estimate", "radius"]
-__version__ = "1.2.0.dev0"
+__version__ = "1.2.0rc1"

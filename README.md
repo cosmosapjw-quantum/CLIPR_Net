@@ -1,15 +1,18 @@
 # CLIPR-Net
 
-**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.1.0rc1 (release candidate; public `v1.1.0` tag held pending publication approval and backup host verification)
+**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.2.0rc1 (release candidate; public `v1.2.0` tag held pending publication approval and backup host verification)
 
 [Audit corrections](docs/corrections_ko.md) · [Research plan to v1.3.0](docs/roadmap_v1.3.0_ko.md)
 
 Install this candidate from source with `python -m pip install .`. Versioned
 commands below describe the historical 1.0.0 experiment and artifacts.
 Its tag and original data remain immutable. Corrected behavior needs new
-measurements. Direct/MLP remains the default after the locked `J07`
-confirmation (`NEGATIVE_RESULT` vs `direct_reinvest_steps` and `cheap_proxy`);
-`joint` and `reentry` extensions remain research-only.
+measurements. Direct/MLP remains the default after both the locked `J07`
+confirmation (`NEGATIVE_RESULT` vs `direct_reinvest_steps` and `cheap_proxy`)
+and the `A01`–`A05` representation-sufficiency studies (`rf_reduced` wins
+role-transport/swap regimes while losing on order-dependent and
+stat-sufficient tasks); `joint`, `reentry`, `capsule`, and `alin` remain
+research-only.
 
 Can a learner predict when recovering a relation will change its decision for the better? Each decision reveals just the chosen outcome, after a delay. No policy sees the outcomes of actions it did not take. Release 1.0.0 puts a checked interface around that research code: a stream contract with an enforced information boundary, an exactly-once feedback ledger, a board model whose relational branch can be skipped per row, an exact memo, a game-search adapter and a client of the QUARTZ engine.
 

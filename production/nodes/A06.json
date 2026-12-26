@@ -1,0 +1,154 @@
+{
+  "node": "A06",
+  "title": "v1.2.0rc1 verified representation API release candidate (held before public v1.2.0 tag)",
+  "purpose": "Add CPU and CUDA-gated API verification tests in tests/test_arch_api.py (checkpoint state_dict round-trip, batch sizes 1/7/32, FP32/FP64/AMP contracts, CPU/CUDA device transitions, v1.0/v1.1 backwards compatibility, and lazy-import hygiene), update src/clipr_net/release.py with honest per-module stability and evidence tags from A01-A05, update docs/api.md, README.md, CHANGELOG.md, pyproject.toml, src/clipr_net/__init__.py, tests/test_cli.py, and production/README.md to 1.2.0rc1, record production/release-1.2.0.json held before tagging, and build/verify reproducible packages/v1.2.0rc1 from Commit A in Commit B.",
+  "problem_and_hypothesis": "A01-A05 established exact relational-statistic insufficiency witnesses (A01 PROVED_WITHIN_ASSUMPTIONS), lazy-imported research-only CapsuleConceptualField (A02), hook-verified sparse ALINModel (A03), four-operator ablations (A04), and a locked CPU/CUDA architecture frontier (A05). Those studies showed sharp validity regions: content-role binding (rf_reduced) dominates rf_full and mean controls under role swaps and unseen O(R) rotations, yet loses to cnn_matched on order-dependent sequences and to direct on stat_sufficient tasks. Therefore policies.DEFAULT stays 'direct' and DEFAULT_STYLE stays 'mlp', capsule/alin/joint/reentry remain research_only (lazy-imported or gated), API contracts are explicitly verified and documented in 1.2.0rc1, and public v1.2.0 tagging and GitHub Release remain held pending publication approval and second-host backup restore verification.",
+  "motivation_link": "Completes the v1.2.0 representation-sufficiency release candidate milestone with honest per-module evidence tags, documented precision/AMP contracts, reproducible 1.2.0rc1 packaging, and release-hold controls while preserving direct/mlp defaults.",
+  "failure_conditions": [
+    "promoting capsule, alin, rf_full, or joint/reentry over policies.DEFAULT='direct' / DEFAULT_STYLE='mlp'",
+    "modifying frozen P*.json, R*.json, J*.json, A01-A04.json, packages/v0.*..v1.1.0rc1, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, or the 3 untracked host-local files",
+    "any secret, credential, hostname, account identifier, local path, or internal tag leaked in tracked files",
+    "failing tests/test_arch_api.py (CPU or CUDA-gated), tests/test_cli.py, tests/test_production_records.py, tests/test_roadmap.py, build_release.py --verify (bytes=true, members=true), or SHA256SUMS",
+    "creating or pushing public v1.2.0rc1 / v1.2.0 tags or GitHub Release before explicit publication approval and second-host backup restore verification"
+  ],
+  "input": {
+    "depends_on": [
+      "A05"
+    ],
+    "base_commit": "9cd44d5cd6da4bd6becb078766271f7e8df8abee",
+    "base_tree": "958766a10cf6999f39033ee15f2c86373020cd1d",
+    "data_sha256": {
+      "pyproject.toml": "051ecd4a082c5d9496ce2cf3f35d8224a5edcfe0f7cd87923f38105d2e760cc7",
+      "src/clipr_net/__init__.py": "a5178001bc7a666d7b47d2c80ab8febd5259546627c01ef49943f2e06d0b11c5",
+      "src/clipr_net/release.py": "1e370486552fcee5aa5c384b9401dd7772aa50d1c9eb6704b88150ebc030748b",
+      "tests/test_arch_api.py": "d2525b4133b8aae7c8453590191bf5786989a3763f8c718c6fb8119512207bdb",
+      "tests/test_cli.py": "d4f33e2c91880c21dbca074b00610b410356e5eb433b29ceecf1e68a2fc3e375",
+      "README.md": "479949015cf4628aa57eadb5ccbcfe8dc3a734f46d4a0fb22e65c9b32abcb656",
+      "docs/api.md": "6a9887c9d8dc95ce206307f74db5192032291d49e8c7e12c671dca3cc98ec1ed",
+      "CHANGELOG.md": "87272a2df8689715535e6d698a9166655285bf0e6f981d76f234ffff0e9fb044",
+      "production/README.md": "1459ffebae424cb1f3773d95908914c68fe6c0675490321e487b5042cf9f7120",
+      "production/release-1.2.0.json": "769b24d00110840f994bd0fef92ac22cef51adb5a8ec7e83e9cbf38d079f42d1",
+      "production/nodes/A01.json": "fa03a3829c1a5545ad4334ef2bb36f67700682ee233e3631ddc02b51c67ab441",
+      "production/nodes/A02.json": "004b257906eeb42043811d51d35c21130f0ee6ef844592154a3d9d5fb87d249b",
+      "production/nodes/A03.json": "46522fb20bf2de354394f9d1263a410c0fa4bbace9ce8e580741a8c58bbf5f83",
+      "production/nodes/A04.json": "6cd6eed8d6c1f3041d779825ff4565bcb2250182b77fdbf116ef55c84099529",
+      "production/nodes/A05.json": "47ad1ea7fb0f7e919f66e13bbc107d23c448fa77849d0ca761c6cb8102216afb",
+      "production/evidence/A01/witness.json": "7570077ed9edf2e14d4d09c4d559f4ebae642ddfa0f1ae57f99502018408c6bb",
+      "production/evidence/A02/intervention.json": "29330582ef30e8deb9dde6a5f4d915d1a087d8cff7286a54e2bc4ea0dd340ee3",
+      "production/evidence/A03/graph_trace.json": "9154f600745abcf834e81f9460a1cb97e6f138c8e7aede2c22437e7e8bc8736d",
+      "production/evidence/A03/ablation.csv": "23b1c2befd9f081eb2da5295e04d65aa8b7ee02a4ae71704ecdbbbb97463b316",
+      "production/evidence/A04/operator_io.json": "45dd7d5d03f59dff2450cf6faafd6f165babe56e7c99c947d1a002c40ab04903",
+      "production/evidence/A04/role_reversal.csv": "955b0cdf384cb6c26ecc934727b3c6e1d31c30b8a82493ff850a26b7c7a85cee",
+      "production/evidence/A05/architecture_lock.json": "7ebf287b11aec00f6d16d981441030432523f19ba81ba981799138d946d074c7",
+      "production/evidence/A05/frontier.csv": "fa4597305cac643248fe379cc6e1b73e57efe0de4526aaa1bb92270f9988c7f1"
+    }
+  },
+  "definitions_and_premises": "Commit A prepares 1.2.0rc1 metadata, tests/test_arch_api.py, honest per-module evidence tags in src/clipr_net/release.py (MODULE_STATUS), API/precision documentation in docs/api.md, CHANGELOG.md (## 1.2.0rc1), README.md, production/release-1.2.0.json, production/nodes/A06.json, and production/README.md; no shipped file is modified after Commit A. Commit B builds and verifies packages/v1.2.0rc1 reproducibly from Commit A using tools/build_release.py (--verify bytes=true, members=true).",
+  "derivation_or_counterexamples": "Verified contracts executed on CPU and deterministic CUDA (RTX 3070 Ti, CUBLAS_WORKSPACE_CONFIG=:4096:8): (1) state_dict round-trips (weights_only=True) match bitwise across CliprBoard, RelationalBoard (matching topology seed), CapsuleConceptualField, and ALINModel; (2) batch sizes (1, 7, 32) run finite forward/backward with zero held-out leak on CapsuleConceptualField and hook-verified dense_mask_bypass=False on ALINModel via InterventionSpec(row_mask=...); (3) FP32 and FP64 run finite forward/backward with exact 0.0 CliprBoard/RelationalBoard parity in FP64; mismatched input dtype raises ContractError on RelationalBoard and RuntimeError on CliprBoard/CapsuleConceptualField/ALINModel; (4) under torch.amp.autocast, CliprBoard/RelationalBoard (including bound=0.5, select='certified') run finite on CPU and CUDA, CapsuleConceptualField(unbinding='gram') runs finite on CPU but raises RuntimeError in linalg.solve on CUDA (unbinding='adjoint' runs finite on CUDA), and ALINModel raises RuntimeError on CPU/CUDA bfloat16/float16 (index_add_/index_copy_ dtype mismatch and -1e9 mask overflow); (5) v1.0 BoardConfig/CliprBoard/RelationalBoard (all 8 LEGACY styles) and v1.1 joint/reentry contracts stay intact, policies.DEFAULT='direct' and DEFAULT_STYLE='mlp', and bare import clipr_net stays torch-free and excludes capsule/alin/joint.",
+  "implementation": "Added tests/test_arch_api.py; updated pyproject.toml, src/clipr_net/__init__.py, tests/test_cli.py (1.2.0rc1, A01-A06 node whitelist, MODULE_STATUS assertions), src/clipr_net/release.py (MODULE_STATUS covering all 25 modules, capsule/alin RESEARCH entries, NOT_SUPPORTED AMP/scope notes), docs/api.md (capsule/alin/precision/seed-topology/release.describe contracts), README.md, CHANGELOG.md (## 1.2.0rc1), and production/README.md (A06 row); wrote production/release-1.2.0.json (status='held_before_tag') and production/nodes/A06.json (status='blocked', verdict_class='IMPLEMENTATION_VERIFIED').",
+  "commands": [
+    "CUDA_VISIBLE_DEVICES='' python -B -m pytest -q -p no:cacheprovider tests/test_arch_api.py tests/test_cli.py tests/test_production_records.py tests/test_roadmap.py",
+    "CUDA_VISIBLE_DEVICES=0 CUBLAS_WORKSPACE_CONFIG=:4096:8 python -B -m pytest -q -p no:cacheprovider tests/test_arch_api.py -k cuda",
+    "python -B tools/build_release.py HEAD --out packages/v1.2.0rc1",
+    "python -B tools/build_release.py --verify packages/v1.2.0rc1",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08 A01 A02 A03 A04 A05 A06"
+  ],
+  "regression_tests": [
+    "tests/test_arch_api.py CPU: 46 passed, 3 skipped (2.33s); CUDA-gated (-k cuda): 3 passed (5.06s).",
+    "tests/test_cli.py, tests/test_production_records.py, tests/test_roadmap.py: all passed prior to Commit A finalization."
+  ],
+  "independent_controls": "Reproducible packaging in Commit B via tools/build_release.py HEAD --out packages/v1.2.0rc1 and --verify packages/v1.2.0rc1 (bytes=true, members=true). All A01-A05 evidence SHA-256 digests re-verified directly against disk files.",
+  "seeds_and_splits": "No new experiments, study seeds, or splits generated; tests use fixed synthetic unit-test seeds (17, 101, 202) and cite A01-A05 records.",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128, CUDA available (NVIDIA GeForce RTX 3070 Ti)"
+  },
+  "compute_cost": "API verification tests (~7.4s total CPU+CUDA) plus Commit A metadata/docs and Commit B reproducible package build.",
+  "evidence": [
+    {
+      "path": "production/release-1.2.0.json",
+      "sha256": "769b24d00110840f994bd0fef92ac22cef51adb5a8ec7e83e9cbf38d079f42d1"
+    },
+    {
+      "path": "tests/test_arch_api.py",
+      "sha256": "d2525b4133b8aae7c8453590191bf5786989a3763f8c718c6fb8119512207bdb"
+    },
+    {
+      "path": "production/nodes/A01.json",
+      "sha256": "fa03a3829c1a5545ad4334ef2bb36f67700682ee233e3631ddc02b51c67ab441"
+    },
+    {
+      "path": "production/nodes/A02.json",
+      "sha256": "004b257906eeb42043811d51d35c21130f0ee6ef844592154a3d9d5fb87d249b"
+    },
+    {
+      "path": "production/nodes/A03.json",
+      "sha256": "46522fb20bf2de354394f9d1263a410c0fa4bbace9ce8e580741a8c58bbf5f83"
+    },
+    {
+      "path": "production/nodes/A04.json",
+      "sha256": "6cd6eed8d6c1f3041d779825ff4565bcb2250182b77fdbf116ef55c84099529"
+    },
+    {
+      "path": "production/nodes/A05.json",
+      "sha256": "47ad1ea7fb0f7e919f66e13bbc107d23c448fa77849d0ca761c6cb8102216afb"
+    }
+  ],
+  "results": {
+    "version": "1.2.0rc1",
+    "target_version": "1.2.0",
+    "default_policy": "direct/mlp",
+    "default_policy_modified": false,
+    "modules_tagged": 25,
+    "research_only_modules": [
+      "capsule",
+      "alin",
+      "joint",
+      "reentry",
+      "reuse",
+      "locked",
+      "experiment",
+      "world"
+    ],
+    "arch_api_cpu": "46 passed, 3 skipped",
+    "arch_api_cuda": "3 passed",
+    "publication_status": "held_before_tag",
+    "backup_host_gate": "UNVERIFIED",
+    "publication_approval_gate": "PENDING"
+  },
+  "blocker": "pending publication approval and backup host restore verification",
+  "resume_commands": [
+    "git -C <backup-checkout> fetch origin --tags",
+    "git -C <backup-checkout> checkout --detach origin/repair/v1.0.1-through-v1.3.0",
+    "git -C <backup-checkout> rev-parse HEAD HEAD^{tree}",
+    "sha256sum --quiet -c <backup-checkout>/SHA256SUMS",
+    "python3 -B <backup-checkout>/tools/build_release.py --verify <backup-checkout>/packages/v1.2.0rc1",
+    "git tag -a v1.2.0rc1 <commit-b-sha> -m \"CLIPR-Net 1.2.0rc1 (verified representation API; research-only capsule/alin; default direct/mlp)\"",
+    "git push origin refs/tags/v1.2.0rc1",
+    "gh release create v1.2.0rc1 packages/v1.2.0rc1/clipr_net-1.2.0rc1-py3-none-any.whl packages/v1.2.0rc1/clipr_net-1.2.0rc1.tar.gz packages/v1.2.0rc1/BUILD.json packages/v1.2.0rc1/SHA256SUMS --repo cosmosapjw-quantum/CLIPR_Net --prerelease --title \"CLIPR-Net 1.2.0rc1\" --notes-file <release-notes-md>"
+  ],
+  "failures_and_uncertainty": [
+    "Public v1.2.0rc1 / v1.2.0 tag and GitHub Release are held before tagging pending explicit publication approval and second-host backup restore verification.",
+    "ALINModel is not AMP-supported on CPU or CUDA (bfloat16 index_add_/index_copy_ dtype mismatch; float16 -1e9 mask overflow); CapsuleConceptualField(unbinding='gram') raises RuntimeError in linalg.solve under CUDA float16/bfloat16 autocast.",
+    "CliprBoard and RelationalBoard static DAG wiring (self.parents) depends on seed and is not stored in state_dict; checkpoint loads must instantiate the matching seed."
+  ],
+  "findings": [
+    "All 25 modules under clipr_net are tagged in release.MODULE_STATUS with stability (17 stable, 8 research_only) and honest evidence levels derived from P/R/J/A01-A05 records.",
+    "policies.DEFAULT stays 'direct' and DEFAULT_STYLE stays 'mlp'; capsule, alin, joint, and reentry stay research-only and lazy-imported/gated.",
+    "tests/test_arch_api.py passes on CPU (46 passed, 3 skipped) and CUDA (3 passed), locking checkpoint, batch-size, precision/AMP, device-transition, and v1.0/v1.1 backwards-compatibility contracts."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Verify representation API (CPU + CUDA-gated tests), tag all modules honestly from A01-A05 in release.py, update docs/metadata to 1.2.0rc1, keep direct/mlp default, verify hygiene/checksums/reproducible build, hold public v1.2.0 tag pending approval and backup host verification",
+    "observed": "tests/test_arch_api.py passes (46 CPU, 3 CUDA); release.MODULE_STATUS tags all 25 modules; 1.2.0rc1 docs/metadata/release-1.2.0.json/A06.json prepared in Commit A; Commit B builds/verifies packages/v1.2.0rc1; public v1.2.0 tag and GitHub Release remain held pending publication approval and backup host restore verification",
+    "verdict": "BLOCKED_BEFORE_TAG"
+  },
+  "scope": "Covers 1.2.0rc1 release-candidate preparation (Commit A) prior to reproducible package generation (Commit B). Leaves frozen P*.json, R*.json, J*.json, A01-A04.json, packages/v0.*..v1.1.0rc1, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, and the 3 untracked host-local files untouched; does not create or push v1.2.0rc1 or v1.2.0 tags or GitHub Release.",
+  "verdict_class": "IMPLEMENTATION_VERIFIED",
+  "status": "blocked",
+  "outcome": "1.2.0rc1 release candidate prepared (direct/mlp retained; capsule/alin/joint/reentry research-only; all 25 modules tagged in release.MODULE_STATUS; API/AMP/compat contracts verified on CPU and CUDA) and held before public v1.2.0 tag and GitHub Release pending publication approval and second-host backup restore verification.",
+  "next": [
+    "G01"
+  ],
+  "utc": "2026-12-26T07:10:38Z"
+}

@@ -1,4 +1,4 @@
-"""Scope of release candidate 1.1.0rc1, what it ships as a research feature, and what it does not claim.
+"""Scope of release candidate 1.2.0rc1, what it ships as a research feature, and what it does not claim.
 
 Each entry names the node record under ``production/nodes`` of the source
 checkout that holds its evidence. "Supported" means the interface is stable
@@ -15,7 +15,7 @@ import subprocess
 from .policies import DEFAULT, DEFAULT_STYLE
 from .policies import RESEARCH as RESEARCH_POLICIES
 
-__all__ = ["NOT_SUPPORTED", "RESEARCH", "SUPPORTED", "describe"]
+__all__ = ["MODULE_STATUS", "NOT_SUPPORTED", "RESEARCH", "SUPPORTED", "describe"]
 
 SUPPORTED = (
     ("contract", "Tick stream with isolated observations and original legal masks and a counterfactual leak check", "P1"),
@@ -51,6 +51,58 @@ RESEARCH = (
               "lock), joint_discovery_reentry beat best_unary (+1.7101 pp) but lost to direct_reinvest_steps "
               "(-1.1309 pp) and cheap_proxy (-1.6763 pp), so direct/mlp remains the default and experimental "
               "policies require research=True.", "J01, J02, J03, J07"),
+    ("capsule", "Research-only lazy-imported content x role Conceptual Field with dynamic routing, Gram/adjoint "
+                "unbinding, and zero-leakage masked decoding (A02, A04, A05). Beats equal-parameter/MAC mean controls "
+                "under role rotations and swaps (A02 Regime A 0.9359/0.6144 R^2, A05 rf_reduced 0.909/0.99 R^2), "
+                "but loses to mean_hr on mean-sufficient tasks (A02 Regime C 0.6219 vs 0.9266), to cnn_matched on "
+                "order-dependent sequences (A05 0.516 vs 0.806), and to direct on stat_sufficient tasks (A05 0.932 "
+                "vs 0.977 at 9x CPU retrain time). T=3 routing, residual feedback, and Gram vs adjoint show no gain "
+                "on clean orthonormal roles; CUDA gram unbinding is not AMP-supported. Not imported by default.",
+                "A02, A04, A05, A06"),
+    ("alin", "Research-only lazy-imported ALIN decoupling latent relation GNN G_latent(x) from computation DAG "
+             "G_comp (fixed chain/ResNet, RandWire WS/DAG) with forward-hook sparse execution audit "
+             "(dense_mask_bypass=False; A03, A04, A05). Fixed graphs suffice on local/static tasks; on "
+             "cond_2hop_dynamic, dense uniform (0.9609) beats hard top-2 (0.8151), and randwire_ws shows no gain "
+             "over fixed_chain. In A05, full rf_full (ALIN+SFL+CRS+LC+binding+HR) is Pareto-dominated by rf_reduced "
+             "(binding+HR). Not AMP-supported (CPU/CUDA bfloat16/float16 raise RuntimeError). Not imported by default.",
+             "A03, A04, A05, A06"),
+)
+
+# Per-module stability and honest evidence level for every module under clipr_net.
+# Format: (module, stability, evidence_level, record, note)
+MODULE_STATUS = (
+    ("contract", "stable", "IMPLEMENTATION_VERIFIED", "P1, R02", "Isolated tick stream and counterfactual leak check"),
+    ("ledger", "stable", "IMPLEMENTATION_VERIFIED", "P2, R02", "Exactly-once delayed feedback ledger with recovery"),
+    ("board", "stable", "IMPLEMENTATION_VERIFIED", "P3, R03, A04, A06",
+     "Direct path + skippable relational branch; legacy held_out is affine LOO mean (A04, demoted_static)"),
+    ("model", "stable", "IMPLEMENTATION_VERIFIED", "P3, R02, A06",
+     "v1.0 CliprBoard reference model; exact state_dict/output parity with RelationalBoard"),
+    ("gate", "stable", "IMPLEMENTATION_VERIFIED", "P4, R04", "Exact Fraction decision-value arithmetic and MismatchMonitor"),
+    ("cache", "stable", "IMPLEMENTATION_VERIFIED", "P4, R03, R04", "ExactMemo and opt-in TransferReuse"),
+    ("cost", "stable", "IMPLEMENTATION_VERIFIED", "P5, R03, J05", "Phase Meter and CUDA EventMeter"),
+    ("sixbit", "stable", "IMPLEMENTATION_VERIFIED", "P1, P6", "Six-bit stream environment on the contract interface"),
+    ("stream", "stable", "IMPLEMENTATION_VERIFIED", "P6, R02", "Stream runner; default policy direct/mlp"),
+    ("policies", "stable", "IMPLEMENTATION_VERIFIED", "P6, R02", "Release default direct/mlp; other policies gated by research=True"),
+    ("games", "stable", "IMPLEMENTATION_VERIFIED", "P7, R02", "MNK and Ring game interfaces"),
+    ("search", "stable", "IMPLEMENTATION_VERIFIED", "P7, R03, R05", "Deterministic PUCT with memoized NetEvaluator"),
+    ("quartz", "stable", "IMPLEMENTATION_VERIFIED", "P8, R03", "POSIX client for QUARTZ server API 1.x (tictactoe lane)"),
+    ("cli", "stable", "IMPLEMENTATION_VERIFIED", "P9, R05", "Command-line entry point"),
+    ("selfcheck", "stable", "IMPLEMENTATION_VERIFIED", "P9", "Installed-package self-check suite"),
+    ("release", "stable", "IMPLEMENTATION_VERIFIED", "P9, R05, J08, A06", "Support table, evidence tags, and environment probe"),
+    ("decision", "stable", "PROVED_WITHIN_ASSUMPTIONS", "P0, A01",
+     "Original estimator cross-checked against exact Fraction insufficiency/sufficiency witnesses (A01)"),
+    ("capsule", "research_only", "NUMERICALLY_CHECKED", "A02, A04, A05, A06",
+     "Lazy-imported content x role Conceptual Field; strong under role swaps/rotations, loses on mean-sufficient/order tasks"),
+    ("alin", "research_only", "NUMERICALLY_CHECKED", "A03, A04, A05, A06",
+     "Lazy-imported decoupled G_latent/G_comp with sparse hooks; dense uniform beats hard top-2 on 2-hop dynamic task"),
+    ("joint", "research_only", "NEGATIVE_RESULT", "J01, J02, J03, J07",
+     "DTOs/commitments/MEI verified; locked J07 lost to direct_reinvest_steps and cheap_proxy"),
+    ("reentry", "research_only", "NUMERICALLY_CHECKED", "J04",
+     "Opt-in GuardReentry and lease/WAL extensions; unused by default direct/mlp"),
+    ("reuse", "research_only", "NUMERICALLY_CHECKED", "P0", "0.x single-fit reuse study module"),
+    ("locked", "research_only", "NUMERICALLY_CHECKED", "P0", "0.x locked policy evaluation study module"),
+    ("experiment", "research_only", "NUMERICALLY_CHECKED", "P0", "0.x split-sample study helper"),
+    ("world", "research_only", "NUMERICALLY_CHECKED", "P0", "0.x synthetic environment helper"),
 )
 
 NOT_SUPPORTED = (
@@ -62,7 +114,11 @@ NOT_SUPPORTED = (
     "CUBLAS_WORKSPACE_CONFIG=:4096:8 set before CUDA initialization (cudnn.deterministic alone is "
     "insufficient for relational configurations with ALIN); elsewhere a close decision of a long relational "
     "fit can differ",
-    "Any claim of playing strength or of a general advantage of selective recovery",
+    "AMP autocast for research-only ALINModel (CPU/CUDA float16 and bfloat16 raise RuntimeError) "
+    "and CapsuleConceptualField with unbinding='gram' on CUDA (linalg.solve dtype mismatch RuntimeError); "
+    "use FP32 or FP64",
+    "Any universal lower bound over all GNNs/MLPs from A01 (witnesses apply strictly to the declared summary statistics)",
+    "Any claim of playing strength, general advantage of selective recovery, or promoting capsule/alin/rf_full over direct/mlp",
 )
 
 
@@ -159,6 +215,10 @@ def describe():
         research_policies=list(RESEARCH_POLICIES),
         supported=[dict(modules=m, what=w, record=r) for m, w, r in SUPPORTED],
         research=[dict(modules=m, what=w, record=r) for m, w, r in RESEARCH],
+        module_status=[
+            dict(module=m, stability=s, evidence_level=e, record=r, note=n)
+            for m, s, e, r, n in MODULE_STATUS
+        ],
         not_supported=list(NOT_SUPPORTED),
         environment=env,
     )

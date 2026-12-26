@@ -1,12 +1,16 @@
 # Changelog
 
-## Unreleased (1.2.0.dev0)
+## 1.2.0rc1 (2026-12-26)
 
-* Bump package version from `1.1.0rc1` to `1.2.0.dev0` in `pyproject.toml`,
-  `src/clipr_net/__init__.py`, and `tests/test_cli.py` to open the `v1.2.0`
-  representation-sufficiency line (`A01`–`A06`). `policies.DEFAULT` remains
-  `direct` and `DEFAULT_STYLE` remains `mlp`; all new modules remain
-  research-only.
+Release candidate consolidating representation-sufficiency and architecture
+studies (`A01`–`A06`). `policies.DEFAULT` remains `direct` and `DEFAULT_STYLE`
+remains `mlp`; all `v1.0.x` and `v1.1.0rc1` interfaces remain backwards
+compatible. Research-only modules `capsule`, `alin`, `joint`, and `reentry`
+remain lazy-imported or gated and are not promoted over `direct`/`mlp`.
+
+* Bump package version from `1.2.0.dev0` to `1.2.0rc1` in `pyproject.toml`,
+  `src/clipr_net/__init__.py`, `tests/test_cli.py`, `README.md`, and
+  `docs/api.md`.
 * `A01`: add research-only `studies/arch/witness.py`,
   `tests/test_arch_sufficiency.py`, and deterministic
   `production/evidence/A01/witness.json` providing exhaustive exact-enumeration
@@ -16,6 +20,56 @@
   scoped to the declared summary statistics — no universal lower bound over all
   GNNs or MLPs) and sufficient relational-statistic controls (exact Bayes
   regret lower bound `0`).
+* `A02`: add lazy-imported research-only `src/clipr_net/capsule.py`
+  (`CapsuleConceptualField`, `MeanDecoderControl`), `studies/arch/binding.py`,
+  `tests/test_binding.py`, and 2x byte-identical
+  `production/evidence/A02/intervention.json` (`float64` permutation symmetry
+  `<=3.01e-14`, `O(R)` role rotation `<=2.80e-14`, `0.0` forward/autograd
+  held-out leak). Beats equal-parameter/MAC mean controls on Regime A
+  (`0.9359`/`0.6144 R^2`) and Regime B mux (`0.8234`), loses to `mean_hr` on
+  Regime C mean-sufficient (`0.6219` vs `0.9266`).
+* `A03`: add lazy-imported research-only `src/clipr_net/alin.py` decoupling
+  `G_latent(x)` and `G_comp` (`fixed_chain`, `fixed_resnet`, `randwire_ws`,
+  `randwire_dag`) with hook-verified sparse kernel execution
+  (`dense_mask_bypass=False` across all 183 rows of
+  `production/evidence/A03/ablation.csv` and `graph_trace.json`). Fixed graphs
+  suffice on local/static tasks; dense uniform (`0.9609`) beats hard top-2
+  (`0.8151`) on `cond_2hop_dynamic`; `randwire_ws` shows no gain over
+  `fixed_chain`.
+* `A04`: add `studies/arch/operators.py`, `tests/test_operators.py`, and 2x
+  byte-identical `production/evidence/A04/{operator_io.json,role_reversal.csv}`
+  auditing SFL, CRS, LC, and HR. Legacy `held_out` proved exact affine
+  leave-one-out mean (`demoted_static`); role-field barrier gives exact `0.0`
+  leak; content-role binding (`rf_binding`) and HR reconstruction (`rf_hr`,
+  recon-only) survive while single-operator SFL/CRS/LC/ALIN show `<=0.02` gain
+  (`demoted_no_gain`).
+* `A05`: lock protocol and disjoint `2205xxxx` seeds in
+  `production/evidence/A05/architecture_lock.json` and run 420-row CPU +
+  deterministic CUDA `EventMeter` frontier benchmarks
+  (`production/evidence/A05/frontier.csv`). On `role_transport`, `rf_reduced`
+  (`0.909`/`0.99 R^2`, `888` params, `5,220` MACs) strictly Pareto-dominates
+  `rf_full` (`0.850`/`0.98 R^2`, `1,940` params, `10,708` MACs). Honest
+  negative regimes: `cnn_matched` wins `order_dependent` (`0.806` vs
+  `0.484`–`0.516`) and `direct` wins `stat_sufficient` (`0.977` vs `0.932`–`0.976`
+  at `152 ms` vs `1,403`–`3,057 ms` CPU retraining).
+* `A06`:
+  * Add `tests/test_arch_api.py` (CPU + CUDA-gated) verifying `state_dict`
+    round-trips (`weights_only=True`), batch sizes `(1, 7, 32)`, FP32/FP64/AMP
+    precision contracts, CPU/CUDA device transitions, v1.0/v1.1 backwards
+    compatibility (`CliprBoard`, `RelationalBoard`, `joint`, `reentry`), and
+    lazy-import hygiene.
+  * Update `src/clipr_net/release.py` with `MODULE_STATUS` (per-module
+    `stability` and honest `evidence_level` across all 25 modules), `capsule`
+    and `alin` entries under `RESEARCH`, and AMP/scope caveats in
+    `NOT_SUPPORTED`; update `docs/api.md`, `README.md`, and
+    `production/README.md`.
+  * Record `production/release-1.2.0.json` (`status='held_before_tag'`) and
+    `production/nodes/A06.json` (`status='blocked'`,
+    `verdict_class='IMPLEMENTATION_VERIFIED'`), with `packages/v1.2.0rc1` built
+    reproducibly from Commit A in Commit B.
+* **Tag / GitHub Release hold:** public `v1.2.0rc1` / `v1.2.0` tag and GitHub
+  Release are held before tagging pending publication approval and second-host
+  backup restore verification.
 
 ## 1.1.0rc1 (2026-12-26)
 

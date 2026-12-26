@@ -1,6 +1,6 @@
 # Interfaces, types and shapes
 
-Release 1.1.0rc1. Default policy stays `direct`/`mlp`. Every module is
+Release 1.2.0rc1. Default policy stays `direct`/`mlp`. Every module is
 imported as `clipr_net.<name>`. `import clipr_net`
 loads NumPy only; modules that fit or evaluate a network import PyTorch when
 they are used. Errors of use raise `clipr_net.contract.ContractError`, a
@@ -118,7 +118,18 @@ row is uncertain. All-certain batches still skip. `rows` describes the request,
 present. None denotes full input order. `dense_retry` records re-execution.
 Training a subset changes the update. A dense fallback aligns targets to the
 actual prediction rows. `clipr_net.model.squash` uses a unit-scaled autograd
-backward finite for norms up to `1e19`.
+backward finite for norms up to `1e19`. Both `CliprBoard` and `RelationalBoard`
+are verified across batch sizes `1, 7, 32` in FP32 and FP64 (with exact `0.0`
+FP64 parity across all eight `LEGACY` styles), `state_dict` round-trips
+(`weights_only=True`), CPU/CUDA device transitions, and CPU/CUDA
+`torch.amp.autocast` (`bfloat16`/`float16`, including `bound=0.5`,
+`select="certified"`). Because `seed` selects the static `parents` DAG
+topology (not stored in `state_dict`), instantiate checkpoints with the
+matching `seed`. Without autocast, mismatched input dtype or device
+raises `ContractError` on `RelationalBoard` (`RuntimeError` on `CliprBoard`).
+In `A04`, legacy `held_out` was verified to be an exact affine leave-one-out
+mean (`demoted_static`); use `clipr_net.capsule` for zero-leakage masked
+cross-reconstruction experiments.
 
 ## gate: exact decision-value arithmetic
 
@@ -307,6 +318,67 @@ policies remain gated by `research=True`. On the locked `J07` confirmation
 | `PUBLIC_DESIGN_FIELDS`, `RESOURCE_LIMITS` | public MEI whitelist `['C0', 'H', 'M', 'd', 'delta_fa', 'delta_miss', 'lam_tau', 'r_bar']`; caps `max_ram_bytes = 268435456` (256 MiB), `max_d_order3 = 64`, `max_d_order2 = 128`, `max_wall_seconds = 120.0` |
 | Helpers | validation (`validate_*`, `verify_*`, `check_*`, `enforce_streaming_caps`), IPW/SN-IPW/Hajek/cross-prediction (`estimate_ipw_d3`, `estimate_snipw_d3`, `hajek_cell_difference`, `centered_ht_pseudo_outcome`, `prequential_cross_predict`, `cross_fitted_bayes_value_r1_r2`), exact-binomial tests and MEI (`compute_mei`, `exact_binomial_*`, `weighted_bonferroni_sample_size`, `s1res_test`, `s1two_exact_test`, `s1phi_test`), and allocation/support checks (`allocate_minimax_budget`, `equal_compute_proposer_comparison`, `classify_propensity_support`, `support_lower_tail_check`, `ope_censoring_interval`, `compare_with_no_feedback_twin`, `compare_delay_modes_diagnostic`) |
 
+## capsule (research-only, lazy-imported)
+
+Content × role low-rank Conceptual Field with iterative dynamic routing,
+Gram/adjoint unbinding, and zero-leakage masked decoding (`A02`, `A04`, `A05`,
+`A06`). Not imported by `import clipr_net`, unused by the default `direct`/`mlp`
+path, and not promoted over `direct`/`mlp`.
+
+| Object / function | Contract |
+|---|---|
+| `CapsuleConfig(content_dim, role_dim, rank, capsules=4, routing_iters=3, outputs=2, n_queries=None, ridge=1e-2, unbinding="gram", binding=True, residual_feedback=True, seed=220201)` | validates positive integer dimensions (`content_dim`, `role_dim`, `capsules >= 2`), `unbinding` in `("gram", "adjoint")`, and finite positive `ridge` (`ContractError`) |
+| `CapsuleConceptualField(config).forward(raw, roles, mask=None, query_roles=None, *, details=False)` | `raw` `(B, N, C)`, `roles` `(B, N, R)`, optional bool `mask` `(B, N)` (at least one observed slot per row), optional `query_roles` `(B, Q, R)` when `n_queries` is set. Replaces `raw[mask]` with zeros prior to encoding (`0.0` forward and autograd leak from masked slots) |
+| `MeanDecoderControl`, `count_parameters`, `effective_rank`, `estimate_capsule_macs`, `estimate_mean_control_macs`, `match_mean_control_hidden`, `mean_offdiag_cosine` | equal-parameter/MAC mean-decoder controls and spectral/geometry diagnostics |
+
+Precision and device contract (`tests/test_arch_api.py`): verified for batch
+sizes `1, 7, 32`, `state_dict` round-trips (`weights_only=True`), FP32 and FP64
+forward/backward, and CPU/CUDA transitions. Mismatched input/parameter dtype
+raises `RuntimeError`. Under `torch.amp.autocast`, CPU `bfloat16`/`float16`
+complete with finite outputs; on CUDA, `unbinding="gram"` raises `RuntimeError`
+(`linalg.solve` dtype mismatch) under `float16`/`bfloat16`, while
+`unbinding="adjoint"` completes with finite outputs. Use FP32 or FP64 for
+`unbinding="gram"` on CUDA.
+
+Evidence calibration (`A02`, `A04`, `A05`): exact slot-permutation and `O(R)`
+role-rotation symmetry (`<=3.01e-14` / `<=2.80e-14` in FP64). Beats
+equal-parameter/MAC mean controls under role rotations/swaps (`A02` Regime A
+`0.9359`/`0.6144 R^2`, Regime B mux `0.8234`; `A05` `rf_reduced`
+`0.909`/`0.99 R^2`), but loses to `mean_hr` on mean-sufficient tasks (`A02`
+Regime C `0.6219` vs `0.9266`), to `cnn_matched` on order-dependent sequences
+(`A05` `0.516` vs `0.806`), and to `direct` on `stat_sufficient` tasks (`A05`
+`0.932` vs `0.977` at 9x CPU retrain time). Routing `T=3`, residual feedback,
+and Gram vs adjoint show no gain on clean orthonormal roles.
+
+## alin (research-only, lazy-imported)
+
+Decoupled latent relation GNN `G_latent(x)` and computation wiring graph
+`G_comp` (`fixed_chain`, `fixed_resnet`, `randwire_ws`, `randwire_dag`) with
+forward-hook sparse kernel execution audit (`A03`, `A04`, `A05`, `A06`). Not
+imported by `import clipr_net`, unused by the default `direct`/`mlp` path, and
+not promoted over `direct`/`mlp`.
+
+| Object / function | Contract |
+|---|---|
+| `ALINConfig(in_channels, height, width, outputs, hidden=24, msg_hidden=24, local_encoder="resnet", comp_wiring="randwire_ws", comp_nodes=6, comp_ws_k=2, comp_ws_p=0.5, latent_mode="dynamic_topk", top_k=2, latent_iters=2, rewire_each_step=True, allow_self=False, seed=220301, comp_seed=220311)` | independent switches for `G_latent(x)` (`dynamic_topk`, `fixed_ring`, `fixed_random`, `fixed_pairs`, `fixed_all`, `self_attention`, `none`) and `G_comp` |
+| `ALINModel(config).forward(x, *, intervention=None, return_stats=False, record_trace=False)` | `x` `(B, C, H, W)` float; optional `InterventionSpec(row_mask=...)` (bool or 1-D unique int). Unselected edges and pruned rows are excluded before message/node/stage kernels (`dense_mask_bypass=False` verified by hooks; `router_scores_computed` reported separately) |
+| `CompGraphSpec`, `ExecutionStats`, `InterventionSpec`, `build_comp_graph`, `build_fixed_latent_edges`, `count_parameters`, `detect_dense_mask_bypass`, `verify_no_dense_mask_bypass` | DAG builders, intervention specs, and hook-based bypass verification |
+
+Precision and device contract (`tests/test_arch_api.py`): verified for batch
+sizes `1, 7, 32`, `state_dict` round-trips (`weights_only=True`), FP32 and FP64
+forward/backward, and CPU/CUDA transitions. Mismatched input/parameter dtype
+raises `RuntimeError`. **Not AMP-supported**: `torch.amp.autocast` raises
+`RuntimeError` under both CPU and CUDA (`bfloat16`: `index_add_`/`index_copy_`
+dtype mismatch; `float16`: `-1e9` mask overflow). Use FP32 or FP64.
+
+Evidence calibration (`A03`, `A04`, `A05`): fixed graphs suffice on
+local/static tasks (`local_fixed_sufficient` `0.7930` vs dynamic `0.5938`;
+`static_longrange_fixed` `0.9753` at 20% edges vs dynamic `0.6458`). On
+`cond_2hop_dynamic`, dense uniform (`0.9609`) outperforms hard top-2 (`0.8151`),
+and `randwire_ws` shows no gain over `fixed_chain`. In `A05`, `rf_full`
+(`ALIN+SFL+CRS+LC+binding+HR`, `1,940` params, `10,708` MACs) is strictly
+Pareto-dominated by `rf_reduced` (`binding+HR`, `888` params, `5,220` MACs).
+
 ## games and search
 
 A game provides `actions`, `shape`, `initial()`, `legal(state) -> bool vector`,
@@ -393,8 +465,11 @@ reads the server's pipe with `select` and needs a POSIX system.
 
 ## release and selfcheck
 
-`release.describe() -> dict`: version, defaults, the support table and the
-running environment. `selfcheck.run(names=None) -> list` of `{name, ok, detail,
+`release.describe() -> dict`: version, defaults, `supported`, `research`,
+`module_status` (per-module `stability` in `stable`/`research_only` and honest
+`evidence_level` in `PROVED_WITHIN_ASSUMPTIONS`/`IMPLEMENTATION_VERIFIED`/
+`NUMERICALLY_CHECKED`/`NEGATIVE_RESULT`), `not_supported`, and the running
+environment. `selfcheck.run(names=None) -> list` of `{name, ok, detail,
 seconds}`; `ok` is `None` for a check that cannot run here.
 
 ## Command line

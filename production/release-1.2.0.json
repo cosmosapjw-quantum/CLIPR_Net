@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "version": "1.2.0rc1",
+  "target_version": "1.2.0",
+  "tag": "v1.2.0",
+  "prerelease_tag_not_created": "v1.2.0rc1",
+  "repository": "https://github.com/cosmosapjw-quantum/CLIPR_Net",
+  "release_branch": "repair/v1.0.1-through-v1.3.0",
+  "status": "held_before_tag",
+  "hold_reason": "pending publication approval and second-host backup restore verification",
+  "a05_commit": "9cd44d5cd6da4bd6becb078766271f7e8df8abee",
+  "a05_tree": "958766a10cf6999f39033ee15f2c86373020cd1d",
+  "build_source_commit_note": "packages/v1.2.0rc1 is built reproducibly from Commit A (the commit introducing this file) in Commit B. No shipped file is modified after Commit A.",
+  "packages_dir": "packages/v1.2.0rc1",
+  "asset_digests_source": "packages/v1.2.0rc1/BUILD.json and packages/v1.2.0rc1/SHA256SUMS hold the authoritative final digests for clipr_net-1.2.0rc1-py3-none-any.whl and clipr_net-1.2.0rc1.tar.gz.",
+  "assets_expected": [
+    "packages/v1.2.0rc1/clipr_net-1.2.0rc1-py3-none-any.whl",
+    "packages/v1.2.0rc1/clipr_net-1.2.0rc1.tar.gz",
+    "packages/v1.2.0rc1/BUILD.json",
+    "packages/v1.2.0rc1/SHA256SUMS"
+  ],
+  "default_policy": {
+    "policy": "direct",
+    "style": "mlp"
+  },
+  "experimental_only_modules": [
+    "clipr_net.capsule (lazy-imported; research_only)",
+    "clipr_net.alin (lazy-imported; research_only)",
+    "clipr_net.joint (research_only)",
+    "clipr_net.reentry (research_only)",
+    "clipr_net.reuse, clipr_net.locked, clipr_net.experiment, clipr_net.world (0.x study modules; research_only)",
+    "stream policies other than 'direct' (gated by research=True)",
+    "network styles other than 'mlp' (gated by research=True)"
+  ],
+  "a01_to_a05_summary": {
+    "A01": {
+      "status": "passed",
+      "verdict_class": "PROVED_WITHIN_ASSUMPTIONS",
+      "commit": "0a9aa595a233d294c0d7d2b5ba2b3f68221a17df",
+      "witness_sha256": "7570077ed9edf2e14d4d09c4d559f4ebae642ddfa0f1ae57f99502018408c6bb",
+      "note": "Exact Fraction witnesses strictly scoped to declared summary statistics; no universal GNN/MLP lower bound"
+    },
+    "A02": {
+      "status": "passed",
+      "verdict_class": "NUMERICALLY_CHECKED",
+      "commit": "df290b50826cc5e93f91f9e98167c70086881d82",
+      "intervention_sha256": "29330582ef30e8deb9dde6a5f4d915d1a087d8cff7286a54e2bc4ea0dd340ee3",
+      "note": "CapsuleConceptualField beats mean controls on Regimes A/B, loses to mean_hr on Regime C mean-sufficient"
+    },
+    "A03": {
+      "status": "passed",
+      "verdict_class": "NUMERICALLY_CHECKED",
+      "commit": "e3ea43eb7eaee3159a3a50d39b59044a556f2d48",
+      "provenance_fix_commit": "bfd3a0b3ed1260a552e79a22d1b2081c4cba48a6",
+      "graph_trace_sha256": "9154f600745abcf834e81f9460a1cb97e6f138c8e7aede2c22437e7e8bc8736d",
+      "ablation_csv_sha256": "23b1c2befd9f081eb2da5295e04d65aa8b7ee02a4ae71704ecdbbbb97463b316",
+      "note": "ALIN sparse hooks verified (dense_mask_bypass=False); dense uniform beats hard top-2 on cond_2hop_dynamic; randwire_ws shows no gain over fixed_chain"
+    },
+    "A04": {
+      "status": "passed",
+      "verdict_class": "NUMERICALLY_CHECKED",
+      "commit": "861ec48ada8142f929e5cc04d6409205410c2d2f",
+      "operator_io_sha256": "45dd7d5d03f59dff2450cf6faafd6f165babe56e7c99c947d1a002c40ab04903",
+      "role_reversal_csv_sha256": "955b0cdf384cb6c26ecc934727b3c6e1d31c30b8a82493ff850a26b7c7a85cee",
+      "note": "Legacy held_out proved affine LOO mean (demoted_static); rf_binding and rf_hr (recon-only) survive; single-operator SFL/CRS/LC/ALIN demoted_no_gain"
+    },
+    "A05": {
+      "status": "passed",
+      "verdict_class": "NUMERICALLY_CHECKED",
+      "commit": "9cd44d5cd6da4bd6becb078766271f7e8df8abee",
+      "architecture_lock_sha256": "7ebf287b11aec00f6d16d981441030432523f19ba81ba981799138d946d074c7",
+      "frontier_csv_sha256": "fa4597305cac643248fe379cc6e1b73e57efe0de4526aaa1bb92270f9988c7f1",
+      "note": "rf_reduced Pareto-dominates rf_full on role_transport; cnn_matched wins order_dependent; direct wins stat_sufficient"
+    }
+  },
+  "historical_v1_0_0": {
+    "tag": "v1.0.0",
+    "annotated_tag": "e95961a59e8ca8704c41ba94cd6803142685910c",
+    "release_commit": "587a884383a4eee85a29dcb69e91df0e0e3922f5",
+    "release_tree": "ee697d904c05e263f58f1c953f19a735bea69f38"
+  },
+  "gates": {
+    "predecessor_nodes_a01_to_a05": "passed (A01 PROVED_WITHIN_ASSUMPTIONS; A02-A05 NUMERICALLY_CHECKED)",
+    "arch_api_verification": "passed (tests/test_arch_api.py: 46 passed / 3 skipped CPU; 3 passed CUDA-gated)",
+    "default_policy_direct_mlp": "passed (kept 'direct'/'mlp'; capsule/alin/joint/reentry research-only)",
+    "frozen_evidence_intact": "passed (P*.json, R*.json, J*.json, A01-A04.json, packages/v0.*..v1.1.0rc1, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json untouched)",
+    "public_hygiene": "passed (0 secrets, host paths, account identifiers, or internal tags in tracked changes)",
+    "reproducible_build_and_install": "executed in Commit B (build_release.py HEAD --out packages/v1.2.0rc1 and --verify)",
+    "remote_branch_fast_forward": "pending push after Commit B verification (no tags, no force push, no Release)",
+    "second_host_backup_restore": "UNVERIFIED (blocks public tagging and GitHub Release)",
+    "publication_approval": "PENDING (blocks public v1.2.0rc1 / v1.2.0 tag and GitHub Release)"
+  },
+  "open_notes_non_blocking": [
+    "ALINModel is not AMP-supported on CPU or CUDA (bfloat16 raises index_add_/index_copy_ dtype mismatch RuntimeError; float16 raises -1e9 mask overflow RuntimeError); use FP32 or FP64.",
+    "CapsuleConceptualField(unbinding='gram') raises RuntimeError in linalg.solve under CUDA float16/bfloat16 autocast; unbinding='adjoint' runs finite on CUDA autocast; use FP32 or FP64 for Gram unbinding on CUDA.",
+    "CliprBoard and RelationalBoard derive static DAG wiring (self.parents) from seed, which is not stored in state_dict; instantiate checkpoints with the matching seed."
+  ],
+  "resume_commands": [
+    "# 1. On the second (backup) host, fetch and verify the pushed Commit B release branch:",
+    "git -C <backup-checkout> fetch origin --tags",
+    "git -C <backup-checkout> checkout --detach origin/repair/v1.0.1-through-v1.3.0",
+    "git -C <backup-checkout> rev-parse HEAD HEAD^{tree}",
+    "sha256sum --quiet -c <backup-checkout>/SHA256SUMS",
+    "python3 -B <backup-checkout>/tools/build_release.py --verify <backup-checkout>/packages/v1.2.0rc1",
+    "# 2. Confirm exact match between workstation HEAD/tree, remote HEAD/tree, and backup host HEAD/tree.",
+    "# 3. Only after explicit publication approval and second-host backup restore verification, tag and publish prerelease v1.2.0rc1:",
+    "git tag -a v1.2.0rc1 <commit-b-sha> -m \"CLIPR-Net 1.2.0rc1 (verified representation API; research-only capsule/alin; default direct/mlp)\"",
+    "git push origin refs/tags/v1.2.0rc1",
+    "gh release create v1.2.0rc1 packages/v1.2.0rc1/clipr_net-1.2.0rc1-py3-none-any.whl packages/v1.2.0rc1/clipr_net-1.2.0rc1.tar.gz packages/v1.2.0rc1/BUILD.json packages/v1.2.0rc1/SHA256SUMS --repo cosmosapjw-quantum/CLIPR_Net --prerelease --title \"CLIPR-Net 1.2.0rc1\" --notes-file <release-notes-md>",
+    "# 4. For final v1.2.0 (only after explicit approval to finalize 1.2.0rc1 -> 1.2.0 without changing defaults):",
+    "# Bump version 1.2.0rc1 -> 1.2.0 in Commit A-final, rebuild packages/v1.2.0 in Commit B-final, re-verify, then:",
+    "git tag -a v1.2.0 <final-commit-b-sha> -m \"CLIPR-Net 1.2.0\"",
+    "git push origin refs/tags/v1.2.0",
+    "gh release create v1.2.0 packages/v1.2.0/clipr_net-1.2.0-py3-none-any.whl packages/v1.2.0/clipr_net-1.2.0.tar.gz packages/v1.2.0/BUILD.json packages/v1.2.0/SHA256SUMS --repo cosmosapjw-quantum/CLIPR_Net --title \"CLIPR-Net 1.2.0\" --notes-file <release-notes-final-md>"
+  ],
+  "utc": "2026-12-26T07:10:00Z"
+}

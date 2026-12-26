@@ -29,15 +29,23 @@ def test_self_checks_pass():
 
 def test_support_table_matches_the_package():
     info = release.describe()
-    assert info["version"] == clipr_net.__version__ == "1.2.0.dev0"
+    assert info["version"] == clipr_net.__version__ == "1.2.0rc1"
     assert info["default"] == dict(policy=policies.DEFAULT, style=policies.DEFAULT_STYLE)
     assert info["research_policies"] == list(policies.RESEARCH)
     modules = {name for _, name, _ in pkgutil.iter_modules(clipr_net.__path__)}
     known_nodes = ({f"P{i}" for i in range(12)} | {f"R0{i}" for i in range(1, 7)}
-                   | {f"J0{i}" for i in range(1, 9)})
+                   | {f"J0{i}" for i in range(1, 9)} | {f"A0{i}" for i in range(1, 7)})
     for entry in info["supported"] + info["research"]:
         for name in entry["modules"].split(", "):
             assert name.split(".")[0] in modules, name
+        assert all(node.strip() in known_nodes for node in entry["record"].split(","))
+    tagged = {entry["module"] for entry in info["module_status"]}
+    assert tagged == modules
+    for entry in info["module_status"]:
+        assert entry["stability"] in ("stable", "research_only")
+        assert entry["evidence_level"] in (
+            "PROVED_WITHIN_ASSUMPTIONS", "IMPLEMENTATION_VERIFIED", "NUMERICALLY_CHECKED", "NEGATIVE_RESULT"
+        )
         assert all(node.strip() in known_nodes for node in entry["record"].split(","))
     pyproject = ROOT / "pyproject.toml"
     if pyproject.is_file():
