@@ -36,11 +36,13 @@ from clipr_net.games import MNK, Ring, play_game, solve
 from clipr_net.search import Search
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-EVIDENCE_DIR = REPO_ROOT / "production" / "evidence" / "G02"
+# Historical G02 input bytes stay frozen. Never merge a new CUDA trial into an
+# older CPU arena. These are development repeats of the old seeds.
+EVIDENCE_DIR = REPO_ROOT / "results" / "rc2" / "az"
 LOCK_PATH = EVIDENCE_DIR / "selfplay_lock.json"
 ARENA_PATH = EVIDENCE_DIR / "arena.json"
 GAMES_XZ_PATH = EVIDENCE_DIR / "games.xz"
-CUDA_SLICE_TMP = EVIDENCE_DIR / "_cuda_slice.json"
+WALL_TOLERANCE = .05
 
 LOCK_SCHEMA = "clipr-g02-selfplay-lock/1"
 ARENA_SCHEMA = "clipr-g02-arena/1"
@@ -395,9 +397,27 @@ def build_lock_payload() -> dict[str, Any]:
     }
 
 
+def rc2_lock_payload() -> dict[str, Any]:
+    """Keep build_lock_payload() byte-stable for verifying historical G02."""
+    doc = build_lock_payload()
+    doc["schema"] = "clipr-rc2-selfplay-lock/1"
+    doc["node"] = "rc2-az-development"
+    doc["study_sha256"] = _sha256_bytes(Path(__file__).read_bytes())
+    wall = doc["evaluation_separation"]["equal_wall_time"]
+    del wall["est_moves_per_game"]
+    wall.update(
+        horizon_formula="reallocate remaining training and evaluation debit after each color pair",
+        move_forecast="4 per side for the first pair, then observed prior moves per game",
+        maximum_relative_wall_difference=WALL_TOLERANCE,
+        timing_scope="model setup, selfplay, training, evaluator setup, search including sync",
+        promotion_allowed=False,
+    )
+    return doc
+
+
 def write_lock() -> tuple[dict[str, Any], str]:
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
-    payload = build_lock_payload()
+    payload = rc2_lock_payload()
     raw = _canonical_json_bytes(payload)
     LOCK_PATH.write_bytes(raw)
     return payload, _sha256_bytes(raw)
@@ -405,6 +425,8 @@ def write_lock() -> tuple[dict[str, Any], str]:
 
 def load_lock() -> tuple[dict[str, Any], str]:
     raw = LOCK_PATH.read_bytes()
+    if raw != _canonical_json_bytes(rc2_lock_payload()):
+        raise ValueError("RC2 study or protocol differs from the recorded lock")
     return json.loads(raw.decode("utf-8")), _sha256_bytes(raw)
 
 
@@ -719,6 +741,7 @@ def _train_one_seed(
 ) -> dict[str, Any]:
     import torch
 
+    t_train_start = time.perf_counter()
     if device_str == "cuda":
         torch.use_deterministic_algorithms(True)
     else:
@@ -745,7 +768,6 @@ def _train_one_seed(
     pure_checks_ok = 0
     pure_checks_total = 0
 
-    t_train_start = time.perf_counter()
     for gen in range(SELFPLAY_GENERATIONS):
         net.eval()
         wd = _net_weights_sha(net)
@@ -929,9 +951,9 @@ def _train_one_seed(
 
     if device.type == "cuda":
         torch.cuda.synchronize(device)
-    t_train_s = time.perf_counter() - t_train_start
     net.eval()
     final_wd = _net_weights_sha(net)
+    t_train_s = time.perf_counter() - t_train_start
     return {
         "seed": seed,
         "device": device_str,
@@ -965,6 +987,7 @@ def _play_paired_matchup(
     eval_seed: int,
     budget_label: str,
     record_sink: list[dict[str, Any]] | None = None,
+    pair_offset: int = 0,
     capture_v_sink: list[float] | None = None,
     capture_z_sink: list[float] | None = None,
     value_probe_fn: Any | None = None,
@@ -981,6 +1004,7 @@ def _play_paired_matchup(
         game_scores: list[float] = []
         for color_idx, contender_first in enumerate((True, False)):
             state = opening
+            c_start, o_start = contender_wall_s, opponent_wall_s
             moves: list[int] = []
             c_fn = make_contender(p_idx, color_idx)
             o_fn = make_opponent(p_idx, color_idx)
@@ -1011,7 +1035,9 @@ def _play_paired_matchup(
                             "game": game_name,
                             "seed": seed,
                             "eval_seed": eval_seed,
-                            "pair_idx": p_idx,
+                            "pair_idx": p_idx + pair_offset,
+                            "contender_wall_s": contender_wall_s - c_start,
+                            "opponent_wall_s": opponent_wall_s - o_start,
                             "contender_first": contender_first,
                             "contender": contender_name,
                             "opponent": opponent_name,
@@ -1234,6 +1260,95 @@ def _new_acc() -> dict[str, Any]:
     }
 
 
+@dataclass
+class WallBudget:
+    """Pair-locked caps. Only completed pairs inform the next forecast."""
+    train_s: float
+    horizon: int
+    games: int = 0
+    az_moves: int = 0
+    base_moves: int = 0
+    az_s: float = 0.
+    base_s: float = 0.
+
+    def cap(self) -> float:
+        remaining = self.horizon - self.games
+        if remaining <= 0:
+            raise ValueError("wall horizon exhausted")
+        a = self.az_moves / self.games if self.games else 4.
+        b = self.base_moves / self.games if self.games else 4.
+        gap = self.train_s + self.az_s - self.base_s
+        return max(1.e-6, (gap / remaining + a * EQ_WALL_MOVE_CAP_S) / max(1., b))
+
+    def charge(self, result):
+        self.games += 2
+        self.az_moves += result["contender_moves"]
+        self.base_moves += result["opponent_moves"]
+        self.az_s += result["contender_wall_s"]
+        self.base_s += result["opponent_wall_s"]
+
+    def summary(self):
+        total = self.train_s + self.az_s
+        if not all(math.isfinite(v) and v > 0 for v in (self.train_s, self.az_s, self.base_s, total)):
+            raise ValueError("finite positive training and measured play times required")
+        ratio = total / self.base_s
+        matched = (self.horizon == self.games > 0 and min(self.az_moves, self.base_moves) > 0
+                   and 1 - WALL_TOLERANCE <= ratio <= 1 + WALL_TOLERANCE)
+        return dict(horizon_games=self.horizon, completed=self.games, train_wall_s=self.train_s,
+                    az_total_wall_s=total, base_total_wall_s=self.base_s,
+                    az_eval_wall_s=self.az_s, az_moves=self.az_moves, base_moves=self.base_moves,
+                    actual_time_ratio=ratio, matched_time=matched,
+                    reporting_mode="matched_development" if matched else "cost_curve_only",
+                    promotion_allowed=False)
+
+
+def _wall_arena(torch, tr, registry, device, sink, meter=None):
+    gpu = device.type == "cuda"
+    pairs = EQ_WALL_CUDA_PAIRS if gpu else EQ_WALL_CPU_PAIRS
+    eval_seed = EQ_WALL_SEED + (900 if gpu else 700)
+    clock = WallBudget(tr["train_wall_s"], len(EQ_WALL_GAME_NAMES) * 2 * pairs)
+    summaries = {}
+    for name in EQ_WALL_GAME_NAMES:
+        game = make_game(name)
+        openings = sample_paired_openings(
+            game, np.random.default_rng(eval_seed + sum(map(ord, name))), pairs)
+        start = time.perf_counter()
+        gev, _ = _build_guarded_eval(
+            torch, game, SPEC_BY_NAME[name], registry, tr["net"], tr["final_weights_sha256"],
+            tr["final_generation"], EQ_WALL_SEED, f"az_rc2_{device.type}", device,
+            cache_enabled=True, meter=meter)
+        if gpu:
+            torch.cuda.synchronize(device)
+        clock.az_s += time.perf_counter() - start
+        start = time.perf_counter()
+        unif = uniform_eval_factory(game)
+        clock.base_s += time.perf_counter() - start
+        pairs_done = []
+        caps = []
+        for i, opening in enumerate(openings):
+            cap = clock.cap()
+            caps.append(cap)
+            result = _play_paired_matchup(
+                game_name=name, game=game, openings=[opening], pair_offset=i,
+                make_contender=lambda p, c: Search(game, gev, c_puct=C_PUCT).player(seconds=EQ_WALL_MOVE_CAP_S),
+                make_opponent=lambda p, c: Search(game, unif, c_puct=C_PUCT).player(seconds=cap),
+                contender_name="az_net_puct", opponent_name="uniform_puct",
+                eval_mode=f"wall_attempt_{device.type}", seed=EQ_WALL_SEED, eval_seed=eval_seed,
+                budget_label=f"az={EQ_WALL_MOVE_CAP_S},base={cap}", record_sink=sink,
+            )
+            clock.charge(result)
+            pairs_done.append(result)
+        summaries[name] = {
+            **paired_stats([r["pair_scores"][0] for r in pairs_done]),
+            **{k: sum(r[k] for r in pairs_done) for k in (
+                "wins", "draws", "losses", "legal_moves", "total_moves", "contender_moves",
+                "opponent_moves", "contender_wall_s", "opponent_wall_s")},
+            "opponent_caps_s": caps,
+        }
+    return dict(**clock.summary(), seed=EQ_WALL_SEED, move_cap_az_s=EQ_WALL_MOVE_CAP_S,
+                games=summaries)
+
+
 def run_cpu_study() -> dict[str, Any]:
     import torch
 
@@ -1424,54 +1539,8 @@ def run_cpu_study() -> dict[str, Any]:
 
     memo_diag = _run_memo_diagnostic_3x3(torch, registry, trained_list[0], solve_table)
 
-    # Equal wall-time CPU evaluation (includes training cost!).
     eq_tr = next(t for t in trained_list if t["seed"] == EQ_WALL_SEED)
-    t_train_cpu_s = float(eq_tr["train_wall_s"])
-    horizon_games_cpu = len(EQ_WALL_GAME_NAMES) * 2 * EQ_WALL_CPU_PAIRS
-    t_move_az_cpu = EQ_WALL_MOVE_CAP_S
-    t_move_base_cpu = EQ_WALL_MOVE_CAP_S + t_train_cpu_s / (horizon_games_cpu * EQ_WALL_EST_MOVES_PER_GAME)
-    eq_cpu_games: dict[str, Any] = {}
-    total_az_eval_wall = 0.0
-    total_base_eval_wall = 0.0
-    for name in EQ_WALL_GAME_NAMES:
-        game = make_game(name)
-        spec = SPEC_BY_NAME[name]
-        openings_eq = sample_paired_openings(
-            game, np.random.default_rng(EQ_WALL_SEED + 700 + sum(ord(c) for c in name)), EQ_WALL_CPU_PAIRS
-        )
-        gev_eq, _ = _build_guarded_eval(
-            torch, game, spec, registry, eq_tr["net"], eq_tr["final_weights_sha256"],
-            eq_tr["final_generation"], EQ_WALL_SEED, "az_eq_wall_cpu", device, cache_enabled=True,
-        )
-        unif_fn = uniform_eval_factory(game)
-        res = _play_paired_matchup(
-            game_name=name,
-            game=game,
-            openings=openings_eq,
-            make_contender=lambda p, c: Search(game, gev_eq, c_puct=C_PUCT).player(seconds=t_move_az_cpu),
-            make_opponent=lambda p, c: Search(game, unif_fn, c_puct=C_PUCT).player(seconds=t_move_base_cpu),
-            contender_name="az_net_puct_eq_wall",
-            opponent_name="uniform_puct_eq_wall",
-            eval_mode="equal_wall_time_cpu",
-            seed=EQ_WALL_SEED,
-            eval_seed=EQ_WALL_SEED + 700,
-            budget_label=f"az_{t_move_az_cpu*1000:.1f}ms_vs_base_{t_move_base_cpu*1000:.1f}ms",
-            record_sink=games_records,
-        )
-        total_az_eval_wall += res["contender_wall_s"]
-        total_base_eval_wall += res["opponent_wall_s"]
-        ps = paired_stats(res["pair_scores"])
-        eq_cpu_games[name] = {
-            **ps,
-            "wins": res["wins"],
-            "draws": res["draws"],
-            "losses": res["losses"],
-            "legal_move_rate": round(res["legal_moves"] / res["total_moves"], 6),
-            "az_eval_wall_s": round(res["contender_wall_s"], 4),
-            "base_eval_wall_s": round(res["opponent_wall_s"], 4),
-            "az_ms_per_move": round(1000.0 * res["contender_wall_s"] / max(1, res["contender_moves"]), 3),
-            "base_ms_per_move": round(1000.0 * res["opponent_wall_s"] / max(1, res["opponent_moves"]), 3),
-        }
+    cpu_wall = _wall_arena(torch, eq_tr, registry, device, games_records)
 
     # Summarize G01 contract & training logs.
     train_summary = []
@@ -1592,138 +1661,44 @@ def run_cpu_study() -> dict[str, Any]:
         },
         "value_calibration_fixed_sims_32": cal_summary,
         "policy_raw_legal_mass": legal_mass_summary,
-        "equal_wall_time": {
-            "cpu": {
-                "seed": EQ_WALL_SEED,
-                "train_wall_s": round(t_train_cpu_s, 4),
-                "horizon_games": horizon_games_cpu,
-                "move_cap_az_s": t_move_az_cpu,
-                "move_cap_base_s": round(t_move_base_cpu, 6),
-                "az_total_wall_s": round(t_train_cpu_s + total_az_eval_wall, 4),
-                "base_total_wall_s": round(total_base_eval_wall, 4),
-                "az_eval_wall_s": round(total_az_eval_wall, 4),
-                "games": eq_cpu_games,
-            },
-            "cuda": None,
-        },
+        "wall_attempt": {"cpu": cpu_wall},
         "cpu_study_wall_s": round(time.perf_counter() - t0_all, 3),
     }
     ARENA_PATH.write_bytes(_canonical_json_bytes(arena))
     return arena
 
 
-def run_cuda_slice() -> dict[str, Any]:
+def run_wall_slice(device_name: str) -> dict[str, Any]:
+    """One training seed only. Store each device's full trajectories separately."""
     import torch
 
-    if not torch.cuda.is_available():
-        raise RuntimeError("CUDA not available; run with CUDA_VISIBLE_DEVICES=0")
-    lock, lock_sha = load_lock()
+    _, lock_sha = load_lock()
+    device = torch.device(device_name)
+    meter = EventMeter(device=device, sync_top_level_entry=True) if device.type == "cuda" else None
     registry = build_registry()
-    device = torch.device("cuda")
-    torch.use_deterministic_algorithms(True)
-    meter = EventMeter(device=device, sync_top_level_entry=True)
-
-    tr = _train_one_seed(EQ_WALL_SEED, "cuda", registry, meter=meter, record_games=False)
-    t_train_cuda_s = float(tr["train_wall_s"])
-    horizon_games_cuda = len(EQ_WALL_GAME_NAMES) * 2 * EQ_WALL_CUDA_PAIRS
-    t_move_az = EQ_WALL_MOVE_CAP_S
-    t_move_base = EQ_WALL_MOVE_CAP_S + t_train_cuda_s / (horizon_games_cuda * EQ_WALL_EST_MOVES_PER_GAME)
-
-    eq_cuda_games: dict[str, Any] = {}
-    total_az_eval_wall = 0.0
-    total_base_eval_wall = 0.0
-    for name in EQ_WALL_GAME_NAMES:
-        game = make_game(name)
-        spec = SPEC_BY_NAME[name]
-        openings = sample_paired_openings(
-            game, np.random.default_rng(EQ_WALL_SEED + 900 + sum(ord(c) for c in name)), EQ_WALL_CUDA_PAIRS
-        )
-        gev, _ = _build_guarded_eval(
-            torch, game, spec, registry, tr["net"], tr["final_weights_sha256"],
-            tr["final_generation"], EQ_WALL_SEED, "az_eq_wall_cuda", device,
-            cache_enabled=True, meter=meter,
-        )
-        unif_fn = uniform_eval_factory(game)
-        res = _play_paired_matchup(
-            game_name=name,
-            game=game,
-            openings=openings,
-            make_contender=lambda p, c: Search(game, gev, c_puct=C_PUCT).player(seconds=t_move_az),
-            make_opponent=lambda p, c: Search(game, unif_fn, c_puct=C_PUCT).player(seconds=t_move_base),
-            contender_name="az_net_puct_eq_wall_cuda",
-            opponent_name="uniform_puct_eq_wall_cuda",
-            eval_mode="equal_wall_time_cuda",
-            seed=EQ_WALL_SEED,
-            eval_seed=EQ_WALL_SEED + 900,
-            budget_label=f"cuda_az_{t_move_az*1000:.1f}ms_vs_base_{t_move_base*1000:.1f}ms",
-        )
-        total_az_eval_wall += res["contender_wall_s"]
-        total_base_eval_wall += res["opponent_wall_s"]
-        ps = paired_stats(res["pair_scores"])
-        eq_cuda_games[name] = {
-            **ps,
-            "wins": res["wins"],
-            "draws": res["draws"],
-            "losses": res["losses"],
-            "legal_move_rate": round(res["legal_moves"] / res["total_moves"], 6),
-            "az_eval_wall_s": round(res["contender_wall_s"], 4),
-            "base_eval_wall_s": round(res["opponent_wall_s"], 4),
-        }
-
-    torch.cuda.synchronize(device)
-    totals = meter.equal_compute_totals()
-    summary = meter.summary()
-    compact_phases = {
-        k: {
-            "kind": v["kind"],
-            "calls": v["calls"],
-            "rows": v["rows"],
-            "wall_ms": round(v["wall_ms"], 3),
-            "excl_wall_ms": round(v["excl_wall_ms"], 3),
-            "cpu_submit_ms": round(v["cpu_submit_ms"], 3),
-            "cpu_sync_ms": round(v["cpu_sync_ms"], 3),
-            "gpu_event_ms": round(v["gpu_event_ms"], 3),
-            "overlap_ms": round(v["overlap_ms"], 3),
-            "sync_exit_ms": round(v["sync_exit_ms"], 3),
-        }
-        for k, v in summary.items()
-    }
-    cuda_block = {
-        "selfplay_lock_sha256": lock_sha,
-        "device_name": torch.cuda.get_device_name(0),
-        "cublas_workspace_config": os.environ.get("CUBLAS_WORKSPACE_CONFIG", ""),
-        "seed": EQ_WALL_SEED,
-        "final_weights_sha256": tr["final_weights_sha256"],
-        "train_wall_s": round(t_train_cuda_s, 4),
-        "horizon_games": horizon_games_cuda,
-        "move_cap_az_s": t_move_az,
-        "move_cap_base_s": round(t_move_base, 6),
-        "az_total_wall_s": round(t_train_cuda_s + total_az_eval_wall, 4),
-        "base_total_wall_s": round(total_base_eval_wall, 4),
-        "event_meter_totals": {k: round(float(v), 3) for k, v in totals.items()},
-        "event_meter_phases": compact_phases,
-        "contract_steps_validated": tr["contract_steps_validated"],
-        "contract_violations": tr["contract_violations"],
-        "pure_checks_ok": tr["pure_checks_ok"],
-        "pure_checks_total": tr["pure_checks_total"],
-        "games": eq_cuda_games,
-    }
-    CUDA_SLICE_TMP.write_bytes(_canonical_json_bytes(cuda_block))
-
-    # Merge cleanly into arena.json if already present.
-    if ARENA_PATH.is_file():
-        arena = json.loads(ARENA_PATH.read_text(encoding="utf-8"))
-        arena["equal_wall_time"]["cuda"] = cuda_block
-        ARENA_PATH.write_bytes(_canonical_json_bytes(arena))
-        CUDA_SLICE_TMP.unlink(missing_ok=True)
-    return cuda_block
+    tr = _train_one_seed(EQ_WALL_SEED, device_name, registry, meter=meter, record_games=True)
+    records = tr["selfplay_records"]
+    result = _wall_arena(torch, tr, registry, device, records, meter)
+    if meter is not None:
+        torch.cuda.synchronize(device)
+        result["gpu"] = torch.cuda.get_device_name(device)
+        result["event_meter_totals"] = meter.equal_compute_totals()
+        result["event_meter_phases"] = meter.summary()
+    archive = lzma.compress(_canonical_json_bytes(dict(selfplay_lock_sha256=lock_sha, records=records)))
+    result.update(selfplay_lock_sha256=lock_sha, games_xz_sha256=_sha256_bytes(archive),
+                  games_record_count=len(records), final_weights_sha256=tr["final_weights_sha256"],
+                  selfplay_contract_violations=tr["contract_violations"], device=device_name)
+    (EVIDENCE_DIR / f"wall_{device_name}.xz").write_bytes(archive)
+    (EVIDENCE_DIR / f"wall_{device_name}.json").write_bytes(_canonical_json_bytes(result))
+    return result
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="G02 general self-play policy/value research study")
     parser.add_argument("--lock-only", action="store_true", help="Write deterministic selfplay_lock.json only")
     parser.add_argument("--run-cpu", action="store_true", help="Run CPU self-play training, fixed-sims, diag, and CPU equal-wall-time")
-    parser.add_argument("--run-cuda", action="store_true", help="Run CUDA EventMeter equal-wall-time slice and merge into arena.json")
+    parser.add_argument("--wall-cpu", action="store_true", help="Single-seed CPU wall-time attempt")
+    parser.add_argument("--run-cuda", action="store_true", help="CUDA wall-time attempt with raw archive")
     args = parser.parse_args()
     if args.lock_only:
         payload, sha = write_lock()
@@ -1738,16 +1713,11 @@ def main() -> None:
             "all_legal_100pct": arena["contract_audit"]["all_legal_move_rate_100pct"],
             "contract_violations": arena["contract_audit"]["selfplay_contract_violations"],
         }))
-    elif args.run_cuda:
-        cuda_block = run_cuda_slice()
-        print(json.dumps({
-            "device": cuda_block["device_name"],
-            "train_wall_s": cuda_block["train_wall_s"],
-            "arena_bytes": ARENA_PATH.stat().st_size if ARENA_PATH.is_file() else 0,
-            "totals": cuda_block["event_meter_totals"],
-        }))
+    elif args.run_cuda or args.wall_cpu:
+        trial = run_wall_slice("cuda" if args.run_cuda else "cpu")
+        print(json.dumps({k: v for k, v in trial.items() if k not in ("games", "event_meter_phases")}))
     else:
-        parser.error("choose one of --lock-only, --run-cpu, --run-cuda")
+        parser.error("choose one of --lock-only, --run-cpu, --wall-cpu, --run-cuda")
 
 
 if __name__ == "__main__":

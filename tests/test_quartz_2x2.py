@@ -70,8 +70,8 @@ def test_helpers_deterministic_and_path_safe():
     a = {"slot_records": [{"opponent": "x", "opening_idx": 0, "arm_color": 1, "score": 1.0}]}
     b = {"slot_records": [{"opponent": "x", "opening_idx": 0, "arm_color": 1, "score": 0.5}]}
     assert mod._slot_deltas(a, b, "all_matched") == [0.5]
-    ta = {"move_trace": {"k1": {"move": 4, "rv": 0.1, "way": "gpu", "iters": 64}}}
-    tb = {"move_trace": {"k1": {"move": 4, "rv": 0.25, "way": "gpu", "iters": 64}}}
+    ta = {"move_trace": {"k1": {"board_key": "000000000:p1", "move": 4, "rv": 0.1, "way": "gpu", "iters": 64}}}
+    tb = {"move_trace": {"k1": {"board_key": "000000000:p1", "move": 4, "rv": 0.25, "way": "gpu", "iters": 64}}}
     ag = mod._trace_agreement(ta, tb)
     assert ag["move_match_rate"] == 1.0 and ag["move_diffs"] == 0
     assert abs(ag["max_rv_diff"] - 0.15) < 1e-6

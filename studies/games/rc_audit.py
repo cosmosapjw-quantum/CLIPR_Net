@@ -1,4 +1,4 @@
-"""G06 integrated release-candidate audit for CLIPR-Net 1.3.0.dev0.
+"""G06 integrated release-candidate audit for CLIPR-Net 1.3.0rc2.dev0.
 
 Performs seven independent checks without importing builder summary getters:
 1. Fresh SHA-256 and raw-evidence numerical recount across P0-P11, R01-R05,
@@ -11,7 +11,7 @@ Performs seven independent checks without importing builder summary getters:
    PersistentErrorBudget + hash-chained checkpoint log, verifying exact final
    digest parity with an uninterrupted run and zero orphan PIDs or sockets).
 5. Backward-compatibility and rollback drill in an ephemeral clean venv across
-   v1.0.0, v1.0.1, v1.1.0rc1, v1.2.0rc1, current checkout 1.3.0.dev0, and
+   v1.0.0, v1.0.1, v1.1.0rc1, v1.2.0rc1, v1.3.0rc1, current checkout 1.3.0rc2.dev0, and
    rollback back to v1.0.0.
 6. Cost break-even synthesis table across R03, J05/J07, A05, G02, and G05.
 7. Unsupported-device / missing-engine graceful fallback and bare-import check.
@@ -44,7 +44,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 NODES_DIR = ROOT / "production" / "nodes"
 EVIDENCE_DIR = ROOT / "production" / "evidence"
-OUT_DIR = EVIDENCE_DIR / "G06"
+OUT_DIR = ROOT / "results" / "rc2" / "audit"
 DEFAULT_AUDIT_PATH = OUT_DIR / "audit.json"
 DEFAULT_ROLLBACK_LOG = OUT_DIR / "rollback.log"
 
@@ -56,12 +56,13 @@ RECOUNT_NODES = (
     + [f"G0{i}" for i in range(1, 6)]
 )
 RESEARCH_LAZY_MODS = ("capsule", "alin", "joint", "game_contract", "quartz_gpu", "quartz_cpu")
-EXPECTED_VERSION = "1.3.0rc1"
+EXPECTED_VERSION = "1.3.0rc2.dev0"
 ROLLBACK_SEQUENCE = (
     ("v1.0.0", "1.0.0", "packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl"),
     ("v1.0.1", "1.0.1", "packages/v1.0.1/clipr_net-1.0.1-py3-none-any.whl"),
     ("v1.1.0rc1", "1.1.0rc1", "packages/v1.1.0rc1/clipr_net-1.1.0rc1-py3-none-any.whl"),
     ("v1.2.0rc1", "1.2.0rc1", "packages/v1.2.0rc1/clipr_net-1.2.0rc1-py3-none-any.whl"),
+    ("v1.3.0rc1", "1.3.0rc1", "packages/v1.3.0rc1/clipr_net-1.3.0rc1-py3-none-any.whl"),
     ("checkout", EXPECTED_VERSION, None),
     ("rollback_v1.0.0", "1.0.0", "packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl"),
 )
@@ -492,6 +493,39 @@ def _recount_a_series() -> dict[str, Any]:
     }
 
 
+def _valid_selfplay_audit(audit):
+    if not isinstance(audit, dict):
+        return False
+    count = audit.get("selfplay_contract_violations")
+    return type(count) is int and count == 0
+
+
+def _quartz_summary_errors(rows, arms, fields):
+    """Cross-check each opponent and aggregate, including explicit null counters."""
+    expected = {(name, opp) for name, arm in arms.items() for opp in arm["by_opponent"]}
+    observed = {(r["arm"], r["opponent"]) for r in rows}
+    if observed != expected or len(rows) != len(expected) or len(arms) != 7:
+        return ["G05: inconsistent or duplicated opponent keys"]
+    errors = []
+    for row in rows:
+        name, opponent = row["arm"], row["opponent"]
+        detail = arms[name]["by_opponent"][opponent]
+        for field in fields:
+            raw = row[field]
+            value = detail.get(field)
+            if (field not in detail or (raw == "" and value is not None)
+                    or (raw != "" and (type(value) is not int or value < 0 or value != int(raw)))):
+                errors.append(f"G05/{name}/{opponent}/{field}: inconsistent counter")
+        games = int(row["games"])
+        w, d, l = (int(row[k]) for k in ("wins", "draws", "losses"))
+        rate = detail.get("score_rate")
+        if (games <= 0 or w+d+l != games or type(rate) not in (float, int)
+                or not _close_float(rate, (w+.5*d)/games, 1e-6)
+                or not _close_float(float(row["score_rate"]), (w+.5*d)/games, 1e-6)):
+            errors.append(f"G05/{name}/{opponent}: inconsistent score")
+    return errors
+
+
 def _recount_g_series() -> dict[str, Any]:
     mismatches: list[str] = []
 
@@ -548,8 +582,8 @@ def _recount_g_series() -> dict[str, Any]:
                     mismatches.append(f"G02/{bucket_name}/{gname}/{mname}: games {len(vals)} != {minfo['total_games']}")
                 elif not _close_float(statistics.mean(vals), float(minfo["mean_score"]), 1e-4):
                     mismatches.append(f"G02/{bucket_name}/{gname}/{mname}: mean_score {statistics.mean(vals):.6f} != {minfo['mean_score']}")
-    if g02_arena["contract_audit"].get("violations", 0) != 0:
-        mismatches.append("G02: contract_audit violations > 0")
+    if not _valid_selfplay_audit(g02_arena.get("contract_audit")):
+        mismatches.append("G02: missing or invalid selfplay_contract_violations")
     if g02_arena.get("default_policy") != "direct" or g02_arena.get("default_style") != "mlp":
         mismatches.append("G02: defaults modified")
 
@@ -599,6 +633,7 @@ def _recount_g_series() -> dict[str, Any]:
         "cpu_controller_calls", "cpu_interventions", "withdraw_interventions",
         "early_stop_interventions", "advisory_would_intervene", "deadline_overruns",
     )
+    mismatches.extend(_quartz_summary_errors(g05_rows, g05_p["arms"], sum_fields))
     arm_totals: dict[str, dict[str, Any]] = {}
     for arm, arows in sorted(by_arm.items()):
         p_arm = g05_p["arms"][arm]
@@ -825,6 +860,7 @@ def run_capability_audit() -> dict[str, Any]:
         "modules_tagged": len(status_by_mod),
         "research_only_lazy_mods_verified": list(RESEARCH_LAZY_MODS),
         "checked_files_count": len(scanned_paths),
+        "claim_check_scope": "fixed pattern scan only, independent semantic review required",
         "false_capability_claims": len(false_claims),
         "false_claim_details": false_claims,
         "unresolved_mandatory_contract_failures": len(contract_failures),
@@ -1019,7 +1055,7 @@ def _handler(signum, _frame):
 
 signal.signal(signal.SIGTERM, _handler)
 
-spec = {"arm": "g06_sigterm_drill", "version": "1.3.0.dev0"}
+spec = {"arm": "g06_sigterm_drill", "version": "1.3.0rc2.dev0"}
 spec_canon = json.dumps({k: spec[k] for k in sorted(spec)}, sort_keys=True, separators=(",", ":")).encode("utf-8")
 kappa = hashlib.sha256(spec_canon).hexdigest()
 
@@ -1292,13 +1328,23 @@ def run_backward_compat_rollback(log_path: Path) -> dict[str, Any]:
         # Confirm clipr_net is NOT importable before installing v1.0.0.
         pre = subprocess.run(
             [str(venv_py), "-B", "-c", "import clipr_net"],
-            capture_output=True, text=True, env={**os.environ, "CUDA_VISIBLE_DEVICES": ""},
+            capture_output=True, text=True, env={**os.environ, "CUDA_VISIBLE_DEVICES": "", "PYTHONPATH": ""}, cwd=tmpdir,
         )
         if pre.returncode == 0:
             raise RuntimeError("ephemeral venv leaked preinstalled clipr_net")
         lines.append("pre_check: clipr_net absent in clean ephemeral venv (rc!=0) PASS")
 
-        checkout_whl = _build_checkout_wheel(tmpdir)
+        # Exercise the exact candidate if present. Any source-only run is labelled.
+        shipped = ROOT / "packages" / f"v{EXPECTED_VERSION}"
+        checkout_whl = shipped / f"clipr_net-{EXPECTED_VERSION}-py3-none-any.whl"
+        if shipped.exists():
+            record = json.loads((shipped / "BUILD.json").read_text())
+            if _sha256_file(checkout_whl) != record["files"][checkout_whl.name]["sha256"]:
+                raise RuntimeError("candidate wheel differs from its build record")
+            lines.append("wheel_origin=packaged")
+        else:
+            checkout_whl = _build_checkout_wheel(tmpdir)
+            lines.append("wheel_origin=temporary_checkout_build")
         clean_env = {
             **os.environ,
             "CUDA_VISIBLE_DEVICES": "",
@@ -1389,7 +1435,7 @@ def run_backward_compat_rollback(log_path: Path) -> dict[str, Any]:
             "steps": steps,
             "rollback_to_v1_0_0_ok": bool(steps[-1]["ok"]),
             "ephemeral_venv_removed": True,
-            "log_path": str(log_path.relative_to(ROOT)),
+            "log_path": str(log_path.relative_to(ROOT)) if log_path.is_relative_to(ROOT) else log_path.name,
             "log_bytes": len(log_text.encode("utf-8")),
             "log_sha256": _sha256_bytes(log_text.encode("utf-8")),
         }

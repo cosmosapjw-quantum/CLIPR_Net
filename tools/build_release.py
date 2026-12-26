@@ -6,8 +6,8 @@
 
 The tree of COMMIT (default ``HEAD``) is exported with ``git archive`` and built
 in a scratch directory, so nothing outside Git can enter an artifact. The time
-of the commit is ``SOURCE_DATE_EPOCH``. The wheel is reproducible as setuptools
-writes it. The source distribution is written again with the same members and
+of the commit is ``SOURCE_DATE_EPOCH``. For new builds wheel member modes are fixed to regular 0644.
+Legacy builds retain their historical creation mask. The source distribution is written again with the same members and
 bytes but with fixed times, owners, modes and gzip header. The build runs in the
 interpreter that runs this script: its zlib does the compression, so it is part
 of the result and is recorded. The same commit, setuptools and zlib give the
@@ -74,6 +74,18 @@ def build(tree, scratch, setuptools, env):
         raise SystemExit(done.stdout[-2000:] + done.stderr[-4000:])
     (wheel,), (sdist,) = sorted(dist.glob("*.whl")), sorted(dist.glob("*.tar.gz"))
     return wheel, sdist
+
+
+def normalize_wheel(path):
+    """The pure Python distribution contains no executable payload."""
+    target = path.with_suffix(".normalized")
+    with zipfile.ZipFile(path) as source, zipfile.ZipFile(target, "w") as dest:
+        for item in source.infolist():
+            data = source.read(item)
+            item.create_system = 3
+            item.external_attr = (0o40755 if item.is_dir() else 0o100644) << 16
+            dest.writestr(item, data)
+    target.replace(path)
 
 
 def normalize(sdist, epoch):
@@ -157,6 +169,9 @@ def make(repo, commit, setuptools, scratch):
                    if line.startswith("version = "))
     env = {**os.environ, "SOURCE_DATE_EPOCH": str(epoch), "PYTHONHASHSEED": "0", "TZ": "UTC", "LC_ALL": "C"}
     wheel, sdist = build(tree, scratch, setuptools, env)
+    # Preserve the verify path for pre-change historical archives.
+    if "def normalize_wheel(" in (tree / "tools/build_release.py").read_text():
+        normalize_wheel(wheel)
     normalize(sdist, epoch)
     paths = [str(path.relative_to(tree)) for path in tree.rglob("*") if path.is_file()]
     modules, shipped, generator = check(tree, paths, wheel, sdist, version)

@@ -45,6 +45,7 @@ from .game_contract import (
     canonical_rng_key,
     default_game_contract_registry,
 )
+from .games import MNK
 from .reentry import order_statistic_interval
 
 __all__ = [
@@ -122,6 +123,7 @@ _ALLOWED_EXTRA_KEYS = frozenset(
         "board_key",
         "requested_iters",
         "chosen_move",
+        "proposed_move",
         "propensity",
         "game_end_tick",
         "release_tick",
@@ -263,6 +265,7 @@ class TelemetryRecord:
     audit_error_bit: int | None = None
     rule_id: str = "mnk_3x3_3"
     evaluator_id: str = "quartz_cpu_stat"
+    proposed_move: int | None = None  # recommendation, never used for credit
 
     def __post_init__(self) -> None:
         issued = _strict_int(self.issued_tick, "issued_tick", minimum=0)
@@ -350,6 +353,7 @@ class TelemetryRecord:
         if released_outcome is not None and not (-1.0 <= released_outcome <= 1.0):
             raise ContractError(f"released_outcome must lie in [-1, 1], got {released_outcome}")
 
+        pm_raw = raw.get("proposed_move")
         cm_raw = raw.get("chosen_move")
         chosen_move = None if cm_raw is None else _strict_int(cm_raw, "chosen_move", minimum=0)
 
@@ -368,6 +372,7 @@ class TelemetryRecord:
             board_key=str(raw.get("board_key", "")),
             requested_iters=_strict_int(raw.get("requested_iters", 64), "requested_iters", minimum=1),
             chosen_move=chosen_move,
+            proposed_move=None if pm_raw is None else _strict_int(pm_raw, "proposed_move"),
             propensity=propensity,
             game_end_tick=game_end_tick,
             release_tick=release_tick,
@@ -458,6 +463,33 @@ def _advance_history(st: _HistoryState, record: TelemetryRecord) -> _HistoryStat
     )
 
 
+def _audit_legal_mask(rec: TelemetryRecord) -> np.ndarray:
+    """Replay the supported game, independently of the claimed action and count."""
+    if rec.rule_id != "mnk_3x3_3":
+        raise ContractError("unknown rule_id for QUARTZ receipt")
+    if _strict_int(rec.ply, "ply") != len(rec.move_path):
+        raise ContractError("ply does not match move_path")
+    game = MNK(3, 3, 3)
+    state = game.initial()
+    for action in rec.move_path:
+        state = game.play(state, _strict_int(action, "move_path[i]"))
+    if game.outcome(state) is not None:
+        raise ContractError("cannot issue a receipt from a terminal state")
+    mask = game.legal(state)
+    if _strict_int(rec.legal_count, "legal_count") != int(mask.sum()):
+        raise ContractError("legal_count does not match move_path")
+    for name in ("chosen_move", "proposed_move"):
+        value = getattr(rec, name)
+        if value is None:
+            if name == "chosen_move":
+                raise ContractError("chosen_move is required for a receipt")
+            continue
+        move = _strict_int(value, name)
+        if move >= mask.size or not mask[move]:
+            raise ContractError(f"illegal {name} for move_path")
+    return mask
+
+
 class DelayedAuditLedger:
     """Enforces delayed-feedback censoring and missing-receipt accounting.
 
@@ -468,7 +500,7 @@ class DelayedAuditLedger:
 
     def __init__(self, *, min_propensity: float = 0.05):
         self._registry = default_game_contract_registry()
-        self._contracts_by_delay: dict[int, SingleReadoutContract] = {}
+        self._contracts_by_delay: dict[tuple[int, int], SingleReadoutContract] = {}
         self._min_propensity = _strict_float(min_propensity, "min_propensity")
         if not (1e-12 <= self._min_propensity <= 1.0):
             raise ContractError(f"min_propensity must lie in [1e-12, 1.0], got {self._min_propensity}")
@@ -508,6 +540,8 @@ class DelayedAuditLedger:
         ikey = (rec.game_id, rec.issued_tick)
         if ikey in self._issued_keys:
             raise ContractError(f"duplicate telemetry key (game_id={rec.game_id!r}, issued_tick={rec.issued_tick})")
+        if rec.chosen_move is not None:
+            _audit_legal_mask(rec)
         self._issued_keys.add(ikey)
         self._issued.append(rec)
         return rec
@@ -545,6 +579,10 @@ class DelayedAuditLedger:
             return {"status": "censored_pending", "released": False, "game_id": rec.game_id}
         if rec.receipt_missing:
             return {"status": "missing_receipt", "released": False, "game_id": rec.game_id}
+        if rec.propensity < self._min_propensity:
+            raise ContractError("propensity below min_propensity")
+        if rec.audit_error_bit is not None:
+            _audit_legal_mask(rec)
         return {
             "status": "released",
             "released": True,
@@ -582,13 +620,12 @@ class DelayedAuditLedger:
                 if rec.chosen_move is None:
                     raise ContractError("chosen_move is required to validate single-bit audit readout")
                 delay = rec.release_tick - rec.issued_tick
-                max_hist_action = (max(rec.move_path) + 1) if rec.move_path else 1
-                max_chosen = rec.chosen_move + 1
-                n_actions = max(9, rec.legal_count, max_hist_action, max_chosen)
+                legal = _audit_legal_mask(rec)
+                n_actions = int(legal.size)
                 sig = SingleReadoutSignal(
                     tick=rec.issued_tick,
                     context=np.asarray([rec.root_value, float(rec.ply)], dtype=np.float32),
-                    legal_mask=np.ones(n_actions, dtype=bool),
+                    legal_mask=legal,
                     chosen_action=rec.chosen_move,
                     propensity=rec.propensity,
                     reward_bit=int(rec.audit_error_bit),
@@ -644,6 +681,10 @@ def build_prefix_training_samples(
 
     parsed = [r if isinstance(r, TelemetryRecord) else TelemetryRecord.from_mapping(r) for r in records]
     parsed.sort(key=lambda r: (r.issued_tick, r.game_id, r.ply))
+    for rec in parsed:
+        if (rec.release_tick is not None and rec.release_tick <= t_cut
+                and not rec.receipt_missing and (rec.audit_error_bit is not None or rec.chosen_move is not None)):
+            _audit_legal_mask(rec)
 
     hist_by_game: dict[str, _HistoryState] = {}
     released_audit_ema = 0.0

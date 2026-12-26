@@ -25,7 +25,7 @@ import os
 import stat
 import tempfile
 from dataclasses import dataclass
-from numbers import Integral, Number
+from numbers import Complex, Integral, Number, Real
 from pathlib import Path
 
 from .contract import ContractError, Feedback
@@ -61,8 +61,11 @@ def _index(value, name):
 
 
 def _probability(value):
-    if isinstance(value, (bool, complex)) or not isinstance(value, Number):
-        raise ContractError("propensity must be numeric")
+    # Some NumPy complex scalars silently drop their imaginary part on
+    # conversion to float. Keep real numeric inputs such as Decimal/Fraction.
+    if (isinstance(value, bool) or not isinstance(value, Number)
+            or (isinstance(value, Complex) and not isinstance(value, Real))):
+        raise ContractError("propensity must be real numeric")
     try:
         p = float(value)
     except (TypeError, ValueError, OverflowError) as exc:
@@ -101,8 +104,9 @@ class Ledger:
     handles are unbuffered, so a failed or closed ledger never writes again.
 
     Every recorded integer (tick, delay, action, generation, issue, lifetime,
-    capacity) is a non-bool integer below 2**63. A command that is refused
-    changes neither the state nor the journal.
+    capacity) is a non-bool integer below 2**63. The due tick must fit too.
+    The inclusive acceptance window ends at most at 2**63 - 1. A command
+    that is refused changes neither the state nor the journal.
 
     scope     name of the game, search or stream this ledger belongs to
     lifetime  ticks after the due tick during which a response is accepted
@@ -162,8 +166,9 @@ class Ledger:
         if self.next - self.floor >= self.capacity:
             raise LedgerFull(f"{self.capacity} unresolved or remembered issues in {self.scope}")
         tick = _index(tick, "tick")
+        due = _index(tick + _index(delay, "delay"), "due tick")
         event = dict(
-            op="issue", tick=tick, due=tick + _index(delay, "delay"), action=_index(action, "action"),
+            op="issue", tick=tick, due=due, action=_index(action, "action"),
             p=_probability(propensity), pop=population, key=key, model=model,
         )
         self._commit(event)
@@ -203,7 +208,8 @@ class Ledger:
     def _apply(self, e):
         op, c = e["op"], self.counts
         if op == "issue":
-            self.open[self.next] = (e["tick"], e["due"], e["due"] + self.lifetime,
+            expiry = min(e["due"] + self.lifetime, _MAX_INT)
+            self.open[self.next] = (e["tick"], e["due"], expiry,
                                     e["action"], e["p"], e["pop"], e["key"], e["model"])
             self.next += 1
             c["issued"] += 1
@@ -224,7 +230,14 @@ class Ledger:
         if op == "snapshot":
             s = e["state"]
             self.generation, self.next, self.floor = s["generation"], s["next"], s["floor"]
-            self.open = {int(k): tuple(v) for k, v in s["open"].items()}
+            # Legacy snapshots may extend the valid window past the last
+            # representable tick. Only truncate that mathematically valid tail.
+            self.open = {}
+            for k, v in s["open"].items():
+                tick, due, expiry, action, p, pop, key, model = v
+                if expiry == due + self.lifetime:
+                    expiry = min(expiry, _MAX_INT)
+                self.open[int(k)] = (tick, due, expiry, action, p, pop, key, model)
             self.closed = {int(k): v for k, v in s["closed"].items()}
             self.counts = dict(s["counts"])
             self.stats = {k: list(v) for k, v in s["stats"].items()}
@@ -328,6 +341,12 @@ class Ledger:
             return "issue outside [floor, next)"
         if set(self.open) & set(self.closed):
             return "issue both open and closed"
+        for tick, due, expiry, action, p, _, _, _ in self.open.values():
+            if not all(natural(v) and v <= _MAX_INT for v in (tick, due, expiry, action)):
+                return "invalid open record"
+            if due < tick or expiry != min(due + self.lifetime, _MAX_INT):
+                return "invalid release window"
+            _probability(p)
         if not all(isinstance(s, (list, tuple)) and len(s) == 3 and natural(s[0]) for s in self.stats.values()):
             return "stats"
         if sum(s[0] for s in self.stats.values()) != c["applied"]:
@@ -449,6 +468,8 @@ class Ledger:
                     if snapshot_required and e["op"] != "snapshot":
                         raise ValueError("missing required snapshot")
                     if e["op"] == "issue":
+                        if _index(e["due"], "due tick") < _index(e["tick"], "tick"):
+                            raise ValueError("due tick precedes issue")
                         _probability(e["p"])
                     self._check_weight(e)
                     self._apply(e)

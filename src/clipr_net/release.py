@@ -1,4 +1,4 @@
-"""Scope of release 1.3.0rc1 (following 1.2.0rc1; held before tag), research features, and non-claims.
+"""Scope of release 1.3.0rc2.dev0 (following 1.3.0rc1; held before tag), research features, and non-claims.
 
 Each entry names the node record under ``production/nodes`` of the source
 checkout that holds its evidence. "Supported" means the interface is stable
@@ -83,7 +83,7 @@ RESEARCH = (
                    "QUARTZ search/audit telemetry with lazy torch import, observe_only/active authority "
                    "separation (default observe_only), delayed-receipt censoring, G01 memo partitioning, "
                    "and fail-safe overrun/path-contamination restriction. Active mode and cpu_plus_gpu stay "
-                   "OFF by default (G04 gate; G05 2x2 factorial CIs cross 0). Unused by default direct/mlp.",
+                   "OFF by default (G04 gate; G05 is confounded by timing and target errors). Unused by default direct/mlp.",
      "G04, G05"),
 )
 
@@ -110,7 +110,7 @@ MODULE_STATUS = (
     ("selfcheck", "stable", "IMPLEMENTATION_VERIFIED", "P9, G06",
      "Installed-package self-check suite (verified 6/6 wheel progression and v1.0.0 rollback in G06)"),
     ("release", "stable", "IMPLEMENTATION_VERIFIED", "P9, R05, J08, A06, G07",
-     "Support table, evidence tags, and environment probe (1.3.0rc1 held before tag)"),
+     "Support table, evidence tags, and environment probe (1.3.0rc2.dev0 held before tag)"),
     ("decision", "stable", "PROVED_WITHIN_ASSUMPTIONS", "P0, A01",
      "Original estimator cross-checked against exact Fraction insufficiency/sufficiency witnesses (A01)"),
     ("capsule", "research_only", "NUMERICALLY_CHECKED", "A02, A04, A05, A06",
@@ -149,7 +149,7 @@ NOT_SUPPORTED = (
     "Any equal-wall-time AlphaZero claim (G02: including training cost, 13.76 s CPU and 36.75 s CUDA, GeneralAZNet "
     "loses or ties equal-wall baselines and shows held-out MNK value miscalibration; 3x3 minimax is diagnostic_only)",
     "Active CPU controller or cpu_plus_gpu enabled by default (OFF by default: G04 path-contamination gate locks "
-    "quartz_cpu to observe_only; G05 2x2 factorial 95% CIs all cross 0 and keep unverified paths off; G06 cost "
+    "quartz_cpu to observe_only; historical G05 used mixed budgets and invalid controller targets. Its descriptive CIs include zero and keep unverified paths off; G06 cost "
     "break-even confirms no default promotion over direct/mlp)",
     "Any Gen2-as-CLIPR-GPU claim (G03/G05: external QUARTZ checkpoint fit174_gen2_s1941_mean.pt has is_clipr_model=false "
     "and is never loaded by clipr_net.quartz_gpu, which uses its own canonical CLPRW01 weights)",

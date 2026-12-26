@@ -40,6 +40,7 @@ real_quartz = pytest.mark.skipif(
 
 def _synthetic_records(n: int = 36) -> list[dict]:
     rows = []
+    trajectory = (0, 1, 2, 4, 3, 6, 5)  # legal nonterminal prefixes through ply 6
     for i in range(n):
         gid = f"g{i // 6:02d}"
         ply = (i % 6) + 1
@@ -56,10 +57,10 @@ def _synthetic_records(n: int = 36) -> list[dict]:
                 "block0_overrun": over,
                 "deadline_miss": over,
                 "wall_ms": 1.0 if not over else 15.0,
-                "move_path": tuple((i + k) % 9 for k in range(ply)),
+                "move_path": trajectory[:ply],
                 "board_key": f"b{i}",
                 "requested_iters": 64,
-                "chosen_move": i % 9,
+                "chosen_move": trajectory[ply],
                 "propensity": 0.5,
                 "release_tick": i + (1 + (i % 3)),
                 "receipt_missing": (i % 7 == 6),

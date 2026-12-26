@@ -1,0 +1,280 @@
+{
+  "schema": 1,
+  "baseline": "6faaf9e9cf7fe6bd4fc494c3996e1be019c21b79",
+  "target": "1.3.0rc2",
+  "publication": "held_before_tag",
+  "nodes": [
+    {
+      "id": "F1",
+      "depends": [],
+      "objective": "탐색 상태와 수치",
+      "procedure": "pytest -q tests/test_rc2_core.py -k 'memo or negamax or leaf or terminal'",
+      "evidence": "tests/test_rc2_core.py",
+      "accept": "공유·분리·비활성 동일, 규칙·입력 교체 양방향, 모든 깊이 유한 ±1 이내",
+      "on_failure": "재사용 중지, 반례 격리",
+      "status": "scoped"
+    },
+    {
+      "id": "F2",
+      "depends": [],
+      "objective": "지연 기록 원자성",
+      "procedure": "pytest -q tests/test_rc2_core.py -k 'clock or recover'",
+      "evidence": "src/clipr_net/ledger.py",
+      "accept": "시각 합 범위 초과·복소 확률·오염된 재개 거부, 실패 전후 장부 동일",
+      "on_failure": "발행 차단, 원본 보존",
+      "status": "scoped"
+    },
+    {
+      "id": "F3",
+      "depends": [
+        "F1",
+        "F2"
+      ],
+      "objective": "관점·합법 수와 지연 표적",
+      "procedure": "pytest -q tests/test_rc2_quartz.py 및 python tools/check_rc2_pilots.py",
+      "evidence": "production/rc2/pilots/qfinal/controller.json",
+      "accept": "32판 210행 독립 재생, 학습 114행, 홀짝·무승부 및 제안과 실제 수 분리",
+      "on_failure": "기존 가중치 격리, 재생성",
+      "status": "scoped"
+    },
+    {
+      "id": "F4",
+      "depends": [
+        "F3"
+      ],
+      "objective": "정확한 판 매칭과 장치별 재시험",
+      "procedure": "python -m studies.games.quartz_2x2 --out-dir <new> 후 독립 재생",
+      "evidence": "production/rc2/pilots/factor/games.json.gz",
+      "accept": "7×64판 수순·색·승무패 일치, 중복 및 이력 비교의 서로 다른 판 거절",
+      "on_failure": "혼합 예산을 우위 근거에서 제외",
+      "status": "scoped"
+    },
+    {
+      "id": "F5",
+      "depends": [
+        "F1"
+      ],
+      "objective": "착수 수 착오 교정과 실시간 배정",
+      "procedure": "pytest -q tests/test_rc2_budget.py 및 python tools/check_rc2_pilots.py",
+      "evidence": "production/rc2/pilots/az/wall_cpu.json",
+      "accept": "완료 쌍만으로 갱신, CPU 60·GPU 40 평가 및 각각 160 학습판 재생, 실제 시간비 0.95–1.05",
+      "on_failure": "조건 미달은 부적합으로 보존",
+      "status": "scoped"
+    },
+    {
+      "id": "F6",
+      "depends": [
+        "F4",
+        "F5"
+      ],
+      "objective": "증거 누락과 패키지 권한",
+      "procedure": "pytest -q tests/test_rc2_review.py tests/test_rc2_pilots.py",
+      "evidence": "tests/test_rc2_review.py",
+      "accept": "키 누락·비영·상대 누락·예산 변조 거부, 권한 마스크별 동일 wheel 항목",
+      "on_failure": "이전 종합 통과 무효, 공개 보류",
+      "status": "scoped"
+    },
+    {
+      "id": "J1",
+      "depends": [
+        "F2"
+      ],
+      "objective": "미래를 보지 않는 결합 후보",
+      "procedure": "pytest -q tests/test_rc2_joint.py 및 python -m studies.joint.prospective --seed 22612001 --blocks 3",
+      "evidence": "production/rc2/pilots/jmodel.json",
+      "accept": "접두부 동일 시 후보 동일, m=1, 선택·주의 개입이 결정에 전달, 실제 배치 행동으로만 감사",
+      "on_failure": "뒷구간 재사용 금지, 과거 자료는 탐색 전용",
+      "status": "scoped"
+    },
+    {
+      "id": "R1",
+      "depends": [
+        "F2"
+      ],
+      "objective": "역할 좌표와 응답식 분리",
+      "procedure": "pytest -q tests/test_rc2_roles.py tests/test_rc2_review.py",
+      "evidence": "studies/arch/autonomous_roles.py",
+      "accept": "입력은 관측·문맥뿐, 한 행동 지연 비트만 사용, 이차식 환원 오차 ≤1e-12 시험",
+      "on_failure": "좌표 해석 철회",
+      "status": "scoped"
+    },
+    {
+      "id": "R2",
+      "depends": [
+        "R1"
+      ],
+      "objective": "계산비용 배정 예비시험",
+      "procedure": "python -m studies.arch.role_budget --budget-ms 300 --count 6 및 python tools/check_rc2_pilots.py",
+      "evidence": "production/rc2/pilots/budget.json",
+      "accept": "72행 완결, 마감 실패군 제외 표시, 세 대조군 원시 시간과 성능 보존",
+      "on_failure": "우위 판정 금지",
+      "status": "scoped"
+    },
+    {
+      "id": "L1",
+      "depends": [
+        "F6",
+        "J1",
+        "R2"
+      ],
+      "objective": "확증 실험 사전 고정",
+      "procedure": "신규 난수·회전·환경·개입·표본수·검정군·두 예산·중단 규칙과 코드 해시를 등록하고 별도 심사",
+      "evidence": "production/rc2/validation/L1/lock.json",
+      "accept": "기존 모든 파일럿과 서로소, 검정력 90% 목표와 표본 산정 근거, 평가 전 커밋 확인",
+      "on_failure": "잠금 실패 시 확인 자료 생성 금지",
+      "status": "planned"
+    },
+    {
+      "id": "B1",
+      "depends": [
+        "L1"
+      ],
+      "objective": "공통 계산비용 계측기",
+      "procedure": "단일 스레드 및 독점 GPU 각각 단조 시계와 동기화, 무효 대기·실패·누락 주입",
+      "evidence": "production/rc2/validation/B1/timing.jsonl",
+      "accept": "전 구간 합산, 유용한 잔여 계산만 허용, 초과·누락·가짜 대기를 모두 검출",
+      "on_failure": "비용 비교 무효",
+      "status": "planned"
+    },
+    {
+      "id": "R3",
+      "depends": [
+        "L1"
+      ],
+      "objective": "좌표·관계 후보를 주지 않는 학습",
+      "procedure": "관측 순서 교란, 맥락 전환, 숨은 차원과 약한 다항·비선형 묶음 변화, 내용·역할 분리와 저랭크 선택 학습",
+      "evidence": "production/rc2/validation/R3/roles_train.jsonl",
+      "accept": "모델에 방향·정답 역할수·그래프·정답 부호·미선택 결과 입력 0, 정보 흐름 오염 시험 통과",
+      "on_failure": "발견 주장을 중지하고 재설계",
+      "status": "planned"
+    },
+    {
+      "id": "R4",
+      "depends": [
+        "R3",
+        "B1"
+      ],
+      "objective": "역할 개입과 식별 가능성",
+      "procedure": "독립 정렬 표본으로 좌표를 고정한 뒤 보지 못한 회전·개입에서 투영 오차와 기능 교환, 영가설·동일축 점검",
+      "evidence": "production/rc2/validation/R4/identification.json",
+      "accept": "관측 동치류와 기능 구별, 잠근 허용오차와 영가설 오류율 충족 시에만 해당 수준의 발견 인정",
+      "on_failure": "좌표 미식별 또는 응답만 식별로 보고",
+      "status": "planned"
+    },
+    {
+      "id": "J2",
+      "depends": [
+        "J1",
+        "B1"
+      ],
+      "objective": "약한 자유도 결합의 순효용",
+      "procedure": "같은 접두부의 개별·무작위·저비용·전체열거 소형·선택 복원을 비교, 제안과 주의 각각 제거",
+      "evidence": "production/rc2/validation/J2/joint.jsonl",
+      "accept": "각 후보·시점 보정, 무효·상보·반전·복귀군에서 실제 노출과 비용 및 오탐률 공개",
+      "on_failure": "노출 0은 효과 미추정, 탐색만 유지",
+      "status": "planned"
+    },
+    {
+      "id": "R5",
+      "depends": [
+        "R4",
+        "J2"
+      ],
+      "objective": "실제 구조와 단순 규칙 대조",
+      "procedure": "동일 입력으로 단순 문턱·직접망·이차식·고정 통계·관계 재구성·구성별 제거를 고정 예산으로 학습",
+      "evidence": "production/rc2/validation/R5/contrasts.jsonl",
+      "accept": "모든 판독·시드·마감 결산, 두 예산별 대응차와 다중성 보정 구간, 비용 규칙 만족",
+      "on_failure": "단순식과 구별 못 하면 연구 전용",
+      "status": "planned"
+    },
+    {
+      "id": "A1",
+      "depends": [
+        "B1",
+        "F5"
+      ],
+      "objective": "일반 게임에서의 이전",
+      "procedure": "자기대국·학습·탐색을 전부 청구, 같은 시작판·양색·복수 훈련 시드로 균일 탐색 및 휴리스틱 대조",
+      "evidence": "production/rc2/validation/A1/arena.jsonl",
+      "accept": "장치별 비용 통과, 승무패·보정·시간 및 게임별 미학습 분포 공개, 진단판 제외",
+      "on_failure": "고정 탐색 수 결과로 대체 금지",
+      "status": "planned"
+    },
+    {
+      "id": "Q1",
+      "depends": [
+        "B1",
+        "F4"
+      ],
+      "objective": "Quartz 분리 실험",
+      "procedure": "동일 시계·상대·초기판·색에서 CPU 개입 유무 × GPU 패턴 유무, 관찰 및 외부 참조 분리",
+      "evidence": "production/rc2/validation/Q1/factorial.jsonl",
+      "accept": "모든 수 재생, 같은 판 다른 이력 감사, 누출 0, 비용·경로 의존·상호작용 공개",
+      "on_failure": "능동 제어와 조합 비활성",
+      "status": "planned"
+    },
+    {
+      "id": "D1",
+      "depends": [
+        "R5",
+        "A1",
+        "Q1"
+      ],
+      "objective": "독립 과학 판정",
+      "procedure": "원자료 별도 구현 재집계, 주장별 증명·반례·효과·적용 범위 및 실패 표 작성",
+      "evidence": "production/rc2/validation/D1/findings.json",
+      "accept": "과장 0, 검증 불충분·음성 결과 포함, 기본값 변경 금지",
+      "on_failure": "불일치 시 원자료 봉인, 새 표본 사용",
+      "status": "planned"
+    },
+    {
+      "id": "P1",
+      "depends": [
+        "D1"
+      ],
+      "objective": "실제 후보 고정 및 빌드",
+      "procedure": "버전 1.3.0rc2로 통일해 소스 커밋 후 tools/build_release.py, 마스크 002·022·077 재빌드",
+      "evidence": "production/rc2/validation/P1/build.json",
+      "accept": "두 호스트 wheel·sdist 바이트·구성·버전·모듈과 원본 커밋 일치",
+      "on_failure": "일치 전 후보 무효",
+      "status": "planned"
+    },
+    {
+      "id": "P2",
+      "depends": [
+        "P1"
+      ],
+      "objective": "설치·복구·호환성",
+      "procedure": "소스 밖 깨끗한 설치, CPU 전수·CUDA·실기·무장치, 장기 실행과 중도 종료, 1.0.0→rc1→rc2→1.0.0",
+      "evidence": "production/rc2/validation/P2/qualification.json",
+      "accept": "필수 시험 누락 0, 로그 무손실·정확히 한 번, 설치된 rc2 경로·버전과 호환성 확인",
+      "on_failure": "기존 안정본 유지",
+      "status": "planned"
+    },
+    {
+      "id": "P3",
+      "depends": [
+        "P1"
+      ],
+      "objective": "독립 전량 복원",
+      "procedure": "원본과 분리된 Debian에서 고정 커밋·패키지·데이터·해시를 복구 후 모든 파일 비교",
+      "evidence": "production/rc2/validation/P3/restore.json",
+      "accept": "생략된 wheel 및 NPZ 포함 전량, 임시복원과 지속 보존 분리, 원본과 복구본 증거",
+      "on_failure": "누락·호스트 미접속은 보류",
+      "status": "planned"
+    },
+    {
+      "id": "Z1",
+      "depends": [
+        "P2",
+        "P3"
+      ],
+      "objective": "후보 재심",
+      "procedure": "별도 검토자가 실제 원격 커밋·트리·산출물·인용·기본값과 모든 근거를 서명 검토",
+      "evidence": "production/rc2/validation/Z1/decision.json",
+      "accept": "결함 0, 기술 판정·과학 판정·게시 허가 분리, 태그와 정식판은 별개",
+      "on_failure": "NO-GO 유지, 자동 게시 금지",
+      "status": "planned"
+    }
+  ]
+}

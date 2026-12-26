@@ -3,9 +3,10 @@
 Runs strictly on CPU (``CUDA_VISIBLE_DEVICES=''``), reads ``QUARTZ_BIN`` without
 modifying the QUARTZ directory, never commits ``.pt`` binaries, keeps
 ``policies.DEFAULT == 'direct'`` and ``DEFAULT_STYLE == 'mlp'`` unchanged, and
-writes compact evidence files (<500 KiB total):
-- ``production/evidence/G04/controller.json`` (deterministic non-timed record)
-- ``production/evidence/G04/cpu_trace.json`` (per-test trace + timed slice)
+writes replayable evidence files:
+- ``.tmp/rc2/G04/controller.json`` (deterministic non-timed record)
+- ``.tmp/rc2/G04/cpu_trace.json`` (per-test trace + timed slice)
+- ``.tmp/rc2/G04/rollouts.json`` (offline audit only)
 """
 
 from __future__ import annotations
@@ -54,7 +55,7 @@ from clipr_net.quartz_cpu import (
     wilson_interval,
 )
 
-EVIDENCE_DIR = ROOT / "production" / "evidence" / "G04"
+EVIDENCE_DIR = ROOT / ".tmp" / "rc2" / "G04"
 SEED_DATA = 26040101
 SEED_TRAIN = 26040201
 SEED_QUARTZ = 26040301
@@ -121,8 +122,8 @@ def _collect_quartz_games(
         game_rows: list[dict[str, Any]] = []
         server.configure("tictactoe", clear_cache=True)
         while game.outcome(state) is None:
-            mover = int(game.mover(state))
-            if len(moves) >= 1 and game.outcome(state) is None:
+            legal = np.flatnonzero(game.legal(state))
+            if moves:
                 resp = server.move(
                     "tictactoe",
                     way="cpu",
@@ -136,7 +137,10 @@ def _collect_quartz_games(
                 es = bool(resp.get("early_stopped", False))
                 b0_ov = bool(resp.get("block0_overrun", False))
                 d_miss = bool(resp.get("deadline_miss", False))
-                chosen = int(resp["move"])
+                proposed = resp["move"]
+                if (isinstance(proposed, bool) or not isinstance(proposed, (int, np.integer))
+                        or int(proposed) not in legal):
+                    raise ContractError("QUARTZ proposed an illegal move")
                 bkey, leg_cnt, _ = _board_key_from_moves(moves)
                 # Deterministic proxy wall time for reproducible non-timed training evidence.
                 proxy_wall_ms = round(0.05 * sims, 4)
@@ -155,21 +159,22 @@ def _collect_quartz_games(
                         "move_path": tuple(moves),
                         "board_key": bkey,
                         "requested_iters": iters,
-                        "chosen_move": chosen,
-                        "propensity": round(1.0 / max(1, leg_cnt), 6),
-                        "_mover": mover,
+                        "proposed_move": int(proposed),
+                        "propensity": 1.0 / leg_cnt,
                     }
                 )
                 tick += 1
-            legal = np.flatnonzero(game.legal(state))
             act = int(legal[int(rng.integers(0, len(legal)))])
+            if moves:
+                # Labels describe the uniform rollout, not the engine recommendation.
+                game_rows[-1]["chosen_move"] = act
             moves.append(act)
             state = game.play(state, act)
-        outcome_p1 = float(game.outcome(state) or 0.0)
+        # outcome is relative to the player to move at the terminal board.
+        terminal_value = float(game.outcome(state))
         game_end_tick = tick
         for row in game_rows:
-            mover = row.pop("_mover")
-            rel_out = outcome_p1 if mover == 1 else -outcome_p1
+            rel_out = terminal_value * (-1) ** (len(moves) - row["ply"])
             delay = int((1, 2, 4)[(row["issued_tick"]) % 3])
             missing = bool(row["issued_tick"] % 5 == 4)
             abs_err = abs(rel_out - row["root_value"])
@@ -306,7 +311,7 @@ def _run_path_dependence(
                     rv_use = round(0.15 * ((prefix[-1] % 5) - 2), 4)
                     sims_use = 16 if (prefix[-1] % 2 == 0) else 64
                     es_use = bool(prefix[-1] % 2 == 0)
-                    ch_use = int(prefix[-1])
+                    ch_use = int(path[ply])
                 dec = ctrl.step(
                     {
                         "game_id": gid,
@@ -785,6 +790,8 @@ def main() -> int:
         raise SystemExit("QUARTZ_BIN must point to an executable mcts_demo binary")
 
     out_dir: Path = args.out_dir
+    if out_dir.resolve().is_relative_to((ROOT / "production" / "evidence").resolve()):
+        raise ValueError("G04 is frozen. Use a separate output directory.")
     out_dir.mkdir(parents=True, exist_ok=True)
     binary_sha256 = hashlib.sha256(Path(qbin).read_bytes()).hexdigest()
 
@@ -837,8 +844,9 @@ def main() -> int:
 
     total_wall_ms = round((time.perf_counter() - t_start) * 1000.0, 3)
 
+    prefix = [r for r in records if not r["receipt_missing"] and r["release_tick"] <= cutoff_tick]
     controller_payload = {
-        "schema": "clipr-g04-controller/1",
+        "schema": "clipr-g04-controller/2",
         "node": "G04",
         "clipr_version": __version__,
         "defaults": {"policy": policies.DEFAULT, "style": policies.DEFAULT_STYLE},
@@ -865,6 +873,11 @@ def main() -> int:
             "withdraw_label_base_rate": round(float(np.mean([r["audit_withdraw_label"] for r in records])), 6),
             "stop_label_base_rate": round(float(np.mean([r["audit_stop_label"] for r in records])), 6),
             "rollout_action_policy": "uniform_random_legal_off_policy",
+            "outcome_frame": "player_to_move_at_issue",
+            "actual_action_field": "chosen_move",
+            "engine_proposal_field": "proposed_move",
+            "proposal_not_played": sum(r["chosen_move"] != r["proposed_move"] for r in records),
+            "prefix_proposal_not_played": sum(r["chosen_move"] != r["proposed_move"] for r in prefix),
             "rebuild_sha256_match": rebuild_match,
             "canonical_roundtrip_ok": roundtrip_ok,
             "no_pt_binary_committed": True,
@@ -923,6 +936,11 @@ def main() -> int:
         "mean_ms": round(float(q_us["mean_us"]) / 1000.0, 4),
     }
 
+    # Offline review data are never inputs to prediction. Preserve enough to replay
+    # each game and independently derive the outcome and the training target matrix.
+    raw = json.dumps(records, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    (out_dir / "rollouts.json").write_bytes(raw)
+    controller_payload["rollouts_sha256"] = hashlib.sha256(raw).hexdigest()
     (out_dir / "controller.json").write_text(json.dumps(controller_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (out_dir / "cpu_trace.json").write_text(json.dumps(trace_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({

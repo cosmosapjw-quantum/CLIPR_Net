@@ -1,7 +1,8 @@
 # Interfaces, types and shapes
 
-Release 1.3.0rc1 (held before public `v1.3.0` tag). Default policy stays
+Development 1.3.0rc2.dev0 (held before public `v1.3.0` tag). Default policy stays
 `direct`/`mlp`; active CPU controller and `cpu_plus_gpu` stay OFF by default.
+Historical G05 used mixed timing regimes and invalid CPU labels. Do not infer device superiority or equivalence. The corrected CPU fit is research-only.
 Every module is
 imported as `clipr_net.<name>`. `import clipr_net`
 loads NumPy only; modules that fit or evaluate a network import PyTorch when
@@ -57,6 +58,8 @@ maps a context to its index.
 | `cancel(receipt, tick)`, `sweep(tick)`, `reset(tick)` | withdraw an issue, censor what has expired, start a new generation |
 | `check()`, `state()`, `digest()` | conservation `issued == open + applied + withdrawn + censored` (`check()` uses explicit checks that hold under `python -O` and raises `LedgerCorrupt` instead of `AssertionError`); counters; hash of the state |
 | `compact()`, `close()`, `Ledger.recover(journal)` | bound the journal (resolving symlinks to their target and preserving permission bits); recover after a crash. A torn last line is cut and `torn` is set; earlier damage, unknown ops (outside `issue`, `resolve`, `cancel`, `sweep`, `reset`, `snapshot`) and malformed state raise `LedgerCorrupt` before the journal is modified (legacy record fields are not re-validated) |
+
+A due tick must be representable. The last admissible tick is capped at 2**63 − 1. Complex propensities are rejected before mutation.
 
 A late or missing response is censored by the time rule alone, never counted
 as a wrong answer. `issue` raises `LedgerFull` when `capacity` issues are
@@ -432,6 +435,8 @@ for the first player and the moves. An action must be an integer (`int` or
 NumPy integer scalar, not `bool`; 0-d arrays and tensor scalars are refused) in
 range and legal, else `ContractError` without coercion.
 
+Cache lookup includes the encoded array shape, dtype and content, game information and device. Encoding is charged even on a hit. Signed conversion precedes negation.
+
 An evaluator maps a state to `(prior over actions, value)`.
 `NetEvaluator(game, net, version, memo=None, device=None, meter=NULL)` wraps a
 network whose output is 1 x (actions + 1): policy logits, then one value logit.
@@ -506,7 +511,7 @@ reads the server's pipe with `select` and needs a POSIX system.
 
 ## release and selfcheck
 
-`release.describe() -> dict`: version (`1.3.0rc1`), defaults (`direct`/`mlp`),
+`release.describe() -> dict`: version (`1.3.0rc2.dev0`), defaults (`direct`/`mlp`),
 `supported`, `research`, `module_status` (all 28 modules under `clipr_net`
 tagged with `stability` in `stable`/`research_only` and honest
 `evidence_level` in `PROVED_WITHIN_ASSUMPTIONS`/`IMPLEMENTATION_VERIFIED`/

@@ -14,9 +14,10 @@ labeled diagnostic ``active`` coupling probes (``cpu_only_diag_active``,
 ``quartz_gen2_ref`` strictly as an external reference baseline (never counted as a
 CLIPR model).
 
-Writes compact evidence (<500 KiB total):
-- ``production/evidence/G05/four_way.csv``
-- ``production/evidence/G05/parity.json``
+Writes summaries and a replayable, compressed game/decision trace:
+- ``.tmp/rc2/G05/four_way.csv``
+- ``.tmp/rc2/G05/parity.json``
+- ``.tmp/rc2/G05/games.json.gz``
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gc
+import gzip
 import json
 import math
 import os
@@ -68,12 +70,13 @@ from clipr_net.quartz_gpu import (
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import quartz_cpu as g04_study  # noqa: E402
 
-EVIDENCE_DIR = ROOT / "production" / "evidence" / "G05"
+EVIDENCE_DIR = ROOT / ".tmp" / "rc2" / "G05"
 
 # Cross-node model version anchors (verified after deterministic rebuild in temp dir; no .pt committed).
 EXPECTED_BINARY_SHA256 = "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400"
 EXPECTED_G03_WEIGHTS_SHA256 = "bfe7a8f1050ce32e7bc02a5d3379b671359ebf4f2a98698560305a1d67c6f44a"
-EXPECTED_G04_WEIGHTS_SHA256 = "2b0a414f17a6bba3f71e28f0d7c8cb6a78535a502fc88b023e32549afb901845"
+EXPECTED_G04_DATA_SHA256 = "6401d0c5cf6b47601d7f601173ab9261fbeb605d8183be47d2df0dc0801625ff"
+EXPECTED_G04_WEIGHTS_SHA256 = "e53ec3b4ca26c371558c0bd151d51f261418b78903462aafd4e849352e61445d"
 EXPECTED_GEN2_SHA256 = "a49e83e230a6ebec3e85d2c171d752e7c7a3494ef24243d0ffafdd2a1c42c7ca"
 
 # Evaluation seeds (strictly disjoint from v1.0.0, R01-R06, J01-J08, A01-A06, G01-G04).
@@ -652,10 +655,16 @@ def _play_arm_suite(
                         if slot_key not in first_move_trace:
                             first_move_trace[slot_key] = {
                                 "move": mv,
-                                "rv": float(resp.get("root_value", 0.0) or 0.0),
+                                "board_key": g04_study._board_key_from_moves(moves)[0],
+                                "ply": len(moves),
+                                "rv": float(resp["root_value"]) if has_rv else None,
                                 "way": obs_w,
                                 "iters": eff_iters,
-                                "sims": int(resp.get("sims_total") or resp.get("iters") or eff_iters),
+                                "sims": int(raw_sims) if raw_sims is not None else None,
+                                "wall_ms": outer_ms,
+                                "server_deadline_miss": srv_miss,
+                                "fallback": fell_back,
+                                "seed": mv_seed,
                             }
                         if controller is not None:
                             prev_rec = _make_telemetry(
@@ -703,6 +712,7 @@ def _play_arm_suite(
                 slot_records.append(
                     {
                         "slot_idx": slot_idx,
+                        "moves": list(moves),
                         "opponent": opp_name,
                         "opening_idx": oi,
                         "arm_color": arm_color,
@@ -1087,23 +1097,25 @@ def _slot_deltas(arm_a: dict[str, Any], arm_b: dict[str, Any], opponent: str = "
     else:
         sa = [r for r in arm_a["slot_records"] if r["opponent"] == opponent]
         sb = [r for r in arm_b["slot_records"] if r["opponent"] == opponent]
-    assert len(sa) == len(sb)
-    out: list[float] = []
-    for ra, rb in zip(sa, sb):
-        assert (ra["opponent"], ra["opening_idx"], ra["arm_color"]) == (
-            rb["opponent"],
-            rb["opening_idx"],
-            rb["arm_color"],
-        )
-        out.append(float(ra["score"]) - float(rb["score"]))
-    return out
+    def index(records: list[dict[str, Any]]) -> dict[tuple, float]:
+        scores = {(r["opponent"], r["opening_idx"], r["arm_color"]): float(r["score"]) for r in records}
+        if len(scores) != len(records):
+            raise ValueError("duplicate game slot")
+        return scores
+    left, right = index(sa), index(sb)
+    if not left or left.keys() != right.keys():
+        raise ValueError("unmatched or empty game slots")
+    return [left[key] - right[key] for key in sorted(left)]
 
 
 def _trace_agreement(arm_a: dict[str, Any], arm_b: dict[str, Any]) -> dict[str, Any]:
-    common = sorted(set(arm_a["move_trace"]) & set(arm_b["move_trace"]))
-    if not common:
-        return {"common_states": 0, "move_match_rate": 0.0, "move_diffs": 0, "max_rv_diff": 0.0, "exact_way_iters_match_rate": 0.0}
+    # An opening/colour/ply tuple pairs opportunities, not states.
+    left, right = arm_a["move_trace"], arm_b["move_trace"]
+    paired = sorted(left.keys() & right.keys())
+    common = [k for k in paired if left[k].get("board_key")
+              and left[k]["board_key"] == right[k].get("board_key")]
     m_eq = 0
+    rv_pairs = 0
     wi_eq = 0
     max_rv = 0.0
     for k in common:
@@ -1112,14 +1124,21 @@ def _trace_agreement(arm_a: dict[str, Any], arm_b: dict[str, Any]) -> dict[str, 
             m_eq += 1
         if (ta["way"], ta["iters"]) == (tb["way"], tb["iters"]):
             wi_eq += 1
-        max_rv = max(max_rv, abs(float(ta["rv"]) - float(tb["rv"])))
+        if ta.get("rv") is not None and tb.get("rv") is not None:
+            max_rv = max(max_rv, abs(float(ta["rv"]) - float(tb["rv"])))
+            rv_pairs += 1
     n = len(common)
     return {
+        "paired_slots": len(paired),
+        "unmatched_slots": len(left.keys() ^ right.keys()),
+        "different_or_missing_board": len(paired) - n,
         "common_states": n,
-        "move_match_rate": round(m_eq / n, 6),
+        "full_state_coverage": n > 0 and n == len(left) == len(right),
+        "move_match_rate": round(m_eq / n, 6) if n else None,
         "move_diffs": n - m_eq,
-        "exact_way_iters_match_rate": round(wi_eq / n, 6),
-        "max_rv_diff": round(max_rv, 6),
+        "exact_way_iters_match_rate": round(wi_eq / n, 6) if n else None,
+        "rv_pairs": rv_pairs,
+        "max_rv_diff": round(max_rv, 6) if rv_pairs else None,
     }
 
 
@@ -1165,6 +1184,8 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
     if bin_sha != EXPECTED_BINARY_SHA256:
         raise RuntimeError(f"unexpected QUARTZ_BIN sha256: {bin_sha} != {EXPECTED_BINARY_SHA256}")
 
+    if out_dir.resolve().is_relative_to((ROOT / "production" / "evidence").resolve()):
+        raise ValueError("G05 is frozen. Use a separate output directory.")
     out_dir.mkdir(parents=True, exist_ok=True)
     server_env = dict(os.environ)
     server_env.setdefault("OMP_NUM_THREADS", "1")
@@ -1225,6 +1246,8 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
         g04_weights = tmp_root / "clipr_g04.clprcpu"
         save_controller_weights(g04_weights, g04_arch, g04_tensors)
         g04_arch, g04_tensors, g04_sha = load_controller_weights(g04_weights)
+        if g04_meta["training_data"]["dataset_sha256"] != EXPECTED_G04_DATA_SHA256:
+            raise RuntimeError("G04 corrected player-frame training dataset mismatch")
         if g04_sha != EXPECTED_G04_WEIGHTS_SHA256:
             raise RuntimeError(f"G04 controller weights mismatch: {g04_sha}")
 
@@ -1564,7 +1587,7 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
             if confounded_with_direct_budget:
                 out["confound_warning"] = (
                     "Confounded: direct ignores budget_us=8000, rejects hard_budget=True, runs fixed "
-                    "iters=64, and omits root_value (defaulted 0.0), while quartz_prod ignores iters=64 "
+                    "iters=64, and omits root_value, while quartz_prod ignores iters=64 "
                     "under budget_us=8000 and runs time-bounded sims_total=1024 with hard_budget=True."
                 )
             return out
@@ -1596,7 +1619,7 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
         act_ci = factorial_effects["cpu_cond_gpu_diag_active"]["paired_score_delta"]
         act_tp = cga_arm["transposition_wall"]
         g_tp = g_arm["transposition_wall"]
-        observe_only_matches_gpu = bool(obs_ag["move_diffs"] == 0)
+        observe_only_matches_gpu = bool(obs_ag["full_state_coverage"] and obs_ag["move_diffs"] == 0)
         diag_active_intervened = bool(cga_arm["cpu_interventions"] > 0)
         diag_active_beneficial = bool(
             diag_active_intervened
@@ -1617,19 +1640,15 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
             "diag_active_early_stop_exceeded_cap_observed": int(cga_arm["early_stop_exceeded_cap_observed"]),
             "diag_active_effective_search_path_interventions": int(cga_arm["effective_search_path_interventions"]),
             "diag_active_score_delta_vs_gpu": act_ci,
-            "diag_active_beneficial_proven": diag_active_beneficial,
+            "diag_active_screen_passed": diag_active_beneficial,
+            "diag_active_beneficial_proven": False,
+            "matched_total_cost": False,
             "active_controller_default_allowed": False,
             "keep_unverified_paths_off": True,
             "reason": (
-                "Under safe observe_only default, cpu_plus_gpu produces near-identical moves to "
-                "gpu_only with 0 interventions and added CPU step overhead. Under diagnostic active mode "
-                "(unconfounded vs gpu_only under quartz_prod budget_us=8000), early_stop_low_iters "
-                "interventions are no-ops on sims_total (quartz_prod ignores iters when budget_us is "
-                "supplied); only withdraw_to_direct changes the search path, and overall active coupling "
-                "fails to prove statistically beneficial paired score gain without transposition risk. "
-                "Active CPU authority and cpu_plus_gpu remain OFF by default."
-                if not diag_active_beneficial
-                else "Diagnostic active mode showed positive CI; requires separate locked confirmation before any promotion."
+                "Diagnostic only. No matched end-to-end training and inference budget. "
+                "Active withdrawal can switch to fixed-iteration direct search. "
+                "No active controller or combined path is promoted."
             ),
         }
 
@@ -1712,14 +1731,20 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
         "passed": (max_sock_bytes < 108) and (len(leaked) == 0) and bool(reap_info["all_children_reaped"]),
     }
 
-    # Strip verbose per-slot/trace arrays from persisted JSON to keep evidence compact.
+    # Store per-game denominators and action evidence separately for independent replay.
+    replay_path = out_dir / "games.json.gz"
+    replay = {a["arm"]: {k: a[k] for k in ("slot_records", "move_trace")} for a in arms}
+    replay_path.write_bytes(gzip.compress(
+        json.dumps(replay, sort_keys=True, separators=(",", ":"), allow_nan=False).encode(), mtime=0
+    ))
     arm_summaries: dict[str, Any] = {}
     for arm in arms:
         entry = {k: v for k, v in arm.items() if k not in ("slot_records", "move_trace")}
         arm_summaries[arm["arm"]] = entry
 
     parity_payload: dict[str, Any] = {
-        "schema": "clipr-g05-parity/1",
+        "schema": "clipr-g05-parity/2",
+        "replay": {"file": replay_path.name, "sha256": sha256_file(replay_path)},
         "node": "G05",
         "clipr_version": __version__,
         "defaults": {"policy": policies.DEFAULT, "style": policies.DEFAULT_STYLE},
@@ -1751,7 +1776,8 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
                 "weights_sha256": g04_sha,
                 "param_count": g04_meta["param_count"],
                 "matches_g04_sha256": g04_sha == EXPECTED_G04_WEIGHTS_SHA256,
-                "origin": "deterministic_rebuild_from_G04_seeds_26040101_26040201",
+                "origin": "player_to_move_at_issue_uniform_rollout_26040101_26040201",
+                "training_data_sha256": g04_meta["training_data"]["dataset_sha256"],
             },
             "external_quartz_gen2_ref": ext_gen2_info,
         },
@@ -1771,7 +1797,7 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
                 "QUARTZ baseline search (way='direct') ignores budget_us=8000, rejects "
                 "budget_scope/budget_reserve_us/hard_budget per clipr_net.quartz contract, runs "
                 "fixed iters=64, and omits root_value/sims_total/deadline_miss/early_stopped "
-                "(root_value defaults to 0.0 in trace/telemetry helpers)."
+                "(missing trace values are excluded from value comparisons)."
             ),
             "iters_under_budget_note": (
                 "QUARTZ quartz_prod ignores iters (64 or 16) when budget_us=8000 is supplied "
@@ -1784,8 +1810,8 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
                 "cpu_main_*, gpu_main_effect, and external_gen2_vs_direct confound device/controller "
                 "presence with a 16x simulation budget gap (quartz_prod time-bounded sims_total=1024 "
                 "vs direct fixed iters=64), hard_budget=True vs False, and root_value omission on "
-                "direct. The cpu_cond_gpu_* contrasts compare quartz_prod arms under identical "
-                "budget_us=8000 and hard_budget=True and are free of that confound."
+                "direct. Conditional GPU contrasts start with the same requested budget, "
+                "but active withdrawal can switch to the fixed-iteration direct path."
             ),
             "four_way_csv_scope_note": (
                 "four_way.csv reports strictly arena-scoped per-opponent move/hook/controller/latency/"

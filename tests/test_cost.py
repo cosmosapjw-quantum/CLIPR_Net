@@ -61,7 +61,9 @@ def test_summary_reports_percentiles_cpu_time_throughput_and_overruns():
         with meter.phase("work", rows=10):
             time.sleep(0.004 if k == 19 else 0.0005)
     s = meter.summary(deadline_ms=2.0)["work"]
-    assert s["calls"] == 20 and s["rows"] == 200 and s["over"] == 1
+    # A short sleep may overshoot under load. Check every actual interval.
+    expected = sum(ns > 2_000_000 for ns in meter.wall["work"])
+    assert s["calls"] == 20 and s["rows"] == 200 and s["over"] == expected >= 1
     assert s["p50_ms"] <= s["p95_ms"] <= s["p99_ms"] <= s["max_ms"] and s["max_ms"] >= 4.0
     assert s["cpu_ms"] < s["wall_ms"] and s["rows_per_s"] > 0  # sleeping costs wall time only
     meter.reset()
@@ -77,3 +79,11 @@ def test_kept_samples_are_bounded():
         with meter.phase("p"):
             pass
     assert len(meter.wall["p"]) == 8 and meter.calls["p"] == 50
+
+
+def test_fixed_deadline_is_strict_even_at_one_nanosecond():
+    meter = Meter(deadline_ms=2.0)
+    for ns in (1_999_999, 2_000_000, 2_000_001):
+        meter._add("synthetic", ns, 0, 1)
+    r = meter.summary()["synthetic"]
+    assert r["over"] == r["retained_over"] == 1

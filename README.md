@@ -1,22 +1,21 @@
 # CLIPR-Net
 
-**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.3.0rc1 (release candidate; public `v1.3.0` tag held pending publication approval and backup host verification)
+**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.3.0rc2.dev0 (development only)
 
-[Audit corrections](docs/corrections_ko.md) · [Research plan to v1.3.0](docs/roadmap_v1.3.0_ko.md)
+[RC2 repair and validation plan](docs/rc2_ko.md) · [Machine-readable DAG](production/rc2/plan.json) · [Earlier roadmap](docs/roadmap_v1.3.0_ko.md)
 
-Install this candidate from source with `python -m pip install .`. Versioned
+**Publication held.** Keep the direct policy and MLP style. CPU control is
+observation-only by default. Combined active control remains off. No new
+tag or Release is implied. The preserved 1.3.0rc1 files are historical.
+The original joint study reused confirmation outcomes during screening.
+The original CPU controller targets used the wrong terminal perspective
+on odd decisive games. The historical factorial comparison mixed budgets.
+Do not infer benefit, equivalence, or safety from those summaries.
+Use the prospective study and corrected telemetry for new runs. Supplied
+role coordinates in the earlier study do not establish role discovery.
+
+Install the development tree with `python -m pip install .`. Versioned
 commands below describe the historical 1.0.0 experiment and artifacts.
-Its tag and original data remain immutable. Corrected behavior needs new
-measurements. Direct/MLP remains the default after the locked `J07`
-confirmation (`NEGATIVE_RESULT` vs `direct_reinvest_steps` and `cheap_proxy`),
-the `A01`–`A05` representation-sufficiency studies (`rf_reduced` wins
-role-transport/swap regimes while losing on order-dependent and
-stat-sufficient tasks), and the `G01`–`G06` game-contract and QUARTZ series
-(no equal-wall-time AlphaZero claim in `G02`; `G03` CLIPR GPU worker never
-loads external QUARTZ Gen2; `G04` path-contamination gate locks `quartz_cpu`
-to `observe_only`; `G05` matched 2×2 factorial CIs cross 0 so active CPU
-controller and `cpu_plus_gpu` remain OFF by default; `G06` audit verifies
-0 recount mismatches, soak, SIGTERM resume, and `v1.0.0` rollback).
 `joint`, `reentry`, `capsule`, `alin`, `game_contract`, `quartz_gpu`, and
 `quartz_cpu` remain research-only.
 

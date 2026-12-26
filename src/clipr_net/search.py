@@ -27,6 +27,7 @@ import numpy as np
 from .cache import state_key
 from .contract import ContractError
 from .cost import NULL
+from .games import MNK
 
 __all__ = ["NetEvaluator", "Result", "Search", "TableEvaluator", "greedy"]
 
@@ -47,6 +48,22 @@ def _is_finite_real(x):
         return math.isfinite(x)
     except (TypeError, ValueError, OverflowError):
         return False
+
+
+def _game_value(x):
+    """Validate a signed game reward before negamax touches its representation."""
+    message = "the evaluator or game must return a finite value in [-1, 1]"
+    if isinstance(x, (bool, np.bool_, np.ndarray, np.timedelta64)) or not _is_real_candidate(x):
+        raise ContractError(message)
+    try:
+        v = float(x)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ContractError(message) from exc
+    if not -1.0 <= v <= 1.0:
+        raise ContractError(message)
+    # Preserve the documented/tested float32 leaf representation. All other
+    # arithmetic, in particular negation of unsigned integers, uses Python float.
+    return x if type(x) is np.float32 else v
 
 
 @dataclass(frozen=True)
@@ -85,6 +102,10 @@ class NetEvaluator:
     give new weights a new version. A non-finite network output is replaced by
     the uniform prior over legal actions and value 0, and counted in
     ``fallbacks``.
+
+    A memo hit still pays for CPU encoding and key construction. The key binds
+    the exact network input (including shape and dtype), device, game family,
+    legal mask, state and, for MNK, the winning length.
     """
 
     def __init__(self, game, net, version, memo=None, device=None, meter=NULL):
@@ -108,11 +129,11 @@ class NetEvaluator:
         self.device, self.meter = resolved, meter
         self.requests = self.forwards = self.fallbacks = 0
 
-    def _forward(self, state, legal):
+    def _forward(self, encoded, legal):
         torch = self._torch
         self.forwards += 1
-        with self.meter.phase("encode", 1):
-            x = torch.from_numpy(self.game.encode(state)).unsqueeze(0).to(self.device)
+        with self.meter.phase("h2d", 1):
+            x = torch.from_numpy(encoded).unsqueeze(0).to(self.device)
         with self.meter.phase("network", 1), torch.no_grad():
             try:
                 raw = self.net(x)[0]
@@ -141,13 +162,22 @@ class NetEvaluator:
         legal = self.game.legal(state)
         if not legal.any():
             raise ContractError("no legal action in a state that is not terminal")
+        with self.meter.phase("encode", 1):
+            encoded = self.game.encode(state)
         if self.memo is None:
-            packed = self._forward(state, legal)
+            packed = self._forward(encoded, legal)
         else:
             with self.meter.phase("key", 1):
-                key = state_key(self.game.key(state), legal)
+                # game.key is local to the game. Equal flattened bytes can
+                # denote distinct tensor geometries or distinct rule sets.
+                kind = type(self.game)
+                key = state_key(
+                    "NetEvaluator/v2", kind.__module__, kind.__qualname__,
+                    self.game.k if isinstance(self.game, MNK) else "",
+                    str(self.device), self.game.key(state), legal, encoded,
+                )
             with self.meter.phase("memo", 1):
-                packed = self.memo.evaluate(self.version, [key], lambda rows: [self._forward(state, legal)])[0]
+                packed = self.memo.evaluate(self.version, [key], lambda rows: [self._forward(encoded, legal)])[0]
         return packed[:-1], float(packed[-1])
 
 
@@ -187,6 +217,7 @@ class Search:
         if prior is None:
             prior, value = self.evaluator(state)
             self.evaluations += 1
+            value = _game_value(value)
         legal = [int(a) for a in np.flatnonzero(self.game.legal(state))]
         if not legal:
             raise ContractError("no legal action in a state that is not terminal")
@@ -204,8 +235,6 @@ class Search:
                 raise ContractError("provide one finite nonnegative prior weight per action") from error
         if len(weights) != self.game.actions or any(not math.isfinite(p) or p < 0 for p in weights):
             raise ContractError("provide one finite nonnegative prior weight per action")
-        if value is not None and not _is_finite_real(value):
-            raise ContractError("the evaluator must return a finite value")
         return _Node(state, weights, legal), value
 
     def run(self, state, simulations=None, seconds=None, prior=None):
@@ -234,7 +263,7 @@ class Search:
         root, value = self._node(state, prior)
         if prior is not None:
             self.evaluations += 1  # the caller paid for this prior; count it as the root evaluation
-        root_value = 0.0 if value is None else value
+        root_value = 0.0 if value is None else float(value)
         done = 0
         while True:
             if deadline is None:
@@ -267,12 +296,14 @@ class Search:
                     if val is None:
                         node.children[best], val = self._node(after)
                     else:
-                        node.children[best] = float(val)  # terminal: remember the result
+                        val = float(_game_value(val))
+                        node.children[best] = val  # terminal: remember the result
                     break
                 if isinstance(child, float):
                     val = child
                     break
                 node = child
+            val = float(val)
             for parent, a in reversed(path):
                 val = -val
                 parent.n += 1
