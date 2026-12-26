@@ -31,7 +31,7 @@
       "production/nodes/A01.json": "fa03a3829c1a5545ad4334ef2bb36f67700682ee233e3631ddc02b51c67ab441",
       "production/nodes/A02.json": "004b257906eeb42043811d51d35c21130f0ee6ef844592154a3d9d5fb87d249b",
       "production/nodes/A03.json": "46522fb20bf2de354394f9d1263a410c0fa4bbace9ce8e580741a8c58bbf5f83",
-      "production/nodes/A04.json": "6cd6eed8d6c1f3041d779825ff4565bcb2250182b77fdbf116ef55c84099529",
+      "production/nodes/A04.json": "6cd6eed8d6c1f3041d7798525ff4565bcb2250182b77fdbf116ef55c84099529",
       "production/nodes/A05.json": "47ad1ea7fb0f7e919f66e13bbc107d23c448fa77849d0ca761c6cb8102216afb",
       "production/evidence/A01/witness.json": "7570077ed9edf2e14d4d09c4d559f4ebae642ddfa0f1ae57f99502018408c6bb",
       "production/evidence/A02/intervention.json": "29330582ef30e8deb9dde6a5f4d915d1a087d8cff7286a54e2bc4ea0dd340ee3",
@@ -88,7 +88,7 @@
     },
     {
       "path": "production/nodes/A04.json",
-      "sha256": "6cd6eed8d6c1f3041d779825ff4565bcb2250182b77fdbf116ef55c84099529"
+      "sha256": "6cd6eed8d6c1f3041d7798525ff4565bcb2250182b77fdbf116ef55c84099529"
     },
     {
       "path": "production/nodes/A05.json",
