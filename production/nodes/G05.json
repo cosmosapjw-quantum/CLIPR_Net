@@ -9,7 +9,7 @@
     "Counting external quartz_gen2_ref as a CLIPR model or substituting bootstrap weights for Gen2",
     "evaluator_sha256 mismatch, legal_move_rate < 1.0, or live_forward_hook_calls diverging from live_gpu_forwards",
     "Promoting active CPU controller or cpu_plus_gpu as default without proven positive paired CI and safe transposition behavior",
-    "Leaked AF_UNIX sockets, path >= 108 B, child PIDs left behind, committed .pt files, or public-safe hygiene violation"
+    "Leaked AF_UNIX sockets, path >= 108 B, unreaped child PIDs, committed .pt files, or public-safe hygiene violation"
   ],
   "input": {
     "depends_on": [
@@ -29,15 +29,15 @@
     "data_sha256": {
       "production/nodes/G03.json": "30dbd1f345c47aa657c0d6216f2104f1d837827d35a0b1fac76d839e9e82fa09",
       "production/nodes/G04.json": "cc890c6f5bc671cd6d6e924b3df1958ee9243eb4a15b8a139d2429950e9eaaaa",
-      "studies/games/quartz_2x2.py": "f566b09a922db05fe7ed207c121be54c7138059c625b5ae5c20fec72959c2d48",
-      "tests/test_quartz_2x2.py": "c85e2bfabd927e219359251b396e245639888b191adaccb1e710ada552776875",
-      "production/evidence/G05/four_way.csv": "6dd051f46aaf6f5fb330daeeb20d32de2f9f13c902d6762e8a62aa9ba8472469",
-      "production/evidence/G05/parity.json": "d5c329aadca9317bef4a28cfdc01f8622737aadfa2107bc0101f1b934251bb7f"
+      "studies/games/quartz_2x2.py": "950ba3c9baeaaaacb1f72331a180d6669e414dbf5e0f8ca5bf2b2b92fde316c3",
+      "tests/test_quartz_2x2.py": "218180fc55b7751f847fece36f15b921aa8260965012629d13c3902d013689be",
+      "production/evidence/G05/four_way.csv": "99484aa422f60afbd3bf8087a73fe3e94b31661e687420ca3803e05e679a2580",
+      "production/evidence/G05/parity.json": "4f12c6b1ae3f1dacad950608e09aab4c95e4432c68c418920ee109a18efbc8c8"
     }
   },
-  "definitions_and_premises": "All 7 arms play the identical 64-game MNK(3,3,3) suite (16 deterministic openings x 2 alternating colors x 2 matched opponents: seeded_uniform_legal and fixed-iters=64 quartz_direct_opp) with budget_us=8000 (budget_reserve_us=1250, hard_budget=True on production ways; hard_budget=False on baseline direct per clipr_net.quartz contract, same Python outer wall-clock timer). G03 CLPRW01 (bfe7a8f1...) and G04 CLPRCPU01 (2b0a414f...) are rebuilt deterministically in a temp dir and SHA-verified before the arena (no .pt binaries committed). Controller steps execute strictly causally using prior completed move telemetry (reset_game at each game start). Under QUARTZ budget_us=8000 time-bounded mode, iters is overridden by sims_total=1024, so withdraw_to_direct is the search-path intervention in wall-clock mode; a separate iteration-bounded transposition sub-probe verifies early_stop_low_iters (64 -> 16 sims) on active arms. Combined deadline_overruns counts moves with server deadline_miss, outer wall_ms > 8.0 ms, or fallback. quartz_gen2_ref runs in an isolated read-only subprocess (fit174_gen2_s1941_mean.pt, a49e83e2...) with observer_kind=stat and uninstrumented RPC hooks (reported as null, never 0).",
-  "derivation_or_counterexamples": "Matched 2x2 factorial contrasts (n=64 paired game slots, 2000-resample seeded bootstrap 95% CI): gpu_main_effect (gpu_only - direct) = +0.0000 [-0.0703, +0.0625], dp50=+2.06 ms, dp99=+7.92 ms, dov=+0.0350; cpu_main_observe_only (cpu_only - direct) = +0.0234 [-0.0312, +0.0859], dp50=+0.13 ms; cpu_cond_gpu_observe_only (cpu_plus_gpu - gpu_only) = +0.0156 [-0.0156, +0.0547], dp50=+0.04 ms, move_match_rate=0.9800 (4/200 wall-jitter diffs, 0 interventions); interaction_observe_only = -0.0078 [-0.0703, +0.0547]. Diagnostic active coupling (NOT default): cpu_cond_gpu_diag_active = +0.0156 (boot [0.0000, +0.0469], t [-0.0156, +0.0468]), interaction_diag_active = -0.0078 [-0.0703, +0.0625]. Adapter-layer interventions demonstrably reduced live GPU forwards (arena 155 -> 145, tp_wall 87 -> 84; 15 withdraw + 45 early-stop = 60 metered interventions), but introduced 2/12 move-order transposition flips (vs 0/12 in gpu_only and cpu_plus_gpu) and failed to achieve a strictly positive 95% CI or eliminate overruns (4/202 vs 7/200 in gpu_only). In iteration-bounded sensitivity probing, early_stop_low_iters shifted sims 64 -> 16 (14 caps + 4-5 withdrawals per arm) and produced 2/12 move diffs in both active arms. External reference quartz_gen2_ref scored 0.734 (32/30/2, 0.79/1.63/1.93 ms, 0 overruns, 1/12 transposition move diff, external worker VmHWM 1614.8 MiB / GPU 2532 MiB vs CLIPR strict eager worker 67.8-68.3 MiB alloc / 88.0 MiB reserved).",
-  "implementation": "Added research-only studies/games/quartz_2x2.py (matched 2x2 factorial harness, adapter-layer CPU+GPU coupling without native plastic_ctm, clean fallback/server-restart handling on QuartzUnavailable, separated arena/tp_wall/tp_iter GPU forward counters, read-only optional external quartz_gen2_ref subprocess resolved without hardcoded user paths, and guaranteed PID/socket cleanup in try/finally) and tests/test_quartz_2x2.py. Left src/clipr_net/, policies.DEFAULT=direct, DEFAULT_STYLE=mlp, QUARTZ dir, and all frozen records untouched. Generated compact production/evidence/G05/{four_way.csv,parity.json}.",
+  "definitions_and_premises": "All 7 arms play the identical 64-game MNK(3,3,3) suite (16 deterministic openings x 2 alternating colors x 2 matched opponents: seeded_uniform_legal and fixed-iters=64 quartz_direct_opp) with budget_us=8000 (budget_reserve_us=1250, hard_budget=True on quartz_prod ways; hard_budget=False on baseline direct). CONFOUND DISCLOSURE: QUARTZ baseline way='direct' ignores budget_us=8000, rejects hard_budget=True per clipr_net.quartz contract, runs fixed iters=64, and omits root_value/sims_total/deadline_miss/early_stopped (root_value defaulted to 0.0 on 196/196 arena moves and 24/24 transposition probes), while quartz_prod ways (cpu/gpu) ignore iters=64 (and iters=16) when budget_us=8000 is supplied and run time-bounded sims_total=1024 (16x direct's fixed iters=64 cap). Therefore cpu_main_* and gpu_main_effect (and external_gen2_vs_direct) confound device/controller presence with a 16x simulation budget gap, hard_budget=True vs False, and root_value omission on direct; only cpu_cond_gpu_* contrasts compare quartz_prod arms cleanly under matched budget_us=8000 and hard_budget=True. Under budget_us=8000, early_stop_low_iters interventions are no-ops on sims_total (44/58 in cpu_plus_gpu_diag_active, 46/57 in cpu_only_diag_active; empirically confirmed by sims_total > 16 on 8 and 7 moves, respectively); only withdraw_to_direct changes the search path in wall-clock mode, while a separate iteration-bounded transposition sub-probe verifies early_stop_low_iters (64 -> 16 sims). G03 CLPRW01 (bfe7a8f1...) and G04 CLPRCPU01 (2b0a414f...) are rebuilt deterministically in temp storage and SHA-verified before the arena (no .pt committed). Controller steps are strictly causal from prior completed move telemetry (reset_game at each game start). four_way.csv reports strictly arena-scoped per-opponent metrics (summed in all_matched); arm-only transposition and peak memory columns appear on all_matched only, and tp_wall/tp_iter GPU forwards are separated in parity.json. Bootstrap seed tags match arm_name|all_matched between four_way.csv and parity.json for all *_vs_direct contrasts. quartz_gen2_ref runs in an isolated read-only subprocess (fit174_gen2_s1941_mean.pt, a49e83e2...) with observer_kind=stat and uninstrumented RPC hooks (reported as null, never 0).",
+  "derivation_or_counterexamples": "Matched 2x2 factorial contrasts (n=64 paired game slots, 2000-resample seeded bootstrap 95% CI, identical arm_name|all_matched seed tags between four_way.csv and parity.json): gpu_main_effect (confounded vs direct) = +0.0156 [-0.0469, +0.0781], dp50=+2.25 ms, dp99=+6.47 ms, dov=+0.0098; cpu_main_observe_only (confounded vs direct) = +0.0234 [-0.0391, +0.0859], dp50=+0.17 ms; cpu_main_diag_active (confounded vs direct) = +0.0234 [-0.0312, +0.0781]; cpu_cond_gpu_observe_only (unconfounded, cpu_plus_gpu - gpu_only) = +0.0000 [-0.0234, +0.0234], dp50=+0.21 ms, move_match_rate=0.990099 (2/202 wall-jitter diffs, 0 interventions); interaction_observe_only = -0.0234 [-0.0859, +0.0391]. Diagnostic active coupling (NOT default, unconfounded vs gpu_only): cpu_cond_gpu_diag_active = -0.0156 [-0.0625, +0.0234] (t [-0.0600, +0.0287]), interaction_diag_active = -0.0391 [-0.1094, +0.0314]. In cpu_plus_gpu_diag_active, 44/58 metered interventions were early_stop_low_iters no-ops on sims_total under budget_us=8000 (8 moves empirically returned sims_total > 16); the 14 withdraw_to_direct interventions reduced live GPU forwards (arena 156 -> 145, tp_wall 87 -> 84) but introduced 2/12 move-order transposition flips (vs 0/12 in gpu_only and 0/12 in observe_only cpu_plus_gpu) and 6/200 overruns (vs 2/204 in gpu_only). In iteration-bounded sensitivity probing (budget_us=None), both active arms produced 3/12 move diffs: cpu_only_diag_active had 3/12 move diffs (5/12 value diffs, 14 caps + 4 wd = 18 intv) and cpu_plus_gpu_diag_active had 3/12 move diffs (7/12 value diffs, 15 caps + 3 wd = 18 intv). External reference quartz_gen2_ref scored 0.734375 (32/30/2, 0.80/1.82/2.21 ms, 0 overruns, 1/12 transposition move diff, external worker VmHWM 1618.977 MiB / GPU 2532 MiB vs CLIPR strict eager worker 67.823-68.257 MiB alloc / 88.0 MiB reserved).",
+  "implementation": "Updated research-only studies/games/quartz_2x2.py and tests/test_quartz_2x2.py: (1) per-opponent arena-scoped metrics in four_way.csv (exact sum to all_matched, blank arm-only probe/peak columns on per-opponent rows, tp_wall/tp_iter separated in parity.json); (2) consistent arm_name|all_matched bootstrap seed tags between four_way.csv and parity.json factorial_effects; (3) real child subprocess tracking and poll() is not None reaping verification in cleanup_check (_check_children_reaped); (4) explicit confound disclosure and empirical tracking of root_value omission, sims_total summary, early_stop_noop_under_budget, and early_stop_exceeded_cap_observed; and (5) clean PID/socket teardown in try/finally with no plastic_ctm. Left src/clipr_net/, policies.DEFAULT=direct, DEFAULT_STYLE=mlp, QUARTZ dir, and all frozen records untouched. Regenerated compact production/evidence/G05/{four_way.csv,parity.json}.",
   "commands": [
     "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<quartz_release_mcts_demo> CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -B studies/games/quartz_2x2.py",
     "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<quartz_release_mcts_demo> CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -B -m pytest -q tests/test_quartz_2x2.py tests/test_quartz_clipr_gpu.py tests/test_quartz_cpu_controller.py tests/test_quartz.py tests/test_game_contract.py tests/test_cli.py tests/test_roadmap.py tests/test_production_records.py tests/test_release_artifacts.py",
@@ -47,12 +47,12 @@
     ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08 A01 A02 A03 A04 A05 A06 G01 G02 G03 G04 G05"
   ],
   "regression_tests": [
-    "tests/test_quartz_2x2.py, tests/test_quartz_clipr_gpu.py, tests/test_quartz_cpu_controller.py, tests/test_quartz.py, tests/test_game_contract.py, tests/test_cli.py, tests/test_roadmap.py, tests/test_production_records.py, tests/test_release_artifacts.py: 61 passed, 1 skipped, 26 subtests passed (0 failed). Covers bare torch-free import, unchanged defaults, deterministic CI helpers, no .pt binaries, CSV/JSON schema and compactness, external Gen2 labeling, D8b-06 non-plastic isolation, live hook/arena/tp_wall accounting, model version continuity, fail rule enforcement, socket cleanup, and public-safe hygiene."
+    "tests/test_quartz_2x2.py, tests/test_quartz_clipr_gpu.py, tests/test_quartz_cpu_controller.py, tests/test_quartz.py, tests/test_game_contract.py, tests/test_cli.py, tests/test_roadmap.py, tests/test_production_records.py, tests/test_release_artifacts.py: 61 passed, 1 skipped, 26 subtests passed (0 failed). Covers bare torch-free import, unchanged defaults, deterministic CI helpers, _check_children_reaped unit tests, no .pt binaries, per-opponent CSV additivity and arm-only blanks, exact CSV-vs-parity bootstrap CI agreement, confound/no-op disclosure, external Gen2 labeling, D8b-06 non-plastic isolation, live hook/arena/tp_wall accounting, model version continuity, fail rule enforcement, real child reaping + socket cleanup, and public-safe hygiene."
   ],
   "independent_controls": [
-    "Pure QUARTZ baseline direct arm (0 GPU forwards, 0 CPU calls, 0 overruns, p50=0.12 ms, 34/25/5)",
-    "External QUARTZ Gen2 reference baseline quartz_gen2_ref (is_clipr_model=False, fit174_gen2_s1941_mean.pt a49e83e2..., observer_kind=stat, 32/30/2, p50=0.79 ms, 0 overruns, 2532 MiB external GPU)",
-    "Safe observe_only vs diagnostic active adapter-layer coupling comparison isolating intervention causality (242 vs 229 live GPU forwards on identical matched slots)",
+    "Pure QUARTZ baseline direct arm (0 GPU forwards, 0 CPU calls, 0 overruns, p50=0.10 ms, 34/25/5; fixed iters=64, omits root_value)",
+    "External QUARTZ Gen2 reference baseline quartz_gen2_ref (is_clipr_model=False, fit174_gen2_s1941_mean.pt a49e83e2..., observer_kind=stat, 32/30/2, p50=0.80 ms, 0 overruns, VmHWM 1618.977 MiB, 2532 MiB external GPU)",
+    "Safe observe_only vs diagnostic active adapter-layer coupling under matched quartz_prod budget_us=8000 (arena GPU forwards 155 vs 145, tp_wall 87 vs 84)",
     "12-pair move-order transposition audit across all 7 arms plus separate iteration-bounded early-stop sensitivity sub-probe on both active arms"
   ],
   "seeds_and_splits": {
@@ -75,9 +75,9 @@
     "deterministic_algorithms": true,
     "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
     "host_load_avg": [
-      17.86,
-      17.07,
-      18.85
+      10.88,
+      11.66,
+      15.23
     ],
     "lane": "tictactoe",
     "native_plastic_ctm_used": false,
@@ -93,29 +93,29 @@
     "torch": "2.11.0+cu128"
   },
   "compute_cost": {
-    "total_study_wall_ms": 14918.839,
+    "total_study_wall_ms": 15629.763,
     "evidence_bytes": {
-      "four_way.csv": 8853,
-      "parity.json": 72024
+      "four_way.csv": 8495,
+      "parity.json": 94859
     },
     "no_pt_binary_committed": true
   },
   "evidence": [
     {
       "path": "production/evidence/G05/four_way.csv",
-      "sha256": "6dd051f46aaf6f5fb330daeeb20d32de2f9f13c902d6762e8a62aa9ba8472469"
+      "sha256": "99484aa422f60afbd3bf8087a73fe3e94b31661e687420ca3803e05e679a2580"
     },
     {
       "path": "production/evidence/G05/parity.json",
-      "sha256": "d5c329aadca9317bef4a28cfdc01f8622737aadfa2107bc0101f1b934251bb7f"
+      "sha256": "4f12c6b1ae3f1dacad950608e09aab4c95e4432c68c418920ee109a18efbc8c8"
     },
     {
       "path": "studies/games/quartz_2x2.py",
-      "sha256": "f566b09a922db05fe7ed207c121be54c7138059c625b5ae5c20fec72959c2d48"
+      "sha256": "950ba3c9baeaaaacb1f72331a180d6669e414dbf5e0f8ca5bf2b2b92fde316c3"
     },
     {
       "path": "tests/test_quartz_2x2.py",
-      "sha256": "c85e2bfabd927e219359251b396e245639888b191adaccb1e710ada552776875"
+      "sha256": "218180fc55b7751f847fece36f15b921aa8260965012629d13c3902d013689be"
     }
   ],
   "results": {
@@ -138,7 +138,7 @@
       },
       "external_quartz_gen2_ref": {
         "external_worker_gpu_mib": 2532.0,
-        "external_worker_hwm_mib": 1620.164,
+        "external_worker_hwm_mib": 1618.977,
         "is_clipr_model": false,
         "matches_expected_sha256": true,
         "model_basename": "fit174_gen2_s1941_mean.pt",
@@ -154,61 +154,65 @@
         "agreement": {
           "common_states": 200,
           "exact_way_iters_match_rate": 0.71,
-          "max_rv_diff": 1.0,
-          "move_diffs": 4,
-          "move_match_rate": 0.98
+          "max_rv_diff": 1.005932,
+          "move_diffs": 9,
+          "move_match_rate": 0.955
         },
+        "bootstrap_seed_tag": "cpu_act_cond_gpu|all_matched",
         "contrast": "cpu_plus_gpu_diag_active - gpu_only",
-        "overrun_rate_delta": -0.015198,
-        "p50_ms_delta": 0.1206,
-        "p99_ms_delta": -0.3122,
+        "overrun_rate_delta": 0.020196,
+        "p50_ms_delta": -0.12,
+        "p99_ms_delta": 0.5294,
         "paired_score_delta": {
-          "boot_high": 0.046875,
-          "boot_low": 0.0,
-          "mean": 0.015625,
+          "boot_high": 0.023438,
+          "boot_low": -0.0625,
+          "mean": -0.015625,
           "n": 64,
-          "se": 0.015625,
-          "t_high": 0.046848,
-          "t_low": -0.015598
+          "se": 0.022185,
+          "t_high": 0.028706,
+          "t_low": -0.059956
         }
       },
       "cpu_cond_gpu_observe_only": {
         "agreement": {
-          "common_states": 200,
+          "common_states": 202,
           "exact_way_iters_match_rate": 1.0,
-          "max_rv_diff": 1.077121,
-          "move_diffs": 4,
-          "move_match_rate": 0.98
+          "max_rv_diff": 0.925949,
+          "move_diffs": 2,
+          "move_match_rate": 0.990099
         },
+        "bootstrap_seed_tag": "cpu_obs_cond_gpu|all_matched",
         "contrast": "cpu_plus_gpu - gpu_only",
-        "overrun_rate_delta": -0.015198,
-        "p50_ms_delta": 0.0409,
-        "p99_ms_delta": -0.9583,
+        "overrun_rate_delta": 0.014948,
+        "p50_ms_delta": 0.2122,
+        "p99_ms_delta": 0.9827,
         "paired_score_delta": {
-          "boot_high": 0.054688,
-          "boot_low": -0.015625,
-          "mean": 0.015625,
+          "boot_high": 0.023438,
+          "boot_low": -0.023438,
+          "mean": 0.0,
           "n": 64,
-          "se": 0.019187,
-          "t_high": 0.053967,
-          "t_low": -0.022717
+          "se": 0.011136,
+          "t_high": 0.022253,
+          "t_low": -0.022253
         }
       },
       "cpu_main_diag_active": {
         "agreement": {
           "common_states": 185,
-          "exact_way_iters_match_rate": 0.048649,
+          "exact_way_iters_match_rate": 0.043243,
           "max_rv_diff": 1.0,
           "move_diffs": 116,
           "move_match_rate": 0.372973
         },
+        "bootstrap_seed_tag": "cpu_only_diag_active|all_matched",
+        "confound_warning": "Confounded: direct ignores budget_us=8000, rejects hard_budget=True, runs fixed iters=64, and omits root_value (defaulted 0.0), while quartz_prod ignores iters=64 under budget_us=8000 and runs time-bounded sims_total=1024 with hard_budget=True.",
         "contrast": "cpu_only_diag_active - direct",
         "overrun_rate_delta": 0.0,
-        "p50_ms_delta": 0.1037,
-        "p99_ms_delta": 1.2202,
+        "p50_ms_delta": 0.1176,
+        "p99_ms_delta": 0.93,
         "paired_score_delta": {
           "boot_high": 0.078125,
-          "boot_low": -0.039062,
+          "boot_low": -0.03125,
           "mean": 0.023438,
           "n": 64,
           "se": 0.030354,
@@ -224,13 +228,15 @@
           "move_diffs": 118,
           "move_match_rate": 0.362162
         },
+        "bootstrap_seed_tag": "cpu_only|all_matched",
+        "confound_warning": "Confounded: direct ignores budget_us=8000, rejects hard_budget=True, runs fixed iters=64, and omits root_value (defaulted 0.0), while quartz_prod ignores iters=64 under budget_us=8000 and runs time-bounded sims_total=1024 with hard_budget=True.",
         "contrast": "cpu_only - direct",
         "overrun_rate_delta": 0.0,
-        "p50_ms_delta": 0.1314,
-        "p99_ms_delta": 1.1597,
+        "p50_ms_delta": 0.1711,
+        "p99_ms_delta": 1.17,
         "paired_score_delta": {
           "boot_high": 0.085938,
-          "boot_low": -0.03125,
+          "boot_low": -0.039062,
           "mean": 0.023438,
           "n": 64,
           "se": 0.030354,
@@ -246,13 +252,15 @@
           "move_diffs": 110,
           "move_match_rate": 0.411765
         },
+        "bootstrap_seed_tag": "quartz_gen2_ref|all_matched",
+        "confound_warning": "Confounded: direct ignores budget_us=8000, rejects hard_budget=True, runs fixed iters=64, and omits root_value (defaulted 0.0), while quartz_prod ignores iters=64 under budget_us=8000 and runs time-bounded sims_total=1024 with hard_budget=True.",
         "contrast": "quartz_gen2_ref - direct",
         "overrun_rate_delta": 0.0,
-        "p50_ms_delta": 0.6654,
-        "p99_ms_delta": 1.6567,
+        "p50_ms_delta": 0.6991,
+        "p99_ms_delta": 1.9652,
         "paired_score_delta": {
-          "boot_high": 0.0625,
-          "boot_low": -0.046875,
+          "boot_high": 0.070312,
+          "boot_low": -0.054688,
           "mean": 0.007812,
           "n": 64,
           "se": 0.030481,
@@ -262,89 +270,95 @@
       },
       "external_gen2_vs_gpu_only": {
         "agreement": {
-          "common_states": 197,
+          "common_states": 201,
           "exact_way_iters_match_rate": 1.0,
           "max_rv_diff": 1.932622,
-          "move_diffs": 84,
-          "move_match_rate": 0.573604
+          "move_diffs": 85,
+          "move_match_rate": 0.577114
         },
+        "bootstrap_seed_tag": "g2_vs_g|all_matched",
         "contrast": "quartz_gen2_ref - gpu_only",
-        "overrun_rate_delta": -0.035,
-        "p50_ms_delta": -1.3908,
-        "p99_ms_delta": -6.266,
+        "overrun_rate_delta": -0.009804,
+        "p50_ms_delta": -1.5478,
+        "p99_ms_delta": -4.5087,
         "paired_score_delta": {
-          "boot_high": 0.0625,
+          "boot_high": 0.023438,
           "boot_low": -0.046875,
-          "mean": 0.007812,
+          "mean": -0.007812,
           "n": 64,
-          "se": 0.028374,
-          "t_high": 0.064512,
-          "t_low": -0.048887
+          "se": 0.02081,
+          "t_high": 0.033772,
+          "t_low": -0.049397
         }
       },
       "gpu_main_effect": {
         "agreement": {
-          "common_states": 184,
+          "common_states": 187,
           "exact_way_iters_match_rate": 0.0,
           "max_rv_diff": 1.0,
-          "move_diffs": 119,
-          "move_match_rate": 0.353261
+          "move_diffs": 120,
+          "move_match_rate": 0.358289
         },
+        "bootstrap_seed_tag": "gpu_only|all_matched",
+        "confound_warning": "Confounded: direct ignores budget_us=8000, rejects hard_budget=True, runs fixed iters=64, and omits root_value (defaulted 0.0), while quartz_prod ignores iters=64 under budget_us=8000 and runs time-bounded sims_total=1024 with hard_budget=True.",
         "contrast": "gpu_only - direct",
-        "overrun_rate_delta": 0.035,
-        "p50_ms_delta": 2.0562,
-        "p99_ms_delta": 7.9227,
+        "overrun_rate_delta": 0.009804,
+        "p50_ms_delta": 2.2469,
+        "p99_ms_delta": 6.4739,
         "paired_score_delta": {
-          "boot_high": 0.0625,
-          "boot_low": -0.070312,
-          "mean": 0.0,
+          "boot_high": 0.078125,
+          "boot_low": -0.046875,
+          "mean": 0.015625,
           "n": 64,
-          "se": 0.035215,
-          "t_high": 0.07037,
-          "t_low": -0.07037
+          "se": 0.03335,
+          "t_high": 0.082268,
+          "t_low": -0.051018
         }
       },
       "interaction_diag_active": {
-        "boot_high": 0.0625,
-        "boot_low": -0.070312,
-        "mean": -0.007812,
+        "boot_high": 0.031445,
+        "boot_low": -0.109375,
+        "mean": -0.039062,
         "n": 64,
-        "se": 0.034309,
-        "t_high": 0.060747,
-        "t_low": -0.076372
+        "se": 0.039062,
+        "t_high": 0.038996,
+        "t_low": -0.117121
       },
       "interaction_observe_only": {
-        "boot_high": 0.054688,
-        "boot_low": -0.070312,
-        "mean": -0.007812,
+        "boot_high": 0.039062,
+        "boot_low": -0.085938,
+        "mean": -0.023438,
         "n": 64,
-        "se": 0.034309,
-        "t_high": 0.060747,
-        "t_low": -0.076372
+        "se": 0.032332,
+        "t_high": 0.041171,
+        "t_low": -0.088046
       }
     },
     "g05_fail_rule": {
       "active_controller_default_allowed": false,
       "diag_active_beneficial_proven": false,
       "diag_active_controller_intervened": true,
-      "diag_active_cpu_interventions": 60,
-      "diag_active_early_stop_interventions": 45,
+      "diag_active_cpu_interventions": 58,
+      "diag_active_early_stop_exceeded_cap_observed": 8,
+      "diag_active_early_stop_interventions": 44,
+      "diag_active_early_stop_noop_under_budget": 44,
+      "diag_active_effective_search_path_interventions": 14,
       "diag_active_score_delta_vs_gpu": {
-        "boot_high": 0.046875,
-        "boot_low": 0.0,
-        "mean": 0.015625,
+        "boot_high": 0.023438,
+        "boot_low": -0.0625,
+        "mean": -0.015625,
         "n": 64,
-        "se": 0.015625,
-        "t_high": 0.046848,
-        "t_low": -0.015598
+        "se": 0.022185,
+        "t_high": 0.028706,
+        "t_low": -0.059956
       },
-      "diag_active_withdraw_interventions": 15,
+      "diag_active_withdraw_interventions": 14,
       "keep_unverified_paths_off": true,
       "observe_only_advisory_would_intervene": 59,
       "observe_only_cpu_interventions": 0,
       "observe_only_gpu_eq_cpu_plus_gpu": false,
-      "observe_only_move_match_rate": 0.98,
-      "reason": "Under safe observe_only default, cpu_plus_gpu produces identical/near-identical moves to gpu_only with 0 interventions and added CPU step overhead. Under diagnostic active mode, controller interventions are directly metered in the CLIPR adapter layer, but fail to prove statistically beneficial paired score gain without transposition/latency risk; active CPU authority and cpu_plus_gpu remain OFF by default."
+      "observe_only_move_match_rate": 0.990099,
+      "reason": "Under safe observe_only default, cpu_plus_gpu produces near-identical moves to gpu_only with 0 interventions and added CPU step overhead. Under diagnostic active mode (unconfounded vs gpu_only under quartz_prod budget_us=8000), early_stop_low_iters interventions are no-ops on sims_total (quartz_prod ignores iters when budget_us is supplied); only withdraw_to_direct changes the search path, and overall active coupling fails to prove statistically beneficial paired score gain without transposition risk. Active CPU authority and cpu_plus_gpu remain OFF by default."
     },
     "cleanup_check": {
       "all_children_reaped": true,
@@ -352,7 +366,9 @@
       "leaked_sockets": 0,
       "passed": true,
       "sock_path_max_bytes": 43,
-      "sock_path_under_108": true
+      "sock_path_under_108": true,
+      "tracked_children": 10,
+      "unreaped_child_pids": []
     },
     "arms": {
       "cpu_only": {
@@ -362,6 +378,7 @@
         "gpu_enabled": false,
         "controller_mode": "observe_only",
         "observer_kind": "stat",
+        "hard_budget": true,
         "games": 64,
         "wdl": [
           34,
@@ -370,9 +387,19 @@
         ],
         "score_rate": 0.75,
         "legal_move_rate": 1.0,
+        "total_moves": 205,
         "fallbacks": 0,
         "server_restarts": 0,
         "eval_sha_mismatches": 0,
+        "root_value_present_moves": 205,
+        "root_value_missing_moves": 0,
+        "sims_total_summary": {
+          "max": 1024,
+          "mean": 469.62,
+          "min": 0,
+          "n": 205,
+          "p50": 16.0
+        },
         "live_gpu_forwards": 0,
         "live_forward_hook_calls": 0,
         "arena_live_gpu_forwards": 0,
@@ -382,22 +409,26 @@
         "cpu_interventions": 0,
         "withdraw_interventions": 0,
         "early_stop_interventions": 0,
+        "early_stop_noop_under_budget": 0,
+        "early_stop_exceeded_cap_observed": 0,
+        "effective_search_path_interventions": 0,
         "advisory_would_intervene": 56,
         "transposition_wall_move_diffs": 0,
         "transposition_wall_value_diffs": 0,
         "transposition_wall_max_rv_diff": 0.0,
+        "transposition_wall_rv_missing_count": 0,
         "latency_ms": {
-          "p50_ms": 0.2526,
-          "p95_ms": 1.1273,
-          "p99_ms": 1.4372,
-          "max_ms": 2.3787
+          "p50_ms": 0.2758,
+          "p95_ms": 1.1772,
+          "p99_ms": 1.4107,
+          "max_ms": 2.367
         },
         "deadline_overruns": 0,
         "server_deadline_misses": 0,
         "wall_deadline_overruns": 0,
         "deadline_overrun_rate": 0.0,
-        "peak_rss_mib": 643.477,
-        "child_hwm_mib": 12.699,
+        "peak_rss_mib": 644.309,
+        "child_hwm_mib": 12.668,
         "peak_cuda_alloc_mib": 0.0,
         "peak_cuda_reserved_mib": 0.0
       },
@@ -408,6 +439,7 @@
         "gpu_enabled": false,
         "controller_mode": "active",
         "observer_kind": "baseline,stat",
+        "hard_budget": true,
         "games": 64,
         "wdl": [
           34,
@@ -416,34 +448,48 @@
         ],
         "score_rate": 0.75,
         "legal_move_rate": 1.0,
+        "total_moves": 205,
         "fallbacks": 0,
         "server_restarts": 0,
         "eval_sha_mismatches": 0,
+        "root_value_present_moves": 194,
+        "root_value_missing_moves": 11,
+        "sims_total_summary": {
+          "max": 1024,
+          "mean": 474.72,
+          "min": 0,
+          "n": 194,
+          "p50": 16.0
+        },
         "live_gpu_forwards": 0,
         "live_forward_hook_calls": 0,
         "arena_live_gpu_forwards": 0,
         "tp_wall_live_gpu_forwards": 0,
         "tp_iter_live_gpu_forwards": 0,
         "cpu_controller_calls": 141,
-        "cpu_interventions": 58,
-        "withdraw_interventions": 12,
+        "cpu_interventions": 57,
+        "withdraw_interventions": 11,
         "early_stop_interventions": 46,
-        "advisory_would_intervene": 58,
+        "early_stop_noop_under_budget": 46,
+        "early_stop_exceeded_cap_observed": 7,
+        "effective_search_path_interventions": 11,
+        "advisory_would_intervene": 57,
         "transposition_wall_move_diffs": 0,
         "transposition_wall_value_diffs": 3,
         "transposition_wall_max_rv_diff": 1.0,
+        "transposition_wall_rv_missing_count": 3,
         "latency_ms": {
-          "p50_ms": 0.2249,
-          "p95_ms": 1.1131,
-          "p99_ms": 1.4977,
-          "max_ms": 2.3125
+          "p50_ms": 0.2223,
+          "p95_ms": 0.9693,
+          "p99_ms": 1.1707,
+          "max_ms": 2.1609
         },
         "deadline_overruns": 0,
         "server_deadline_misses": 0,
         "wall_deadline_overruns": 0,
         "deadline_overrun_rate": 0.0,
-        "peak_rss_mib": 643.641,
-        "child_hwm_mib": 12.816,
+        "peak_rss_mib": 644.48,
+        "child_hwm_mib": 12.773,
         "peak_cuda_alloc_mib": 0.0,
         "peak_cuda_reserved_mib": 0.0,
         "transposition_iter_sensitivity": {
@@ -465,6 +511,7 @@
         "gpu_enabled": true,
         "controller_mode": "observe_only",
         "observer_kind": "stat",
+        "hard_budget": true,
         "games": 64,
         "wdl": [
           35,
@@ -473,9 +520,19 @@
         ],
         "score_rate": 0.742188,
         "legal_move_rate": 1.0,
+        "total_moves": 202,
         "fallbacks": 0,
         "server_restarts": 0,
         "eval_sha_mismatches": 0,
+        "root_value_present_moves": 202,
+        "root_value_missing_moves": 0,
+        "sims_total_summary": {
+          "max": 1024,
+          "mean": 431.03,
+          "min": 0,
+          "n": 202,
+          "p50": 16.0
+        },
         "live_gpu_forwards": 242,
         "live_forward_hook_calls": 242,
         "arena_live_gpu_forwards": 155,
@@ -485,22 +542,26 @@
         "cpu_interventions": 0,
         "withdraw_interventions": 0,
         "early_stop_interventions": 0,
+        "early_stop_noop_under_budget": 0,
+        "early_stop_exceeded_cap_observed": 0,
+        "effective_search_path_interventions": 0,
         "advisory_would_intervene": 59,
         "transposition_wall_move_diffs": 0,
         "transposition_wall_value_diffs": 7,
         "transposition_wall_max_rv_diff": 0.385632,
+        "transposition_wall_rv_missing_count": 0,
         "latency_ms": {
-          "p50_ms": 2.2183,
-          "p95_ms": 3.3871,
-          "p99_ms": 7.2419,
-          "max_ms": 7.408
+          "p50_ms": 2.5638,
+          "p95_ms": 4.5537,
+          "p99_ms": 7.6973,
+          "max_ms": 9.8532
         },
-        "deadline_overruns": 4,
-        "server_deadline_misses": 4,
-        "wall_deadline_overruns": 0,
-        "deadline_overrun_rate": 0.019802,
-        "peak_rss_mib": 1424.742,
-        "child_hwm_mib": 14.504,
+        "deadline_overruns": 5,
+        "server_deadline_misses": 5,
+        "wall_deadline_overruns": 1,
+        "deadline_overrun_rate": 0.024752,
+        "peak_rss_mib": 1428.406,
+        "child_hwm_mib": 14.879,
         "peak_cuda_alloc_mib": 68.04,
         "peak_cuda_reserved_mib": 88.0
       },
@@ -511,42 +572,57 @@
         "gpu_enabled": true,
         "controller_mode": "active",
         "observer_kind": "baseline,stat",
+        "hard_budget": true,
         "games": 64,
         "wdl": [
-          34,
+          33,
           27,
-          3
+          4
         ],
-        "score_rate": 0.742188,
+        "score_rate": 0.726562,
         "legal_move_rate": 1.0,
+        "total_moves": 200,
         "fallbacks": 0,
         "server_restarts": 0,
         "eval_sha_mismatches": 0,
+        "root_value_present_moves": 186,
+        "root_value_missing_moves": 14,
+        "sims_total_summary": {
+          "max": 1024,
+          "mean": 440.15,
+          "min": 0,
+          "n": 186,
+          "p50": 16.0
+        },
         "live_gpu_forwards": 229,
         "live_forward_hook_calls": 229,
         "arena_live_gpu_forwards": 145,
         "tp_wall_live_gpu_forwards": 84,
         "tp_iter_live_gpu_forwards": 84,
-        "cpu_controller_calls": 138,
-        "cpu_interventions": 60,
-        "withdraw_interventions": 15,
-        "early_stop_interventions": 45,
-        "advisory_would_intervene": 60,
+        "cpu_controller_calls": 136,
+        "cpu_interventions": 58,
+        "withdraw_interventions": 14,
+        "early_stop_interventions": 44,
+        "early_stop_noop_under_budget": 44,
+        "early_stop_exceeded_cap_observed": 8,
+        "effective_search_path_interventions": 14,
+        "advisory_would_intervene": 58,
         "transposition_wall_move_diffs": 2,
         "transposition_wall_value_diffs": 9,
         "transposition_wall_max_rv_diff": 1.0,
+        "transposition_wall_rv_missing_count": 5,
         "latency_ms": {
-          "p50_ms": 2.298,
-          "p95_ms": 3.9496,
-          "p99_ms": 7.888,
-          "max_ms": 10.4533
+          "p50_ms": 2.2316,
+          "p95_ms": 3.6405,
+          "p99_ms": 7.244,
+          "max_ms": 7.5345
         },
-        "deadline_overruns": 4,
-        "server_deadline_misses": 4,
-        "wall_deadline_overruns": 2,
-        "deadline_overrun_rate": 0.019802,
-        "peak_rss_mib": 1425.988,
-        "child_hwm_mib": 14.391,
+        "deadline_overruns": 6,
+        "server_deadline_misses": 6,
+        "wall_deadline_overruns": 0,
+        "deadline_overrun_rate": 0.03,
+        "peak_rss_mib": 1429.816,
+        "child_hwm_mib": 14.344,
         "peak_cuda_alloc_mib": 68.257,
         "peak_cuda_reserved_mib": 88.0,
         "transposition_iter_sensitivity": {
@@ -568,6 +644,7 @@
         "gpu_enabled": false,
         "controller_mode": "none",
         "observer_kind": "baseline",
+        "hard_budget": false,
         "games": 64,
         "wdl": [
           34,
@@ -576,9 +653,13 @@
         ],
         "score_rate": 0.726562,
         "legal_move_rate": 1.0,
+        "total_moves": 196,
         "fallbacks": 0,
         "server_restarts": 0,
         "eval_sha_mismatches": 0,
+        "root_value_present_moves": 0,
+        "root_value_missing_moves": 196,
+        "sims_total_summary": null,
         "live_gpu_forwards": 0,
         "live_forward_hook_calls": 0,
         "arena_live_gpu_forwards": 0,
@@ -588,22 +669,26 @@
         "cpu_interventions": 0,
         "withdraw_interventions": 0,
         "early_stop_interventions": 0,
+        "early_stop_noop_under_budget": 0,
+        "early_stop_exceeded_cap_observed": 0,
+        "effective_search_path_interventions": 0,
         "advisory_would_intervene": 0,
         "transposition_wall_move_diffs": 0,
         "transposition_wall_value_diffs": 0,
         "transposition_wall_max_rv_diff": 0.0,
+        "transposition_wall_rv_missing_count": 24,
         "latency_ms": {
-          "p50_ms": 0.1212,
-          "p95_ms": 0.2252,
-          "p99_ms": 0.2775,
-          "max_ms": 0.3379
+          "p50_ms": 0.1047,
+          "p95_ms": 0.186,
+          "p99_ms": 0.2407,
+          "max_ms": 0.325
         },
         "deadline_overruns": 0,
         "server_deadline_misses": 0,
         "wall_deadline_overruns": 0,
         "deadline_overrun_rate": 0.0,
-        "peak_rss_mib": 642.34,
-        "child_hwm_mib": 11.047,
+        "peak_rss_mib": 644.191,
+        "child_hwm_mib": 10.637,
         "peak_cuda_alloc_mib": 0.0,
         "peak_cuda_reserved_mib": 0.0
       },
@@ -614,42 +699,57 @@
         "gpu_enabled": true,
         "controller_mode": "none",
         "observer_kind": "stat",
+        "hard_budget": true,
         "games": 64,
         "wdl": [
-          33,
+          34,
           27,
-          4
+          3
         ],
-        "score_rate": 0.726562,
+        "score_rate": 0.742188,
         "legal_move_rate": 1.0,
+        "total_moves": 204,
         "fallbacks": 0,
         "server_restarts": 0,
         "eval_sha_mismatches": 0,
-        "live_gpu_forwards": 242,
-        "live_forward_hook_calls": 242,
-        "arena_live_gpu_forwards": 155,
+        "root_value_present_moves": 204,
+        "root_value_missing_moves": 0,
+        "sims_total_summary": {
+          "max": 1024,
+          "mean": 426.88,
+          "min": 0,
+          "n": 204,
+          "p50": 16.0
+        },
+        "live_gpu_forwards": 243,
+        "live_forward_hook_calls": 243,
+        "arena_live_gpu_forwards": 156,
         "tp_wall_live_gpu_forwards": 87,
         "tp_iter_live_gpu_forwards": 0,
         "cpu_controller_calls": 0,
         "cpu_interventions": 0,
         "withdraw_interventions": 0,
         "early_stop_interventions": 0,
+        "early_stop_noop_under_budget": 0,
+        "early_stop_exceeded_cap_observed": 0,
+        "effective_search_path_interventions": 0,
         "advisory_would_intervene": 0,
         "transposition_wall_move_diffs": 0,
         "transposition_wall_value_diffs": 7,
         "transposition_wall_max_rv_diff": 0.385632,
+        "transposition_wall_rv_missing_count": 0,
         "latency_ms": {
-          "p50_ms": 2.1774,
-          "p95_ms": 4.5337,
-          "p99_ms": 8.2002,
-          "max_ms": 9.4571
+          "p50_ms": 2.3516,
+          "p95_ms": 4.3456,
+          "p99_ms": 6.7146,
+          "max_ms": 10.8284
         },
-        "deadline_overruns": 7,
-        "server_deadline_misses": 7,
-        "wall_deadline_overruns": 3,
-        "deadline_overrun_rate": 0.035,
-        "peak_rss_mib": 1423.156,
-        "child_hwm_mib": 14.457,
+        "deadline_overruns": 2,
+        "server_deadline_misses": 2,
+        "wall_deadline_overruns": 1,
+        "deadline_overrun_rate": 0.009804,
+        "peak_rss_mib": 1426.918,
+        "child_hwm_mib": 14.234,
         "peak_cuda_alloc_mib": 67.823,
         "peak_cuda_reserved_mib": 88.0
       },
@@ -660,6 +760,7 @@
         "gpu_enabled": true,
         "controller_mode": "none",
         "observer_kind": "stat",
+        "hard_budget": true,
         "games": 64,
         "wdl": [
           32,
@@ -668,9 +769,19 @@
         ],
         "score_rate": 0.734375,
         "legal_move_rate": 1.0,
+        "total_moves": 210,
         "fallbacks": 0,
         "server_restarts": 0,
         "eval_sha_mismatches": 0,
+        "root_value_present_moves": 210,
+        "root_value_missing_moves": 0,
+        "sims_total_summary": {
+          "max": 1024,
+          "mean": 468.42,
+          "min": 0,
+          "n": 210,
+          "p50": 16.0
+        },
         "live_gpu_forwards": null,
         "live_forward_hook_calls": null,
         "arena_live_gpu_forwards": null,
@@ -680,54 +791,59 @@
         "cpu_interventions": 0,
         "withdraw_interventions": 0,
         "early_stop_interventions": 0,
+        "early_stop_noop_under_budget": 0,
+        "early_stop_exceeded_cap_observed": 0,
+        "effective_search_path_interventions": 0,
         "advisory_would_intervene": 0,
         "transposition_wall_move_diffs": 1,
         "transposition_wall_value_diffs": 7,
         "transposition_wall_max_rv_diff": 0.007242,
+        "transposition_wall_rv_missing_count": 0,
         "latency_ms": {
-          "p50_ms": 0.7866,
-          "p95_ms": 1.6327,
-          "p99_ms": 1.9342,
-          "max_ms": 2.8172
+          "p50_ms": 0.8038,
+          "p95_ms": 1.8234,
+          "p99_ms": 2.2059,
+          "max_ms": 3.4341
         },
         "deadline_overruns": 0,
         "server_deadline_misses": 0,
         "wall_deadline_overruns": 0,
         "deadline_overrun_rate": 0.0,
-        "peak_rss_mib": 1426.473,
-        "child_hwm_mib": 14.242,
+        "peak_rss_mib": 1429.852,
+        "child_hwm_mib": 14.141,
         "peak_cuda_alloc_mib": null,
         "peak_cuda_reserved_mib": null,
-        "external_worker_hwm_mib": 1620.164,
+        "external_worker_hwm_mib": 1618.977,
         "external_worker_gpu_mib": 2532.0
       }
     }
   },
   "failures_and_uncertainty": [
-    "G05 fail rule triggered honestly: active CPU controller coupling did not prove statistically beneficial paired score gain over gpu_only (diag_active delta +0.0156, bootstrap 95% CI [0.0000, +0.0469], t 95% CI [-0.0156, +0.0468]) and introduced 2/12 move-order transposition flips (vs 0/12 in gpu_only and observe_only cpu_plus_gpu). Unverified active paths and cpu_plus_gpu stay OFF by default.",
-    "Shared-host load (loadavg 17.86/17.07/18.85) caused deadline overruns under the 8 ms wall budget in CLIPR eager strict GPU arms (gpu_only 7/200, cpu_plus_gpu 4/202, cpu_plus_gpu_diag_active 4/202; 0 fallbacks/restarts in recorded run, though an earlier run saw 4 restarts on gpu_only under jitter spikes) and minor wall-clock move variation (0.9800 match between observe_only cpu_plus_gpu and gpu_only).",
-    "Under QUARTZ budget_us=8000 wall-clock mode, QUARTZ overrides iters with sims_total=1024; early_stop_low_iters caps are therefore only search-effective in the separate iteration-bounded transposition sub-probe (64 -> 16 sims).",
-    "External quartz_gen2_ref worker (worker_v13.py) is uninstrumented (RPC hooks reported as null, never 0) and uses ~2.5 GiB GPU memory vs ~68-88 MiB for CLIPR strict eager worker; latency differences reflect both network/worker architecture and CUDA Graph optimization.",
+    "G05 fail rule triggered honestly: active CPU controller coupling did not prove statistically beneficial paired score gain over gpu_only (diag_active delta -0.0156 [-0.0625, +0.0234], t [-0.0600, +0.0287]) and introduced 2/12 move-order transposition flips (vs 0/12 in gpu_only and 0/12 in observe_only cpu_plus_gpu). Unverified active paths and cpu_plus_gpu stay OFF by default.",
+    "CONFOUND: cpu_main_*, gpu_main_effect, and external_gen2_vs_direct confound device/controller presence with direct ignoring budget_us=8000, rejecting hard_budget=True, running fixed iters=64, and omitting root_value (196/196 arena moves and 24/24 transposition probes defaulted to 0.0) versus quartz_prod ignoring iters=64 under budget_us=8000 and running time-bounded sims_total=1024 (16x cap) with hard_budget=True. Only cpu_cond_gpu_* contrasts are free of this confound.",
+    "NO-OP INTERVENTIONS UNDER WALL BUDGET: because quartz_prod ignores iters when budget_us=8000 is supplied, 44/58 early_stop_low_iters interventions in cpu_plus_gpu_diag_active (46/57 in cpu_only_diag_active) are no-ops on sims_total (empirically proved by 8 and 7 moves returning sims_total > 16); only withdraw_to_direct (14 and 11) changed the search path in wall-clock mode.",
+    "Shared-host load (loadavg 10.88/11.66/15.23) caused deadline overruns under the 8 ms wall budget in CLIPR eager strict GPU arms (all against seeded_uniform_legal, 0 against quartz_direct_opp): gpu_only 2/204 (2/89 vs seeded_uniform_legal), cpu_plus_gpu 5/202 (5/87), cpu_plus_gpu_diag_active 6/200 (6/85); 0 fallbacks/restarts in recorded run, plus minor wall-clock move variation (0.990099 match between observe_only cpu_plus_gpu and gpu_only).",
+    "External quartz_gen2_ref worker (worker_v13.py) is uninstrumented (RPC hooks reported as null, never 0) and uses VmHWM 1618.977 MiB / 2532 MiB GPU memory vs 67.823-68.257 MiB alloc / 88.0 MiB reserved for CLIPR strict eager worker; latency differences reflect both network/worker architecture and CUDA Graph optimization.",
     "Scope is MNK(3,3,3) tictactoe only (n=64 paired games per arm, wide ~+-0.06 CIs); no strategic playing-strength claim or multi-lane claim is made."
   ],
   "findings": [
-    "All 7 arms (4 primary 2x2 cells, 2 diagnostic active probes, 1 external Gen2 reference) completed 64 matched color-alternated games each with 1.0 legal move rate, 0 fallbacks, 0 server restarts, 0 eval_sha mismatches, 0 native plastic_ctm usage (D8b-06 compliant), and 0 leaked sockets (sock_path_max_bytes=43 < 108).",
-    "Live counters verified real execution: direct (0 GPU / 0 CPU), cpu_only (0 GPU / 141 CPU / 0 intv), gpu_only (242=155+87 GPU hooks / 0 CPU), cpu_plus_gpu observe_only (242=155+87 GPU hooks / 138 CPU / 0 intv), and cpu_plus_gpu_diag_active (229=145+84 GPU hooks / 138 CPU / 60 metered intv: 15 withdraw, 45 early-stop).",
+    "All 7 arms (4 primary 2x2 cells, 2 diagnostic active probes, 1 external Gen2 reference) completed 64 matched color-alternated games each with 1.0 legal move rate, 0 fallbacks, 0 server restarts, 0 eval_sha mismatches, 0 native plastic_ctm usage (D8b-06 compliant), 10/10 child subprocesses verified reaped via poll() is not None, and 0 leaked sockets (sock_path_max_bytes=43 < 108).",
+    "Live counters verified real execution (total=arena+tp_wall): direct (0 GPU / 0 CPU), cpu_only (0 GPU / 141 CPU / 0 intv), gpu_only (243=156+87 GPU hooks / 0 CPU), cpu_plus_gpu observe_only (242=155+87 GPU hooks / 138 CPU / 0 intv), and cpu_plus_gpu_diag_active (229=145+84 GPU hooks / 136 CPU / 58 metered intv: 14 search-path withdraw, 44 early-stop no-ops under budget_us=8000).",
     "Cross-node model continuity verified by rebuilding G03 CLPRW01 (bfe7a8f1...) and G04 CLPRCPU01 (2b0a414f...) in temp storage with exact SHA matches; external quartz_gen2_ref (a49e83e2...) kept strictly labeled is_clipr_model=False.",
-    "All paired factorial 95% CIs across score_rate spanned or touched 0 (gpu_main 0.0000, cpu_main +0.0234, cpu_cond_gpu observe_only +0.0156, diag_active +0.0156, interaction -0.0078), while GPU arms paid +2.06 to +2.18 ms p50 latency, 4/202 to 7/200 overruns at 8 ms, and 68-88 MiB CUDA vs 0 MiB / 0 overruns for direct and cpu_only.",
-    "Diagnostic active coupling reduced arena/tp_wall GPU forwards (155->145, 87->84) via adapter-layer withdrawals, but caused 2/12 transposition move flips (vs 0/12 in gpu_only) and 2/12 move flips in iteration-bounded mode; active authority and cpu_plus_gpu remain OFF by default."
+    "four_way.csv reports strictly arena-scoped per-opponent metrics summing to all_matched with exact bootstrap CI parity against parity.json; all paired 95% CIs crossed 0 (confounded gpu_main +0.0156 [-0.0469, +0.0781], cpu_main +0.0234 [-0.0391, +0.0859]; unconfounded cpu_cond_gpu observe_only +0.0000 [-0.0234, +0.0234], diag_active -0.0156 [-0.0625, +0.0234]). All GPU overruns occurred against seeded_uniform_legal (2/89 gpu_only, 5/87 cpu_plus_gpu, 6/85 diag_active) with 0 against quartz_direct_opp.",
+    "Diagnostic active coupling reduced arena/tp_wall GPU forwards (156->145, 87->84) via 14 withdraw_to_direct interventions (44/58 early-stop calls were no-ops under budget_us=8000), but caused 2/12 transposition move flips (vs 0/12 in gpu_only) and 3/12 move flips in iteration-bounded mode (3/12 in cpu_only_diag_active); active authority and cpu_plus_gpu remain OFF by default."
   ],
   "criteria_and_verdict": {
     "predeclared_pass": "Match opponents, alternating colors, wall-clock budgets, and model versions across direct, cpu_only, gpu_only, and cpu_plus_gpu (coupled in CLIPR adapter layer, not native plastic_ctm), keeping quartz_gen2_ref strictly as an external reference; verify live execution counters, intervention effects, move-order transpositions, WDL paired CIs, p50/p95/p99 latency, peak CPU/GPU memory, and deadline overruns; keep unverified active paths OFF by default.",
-    "observed": "Completed 7 arms x 64 matched games + 12-pair transposition probes against QUARTZ 1.3.0 (09b2386a) with 1.0 legal rate, 0 fallbacks/restarts, 0 eval_sha mismatches, D8b-06 non-plastic coupling, exact G03 (bfe7a8f1) / G04 (2b0a414f) / Gen2 (a49e83e2) SHAs, and 0 leaked sockets (43 B); live hooks matched GPU forwards exactly (gpu_only 242=155+87, cpu_plus_gpu 242=155+87, cpu_plus_gpu_diag_active 229=145+84 with 60 metered interventions: 15 withdraw, 45 early-stop); all paired 95% CIs crossed/touched 0 (diag_active vs gpu_only +0.0156 [0.0000, +0.0469], t [-0.0156, +0.0468]) while adding 2/12 transposition move flips; GPU p50/p99 2.18-2.30/7.24-8.20 ms with 4/202 to 7/200 overruns at 8 ms (loadavg 17.86) and 67.8-68.3/88.0 MiB CUDA vs direct 0.12/0.28 ms (0 overruns); external quartz_gen2_ref (is_clipr_model=False) 0.734, 0.79/1.93 ms, 0 overruns, 2532 MiB external GPU; unverified active paths kept OFF by default; 61 passed, 1 skipped, 26 subtests passed (0 failed); direct/mlp default retained.",
+    "observed": "Completed 7 arms x 64 matched games + 12-pair transposition probes against QUARTZ 1.3.0 (09b2386a) with 1.0 legal rate, 0 fallbacks/restarts, 0 eval_sha mismatches, D8b-06 non-plastic coupling, exact G03 (bfe7a8f1) / G04 (2b0a414f) / Gen2 (a49e83e2) SHAs, 10/10 children verified reaped via poll() is not None, and 0 leaked sockets (43 B); four_way.csv per-opponent columns sum exactly to all_matched with exact bootstrap CI parity against parity.json; live hooks matched GPU forwards exactly (gpu_only 243=156+87, cpu_plus_gpu 242=155+87, cpu_plus_gpu_diag_active 229=145+84 with 58 metered intv: 14 withdraw, 44 early-stop no-ops under budget_us=8000, 8 observed sims_total > 16); direct-vs-quartz_prod 16x sim budget, hard_budget, and root_value-omission confound disclosed explicitly; all paired 95% CIs crossed 0 (unconfounded diag_active vs gpu_only -0.0156 [-0.0625, +0.0234]) while adding 2/12 wall and 3/12 iter-mode transposition flips (cpu_only_diag_active 3/12 iter-mode: 14 caps + 4 wd; cpu_plus_gpu_diag_active: 15 caps + 3 wd); GPU p50/p99 2.23-2.56/6.71-7.70 ms with 2/204-6/200 overruns at 8 ms (loadavg 10.88/11.66/15.23, all vs seeded_uniform_legal) and 67.8-68.3/88.0 MiB CUDA vs direct 0.10/0.24 ms (0 overruns); external quartz_gen2_ref (is_clipr_model=False) 0.734, 0.80/2.21 ms, 0 overruns, VmHWM 1618.977 MiB / 2532 MiB external GPU; unverified active paths kept OFF by default; 61 passed, 1 skipped, 26 subtests passed (0 failed); direct/mlp default retained.",
     "verdict": "passed"
   },
   "scope": "Research-only G05 matched 2x2 device factorial for 1.3.0.dev0 on Linux x86-64, CUDA RTX 3070 Ti, QUARTZ 1.3.0 (API 1.1, tictactoe lane only, observer_kind=stat). Does not claim strategic playing strength, multi-lane performance, native plastic_ctm integration, or promotion of active CPU control or cpu_plus_gpu over default direct/mlp.",
   "verdict_class": "NUMERICALLY_CHECKED",
   "status": "passed",
-  "outcome": "Completed matched 2x2 QUARTZ device factorial (plus diagnostic active probes and strictly external quartz_gen2_ref baseline) with verified live GPU hook and CLIPR adapter-layer CPU intervention counters, cross-node G03/G04 SHA continuity, zero plastic_ctm usage, clean PID/socket teardown, and honest G05 fail-rule enforcement keeping unverified active paths and cpu_plus_gpu OFF by default.",
+  "outcome": "Completed matched 2x2 QUARTZ device factorial (plus diagnostic active probes and strictly external quartz_gen2_ref baseline) with arena-scoped per-opponent CSV breakdown, exact CSV/parity bootstrap CI consistency, verified subprocess reaping via poll() is not None, explicit direct-vs-quartz_prod confound and early_stop no-op disclosures, zero plastic_ctm usage, and honest G05 fail-rule enforcement keeping unverified active paths and cpu_plus_gpu OFF by default.",
   "next": [
     "G06"
   ],
-  "utc": "2026-12-26T08:57:42Z"
+  "utc": "2026-12-26T09:07:27Z"
 }

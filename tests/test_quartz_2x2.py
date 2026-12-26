@@ -76,6 +76,21 @@ def test_helpers_deterministic_and_path_safe():
     assert ag["move_match_rate"] == 1.0 and ag["move_diffs"] == 0
     assert abs(ag["max_rv_diff"] - 0.15) < 1e-6
 
+    class _DummyProc:
+        def __init__(self, pid: int, rc):
+            self.pid = pid
+            self._rc = rc
+
+        def poll(self):
+            return self._rc
+
+    assert mod._check_children_reaped([])["all_children_reaped"] is False
+    reaped_ok = mod._check_children_reaped([_DummyProc(10, 0), _DummyProc(11, -15)])
+    assert reaped_ok == {"tracked_children": 2, "unreaped_child_pids": [], "all_children_reaped": True}
+    reaped_bad = mod._check_children_reaped([_DummyProc(10, 0), _DummyProc(12, None)])
+    assert reaped_bad["all_children_reaped"] is False
+    assert reaped_bad["unreaped_child_pids"] == [12]
+
 
 def test_no_pt_binaries_under_g05_evidence():
     assert not list(EVIDENCE_DIR.glob("*.pt"))
@@ -101,6 +116,32 @@ def test_evidence_schema_compactness_and_external_label():
     assert rows
     arms_in_csv = {r["arm"] for r in rows}
     assert REQUIRED_ARMS <= arms_in_csv
+    by_arm_opp = {(r["arm"], r["opponent"]): r for r in rows}
+    arm_only_cols = (
+        "transposition_pairs",
+        "transposition_move_diffs",
+        "transposition_value_diffs",
+        "transposition_max_rv_diff",
+        "peak_rss_mib",
+        "child_hwm_mib",
+        "peak_cuda_alloc_mib",
+        "peak_cuda_reserved_mib",
+    )
+    additive_cols = (
+        "games",
+        "wins",
+        "draws",
+        "losses",
+        "legal_moves",
+        "total_moves",
+        "fallbacks",
+        "cpu_controller_calls",
+        "cpu_interventions",
+        "withdraw_interventions",
+        "early_stop_interventions",
+        "advisory_would_intervene",
+        "deadline_overruns",
+    )
     for r in rows:
         assert "plastic_ctm" not in r["observer_kind"]
         if r["arm"] == "quartz_gen2_ref":
@@ -108,6 +149,42 @@ def test_evidence_schema_compactness_and_external_label():
             assert r["role"] == "external_reference_baseline"
         else:
             assert r["is_clipr_model"] == "true"
+        if r["opponent"] != "all_matched":
+            for col in arm_only_cols:
+                assert r[col] == "", (r["arm"], r["opponent"], col, r[col])
+
+    # Per-opponent arena columns sum strictly to all_matched (no copied arm aggregates).
+    for arm_name in arms_in_csv:
+        r1 = by_arm_opp[(arm_name, "seeded_uniform_legal")]
+        r2 = by_arm_opp[(arm_name, "quartz_direct_opp")]
+        ra = by_arm_opp[(arm_name, "all_matched")]
+        for col in additive_cols:
+            assert int(r1[col]) + int(r2[col]) == int(ra[col]), (arm_name, col)
+        assert int(r1["total_moves"]) > 0 and int(r2["total_moves"]) > 0
+        if ra["live_gpu_forwards"] != "":
+            for col in ("live_rpc_calls", "live_gpu_forwards", "live_forward_hook_calls"):
+                assert int(r1[col]) + int(r2[col]) == int(ra[col]), (arm_name, col)
+            assert int(ra["live_gpu_forwards"]) == parity["arms"][arm_name]["arena_live_gpu_forwards"]
+        assert ra["transposition_pairs"] == "12"
+        assert ra["peak_rss_mib"] != ""
+
+    # Exact bootstrap CI parity between four_way.csv and parity.json factorial_effects.
+    fe = parity["factorial_effects"]
+    ci_pairs = [
+        ("gpu_only", "gpu_main_effect"),
+        ("cpu_only", "cpu_main_observe_only"),
+        ("cpu_only_diag_active", "cpu_main_diag_active"),
+    ]
+    if "external_gen2_vs_direct" in fe:
+        ci_pairs.append(("quartz_gen2_ref", "external_gen2_vs_direct"))
+    for arm_name, eff_key in ci_pairs:
+        ra = by_arm_opp[(arm_name, "all_matched")]
+        ci = fe[eff_key]["paired_score_delta"]
+        assert fe[eff_key]["bootstrap_seed_tag"] == f"{arm_name}|all_matched"
+        assert float(ra["paired_delta_vs_direct"]) == ci["mean"]
+        assert float(ra["ci95_low"]) == ci["boot_low"]
+        assert float(ra["ci95_high"]) == ci["boot_high"]
+        assert "confound_warning" in fe[eff_key]
 
 
 @pytest.mark.skipif(not PARITY_PATH.is_file(), reason="G05 evidence not generated yet")
@@ -169,11 +246,28 @@ def test_live_counters_parity_and_g05_fail_rule():
         assert arms["quartz_gen2_ref"]["role"] == "external_reference_baseline"
         assert arms["quartz_gen2_ref"]["live_gpu_forwards"] is None
 
-    # Cross-node model versions and cleanup invariants.
+    # Cross-node model versions, confound/no-op disclosure, and cleanup invariants.
     assert parity["model_versions"]["clipr_g03_gpu"]["matches_g03_sha256"] is True
     assert parity["model_versions"]["clipr_g04_cpu"]["matches_g04_sha256"] is True
+    assert arms["direct"]["hard_budget"] is False
+    assert arms["direct"]["root_value_always_present"] is False
+    assert arms["direct"]["sims_total_missing_moves"] == arms["direct"]["total_moves"]
+    assert arms["direct"]["transposition_wall"]["rv_missing_count"] == 24
+    for nm in ("cpu_only", "gpu_only", "cpu_plus_gpu"):
+        assert arms[nm]["hard_budget"] is True
+        assert arms[nm]["root_value_always_present"] is True
+        assert arms[nm]["sims_total_summary"]["max"] == 1024
+    cga = arms["cpu_plus_gpu_diag_active"]
+    assert cga["early_stop_noop_under_budget"] == cga["early_stop_interventions"]
+    assert cga["early_stop_exceeded_cap_observed"] > 0
+    assert cga["effective_search_path_interventions"] == cga["withdraw_interventions"]
+    assert "confound_disclosure" in parity["protocol"]
+    assert "four_way_csv_scope_note" in parity["protocol"]
     assert parity["g05_fail_rule"]["active_controller_default_allowed"] is False
     assert parity["g05_fail_rule"]["keep_unverified_paths_off"] is True
+    assert parity["cleanup_check"]["tracked_children"] > 0
+    assert parity["cleanup_check"]["unreaped_child_pids"] == []
+    assert parity["cleanup_check"]["all_children_reaped"] is True
     assert parity["cleanup_check"]["passed"] is True
     assert parity["cleanup_check"]["sock_path_under_108"] is True
     assert parity["cleanup_check"]["leaked_sockets"] == 0

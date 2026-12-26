@@ -7,28 +7,100 @@
       "budget_us": 8000,
       "by_opponent": {
         "all_matched": {
+          "advisory_would_intervene": 56,
+          "cpu_controller_calls": 141,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 28,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 64,
+          "latency_ms": {
+            "max_ms": 2.367,
+            "mean_ms": 0.4944,
+            "n": 205,
+            "p50_ms": 0.2758,
+            "p95_ms": 1.1772,
+            "p99_ms": 1.4107
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 205,
+          "live_forward_hook_calls": 0,
+          "live_gpu_forwards": 0,
+          "live_rpc_calls": 0,
           "losses": 2,
           "score_rate": 0.75,
-          "wins": 34
+          "server_deadline_misses": 0,
+          "total_moves": 205,
+          "wall_deadline_overruns": 0,
+          "wins": 34,
+          "withdraw_interventions": 0
         },
         "quartz_direct_opp": {
+          "advisory_would_intervene": 40,
+          "cpu_controller_calls": 81,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 24,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 1.6984,
+            "mean_ms": 0.4978,
+            "n": 113,
+            "p50_ms": 0.2791,
+            "p95_ms": 1.2179,
+            "p99_ms": 1.4101
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 113,
+          "live_forward_hook_calls": 0,
+          "live_gpu_forwards": 0,
+          "live_rpc_calls": 0,
           "losses": 2,
           "score_rate": 0.5625,
-          "wins": 6
+          "server_deadline_misses": 0,
+          "total_moves": 113,
+          "wall_deadline_overruns": 0,
+          "wins": 6,
+          "withdraw_interventions": 0
         },
         "seeded_uniform_legal": {
+          "advisory_would_intervene": 16,
+          "cpu_controller_calls": 60,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 4,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 2.367,
+            "mean_ms": 0.4903,
+            "n": 92,
+            "p50_ms": 0.258,
+            "p95_ms": 1.069,
+            "p99_ms": 1.3074
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 92,
+          "live_forward_hook_calls": 0,
+          "live_gpu_forwards": 0,
+          "live_rpc_calls": 0,
           "losses": 0,
           "score_rate": 0.9375,
-          "wins": 28
+          "server_deadline_misses": 0,
+          "total_moves": 92,
+          "wall_deadline_overruns": 0,
+          "wins": 28,
+          "withdraw_interventions": 0
         }
       },
-      "child_hwm_mib": 12.699,
+      "child_hwm_mib": 12.668,
       "controller_mode": "observe_only",
       "controller_sha256": "2b0a414f17a6bba3f71e28f0d7c8cb6a78535a502fc88b023e32549afb901845",
       "cpu_controller_calls": 141,
@@ -37,7 +109,10 @@
       "cpu_overruns": 0,
       "deadline_overrun_rate": 0.0,
       "deadline_overruns": 0,
+      "early_stop_exceeded_cap_observed": 0,
       "early_stop_interventions": 0,
+      "early_stop_noop_under_budget": 0,
+      "effective_search_path_interventions": 0,
       "effective_way_counts": {
         "cpu": 205
       },
@@ -48,12 +123,12 @@
       "hard_budget": true,
       "is_clipr_model": true,
       "latency_ms": {
-        "max_ms": 2.3787,
-        "mean_ms": 0.4929,
+        "max_ms": 2.367,
+        "mean_ms": 0.4944,
         "n": 205,
-        "p50_ms": 0.2526,
-        "p95_ms": 1.1273,
-        "p99_ms": 1.4372
+        "p50_ms": 0.2758,
+        "p95_ms": 1.1772,
+        "p99_ms": 1.4107
       },
       "legal_move_rate": 1.0,
       "legal_moves": 205,
@@ -65,10 +140,22 @@
       "observer_kind": "stat",
       "peak_cuda_alloc_mib": 0.0,
       "peak_cuda_reserved_mib": 0.0,
-      "peak_rss_mib": 643.477,
+      "peak_rss_mib": 644.309,
       "role": "factorial_2x2_cell",
+      "root_value_always_present": true,
+      "root_value_missing_moves": 0,
+      "root_value_present_moves": 205,
       "server_deadline_misses": 0,
       "server_restarts": 0,
+      "sims_total_missing_moves": 0,
+      "sims_total_present_moves": 205,
+      "sims_total_summary": {
+        "max": 1024,
+        "mean": 469.62,
+        "min": 0,
+        "n": 205,
+        "p50": 16.0
+      },
       "total_moves": 205,
       "tp_iter_live_gpu_forwards": 0,
       "tp_wall_live_gpu_forwards": 0,
@@ -303,6 +390,7 @@
         "probe_cpu_interventions": 0,
         "probe_early_stop_interventions": 0,
         "probe_withdraw_interventions": 0,
+        "rv_missing_count": 0,
         "value_diffs": 0,
         "way_or_iters_diffs": 0
       },
@@ -310,46 +398,121 @@
       "withdraw_interventions": 0
     },
     "cpu_only_diag_active": {
-      "advisory_would_intervene": 58,
+      "advisory_would_intervene": 57,
       "arena_live_gpu_forwards": 0,
       "arm": "cpu_only_diag_active",
       "budget_us": 8000,
       "by_opponent": {
         "all_matched": {
+          "advisory_would_intervene": 57,
+          "cpu_controller_calls": 141,
+          "cpu_interventions": 57,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 28,
+          "early_stop_interventions": 46,
+          "fallbacks": 0,
           "games": 64,
+          "latency_ms": {
+            "max_ms": 2.1609,
+            "mean_ms": 0.4352,
+            "n": 205,
+            "p50_ms": 0.2223,
+            "p95_ms": 0.9693,
+            "p99_ms": 1.1707
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 205,
+          "live_forward_hook_calls": 0,
+          "live_gpu_forwards": 0,
+          "live_rpc_calls": 0,
           "losses": 2,
           "score_rate": 0.75,
-          "wins": 34
+          "server_deadline_misses": 0,
+          "total_moves": 205,
+          "wall_deadline_overruns": 0,
+          "wins": 34,
+          "withdraw_interventions": 11
         },
         "quartz_direct_opp": {
+          "advisory_would_intervene": 41,
+          "cpu_controller_calls": 81,
+          "cpu_interventions": 41,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 24,
+          "early_stop_interventions": 31,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 1.3242,
+            "mean_ms": 0.4096,
+            "n": 113,
+            "p50_ms": 0.2179,
+            "p95_ms": 0.9694,
+            "p99_ms": 1.1573
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 113,
+          "live_forward_hook_calls": 0,
+          "live_gpu_forwards": 0,
+          "live_rpc_calls": 0,
           "losses": 2,
           "score_rate": 0.5625,
-          "wins": 6
+          "server_deadline_misses": 0,
+          "total_moves": 113,
+          "wall_deadline_overruns": 0,
+          "wins": 6,
+          "withdraw_interventions": 10
         },
         "seeded_uniform_legal": {
+          "advisory_would_intervene": 16,
+          "cpu_controller_calls": 60,
+          "cpu_interventions": 16,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 4,
+          "early_stop_interventions": 15,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 2.1609,
+            "mean_ms": 0.4667,
+            "n": 92,
+            "p50_ms": 0.2577,
+            "p95_ms": 0.9581,
+            "p99_ms": 1.1653
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 92,
+          "live_forward_hook_calls": 0,
+          "live_gpu_forwards": 0,
+          "live_rpc_calls": 0,
           "losses": 0,
           "score_rate": 0.9375,
-          "wins": 28
+          "server_deadline_misses": 0,
+          "total_moves": 92,
+          "wall_deadline_overruns": 0,
+          "wins": 28,
+          "withdraw_interventions": 1
         }
       },
-      "child_hwm_mib": 12.816,
+      "child_hwm_mib": 12.773,
       "controller_mode": "active",
       "controller_sha256": "2b0a414f17a6bba3f71e28f0d7c8cb6a78535a502fc88b023e32549afb901845",
       "cpu_controller_calls": 141,
       "cpu_enabled": true,
-      "cpu_interventions": 58,
+      "cpu_interventions": 57,
       "cpu_overruns": 0,
       "deadline_overrun_rate": 0.0,
       "deadline_overruns": 0,
+      "early_stop_exceeded_cap_observed": 7,
       "early_stop_interventions": 46,
+      "early_stop_noop_under_budget": 46,
+      "effective_search_path_interventions": 11,
       "effective_way_counts": {
-        "cpu": 193,
-        "direct": 12
+        "cpu": 194,
+        "direct": 11
       },
       "eval_sha_mismatches": 0,
       "expired_skips": 0,
@@ -358,12 +521,12 @@
       "hard_budget": true,
       "is_clipr_model": true,
       "latency_ms": {
-        "max_ms": 2.3125,
-        "mean_ms": 0.4606,
+        "max_ms": 2.1609,
+        "mean_ms": 0.4352,
         "n": 205,
-        "p50_ms": 0.2249,
-        "p95_ms": 1.1131,
-        "p99_ms": 1.4977
+        "p50_ms": 0.2223,
+        "p95_ms": 0.9693,
+        "p99_ms": 1.1707
       },
       "legal_move_rate": 1.0,
       "legal_moves": 205,
@@ -375,10 +538,22 @@
       "observer_kind": "baseline,stat",
       "peak_cuda_alloc_mib": 0.0,
       "peak_cuda_reserved_mib": 0.0,
-      "peak_rss_mib": 643.641,
+      "peak_rss_mib": 644.48,
       "role": "diagnostic_active_probe",
+      "root_value_always_present": false,
+      "root_value_missing_moves": 11,
+      "root_value_present_moves": 194,
       "server_deadline_misses": 0,
       "server_restarts": 0,
+      "sims_total_missing_moves": 11,
+      "sims_total_present_moves": 194,
+      "sims_total_summary": {
+        "max": 1024,
+        "mean": 474.72,
+        "min": 0,
+        "n": 194,
+        "p50": 16.0
+      },
       "total_moves": 205,
       "tp_iter_live_gpu_forwards": 0,
       "tp_wall_live_gpu_forwards": 0,
@@ -386,13 +561,13 @@
         "adj_value_diffs": 12,
         "base_iters": 64,
         "budget_us": null,
-        "max_adj_diff": 0.737973,
+        "max_adj_diff": 0.737645,
         "max_rv_diff": 1.0,
         "move_diffs": 3,
         "n_pairs": 12,
         "pairs": [
           {
-            "adj_diff": 0.030707,
+            "adj_diff": 0.029667,
             "move_a": 2,
             "move_b": 2,
             "move_diff": false,
@@ -410,7 +585,7 @@
             ]
           },
           {
-            "adj_diff": 0.04522,
+            "adj_diff": 0.045739,
             "move_a": 5,
             "move_b": 1,
             "move_diff": true,
@@ -428,7 +603,7 @@
             ]
           },
           {
-            "adj_diff": 0.214596,
+            "adj_diff": 0.214994,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -446,7 +621,7 @@
             ]
           },
           {
-            "adj_diff": 0.014455,
+            "adj_diff": 0.014324,
             "move_a": 8,
             "move_b": 6,
             "move_diff": true,
@@ -464,7 +639,7 @@
             ]
           },
           {
-            "adj_diff": 0.130665,
+            "adj_diff": 0.130732,
             "move_a": 3,
             "move_b": 3,
             "move_diff": false,
@@ -482,7 +657,7 @@
             ]
           },
           {
-            "adj_diff": 0.737973,
+            "adj_diff": 0.737645,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -500,7 +675,7 @@
             ]
           },
           {
-            "adj_diff": 0.014253,
+            "adj_diff": 0.014203,
             "move_a": 2,
             "move_b": 2,
             "move_diff": false,
@@ -518,7 +693,7 @@
             ]
           },
           {
-            "adj_diff": 0.072507,
+            "adj_diff": 0.071864,
             "move_a": 3,
             "move_b": 1,
             "move_diff": true,
@@ -536,7 +711,7 @@
             ]
           },
           {
-            "adj_diff": 0.660033,
+            "adj_diff": 0.659132,
             "move_a": 4,
             "move_b": 4,
             "move_diff": false,
@@ -554,7 +729,7 @@
             ]
           },
           {
-            "adj_diff": 0.714843,
+            "adj_diff": 0.714155,
             "move_a": 8,
             "move_b": 8,
             "move_diff": false,
@@ -572,7 +747,7 @@
             ]
           },
           {
-            "adj_diff": 0.008809,
+            "adj_diff": 0.008819,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -590,7 +765,7 @@
             ]
           },
           {
-            "adj_diff": 0.00382,
+            "adj_diff": 0.003968,
             "move_a": 8,
             "move_b": 8,
             "move_diff": false,
@@ -612,6 +787,7 @@
         "probe_cpu_interventions": 18,
         "probe_early_stop_interventions": 14,
         "probe_withdraw_interventions": 4,
+        "rv_missing_count": 4,
         "value_diffs": 5,
         "way_or_iters_diffs": 6
       },
@@ -619,13 +795,13 @@
         "adj_value_diffs": 12,
         "base_iters": 64,
         "budget_us": 8000,
-        "max_adj_diff": 0.914908,
+        "max_adj_diff": 0.916586,
         "max_rv_diff": 1.0,
         "move_diffs": 0,
         "n_pairs": 12,
         "pairs": [
           {
-            "adj_diff": 0.012801,
+            "adj_diff": 0.015775,
             "move_a": 2,
             "move_b": 2,
             "move_diff": false,
@@ -643,7 +819,7 @@
             ]
           },
           {
-            "adj_diff": 0.059564,
+            "adj_diff": 0.059475,
             "move_a": 3,
             "move_b": 3,
             "move_diff": false,
@@ -661,7 +837,7 @@
             ]
           },
           {
-            "adj_diff": 0.069157,
+            "adj_diff": 0.069392,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -679,7 +855,7 @@
             ]
           },
           {
-            "adj_diff": 0.017228,
+            "adj_diff": 0.017177,
             "move_a": 6,
             "move_b": 6,
             "move_diff": false,
@@ -697,7 +873,7 @@
             ]
           },
           {
-            "adj_diff": 0.18278,
+            "adj_diff": 0.182336,
             "move_a": 3,
             "move_b": 3,
             "move_diff": false,
@@ -715,7 +891,7 @@
             ]
           },
           {
-            "adj_diff": 0.563459,
+            "adj_diff": 0.563399,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -733,7 +909,7 @@
             ]
           },
           {
-            "adj_diff": 0.363069,
+            "adj_diff": 0.364552,
             "move_a": 2,
             "move_b": 2,
             "move_diff": false,
@@ -751,7 +927,7 @@
             ]
           },
           {
-            "adj_diff": 0.023942,
+            "adj_diff": 0.016961,
             "move_a": 1,
             "move_b": 1,
             "move_diff": false,
@@ -769,7 +945,7 @@
             ]
           },
           {
-            "adj_diff": 0.914908,
+            "adj_diff": 0.916586,
             "move_a": 4,
             "move_b": 4,
             "move_diff": false,
@@ -787,7 +963,7 @@
             ]
           },
           {
-            "adj_diff": 0.300044,
+            "adj_diff": 0.303937,
             "move_a": 8,
             "move_b": 8,
             "move_diff": false,
@@ -805,7 +981,7 @@
             ]
           },
           {
-            "adj_diff": 0.039639,
+            "adj_diff": 0.039398,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -823,7 +999,7 @@
             ]
           },
           {
-            "adj_diff": 0.00791,
+            "adj_diff": 0.00605,
             "move_a": 8,
             "move_b": 8,
             "move_diff": false,
@@ -845,11 +1021,12 @@
         "probe_cpu_interventions": 16,
         "probe_early_stop_interventions": 13,
         "probe_withdraw_interventions": 3,
+        "rv_missing_count": 3,
         "value_diffs": 3,
         "way_or_iters_diffs": 5
       },
       "wall_deadline_overruns": 0,
-      "withdraw_interventions": 12
+      "withdraw_interventions": 11
     },
     "cpu_plus_gpu": {
       "advisory_would_intervene": 59,
@@ -858,37 +1035,112 @@
       "budget_us": 8000,
       "by_opponent": {
         "all_matched": {
+          "advisory_would_intervene": 59,
+          "cpu_controller_calls": 138,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.024752,
+          "deadline_overruns": 5,
           "draws": 25,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 64,
+          "latency_ms": {
+            "max_ms": 9.8532,
+            "mean_ms": 2.4813,
+            "n": 202,
+            "p50_ms": 2.5638,
+            "p95_ms": 4.5537,
+            "p99_ms": 7.6973
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 202,
+          "live_forward_hook_calls": 155,
+          "live_gpu_forwards": 155,
+          "live_rpc_calls": 155,
           "losses": 4,
           "score_rate": 0.742188,
-          "wins": 35
+          "server_deadline_misses": 5,
+          "total_moves": 202,
+          "wall_deadline_overruns": 1,
+          "wins": 35,
+          "withdraw_interventions": 0
         },
         "quartz_direct_opp": {
+          "advisory_would_intervene": 45,
+          "cpu_controller_calls": 83,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 24,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 4.5881,
+            "mean_ms": 2.4035,
+            "n": 115,
+            "p50_ms": 2.5159,
+            "p95_ms": 3.8507,
+            "p99_ms": 4.4344
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 115,
+          "live_forward_hook_calls": 98,
+          "live_gpu_forwards": 98,
+          "live_rpc_calls": 98,
           "losses": 2,
           "score_rate": 0.5625,
-          "wins": 6
+          "server_deadline_misses": 0,
+          "total_moves": 115,
+          "wall_deadline_overruns": 0,
+          "wins": 6,
+          "withdraw_interventions": 0
         },
         "seeded_uniform_legal": {
+          "advisory_would_intervene": 14,
+          "cpu_controller_calls": 55,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.057471,
+          "deadline_overruns": 5,
           "draws": 1,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 9.8532,
+            "mean_ms": 2.5841,
+            "n": 87,
+            "p50_ms": 2.7956,
+            "p95_ms": 7.1207,
+            "p99_ms": 8.0997
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 87,
+          "live_forward_hook_calls": 57,
+          "live_gpu_forwards": 57,
+          "live_rpc_calls": 57,
           "losses": 2,
           "score_rate": 0.921875,
-          "wins": 29
+          "server_deadline_misses": 5,
+          "total_moves": 87,
+          "wall_deadline_overruns": 1,
+          "wins": 29,
+          "withdraw_interventions": 0
         }
       },
-      "child_hwm_mib": 14.504,
+      "child_hwm_mib": 14.879,
       "controller_mode": "observe_only",
       "controller_sha256": "2b0a414f17a6bba3f71e28f0d7c8cb6a78535a502fc88b023e32549afb901845",
       "cpu_controller_calls": 138,
       "cpu_enabled": true,
       "cpu_interventions": 0,
       "cpu_overruns": 0,
-      "deadline_overrun_rate": 0.019802,
-      "deadline_overruns": 4,
+      "deadline_overrun_rate": 0.024752,
+      "deadline_overruns": 5,
+      "early_stop_exceeded_cap_observed": 0,
       "early_stop_interventions": 0,
+      "early_stop_noop_under_budget": 0,
+      "effective_search_path_interventions": 0,
       "effective_way_counts": {
         "gpu": 202
       },
@@ -899,12 +1151,12 @@
       "hard_budget": true,
       "is_clipr_model": true,
       "latency_ms": {
-        "max_ms": 7.408,
-        "mean_ms": 2.146,
+        "max_ms": 9.8532,
+        "mean_ms": 2.4813,
         "n": 202,
-        "p50_ms": 2.2183,
-        "p95_ms": 3.3871,
-        "p99_ms": 7.2419
+        "p50_ms": 2.5638,
+        "p95_ms": 4.5537,
+        "p99_ms": 7.6973
       },
       "legal_move_rate": 1.0,
       "legal_moves": 202,
@@ -916,10 +1168,22 @@
       "observer_kind": "stat",
       "peak_cuda_alloc_mib": 68.04,
       "peak_cuda_reserved_mib": 88.0,
-      "peak_rss_mib": 1424.742,
+      "peak_rss_mib": 1428.406,
       "role": "factorial_2x2_cell",
-      "server_deadline_misses": 4,
+      "root_value_always_present": true,
+      "root_value_missing_moves": 0,
+      "root_value_present_moves": 202,
+      "server_deadline_misses": 5,
       "server_restarts": 0,
+      "sims_total_missing_moves": 0,
+      "sims_total_present_moves": 202,
+      "sims_total_summary": {
+        "max": 1024,
+        "mean": 431.03,
+        "min": 0,
+        "n": 202,
+        "p50": 16.0
+      },
       "total_moves": 202,
       "tp_iter_live_gpu_forwards": 0,
       "tp_wall_live_gpu_forwards": 87,
@@ -1154,53 +1418,129 @@
         "probe_cpu_interventions": 0,
         "probe_early_stop_interventions": 0,
         "probe_withdraw_interventions": 0,
+        "rv_missing_count": 0,
         "value_diffs": 7,
         "way_or_iters_diffs": 0
       },
-      "wall_deadline_overruns": 0,
+      "wall_deadline_overruns": 1,
       "withdraw_interventions": 0
     },
     "cpu_plus_gpu_diag_active": {
-      "advisory_would_intervene": 60,
+      "advisory_would_intervene": 58,
       "arena_live_gpu_forwards": 145,
       "arm": "cpu_plus_gpu_diag_active",
       "budget_us": 8000,
       "by_opponent": {
         "all_matched": {
+          "advisory_would_intervene": 58,
+          "cpu_controller_calls": 136,
+          "cpu_interventions": 58,
+          "deadline_overrun_rate": 0.03,
+          "deadline_overruns": 6,
           "draws": 27,
+          "early_stop_interventions": 44,
+          "fallbacks": 0,
           "games": 64,
-          "losses": 3,
-          "score_rate": 0.742188,
-          "wins": 34
+          "latency_ms": {
+            "max_ms": 7.5345,
+            "mean_ms": 2.1265,
+            "n": 200,
+            "p50_ms": 2.2316,
+            "p95_ms": 3.6405,
+            "p99_ms": 7.244
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 200,
+          "live_forward_hook_calls": 145,
+          "live_gpu_forwards": 145,
+          "live_rpc_calls": 145,
+          "losses": 4,
+          "score_rate": 0.726562,
+          "server_deadline_misses": 6,
+          "total_moves": 200,
+          "wall_deadline_overruns": 0,
+          "wins": 33,
+          "withdraw_interventions": 14
         },
         "quartz_direct_opp": {
+          "advisory_would_intervene": 45,
+          "cpu_controller_calls": 83,
+          "cpu_interventions": 45,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 24,
+          "early_stop_interventions": 34,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 4.272,
+            "mean_ms": 2.0151,
+            "n": 115,
+            "p50_ms": 2.2248,
+            "p95_ms": 3.3375,
+            "p99_ms": 3.619
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 115,
+          "live_forward_hook_calls": 88,
+          "live_gpu_forwards": 88,
+          "live_rpc_calls": 88,
           "losses": 2,
           "score_rate": 0.5625,
-          "wins": 6
+          "server_deadline_misses": 0,
+          "total_moves": 115,
+          "wall_deadline_overruns": 0,
+          "wins": 6,
+          "withdraw_interventions": 11
         },
         "seeded_uniform_legal": {
+          "advisory_would_intervene": 13,
+          "cpu_controller_calls": 53,
+          "cpu_interventions": 13,
+          "deadline_overrun_rate": 0.070588,
+          "deadline_overruns": 6,
           "draws": 3,
+          "early_stop_interventions": 10,
+          "fallbacks": 0,
           "games": 32,
-          "losses": 1,
-          "score_rate": 0.921875,
-          "wins": 28
+          "latency_ms": {
+            "max_ms": 7.5345,
+            "mean_ms": 2.2772,
+            "n": 85,
+            "p50_ms": 2.374,
+            "p95_ms": 7.0929,
+            "p99_ms": 7.3512
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 85,
+          "live_forward_hook_calls": 57,
+          "live_gpu_forwards": 57,
+          "live_rpc_calls": 57,
+          "losses": 2,
+          "score_rate": 0.890625,
+          "server_deadline_misses": 6,
+          "total_moves": 85,
+          "wall_deadline_overruns": 0,
+          "wins": 27,
+          "withdraw_interventions": 3
         }
       },
-      "child_hwm_mib": 14.391,
+      "child_hwm_mib": 14.344,
       "controller_mode": "active",
       "controller_sha256": "2b0a414f17a6bba3f71e28f0d7c8cb6a78535a502fc88b023e32549afb901845",
-      "cpu_controller_calls": 138,
+      "cpu_controller_calls": 136,
       "cpu_enabled": true,
-      "cpu_interventions": 60,
+      "cpu_interventions": 58,
       "cpu_overruns": 0,
-      "deadline_overrun_rate": 0.019802,
-      "deadline_overruns": 4,
-      "early_stop_interventions": 45,
+      "deadline_overrun_rate": 0.03,
+      "deadline_overruns": 6,
+      "early_stop_exceeded_cap_observed": 8,
+      "early_stop_interventions": 44,
+      "early_stop_noop_under_budget": 44,
+      "effective_search_path_interventions": 14,
       "effective_way_counts": {
-        "direct": 15,
-        "gpu": 187
+        "direct": 14,
+        "gpu": 186
       },
       "eval_sha_mismatches": 0,
       "expired_skips": 0,
@@ -1209,15 +1549,15 @@
       "hard_budget": true,
       "is_clipr_model": true,
       "latency_ms": {
-        "max_ms": 10.4533,
-        "mean_ms": 2.245,
-        "n": 202,
-        "p50_ms": 2.298,
-        "p95_ms": 3.9496,
-        "p99_ms": 7.888
+        "max_ms": 7.5345,
+        "mean_ms": 2.1265,
+        "n": 200,
+        "p50_ms": 2.2316,
+        "p95_ms": 3.6405,
+        "p99_ms": 7.244
       },
       "legal_move_rate": 1.0,
-      "legal_moves": 202,
+      "legal_moves": 200,
       "live_forward_hook_calls": 229,
       "live_gpu_forwards": 229,
       "live_rpc_calls": 229,
@@ -1226,24 +1566,36 @@
       "observer_kind": "baseline,stat",
       "peak_cuda_alloc_mib": 68.257,
       "peak_cuda_reserved_mib": 88.0,
-      "peak_rss_mib": 1425.988,
+      "peak_rss_mib": 1429.816,
       "role": "diagnostic_active_probe",
-      "server_deadline_misses": 4,
+      "root_value_always_present": false,
+      "root_value_missing_moves": 14,
+      "root_value_present_moves": 186,
+      "server_deadline_misses": 6,
       "server_restarts": 0,
-      "total_moves": 202,
+      "sims_total_missing_moves": 14,
+      "sims_total_present_moves": 186,
+      "sims_total_summary": {
+        "max": 1024,
+        "mean": 440.15,
+        "min": 0,
+        "n": 186,
+        "p50": 16.0
+      },
+      "total_moves": 200,
       "tp_iter_live_gpu_forwards": 84,
       "tp_wall_live_gpu_forwards": 84,
       "transposition_iter_sensitivity": {
         "adj_value_diffs": 12,
         "base_iters": 64,
         "budget_us": null,
-        "max_adj_diff": 1.29677,
+        "max_adj_diff": 1.300049,
         "max_rv_diff": 0.984258,
         "move_diffs": 3,
         "n_pairs": 12,
         "pairs": [
           {
-            "adj_diff": 0.217623,
+            "adj_diff": 0.213923,
             "move_a": 2,
             "move_b": 2,
             "move_diff": false,
@@ -1261,7 +1613,7 @@
             ]
           },
           {
-            "adj_diff": 0.126131,
+            "adj_diff": 0.128954,
             "move_a": 5,
             "move_b": 7,
             "move_diff": true,
@@ -1279,7 +1631,7 @@
             ]
           },
           {
-            "adj_diff": 0.396333,
+            "adj_diff": 0.397075,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -1297,7 +1649,7 @@
             ]
           },
           {
-            "adj_diff": 0.000478,
+            "adj_diff": 0.000156,
             "move_a": 6,
             "move_b": 7,
             "move_diff": true,
@@ -1315,7 +1667,7 @@
             ]
           },
           {
-            "adj_diff": 0.127688,
+            "adj_diff": 0.133583,
             "move_a": 3,
             "move_b": 3,
             "move_diff": false,
@@ -1333,7 +1685,7 @@
             ]
           },
           {
-            "adj_diff": 0.714603,
+            "adj_diff": 0.715007,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -1351,7 +1703,7 @@
             ]
           },
           {
-            "adj_diff": 0.69171,
+            "adj_diff": 0.693085,
             "move_a": 2,
             "move_b": 2,
             "move_diff": false,
@@ -1369,7 +1721,7 @@
             ]
           },
           {
-            "adj_diff": 0.098619,
+            "adj_diff": 0.104523,
             "move_a": 1,
             "move_b": 3,
             "move_diff": true,
@@ -1387,7 +1739,7 @@
             ]
           },
           {
-            "adj_diff": 1.29677,
+            "adj_diff": 1.300049,
             "move_a": 4,
             "move_b": 4,
             "move_diff": false,
@@ -1405,7 +1757,7 @@
             ]
           },
           {
-            "adj_diff": 0.550713,
+            "adj_diff": 0.542795,
             "move_a": 8,
             "move_b": 8,
             "move_diff": false,
@@ -1423,7 +1775,7 @@
             ]
           },
           {
-            "adj_diff": 0.184053,
+            "adj_diff": 0.183276,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -1441,7 +1793,7 @@
             ]
           },
           {
-            "adj_diff": 0.019586,
+            "adj_diff": 0.019356,
             "move_a": 8,
             "move_b": 8,
             "move_diff": false,
@@ -1463,6 +1815,7 @@
         "probe_cpu_interventions": 18,
         "probe_early_stop_interventions": 15,
         "probe_withdraw_interventions": 3,
+        "rv_missing_count": 3,
         "value_diffs": 7,
         "way_or_iters_diffs": 5
       },
@@ -1470,13 +1823,13 @@
         "adj_value_diffs": 12,
         "base_iters": 64,
         "budget_us": 8000,
-        "max_adj_diff": 1.359838,
+        "max_adj_diff": 1.358573,
         "max_rv_diff": 1.0,
         "move_diffs": 2,
         "n_pairs": 12,
         "pairs": [
           {
-            "adj_diff": 0.000754,
+            "adj_diff": 0.002249,
             "move_a": 2,
             "move_b": 2,
             "move_diff": false,
@@ -1494,7 +1847,7 @@
             ]
           },
           {
-            "adj_diff": 0.022688,
+            "adj_diff": 0.017639,
             "move_a": 3,
             "move_b": 3,
             "move_diff": false,
@@ -1512,7 +1865,7 @@
             ]
           },
           {
-            "adj_diff": 0.607595,
+            "adj_diff": 0.605286,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -1530,7 +1883,7 @@
             ]
           },
           {
-            "adj_diff": 0.012691,
+            "adj_diff": 0.015905,
             "move_a": 6,
             "move_b": 8,
             "move_diff": true,
@@ -1548,7 +1901,7 @@
             ]
           },
           {
-            "adj_diff": 0.268648,
+            "adj_diff": 0.265352,
             "move_a": 3,
             "move_b": 3,
             "move_diff": false,
@@ -1566,7 +1919,7 @@
             ]
           },
           {
-            "adj_diff": 0.178156,
+            "adj_diff": 0.170945,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -1584,7 +1937,7 @@
             ]
           },
           {
-            "adj_diff": 0.210121,
+            "adj_diff": 0.210449,
             "move_a": 2,
             "move_b": 2,
             "move_diff": false,
@@ -1602,7 +1955,7 @@
             ]
           },
           {
-            "adj_diff": 0.12082,
+            "adj_diff": 0.121479,
             "move_a": 3,
             "move_b": 1,
             "move_diff": true,
@@ -1620,7 +1973,7 @@
             ]
           },
           {
-            "adj_diff": 1.359838,
+            "adj_diff": 1.358573,
             "move_a": 4,
             "move_b": 4,
             "move_diff": false,
@@ -1638,7 +1991,7 @@
             ]
           },
           {
-            "adj_diff": 0.690736,
+            "adj_diff": 0.688855,
             "move_a": 8,
             "move_b": 8,
             "move_diff": false,
@@ -1656,7 +2009,7 @@
             ]
           },
           {
-            "adj_diff": 0.176767,
+            "adj_diff": 0.177549,
             "move_a": 7,
             "move_b": 7,
             "move_diff": false,
@@ -1674,7 +2027,7 @@
             ]
           },
           {
-            "adj_diff": 0.016689,
+            "adj_diff": 0.022254,
             "move_a": 8,
             "move_b": 8,
             "move_diff": false,
@@ -1696,11 +2049,12 @@
         "probe_cpu_interventions": 17,
         "probe_early_stop_interventions": 12,
         "probe_withdraw_interventions": 5,
+        "rv_missing_count": 5,
         "value_diffs": 9,
         "way_or_iters_diffs": 6
       },
-      "wall_deadline_overruns": 2,
-      "withdraw_interventions": 15
+      "wall_deadline_overruns": 0,
+      "withdraw_interventions": 14
     },
     "direct": {
       "advisory_would_intervene": 0,
@@ -1709,28 +2063,100 @@
       "budget_us": 8000,
       "by_opponent": {
         "all_matched": {
+          "advisory_would_intervene": 0,
+          "cpu_controller_calls": 0,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 25,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 64,
+          "latency_ms": {
+            "max_ms": 0.325,
+            "mean_ms": 0.1167,
+            "n": 196,
+            "p50_ms": 0.1047,
+            "p95_ms": 0.186,
+            "p99_ms": 0.2407
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 196,
+          "live_forward_hook_calls": 0,
+          "live_gpu_forwards": 0,
+          "live_rpc_calls": 0,
           "losses": 5,
           "score_rate": 0.726562,
-          "wins": 34
+          "server_deadline_misses": 0,
+          "total_moves": 196,
+          "wall_deadline_overruns": 0,
+          "wins": 34,
+          "withdraw_interventions": 0
         },
         "quartz_direct_opp": {
+          "advisory_would_intervene": 0,
+          "cpu_controller_calls": 0,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 22,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 0.325,
+            "mean_ms": 0.1134,
+            "n": 107,
+            "p50_ms": 0.1005,
+            "p95_ms": 0.1871,
+            "p99_ms": 0.2765
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 107,
+          "live_forward_hook_calls": 0,
+          "live_gpu_forwards": 0,
+          "live_rpc_calls": 0,
           "losses": 5,
           "score_rate": 0.5,
-          "wins": 5
+          "server_deadline_misses": 0,
+          "total_moves": 107,
+          "wall_deadline_overruns": 0,
+          "wins": 5,
+          "withdraw_interventions": 0
         },
         "seeded_uniform_legal": {
+          "advisory_would_intervene": 0,
+          "cpu_controller_calls": 0,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 3,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 0.2386,
+            "mean_ms": 0.1206,
+            "n": 89,
+            "p50_ms": 0.1128,
+            "p95_ms": 0.1841,
+            "p99_ms": 0.2353
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 89,
+          "live_forward_hook_calls": 0,
+          "live_gpu_forwards": 0,
+          "live_rpc_calls": 0,
           "losses": 0,
           "score_rate": 0.953125,
-          "wins": 29
+          "server_deadline_misses": 0,
+          "total_moves": 89,
+          "wall_deadline_overruns": 0,
+          "wins": 29,
+          "withdraw_interventions": 0
         }
       },
-      "child_hwm_mib": 11.047,
+      "child_hwm_mib": 10.637,
       "controller_mode": "none",
       "controller_sha256": "",
       "cpu_controller_calls": 0,
@@ -1739,7 +2165,10 @@
       "cpu_overruns": 0,
       "deadline_overrun_rate": 0.0,
       "deadline_overruns": 0,
+      "early_stop_exceeded_cap_observed": 0,
       "early_stop_interventions": 0,
+      "early_stop_noop_under_budget": 0,
+      "effective_search_path_interventions": 0,
       "effective_way_counts": {
         "direct": 196
       },
@@ -1750,12 +2179,12 @@
       "hard_budget": false,
       "is_clipr_model": true,
       "latency_ms": {
-        "max_ms": 0.3379,
-        "mean_ms": 0.13,
+        "max_ms": 0.325,
+        "mean_ms": 0.1167,
         "n": 196,
-        "p50_ms": 0.1212,
-        "p95_ms": 0.2252,
-        "p99_ms": 0.2775
+        "p50_ms": 0.1047,
+        "p95_ms": 0.186,
+        "p99_ms": 0.2407
       },
       "legal_move_rate": 1.0,
       "legal_moves": 196,
@@ -1763,14 +2192,20 @@
       "live_gpu_forwards": 0,
       "live_rpc_calls": 0,
       "model_sha256": "",
-      "note": "baseline iteration-bounded; hard_budget=false per quartz contract",
+      "note": "baseline fixed iters=64; ignores budget_us=8000, hard_budget=false, omits root_value (defaulted 0.0)",
       "observer_kind": "baseline",
       "peak_cuda_alloc_mib": 0.0,
       "peak_cuda_reserved_mib": 0.0,
-      "peak_rss_mib": 642.34,
+      "peak_rss_mib": 644.191,
       "role": "factorial_2x2_cell",
+      "root_value_always_present": false,
+      "root_value_missing_moves": 196,
+      "root_value_present_moves": 0,
       "server_deadline_misses": 0,
       "server_restarts": 0,
+      "sims_total_missing_moves": 196,
+      "sims_total_present_moves": 0,
+      "sims_total_summary": null,
       "total_moves": 196,
       "tp_iter_live_gpu_forwards": 0,
       "tp_wall_live_gpu_forwards": 0,
@@ -2005,6 +2440,7 @@
         "probe_cpu_interventions": 0,
         "probe_early_stop_interventions": 0,
         "probe_withdraw_interventions": 0,
+        "rv_missing_count": 24,
         "value_diffs": 0,
         "way_or_iters_diffs": 0
       },
@@ -2013,44 +2449,119 @@
     },
     "gpu_only": {
       "advisory_would_intervene": 0,
-      "arena_live_gpu_forwards": 155,
+      "arena_live_gpu_forwards": 156,
       "arm": "gpu_only",
       "budget_us": 8000,
       "by_opponent": {
         "all_matched": {
+          "advisory_would_intervene": 0,
+          "cpu_controller_calls": 0,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.009804,
+          "deadline_overruns": 2,
           "draws": 27,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 64,
-          "losses": 4,
-          "score_rate": 0.726562,
-          "wins": 33
+          "latency_ms": {
+            "max_ms": 10.8284,
+            "mean_ms": 2.2347,
+            "n": 204,
+            "p50_ms": 2.3516,
+            "p95_ms": 4.3456,
+            "p99_ms": 6.7146
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 204,
+          "live_forward_hook_calls": 156,
+          "live_gpu_forwards": 156,
+          "live_rpc_calls": 156,
+          "losses": 3,
+          "score_rate": 0.742188,
+          "server_deadline_misses": 2,
+          "total_moves": 204,
+          "wall_deadline_overruns": 1,
+          "wins": 34,
+          "withdraw_interventions": 0
         },
         "quartz_direct_opp": {
+          "advisory_would_intervene": 0,
+          "cpu_controller_calls": 0,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 24,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 5.1435,
+            "mean_ms": 2.3324,
+            "n": 115,
+            "p50_ms": 2.4143,
+            "p95_ms": 4.0309,
+            "p99_ms": 4.5628
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 115,
+          "live_forward_hook_calls": 98,
+          "live_gpu_forwards": 98,
+          "live_rpc_calls": 98,
           "losses": 2,
           "score_rate": 0.5625,
-          "wins": 6
+          "server_deadline_misses": 0,
+          "total_moves": 115,
+          "wall_deadline_overruns": 0,
+          "wins": 6,
+          "withdraw_interventions": 0
         },
         "seeded_uniform_legal": {
+          "advisory_would_intervene": 0,
+          "cpu_controller_calls": 0,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.022472,
+          "deadline_overruns": 2,
           "draws": 3,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 32,
-          "losses": 2,
-          "score_rate": 0.890625,
-          "wins": 27
+          "latency_ms": {
+            "max_ms": 10.8284,
+            "mean_ms": 2.1085,
+            "n": 89,
+            "p50_ms": 2.2154,
+            "p95_ms": 6.4897,
+            "p99_ms": 7.5583
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 89,
+          "live_forward_hook_calls": 58,
+          "live_gpu_forwards": 58,
+          "live_rpc_calls": 58,
+          "losses": 1,
+          "score_rate": 0.921875,
+          "server_deadline_misses": 2,
+          "total_moves": 89,
+          "wall_deadline_overruns": 1,
+          "wins": 28,
+          "withdraw_interventions": 0
         }
       },
-      "child_hwm_mib": 14.457,
+      "child_hwm_mib": 14.234,
       "controller_mode": "none",
       "controller_sha256": "",
       "cpu_controller_calls": 0,
       "cpu_enabled": false,
       "cpu_interventions": 0,
       "cpu_overruns": 0,
-      "deadline_overrun_rate": 0.035,
-      "deadline_overruns": 7,
+      "deadline_overrun_rate": 0.009804,
+      "deadline_overruns": 2,
+      "early_stop_exceeded_cap_observed": 0,
       "early_stop_interventions": 0,
+      "early_stop_noop_under_budget": 0,
+      "effective_search_path_interventions": 0,
       "effective_way_counts": {
-        "gpu": 200
+        "gpu": 204
       },
       "eval_sha_mismatches": 0,
       "expired_skips": 0,
@@ -2059,28 +2570,40 @@
       "hard_budget": true,
       "is_clipr_model": true,
       "latency_ms": {
-        "max_ms": 9.4571,
-        "mean_ms": 2.2558,
-        "n": 200,
-        "p50_ms": 2.1774,
-        "p95_ms": 4.5337,
-        "p99_ms": 8.2002
+        "max_ms": 10.8284,
+        "mean_ms": 2.2347,
+        "n": 204,
+        "p50_ms": 2.3516,
+        "p95_ms": 4.3456,
+        "p99_ms": 6.7146
       },
       "legal_move_rate": 1.0,
-      "legal_moves": 200,
-      "live_forward_hook_calls": 242,
-      "live_gpu_forwards": 242,
-      "live_rpc_calls": 242,
+      "legal_moves": 204,
+      "live_forward_hook_calls": 243,
+      "live_gpu_forwards": 243,
+      "live_rpc_calls": 243,
       "model_sha256": "bfe7a8f1050ce32e7bc02a5d3379b671359ebf4f2a98698560305a1d67c6f44a",
       "note": "G03 strict CLPRW01 QZ173 worker; observer_kind=stat",
       "observer_kind": "stat",
       "peak_cuda_alloc_mib": 67.823,
       "peak_cuda_reserved_mib": 88.0,
-      "peak_rss_mib": 1423.156,
+      "peak_rss_mib": 1426.918,
       "role": "factorial_2x2_cell",
-      "server_deadline_misses": 7,
+      "root_value_always_present": true,
+      "root_value_missing_moves": 0,
+      "root_value_present_moves": 204,
+      "server_deadline_misses": 2,
       "server_restarts": 0,
-      "total_moves": 200,
+      "sims_total_missing_moves": 0,
+      "sims_total_present_moves": 204,
+      "sims_total_summary": {
+        "max": 1024,
+        "mean": 426.88,
+        "min": 0,
+        "n": 204,
+        "p50": 16.0
+      },
+      "total_moves": 204,
       "tp_iter_live_gpu_forwards": 0,
       "tp_wall_live_gpu_forwards": 87,
       "transposition_iter_sensitivity": null,
@@ -2314,10 +2837,11 @@
         "probe_cpu_interventions": 0,
         "probe_early_stop_interventions": 0,
         "probe_withdraw_interventions": 0,
+        "rv_missing_count": 0,
         "value_diffs": 7,
         "way_or_iters_diffs": 0
       },
-      "wall_deadline_overruns": 3,
+      "wall_deadline_overruns": 1,
       "withdraw_interventions": 0
     },
     "quartz_gen2_ref": {
@@ -2327,28 +2851,100 @@
       "budget_us": 8000,
       "by_opponent": {
         "all_matched": {
+          "advisory_would_intervene": 0,
+          "cpu_controller_calls": 0,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 30,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 64,
+          "latency_ms": {
+            "max_ms": 3.4341,
+            "mean_ms": 0.9024,
+            "n": 210,
+            "p50_ms": 0.8038,
+            "p95_ms": 1.8234,
+            "p99_ms": 2.2059
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 210,
+          "live_forward_hook_calls": null,
+          "live_gpu_forwards": null,
+          "live_rpc_calls": null,
           "losses": 2,
           "score_rate": 0.734375,
-          "wins": 32
+          "server_deadline_misses": 0,
+          "total_moves": 210,
+          "wall_deadline_overruns": 0,
+          "wins": 32,
+          "withdraw_interventions": 0
         },
         "quartz_direct_opp": {
+          "advisory_would_intervene": 0,
+          "cpu_controller_calls": 0,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 25,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 2.6895,
+            "mean_ms": 0.9104,
+            "n": 115,
+            "p50_ms": 0.7948,
+            "p95_ms": 1.7345,
+            "p99_ms": 2.1808
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 115,
+          "live_forward_hook_calls": null,
+          "live_gpu_forwards": null,
+          "live_rpc_calls": null,
           "losses": 2,
           "score_rate": 0.546875,
-          "wins": 5
+          "server_deadline_misses": 0,
+          "total_moves": 115,
+          "wall_deadline_overruns": 0,
+          "wins": 5,
+          "withdraw_interventions": 0
         },
         "seeded_uniform_legal": {
+          "advisory_would_intervene": 0,
+          "cpu_controller_calls": 0,
+          "cpu_interventions": 0,
+          "deadline_overrun_rate": 0.0,
+          "deadline_overruns": 0,
           "draws": 5,
+          "early_stop_interventions": 0,
+          "fallbacks": 0,
           "games": 32,
+          "latency_ms": {
+            "max_ms": 3.4341,
+            "mean_ms": 0.8927,
+            "n": 95,
+            "p50_ms": 0.8199,
+            "p95_ms": 1.999,
+            "p99_ms": 2.2227
+          },
+          "legal_move_rate": 1.0,
+          "legal_moves": 95,
+          "live_forward_hook_calls": null,
+          "live_gpu_forwards": null,
+          "live_rpc_calls": null,
           "losses": 0,
           "score_rate": 0.921875,
-          "wins": 27
+          "server_deadline_misses": 0,
+          "total_moves": 95,
+          "wall_deadline_overruns": 0,
+          "wins": 27,
+          "withdraw_interventions": 0
         }
       },
-      "child_hwm_mib": 14.242,
+      "child_hwm_mib": 14.141,
       "controller_mode": "none",
       "controller_sha256": "",
       "cpu_controller_calls": 0,
@@ -2357,25 +2953,28 @@
       "cpu_overruns": 0,
       "deadline_overrun_rate": 0.0,
       "deadline_overruns": 0,
+      "early_stop_exceeded_cap_observed": 0,
       "early_stop_interventions": 0,
+      "early_stop_noop_under_budget": 0,
+      "effective_search_path_interventions": 0,
       "effective_way_counts": {
         "gpu": 210
       },
       "eval_sha_mismatches": 0,
       "expired_skips": 0,
       "external_worker_gpu_mib": 2532.0,
-      "external_worker_hwm_mib": 1620.164,
+      "external_worker_hwm_mib": 1618.977,
       "fallbacks": 0,
       "gpu_enabled": true,
       "hard_budget": true,
       "is_clipr_model": false,
       "latency_ms": {
-        "max_ms": 2.8172,
-        "mean_ms": 0.8686,
+        "max_ms": 3.4341,
+        "mean_ms": 0.9024,
         "n": 210,
-        "p50_ms": 0.7866,
-        "p95_ms": 1.6327,
-        "p99_ms": 1.9342
+        "p50_ms": 0.8038,
+        "p95_ms": 1.8234,
+        "p99_ms": 2.2059
       },
       "legal_move_rate": 1.0,
       "legal_moves": 210,
@@ -2387,10 +2986,22 @@
       "observer_kind": "stat",
       "peak_cuda_alloc_mib": null,
       "peak_cuda_reserved_mib": null,
-      "peak_rss_mib": 1426.473,
+      "peak_rss_mib": 1429.852,
       "role": "external_reference_baseline",
+      "root_value_always_present": true,
+      "root_value_missing_moves": 0,
+      "root_value_present_moves": 210,
       "server_deadline_misses": 0,
       "server_restarts": 0,
+      "sims_total_missing_moves": 0,
+      "sims_total_present_moves": 210,
+      "sims_total_summary": {
+        "max": 1024,
+        "mean": 468.42,
+        "min": 0,
+        "n": 210,
+        "p50": 16.0
+      },
       "total_moves": 210,
       "tp_iter_live_gpu_forwards": null,
       "tp_wall_live_gpu_forwards": null,
@@ -2625,6 +3236,7 @@
         "probe_cpu_interventions": 0,
         "probe_early_stop_interventions": 0,
         "probe_withdraw_interventions": 0,
+        "rv_missing_count": 0,
         "value_diffs": 7,
         "way_or_iters_diffs": 0
       },
@@ -2638,7 +3250,9 @@
     "leaked_sockets": 0,
     "passed": true,
     "sock_path_max_bytes": 43,
-    "sock_path_under_108": true
+    "sock_path_under_108": true,
+    "tracked_children": 10,
+    "unreaped_child_pids": []
   },
   "clipr_version": "1.3.0.dev0",
   "defaults": {
@@ -2650,61 +3264,65 @@
       "agreement": {
         "common_states": 200,
         "exact_way_iters_match_rate": 0.71,
-        "max_rv_diff": 1.0,
-        "move_diffs": 4,
-        "move_match_rate": 0.98
+        "max_rv_diff": 1.005932,
+        "move_diffs": 9,
+        "move_match_rate": 0.955
       },
+      "bootstrap_seed_tag": "cpu_act_cond_gpu|all_matched",
       "contrast": "cpu_plus_gpu_diag_active - gpu_only",
-      "overrun_rate_delta": -0.015198,
-      "p50_ms_delta": 0.1206,
-      "p99_ms_delta": -0.3122,
+      "overrun_rate_delta": 0.020196,
+      "p50_ms_delta": -0.12,
+      "p99_ms_delta": 0.5294,
       "paired_score_delta": {
-        "boot_high": 0.046875,
-        "boot_low": 0.0,
-        "mean": 0.015625,
+        "boot_high": 0.023438,
+        "boot_low": -0.0625,
+        "mean": -0.015625,
         "n": 64,
-        "se": 0.015625,
-        "t_high": 0.046848,
-        "t_low": -0.015598
+        "se": 0.022185,
+        "t_high": 0.028706,
+        "t_low": -0.059956
       }
     },
     "cpu_cond_gpu_observe_only": {
       "agreement": {
-        "common_states": 200,
+        "common_states": 202,
         "exact_way_iters_match_rate": 1.0,
-        "max_rv_diff": 1.077121,
-        "move_diffs": 4,
-        "move_match_rate": 0.98
+        "max_rv_diff": 0.925949,
+        "move_diffs": 2,
+        "move_match_rate": 0.990099
       },
+      "bootstrap_seed_tag": "cpu_obs_cond_gpu|all_matched",
       "contrast": "cpu_plus_gpu - gpu_only",
-      "overrun_rate_delta": -0.015198,
-      "p50_ms_delta": 0.0409,
-      "p99_ms_delta": -0.9583,
+      "overrun_rate_delta": 0.014948,
+      "p50_ms_delta": 0.2122,
+      "p99_ms_delta": 0.9827,
       "paired_score_delta": {
-        "boot_high": 0.054688,
-        "boot_low": -0.015625,
-        "mean": 0.015625,
+        "boot_high": 0.023438,
+        "boot_low": -0.023438,
+        "mean": 0.0,
         "n": 64,
-        "se": 0.019187,
-        "t_high": 0.053967,
-        "t_low": -0.022717
+        "se": 0.011136,
+        "t_high": 0.022253,
+        "t_low": -0.022253
       }
     },
     "cpu_main_diag_active": {
       "agreement": {
         "common_states": 185,
-        "exact_way_iters_match_rate": 0.048649,
+        "exact_way_iters_match_rate": 0.043243,
         "max_rv_diff": 1.0,
         "move_diffs": 116,
         "move_match_rate": 0.372973
       },
+      "bootstrap_seed_tag": "cpu_only_diag_active|all_matched",
+      "confound_warning": "Confounded: direct ignores budget_us=8000, rejects hard_budget=True, runs fixed iters=64, and omits root_value (defaulted 0.0), while quartz_prod ignores iters=64 under budget_us=8000 and runs time-bounded sims_total=1024 with hard_budget=True.",
       "contrast": "cpu_only_diag_active - direct",
       "overrun_rate_delta": 0.0,
-      "p50_ms_delta": 0.1037,
-      "p99_ms_delta": 1.2202,
+      "p50_ms_delta": 0.1176,
+      "p99_ms_delta": 0.93,
       "paired_score_delta": {
         "boot_high": 0.078125,
-        "boot_low": -0.039062,
+        "boot_low": -0.03125,
         "mean": 0.023438,
         "n": 64,
         "se": 0.030354,
@@ -2720,13 +3338,15 @@
         "move_diffs": 118,
         "move_match_rate": 0.362162
       },
+      "bootstrap_seed_tag": "cpu_only|all_matched",
+      "confound_warning": "Confounded: direct ignores budget_us=8000, rejects hard_budget=True, runs fixed iters=64, and omits root_value (defaulted 0.0), while quartz_prod ignores iters=64 under budget_us=8000 and runs time-bounded sims_total=1024 with hard_budget=True.",
       "contrast": "cpu_only - direct",
       "overrun_rate_delta": 0.0,
-      "p50_ms_delta": 0.1314,
-      "p99_ms_delta": 1.1597,
+      "p50_ms_delta": 0.1711,
+      "p99_ms_delta": 1.17,
       "paired_score_delta": {
         "boot_high": 0.085938,
-        "boot_low": -0.03125,
+        "boot_low": -0.039062,
         "mean": 0.023438,
         "n": 64,
         "se": 0.030354,
@@ -2742,13 +3362,15 @@
         "move_diffs": 110,
         "move_match_rate": 0.411765
       },
+      "bootstrap_seed_tag": "quartz_gen2_ref|all_matched",
+      "confound_warning": "Confounded: direct ignores budget_us=8000, rejects hard_budget=True, runs fixed iters=64, and omits root_value (defaulted 0.0), while quartz_prod ignores iters=64 under budget_us=8000 and runs time-bounded sims_total=1024 with hard_budget=True.",
       "contrast": "quartz_gen2_ref - direct",
       "overrun_rate_delta": 0.0,
-      "p50_ms_delta": 0.6654,
-      "p99_ms_delta": 1.6567,
+      "p50_ms_delta": 0.6991,
+      "p99_ms_delta": 1.9652,
       "paired_score_delta": {
-        "boot_high": 0.0625,
-        "boot_low": -0.046875,
+        "boot_high": 0.070312,
+        "boot_low": -0.054688,
         "mean": 0.007812,
         "n": 64,
         "se": 0.030481,
@@ -2758,89 +3380,95 @@
     },
     "external_gen2_vs_gpu_only": {
       "agreement": {
-        "common_states": 197,
+        "common_states": 201,
         "exact_way_iters_match_rate": 1.0,
         "max_rv_diff": 1.932622,
-        "move_diffs": 84,
-        "move_match_rate": 0.573604
+        "move_diffs": 85,
+        "move_match_rate": 0.577114
       },
+      "bootstrap_seed_tag": "g2_vs_g|all_matched",
       "contrast": "quartz_gen2_ref - gpu_only",
-      "overrun_rate_delta": -0.035,
-      "p50_ms_delta": -1.3908,
-      "p99_ms_delta": -6.266,
+      "overrun_rate_delta": -0.009804,
+      "p50_ms_delta": -1.5478,
+      "p99_ms_delta": -4.5087,
       "paired_score_delta": {
-        "boot_high": 0.0625,
+        "boot_high": 0.023438,
         "boot_low": -0.046875,
-        "mean": 0.007812,
+        "mean": -0.007812,
         "n": 64,
-        "se": 0.028374,
-        "t_high": 0.064512,
-        "t_low": -0.048887
+        "se": 0.02081,
+        "t_high": 0.033772,
+        "t_low": -0.049397
       }
     },
     "gpu_main_effect": {
       "agreement": {
-        "common_states": 184,
+        "common_states": 187,
         "exact_way_iters_match_rate": 0.0,
         "max_rv_diff": 1.0,
-        "move_diffs": 119,
-        "move_match_rate": 0.353261
+        "move_diffs": 120,
+        "move_match_rate": 0.358289
       },
+      "bootstrap_seed_tag": "gpu_only|all_matched",
+      "confound_warning": "Confounded: direct ignores budget_us=8000, rejects hard_budget=True, runs fixed iters=64, and omits root_value (defaulted 0.0), while quartz_prod ignores iters=64 under budget_us=8000 and runs time-bounded sims_total=1024 with hard_budget=True.",
       "contrast": "gpu_only - direct",
-      "overrun_rate_delta": 0.035,
-      "p50_ms_delta": 2.0562,
-      "p99_ms_delta": 7.9227,
+      "overrun_rate_delta": 0.009804,
+      "p50_ms_delta": 2.2469,
+      "p99_ms_delta": 6.4739,
       "paired_score_delta": {
-        "boot_high": 0.0625,
-        "boot_low": -0.070312,
-        "mean": 0.0,
+        "boot_high": 0.078125,
+        "boot_low": -0.046875,
+        "mean": 0.015625,
         "n": 64,
-        "se": 0.035215,
-        "t_high": 0.07037,
-        "t_low": -0.07037
+        "se": 0.03335,
+        "t_high": 0.082268,
+        "t_low": -0.051018
       }
     },
     "interaction_diag_active": {
-      "boot_high": 0.0625,
-      "boot_low": -0.070312,
-      "mean": -0.007812,
+      "boot_high": 0.031445,
+      "boot_low": -0.109375,
+      "mean": -0.039062,
       "n": 64,
-      "se": 0.034309,
-      "t_high": 0.060747,
-      "t_low": -0.076372
+      "se": 0.039062,
+      "t_high": 0.038996,
+      "t_low": -0.117121
     },
     "interaction_observe_only": {
-      "boot_high": 0.054688,
-      "boot_low": -0.070312,
-      "mean": -0.007812,
+      "boot_high": 0.039062,
+      "boot_low": -0.085938,
+      "mean": -0.023438,
       "n": 64,
-      "se": 0.034309,
-      "t_high": 0.060747,
-      "t_low": -0.076372
+      "se": 0.032332,
+      "t_high": 0.041171,
+      "t_low": -0.088046
     }
   },
   "g05_fail_rule": {
     "active_controller_default_allowed": false,
     "diag_active_beneficial_proven": false,
     "diag_active_controller_intervened": true,
-    "diag_active_cpu_interventions": 60,
-    "diag_active_early_stop_interventions": 45,
+    "diag_active_cpu_interventions": 58,
+    "diag_active_early_stop_exceeded_cap_observed": 8,
+    "diag_active_early_stop_interventions": 44,
+    "diag_active_early_stop_noop_under_budget": 44,
+    "diag_active_effective_search_path_interventions": 14,
     "diag_active_score_delta_vs_gpu": {
-      "boot_high": 0.046875,
-      "boot_low": 0.0,
-      "mean": 0.015625,
+      "boot_high": 0.023438,
+      "boot_low": -0.0625,
+      "mean": -0.015625,
       "n": 64,
-      "se": 0.015625,
-      "t_high": 0.046848,
-      "t_low": -0.015598
+      "se": 0.022185,
+      "t_high": 0.028706,
+      "t_low": -0.059956
     },
-    "diag_active_withdraw_interventions": 15,
+    "diag_active_withdraw_interventions": 14,
     "keep_unverified_paths_off": true,
     "observe_only_advisory_would_intervene": 59,
     "observe_only_cpu_interventions": 0,
     "observe_only_gpu_eq_cpu_plus_gpu": false,
-    "observe_only_move_match_rate": 0.98,
-    "reason": "Under safe observe_only default, cpu_plus_gpu produces identical/near-identical moves to gpu_only with 0 interventions and added CPU step overhead. Under diagnostic active mode, controller interventions are directly metered in the CLIPR adapter layer, but fail to prove statistically beneficial paired score gain without transposition/latency risk; active CPU authority and cpu_plus_gpu remain OFF by default."
+    "observe_only_move_match_rate": 0.990099,
+    "reason": "Under safe observe_only default, cpu_plus_gpu produces near-identical moves to gpu_only with 0 interventions and added CPU step overhead. Under diagnostic active mode (unconfounded vs gpu_only under quartz_prod budget_us=8000), early_stop_low_iters interventions are no-ops on sims_total (quartz_prod ignores iters when budget_us is supplied); only withdraw_to_direct changes the search path, and overall active coupling fails to prove statistically beneficial paired score gain without transposition risk. Active CPU authority and cpu_plus_gpu remain OFF by default."
   },
   "identity": {
     "allow_tf32": false,
@@ -2853,9 +3481,9 @@
     "deterministic_algorithms": true,
     "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
     "host_load_avg": [
-      17.86,
-      17.07,
-      18.85
+      10.88,
+      11.66,
+      15.23
     ],
     "lane": "tictactoe",
     "native_plastic_ctm_used": false,
@@ -2888,7 +3516,7 @@
     },
     "external_quartz_gen2_ref": {
       "external_worker_gpu_mib": 2532.0,
-      "external_worker_hwm_mib": 1620.164,
+      "external_worker_hwm_mib": 1618.977,
       "is_clipr_model": false,
       "matches_expected_sha256": true,
       "model_basename": "fit174_gen2_s1941_mean.pt",
@@ -2904,10 +3532,12 @@
     "budget_reserve_us": 1250,
     "budget_us": 8000,
     "colors_alternated": true,
-    "direct_hard_budget_note": "QUARTZ baseline search (way='direct') rejects budget_scope/budget_reserve_us/hard_budget per contract; it receives budget_us=8000 and iters=64 with the same Python outer wall-deadline accounting.",
+    "confound_disclosure": "cpu_main_*, gpu_main_effect, and external_gen2_vs_direct confound device/controller presence with a 16x simulation budget gap (quartz_prod time-bounded sims_total=1024 vs direct fixed iters=64), hard_budget=True vs False, and root_value omission on direct. The cpu_cond_gpu_* contrasts compare quartz_prod arms under identical budget_us=8000 and hard_budget=True and are free of that confound.",
+    "direct_hard_budget_note": "QUARTZ baseline search (way='direct') ignores budget_us=8000, rejects budget_scope/budget_reserve_us/hard_budget per clipr_net.quartz contract, runs fixed iters=64, and omits root_value/sims_total/deadline_miss/early_stopped (root_value defaults to 0.0 in trace/telemetry helpers).",
+    "four_way_csv_scope_note": "four_way.csv reports strictly arena-scoped per-opponent move/hook/controller/latency/overrun metrics (summed in all_matched). Arm-only transposition probe and process peak memory columns are populated on all_matched only. Separate tp_wall and tp_iter live GPU forward counts are recorded in parity.json.",
     "game": "mnk_3x3_3_tictactoe",
     "games_per_arm": 64,
-    "iters_under_budget_note": "QUARTZ quartz_prod ignores iters when budget_us is supplied (runs time-bounded sims_total=1024), so in wall-clock mode withdraw_to_direct is the active search-path intervention; a separate iteration-bounded transposition sub-probe verifies early_stop_low_iters (64 -> 16 sims) on active arms.",
+    "iters_under_budget_note": "QUARTZ quartz_prod ignores iters (64 or 16) when budget_us=8000 is supplied (runs time-bounded sims_total=1024); therefore early_stop_low_iters interventions are no-ops on sims_total in wall-clock mode, and only withdraw_to_direct changes the search path under budget_us=8000. A separate iteration-bounded transposition sub-probe verifies early_stop_low_iters (64 -> 16 sims) on active arms.",
     "low_iters": 16,
     "n_openings": 16,
     "openings": [
@@ -2981,5 +3611,5 @@
     }
   },
   "schema": "clipr-g05-parity/1",
-  "total_study_wall_ms": 14918.839
+  "total_study_wall_ms": 15629.763
 }

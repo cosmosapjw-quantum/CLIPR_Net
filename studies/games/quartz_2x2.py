@@ -498,6 +498,7 @@ def _play_arm_suite(
 
     slot_records: list[dict[str, Any]] = []
     move_latencies_ms: list[float] = []
+    sims_totals: list[int] = []
     legal_moves = 0
     total_moves = 0
     fallbacks = 0
@@ -505,10 +506,16 @@ def _play_arm_suite(
     server_deadline_misses = 0
     wall_deadline_overruns = 0
     combined_overruns = 0
+    rv_present_moves = 0
+    rv_missing_moves = 0
+    sims_present_moves = 0
+    sims_missing_moves = 0
     cpu_calls = 0
     cpu_interventions = 0
     withdraw_interventions = 0
     early_stop_interventions = 0
+    early_stop_noop_under_budget = 0
+    early_stop_exceeded_cap_observed = 0
     advisory_would_intervene = 0
     cpu_overruns = 0
     effective_way_counts: dict[str, int] = {}
@@ -516,9 +523,23 @@ def _play_arm_suite(
     eval_sha_mismatches = 0
     global_tick = 0
     first_move_trace: dict[str, dict[str, Any]] = {}
+    opp_metrics: dict[str, dict[str, Any]] = {}
     slot_idx = 0
 
     for opp_name in opponents:
+        ow0 = worker.stats() if worker is not None else None
+        o_lat_ms: list[float] = []
+        o_legal = 0
+        o_total = 0
+        o_fallbacks = 0
+        o_srv_miss = 0
+        o_wall_ov = 0
+        o_overruns = 0
+        o_cpu_calls = 0
+        o_cpu_intv = 0
+        o_wd_intv = 0
+        o_es_intv = 0
+        o_adv_intv = 0
         for oi, opening in enumerate(openings):
             for arm_color in (1, 2):  # alternating X (1) and O (2)
                 gid = f"{arm_name}_{opp_name}_{oi:02d}_c{arm_color}"
@@ -548,19 +569,26 @@ def _play_arm_suite(
                         if controller is not None and prev_rec is not None:
                             dec = controller.step(prev_rec, requested_way=base_way)
                             cpu_calls += 1
+                            o_cpu_calls += 1
                             if dec.bypass_reason == "cpu_budget_overrun":
                                 cpu_overruns += 1
                             if dec.advisory_action in ("withdraw_to_direct", "early_stop_low_iters"):
                                 advisory_would_intervene += 1
+                                o_adv_intv += 1
                             if dec.applied_to_search:
                                 eff_way = dec.effective_way
                                 eff_iters = dec.effective_iters
                                 if eff_way != base_way:
                                     withdraw_interventions += 1
+                                    o_wd_intv += 1
                                     cpu_interventions += 1
+                                    o_cpu_intv += 1
                                 elif eff_iters != REQUESTED_ITERS:
                                     early_stop_interventions += 1
+                                    o_es_intv += 1
                                     cpu_interventions += 1
+                                    o_cpu_intv += 1
+                                    early_stop_noop_under_budget += 1
                         server, resp, _srv_ms, srv_miss, fell_back, did_restart = _issue_move(
                             server,
                             way=eff_way,
@@ -576,22 +604,42 @@ def _play_arm_suite(
                         mv = int(resp["move"])
                         is_leg = 0 <= mv < 9 and bool(leg_mask[mv])
                         total_moves += 1
+                        o_total += 1
                         if is_leg:
                             legal_moves += 1
+                            o_legal += 1
                         else:
                             raise RuntimeError(f"{arm_name} produced illegal move {mv} at {moves}")
                         if fell_back:
                             fallbacks += 1
+                            o_fallbacks += 1
                         if did_restart:
                             server_restarts += 1
                         wall_ov = outer_ms > (BUDGET_US / 1000.0)
                         if srv_miss:
                             server_deadline_misses += 1
+                            o_srv_miss += 1
                         if wall_ov:
                             wall_deadline_overruns += 1
+                            o_wall_ov += 1
                         if srv_miss or wall_ov or fell_back:
                             combined_overruns += 1
+                            o_overruns += 1
                         move_latencies_ms.append(outer_ms)
+                        o_lat_ms.append(outer_ms)
+                        has_rv = "root_value" in resp and resp.get("root_value") is not None
+                        if has_rv:
+                            rv_present_moves += 1
+                        else:
+                            rv_missing_moves += 1
+                        raw_sims = resp.get("sims_total")
+                        if raw_sims is not None:
+                            sims_present_moves += 1
+                            sims_totals.append(int(raw_sims))
+                            if eff_way == base_way and eff_way != "direct" and eff_iters < REQUESTED_ITERS and int(raw_sims) > eff_iters:
+                                early_stop_exceeded_cap_observed += 1
+                        else:
+                            sims_missing_moves += 1
                         obs_w = observed_way(resp) or eff_way
                         effective_way_counts[obs_w] = effective_way_counts.get(obs_w, 0) + 1
                         ok = str(resp.get("observer_kind") or ("baseline" if obs_w == "direct" else "unknown"))
@@ -663,6 +711,34 @@ def _play_arm_suite(
                     }
                 )
                 slot_idx += 1
+        ow1 = worker.stats() if worker is not None else None
+        if worker is not None and ow0 is not None and ow1 is not None:
+            o_rpc: int | None = int(ow1["live_rpc_calls"] - ow0["live_rpc_calls"])
+            o_fwd: int | None = int(ow1["live_gpu_forwards"] - ow0["live_gpu_forwards"])
+            o_hook: int | None = int(ow1["live_forward_hook_calls"] - ow0["live_forward_hook_calls"])
+        else:
+            o_rpc = None if (not is_clipr_model and gpu_enabled) else 0
+            o_fwd = None if (not is_clipr_model and gpu_enabled) else 0
+            o_hook = None if (not is_clipr_model and gpu_enabled) else 0
+        opp_metrics[opp_name] = {
+            "legal_moves": o_legal,
+            "total_moves": o_total,
+            "legal_move_rate": round(o_legal / max(1, o_total), 6),
+            "fallbacks": o_fallbacks,
+            "live_rpc_calls": o_rpc,
+            "live_gpu_forwards": o_fwd,
+            "live_forward_hook_calls": o_hook,
+            "cpu_controller_calls": o_cpu_calls,
+            "cpu_interventions": o_cpu_intv,
+            "withdraw_interventions": o_wd_intv,
+            "early_stop_interventions": o_es_intv,
+            "advisory_would_intervene": o_adv_intv,
+            "latency_ms": _pcts_ms(o_lat_ms),
+            "server_deadline_misses": o_srv_miss,
+            "wall_deadline_overruns": o_wall_ov,
+            "deadline_overruns": o_overruns,
+            "deadline_overrun_rate": round(o_overruns / max(1, o_total), 6),
+        }
 
     # 12-pair move-order transposition probe (wall-clock budget mode).
     w_after_arena = worker.stats() if worker is not None else None
@@ -728,6 +804,18 @@ def _play_arm_suite(
         peak_cuda_alloc_mib = None
         peak_cuda_reserved_mib = None
 
+    arena_lat = _pcts_ms(move_latencies_ms)
+    sims_summary: dict[str, Any] | None = None
+    if sims_totals:
+        arr_s = np.asarray(sims_totals, dtype=np.float64)
+        sims_summary = {
+            "n": int(arr_s.size),
+            "min": int(arr_s.min()),
+            "p50": round(float(np.percentile(arr_s, 50)), 2),
+            "max": int(arr_s.max()),
+            "mean": round(float(arr_s.mean()), 2),
+        }
+
     by_opp: dict[str, dict[str, Any]] = {}
     for opp_name in (*opponents, "all_matched"):
         sub = slot_records if opp_name == "all_matched" else [r for r in slot_records if r["opponent"] == opp_name]
@@ -735,12 +823,43 @@ def _play_arm_suite(
         d = sum(1 for r in sub if r["result"] == "draw")
         lo = sum(1 for r in sub if r["result"] == "loss")
         n = len(sub)
+        if opp_name == "all_matched":
+            m_dict: dict[str, Any] = {
+                "legal_moves": legal_moves,
+                "total_moves": total_moves,
+                "legal_move_rate": round(legal_moves / max(1, total_moves), 6),
+                "fallbacks": fallbacks,
+                "live_rpc_calls": (
+                    sum(int(opp_metrics[o]["live_rpc_calls"]) for o in opponents)
+                    if worker is not None
+                    else (None if (not is_clipr_model and gpu_enabled) else 0)
+                ),
+                "live_gpu_forwards": arena_gpu_fwd,
+                "live_forward_hook_calls": (
+                    sum(int(opp_metrics[o]["live_forward_hook_calls"]) for o in opponents)
+                    if worker is not None
+                    else (None if (not is_clipr_model and gpu_enabled) else 0)
+                ),
+                "cpu_controller_calls": cpu_calls,
+                "cpu_interventions": cpu_interventions,
+                "withdraw_interventions": withdraw_interventions,
+                "early_stop_interventions": early_stop_interventions,
+                "advisory_would_intervene": advisory_would_intervene,
+                "latency_ms": arena_lat,
+                "server_deadline_misses": server_deadline_misses,
+                "wall_deadline_overruns": wall_deadline_overruns,
+                "deadline_overruns": combined_overruns,
+                "deadline_overrun_rate": round(combined_overruns / max(1, total_moves), 6),
+            }
+        else:
+            m_dict = opp_metrics[opp_name]
         by_opp[opp_name] = {
             "games": n,
             "wins": w,
             "draws": d,
             "losses": lo,
             "score_rate": round((w + 0.5 * d) / max(1, n), 6),
+            **m_dict,
         }
 
     # Include probe cpu_calls/interventions separately and keep arena totals clean.
@@ -764,6 +883,12 @@ def _play_arm_suite(
         "legal_move_rate": round(legal_moves / max(1, total_moves), 6),
         "fallbacks": fallbacks,
         "server_restarts": server_restarts,
+        "root_value_present_moves": rv_present_moves,
+        "root_value_missing_moves": rv_missing_moves,
+        "root_value_always_present": (rv_missing_moves == 0 and rv_present_moves > 0),
+        "sims_total_present_moves": sims_present_moves,
+        "sims_total_missing_moves": sims_missing_moves,
+        "sims_total_summary": sims_summary,
         "live_rpc_calls": live_rpc,
         "live_gpu_forwards": live_fwd,
         "live_forward_hook_calls": live_hook,
@@ -775,10 +900,13 @@ def _play_arm_suite(
         "cpu_interventions": cpu_interventions,
         "withdraw_interventions": withdraw_interventions,
         "early_stop_interventions": early_stop_interventions,
+        "early_stop_noop_under_budget": early_stop_noop_under_budget,
+        "early_stop_exceeded_cap_observed": early_stop_exceeded_cap_observed,
+        "effective_search_path_interventions": withdraw_interventions,
         "advisory_would_intervene": advisory_would_intervene,
         "cpu_overruns": cpu_overruns,
         "effective_way_counts": effective_way_counts,
-        "latency_ms": _pcts_ms(move_latencies_ms),
+        "latency_ms": arena_lat,
         "server_deadline_misses": server_deadline_misses,
         "wall_deadline_overruns": wall_deadline_overruns,
         "deadline_overruns": combined_overruns,
@@ -818,6 +946,7 @@ def _run_transposition_probe(
     probe_withdraw_interventions = 0
     probe_early_stop_interventions = 0
     probe_server_restarts = 0
+    rv_missing_count = 0
     pair_rows: list[dict[str, Any]] = []
     tick = 0
 
@@ -887,6 +1016,8 @@ def _run_transposition_probe(
             )
             if did_r:
                 probe_server_restarts += 1
+            if "root_value" not in resp or resp.get("root_value") is None:
+                rv_missing_count += 1
             rv = float(resp.get("root_value", 0.0) or 0.0)
             adj = float(dec.adjusted_root_value) if dec is not None else rv
             outs.append(
@@ -944,6 +1075,7 @@ def _run_transposition_probe(
         "probe_withdraw_interventions": probe_withdraw_interventions,
         "probe_early_stop_interventions": probe_early_stop_interventions,
         "probe_server_restarts": probe_server_restarts,
+        "rv_missing_count": rv_missing_count,
         "pairs": pair_rows,
     }
 
@@ -999,6 +1131,29 @@ def _deterministic_seed_tag(arm_name: str, opp: str) -> int:
     return SEED_BOOTSTRAP + acc
 
 
+def _check_children_reaped(procs: Sequence[Any]) -> dict[str, Any]:
+    """Verify every tracked child subprocess exited via ``poll() is not None``."""
+    unique: list[Any] = []
+    seen_ids: set[int] = set()
+    for p in procs:
+        if p is None:
+            continue
+        oid = id(p)
+        if oid not in seen_ids:
+            seen_ids.add(oid)
+            unique.append(p)
+    unreaped: list[int] = []
+    for p in unique:
+        if p.poll() is None:
+            pid = getattr(p, "pid", None)
+            unreaped.append(-1 if pid is None else int(pid))
+    return {
+        "tracked_children": len(unique),
+        "unreaped_child_pids": unreaped,
+        "all_children_reaped": bool(unique) and len(unreaped) == 0,
+    }
+
+
 def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     quartz_bin_str = os.environ.get("QUARTZ_BIN", "")
     if not quartz_bin_str:
@@ -1021,9 +1176,17 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
     tmp_root = Path(tempfile.mkdtemp(prefix="clipr-g05-w-", dir="/tmp"))
     arms: list[dict[str, Any]] = []
     sock_paths_used: list[str] = []
+    spawned_procs: list[Any] = []
     ext_worker_hwm_mib: float | None = None
     ext_gpu_mib: float | None = None
     ext_gen2_info: dict[str, Any] = {"present": False, "is_clipr_model": False, "role": "external_reference_baseline"}
+
+    def _track_proc(proc: Any) -> None:
+        if proc is not None:
+            spawned_procs.append(proc)
+
+    def _track_server(srv: Any) -> None:
+        _track_proc(getattr(srv, "_proc", None))
 
     try:
         # 1. Deterministically rebuild exact G03 CLPRW01 & G04 CLPRCPU01 model versions in temp dir.
@@ -1041,6 +1204,7 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
             raise RuntimeError(f"G03 weights mismatch: {g03_meta['weights_sha256']}")
 
         with QuartzServer(quartz_bin, env=server_env, cwd=tmp_root, timeout=15.0) as collect_srv:
+            _track_server(collect_srv)
             server_info = collect_srv.request({"cmd": "version"})
             raw_recs, _, _ = g04_study._collect_quartz_games(
                 collect_srv,
@@ -1067,12 +1231,14 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
         # 2. Run CPU-only arms BEFORE initializing CUDA for clean per-arm memory isolation.
         def _spawn_plain_srv() -> QuartzServer:
             s = QuartzServer(quartz_bin, env=server_env, cwd=tmp_root, timeout=15.0)
+            _track_server(s)
             s.configure("tictactoe", clear_cache=True)
             return s
 
         def _make_gpu_spawner(sock_p: str, eval_p: Path):
             def _spawn() -> QuartzServer:
                 s = QuartzServer(quartz_bin, env=server_env, cwd=tmp_root, timeout=15.0)
+                _track_server(s)
                 s.configure(
                     "tictactoe",
                     gpu_spec=f"bin_io_fast_unix:{sock_p}",
@@ -1084,6 +1250,7 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
             return _spawn
 
         with QuartzServer(quartz_bin, env=server_env, cwd=tmp_root, timeout=15.0) as opp_srv:
+            _track_server(opp_srv)
             srv_d = _spawn_plain_srv()
             try:
                 srv_d, arm_d = _play_arm_suite(
@@ -1102,7 +1269,7 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
                     controller_sha256="",
                     expected_eval_sha=None,
                     restart_server=_spawn_plain_srv,
-                    note="baseline iteration-bounded; hard_budget=false per quartz contract",
+                    note="baseline fixed iters=64; ignores budget_us=8000, hard_budget=false, omits root_value (defaulted 0.0)",
                 )
                 arms.append(arm_d)
             finally:
@@ -1196,6 +1363,7 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
                 cwd=tmp_root,
                 timeout=15.0,
             ) as (worker_g, srv_g, _conf_g):
+                _track_server(srv_g)
                 sock_paths_used.append(worker_g.sock_path)
                 cur_g = srv_g
                 try:
@@ -1230,6 +1398,7 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
                 cwd=tmp_root,
                 timeout=15.0,
             ) as (worker_cg, srv_cg, _conf_cg):
+                _track_server(srv_cg)
                 sock_paths_used.append(worker_cg.sock_path)
                 ctrl_cg_obs = QuartzCpuController(
                     g04_arch,
@@ -1272,6 +1441,7 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
                 cwd=tmp_root,
                 timeout=15.0,
             ) as (worker_cga, srv_cga, _conf_cga):
+                _track_server(srv_cga)
                 sock_paths_used.append(worker_cga.sock_path)
                 ctrl_cg_act = QuartzCpuController(
                     g04_arch,
@@ -1318,6 +1488,7 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
                 ext_td: Path | None = None
                 try:
                     ext_proc, ext_td, ext_ready = _start_external_gen2_worker(gen2_worker, gen2_model)
+                    _track_proc(ext_proc)
                     ext_sock = str(ext_ready["socks"]["tictactoe"])
                     sock_paths_used.append(ext_sock)
                     ext_spawner = _make_gpu_spawner(ext_sock, gen2_model)
@@ -1372,17 +1543,31 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
         cg_arm = by_name["cpu_plus_gpu"]
         cga_arm = by_name["cpu_plus_gpu_diag_active"]
 
-        def _contrast(a: dict[str, Any], b: dict[str, Any], tag: str) -> dict[str, Any]:
+        def _contrast(
+            a: dict[str, Any],
+            b: dict[str, Any],
+            tag: str,
+            *,
+            confounded_with_direct_budget: bool = False,
+        ) -> dict[str, Any]:
             deltas = _slot_deltas(a, b, opponent="all_matched")
             ci = _paired_ci(deltas, seed=_deterministic_seed_tag(tag, "all_matched"))
-            return {
+            out: dict[str, Any] = {
                 "contrast": f"{a['arm']} - {b['arm']}",
+                "bootstrap_seed_tag": f"{tag}|all_matched",
                 "paired_score_delta": ci,
                 "p50_ms_delta": round(float(a["latency_ms"]["p50_ms"]) - float(b["latency_ms"]["p50_ms"]), 4),
                 "p99_ms_delta": round(float(a["latency_ms"]["p99_ms"]) - float(b["latency_ms"]["p99_ms"]), 4),
                 "overrun_rate_delta": round(float(a["deadline_overrun_rate"]) - float(b["deadline_overrun_rate"]), 6),
                 "agreement": _trace_agreement(a, b),
             }
+            if confounded_with_direct_budget:
+                out["confound_warning"] = (
+                    "Confounded: direct ignores budget_us=8000, rejects hard_budget=True, runs fixed "
+                    "iters=64, and omits root_value (defaulted 0.0), while quartz_prod ignores iters=64 "
+                    "under budget_us=8000 and runs time-bounded sims_total=1024 with hard_budget=True."
+                )
+            return out
 
         def _interaction(cg: dict[str, Any], g: dict[str, Any], c: dict[str, Any], d: dict[str, Any], tag: str) -> dict[str, Any]:
             d_cg_g = _slot_deltas(cg, g, "all_matched")
@@ -1390,18 +1575,21 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
             inter = [x - y for x, y in zip(d_cg_g, d_c_d)]
             return _paired_ci(inter, seed=_deterministic_seed_tag(tag, "inter"))
 
+        # Seed tags for *_vs_direct contrasts match arm["arm"] used in four_way.csv.
         factorial_effects = {
-            "gpu_main_effect": _contrast(g_arm, d_arm, "gpu_main"),
-            "cpu_main_observe_only": _contrast(c_arm, d_arm, "cpu_obs_main"),
+            "gpu_main_effect": _contrast(g_arm, d_arm, g_arm["arm"], confounded_with_direct_budget=True),
+            "cpu_main_observe_only": _contrast(c_arm, d_arm, c_arm["arm"], confounded_with_direct_budget=True),
             "cpu_cond_gpu_observe_only": _contrast(cg_arm, g_arm, "cpu_obs_cond_gpu"),
             "interaction_observe_only": _interaction(cg_arm, g_arm, c_arm, d_arm, "inter_obs"),
-            "cpu_main_diag_active": _contrast(ca_arm, d_arm, "cpu_act_main"),
+            "cpu_main_diag_active": _contrast(ca_arm, d_arm, ca_arm["arm"], confounded_with_direct_budget=True),
             "cpu_cond_gpu_diag_active": _contrast(cga_arm, g_arm, "cpu_act_cond_gpu"),
             "interaction_diag_active": _interaction(cga_arm, g_arm, ca_arm, d_arm, "inter_act"),
         }
         if "quartz_gen2_ref" in by_name:
             g2 = by_name["quartz_gen2_ref"]
-            factorial_effects["external_gen2_vs_direct"] = _contrast(g2, d_arm, "g2_vs_d")
+            factorial_effects["external_gen2_vs_direct"] = _contrast(
+                g2, d_arm, g2["arm"], confounded_with_direct_budget=True
+            )
             factorial_effects["external_gen2_vs_gpu_only"] = _contrast(g2, g_arm, "g2_vs_g")
 
         obs_ag = factorial_effects["cpu_cond_gpu_observe_only"]["agreement"]
@@ -1425,28 +1613,36 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
             "diag_active_cpu_interventions": int(cga_arm["cpu_interventions"]),
             "diag_active_withdraw_interventions": int(cga_arm["withdraw_interventions"]),
             "diag_active_early_stop_interventions": int(cga_arm["early_stop_interventions"]),
+            "diag_active_early_stop_noop_under_budget": int(cga_arm["early_stop_noop_under_budget"]),
+            "diag_active_early_stop_exceeded_cap_observed": int(cga_arm["early_stop_exceeded_cap_observed"]),
+            "diag_active_effective_search_path_interventions": int(cga_arm["effective_search_path_interventions"]),
             "diag_active_score_delta_vs_gpu": act_ci,
             "diag_active_beneficial_proven": diag_active_beneficial,
             "active_controller_default_allowed": False,
             "keep_unverified_paths_off": True,
             "reason": (
-                "Under safe observe_only default, cpu_plus_gpu produces identical/near-identical moves to "
-                "gpu_only with 0 interventions and added CPU step overhead. Under diagnostic active mode, "
-                "controller interventions are directly metered in the CLIPR adapter layer, but fail to "
-                "prove statistically beneficial paired score gain without transposition/latency risk; "
-                "active CPU authority and cpu_plus_gpu remain OFF by default."
+                "Under safe observe_only default, cpu_plus_gpu produces near-identical moves to "
+                "gpu_only with 0 interventions and added CPU step overhead. Under diagnostic active mode "
+                "(unconfounded vs gpu_only under quartz_prod budget_us=8000), early_stop_low_iters "
+                "interventions are no-ops on sims_total (quartz_prod ignores iters when budget_us is "
+                "supplied); only withdraw_to_direct changes the search path, and overall active coupling "
+                "fails to prove statistically beneficial paired score gain without transposition risk. "
+                "Active CPU authority and cpu_plus_gpu remain OFF by default."
                 if not diag_active_beneficial
                 else "Diagnostic active mode showed positive CI; requires separate locked confirmation before any promotion."
             ),
         }
 
         # Deterministic CSV rows (avoid randomized hash()).
+        # Per-opponent rows contain strictly per-opponent arena metrics; arm-only probe/peak columns
+        # are populated on all_matched only to avoid duplicating arm aggregates into opponent rows.
         csv_rows: list[dict[str, Any]] = []
         for arm in arms:
             tp = arm["transposition_wall"]
-            lat = arm["latency_ms"]
             for opp in (*OPPONENTS, "all_matched"):
                 s = arm["by_opponent"][opp]
+                lat = s["latency_ms"]
+                is_all = opp == "all_matched"
                 deltas = _slot_deltas(arm, d_arm, opponent=opp)
                 ci = _paired_ci(deltas, seed=_deterministic_seed_tag(arm["arm"], opp))
                 csv_rows.append(
@@ -1467,34 +1663,34 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
                         "paired_delta_vs_direct": ci["mean"],
                         "ci95_low": ci["boot_low"],
                         "ci95_high": ci["boot_high"],
-                        "legal_moves": arm["legal_moves"],
-                        "total_moves": arm["total_moves"],
-                        "legal_move_rate": arm["legal_move_rate"],
-                        "fallbacks": arm["fallbacks"],
-                        "live_rpc_calls": "" if arm["live_rpc_calls"] is None else arm["live_rpc_calls"],
-                        "live_gpu_forwards": "" if arm["live_gpu_forwards"] is None else arm["live_gpu_forwards"],
-                        "live_forward_hook_calls": "" if arm["live_forward_hook_calls"] is None else arm["live_forward_hook_calls"],
-                        "cpu_controller_calls": arm["cpu_controller_calls"],
-                        "cpu_interventions": arm["cpu_interventions"],
-                        "withdraw_interventions": arm["withdraw_interventions"],
-                        "early_stop_interventions": arm["early_stop_interventions"],
-                        "advisory_would_intervene": arm["advisory_would_intervene"],
-                        "transposition_pairs": tp["n_pairs"],
-                        "transposition_move_diffs": tp["move_diffs"],
-                        "transposition_value_diffs": tp["value_diffs"],
-                        "transposition_max_rv_diff": tp["max_rv_diff"],
+                        "legal_moves": s["legal_moves"],
+                        "total_moves": s["total_moves"],
+                        "legal_move_rate": s["legal_move_rate"],
+                        "fallbacks": s["fallbacks"],
+                        "live_rpc_calls": "" if s["live_rpc_calls"] is None else s["live_rpc_calls"],
+                        "live_gpu_forwards": "" if s["live_gpu_forwards"] is None else s["live_gpu_forwards"],
+                        "live_forward_hook_calls": "" if s["live_forward_hook_calls"] is None else s["live_forward_hook_calls"],
+                        "cpu_controller_calls": s["cpu_controller_calls"],
+                        "cpu_interventions": s["cpu_interventions"],
+                        "withdraw_interventions": s["withdraw_interventions"],
+                        "early_stop_interventions": s["early_stop_interventions"],
+                        "advisory_would_intervene": s["advisory_would_intervene"],
+                        "transposition_pairs": tp["n_pairs"] if is_all else "",
+                        "transposition_move_diffs": tp["move_diffs"] if is_all else "",
+                        "transposition_value_diffs": tp["value_diffs"] if is_all else "",
+                        "transposition_max_rv_diff": tp["max_rv_diff"] if is_all else "",
                         "p50_ms": lat["p50_ms"],
                         "p95_ms": lat["p95_ms"],
                         "p99_ms": lat["p99_ms"],
                         "max_ms": lat["max_ms"],
                         "budget_us": arm["budget_us"],
                         "hard_budget": str(arm["hard_budget"]).lower(),
-                        "deadline_overruns": arm["deadline_overruns"],
-                        "deadline_overrun_rate": arm["deadline_overrun_rate"],
-                        "peak_rss_mib": arm["peak_rss_mib"],
-                        "child_hwm_mib": "" if arm["child_hwm_mib"] is None else arm["child_hwm_mib"],
-                        "peak_cuda_alloc_mib": "" if arm["peak_cuda_alloc_mib"] is None else arm["peak_cuda_alloc_mib"],
-                        "peak_cuda_reserved_mib": "" if arm["peak_cuda_reserved_mib"] is None else arm["peak_cuda_reserved_mib"],
+                        "deadline_overruns": s["deadline_overruns"],
+                        "deadline_overrun_rate": s["deadline_overrun_rate"],
+                        "peak_rss_mib": arm["peak_rss_mib"] if is_all else "",
+                        "child_hwm_mib": ("" if arm["child_hwm_mib"] is None else arm["child_hwm_mib"]) if is_all else "",
+                        "peak_cuda_alloc_mib": ("" if arm["peak_cuda_alloc_mib"] is None else arm["peak_cuda_alloc_mib"]) if is_all else "",
+                        "peak_cuda_reserved_mib": ("" if arm["peak_cuda_reserved_mib"] is None else arm["peak_cuda_reserved_mib"]) if is_all else "",
                         "model_sha256": arm["model_sha256"],
                         "controller_sha256": arm["controller_sha256"],
                         "note": arm["note"],
@@ -1503,16 +1699,17 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
-    # Check zero leaked /tmp/clipr-g05-* sockets/dirs created by this run.
+    # Check zero leaked /tmp/clipr-g05-* sockets/dirs and verify every child subprocess exited.
     leaked = sorted(p.name for p in Path("/tmp").glob("clipr-g05-*"))
     max_sock_bytes = max((len(s.encode("utf-8")) for s in sock_paths_used), default=0)
+    reap_info = _check_children_reaped(spawned_procs)
     cleanup_check = {
         "sock_path_max_bytes": max_sock_bytes,
         "sock_path_under_108": max_sock_bytes < 108,
         "leaked_socket_names": leaked,
         "leaked_sockets": len(leaked),
-        "all_children_reaped": True,
-        "passed": (max_sock_bytes < 108) and (len(leaked) == 0),
+        **reap_info,
+        "passed": (max_sock_bytes < 108) and (len(leaked) == 0) and bool(reap_info["all_children_reaped"]),
     }
 
     # Strip verbose per-slot/trace arrays from persisted JSON to keep evidence compact.
@@ -1571,15 +1768,30 @@ def run_study(out_dir: Path = EVIDENCE_DIR) -> tuple[list[dict[str, Any]], dict[
             "low_iters": LOW_ITERS,
             "opp_iters": OPP_ITERS,
             "direct_hard_budget_note": (
-                "QUARTZ baseline search (way='direct') rejects budget_scope/budget_reserve_us/"
-                "hard_budget per contract; it receives budget_us=8000 and iters=64 with the "
-                "same Python outer wall-deadline accounting."
+                "QUARTZ baseline search (way='direct') ignores budget_us=8000, rejects "
+                "budget_scope/budget_reserve_us/hard_budget per clipr_net.quartz contract, runs "
+                "fixed iters=64, and omits root_value/sims_total/deadline_miss/early_stopped "
+                "(root_value defaults to 0.0 in trace/telemetry helpers)."
             ),
             "iters_under_budget_note": (
-                "QUARTZ quartz_prod ignores iters when budget_us is supplied (runs time-bounded "
-                "sims_total=1024), so in wall-clock mode withdraw_to_direct is the active search-"
-                "path intervention; a separate iteration-bounded transposition sub-probe verifies "
-                "early_stop_low_iters (64 -> 16 sims) on active arms."
+                "QUARTZ quartz_prod ignores iters (64 or 16) when budget_us=8000 is supplied "
+                "(runs time-bounded sims_total=1024); therefore early_stop_low_iters interventions "
+                "are no-ops on sims_total in wall-clock mode, and only withdraw_to_direct changes "
+                "the search path under budget_us=8000. A separate iteration-bounded transposition "
+                "sub-probe verifies early_stop_low_iters (64 -> 16 sims) on active arms."
+            ),
+            "confound_disclosure": (
+                "cpu_main_*, gpu_main_effect, and external_gen2_vs_direct confound device/controller "
+                "presence with a 16x simulation budget gap (quartz_prod time-bounded sims_total=1024 "
+                "vs direct fixed iters=64), hard_budget=True vs False, and root_value omission on "
+                "direct. The cpu_cond_gpu_* contrasts compare quartz_prod arms under identical "
+                "budget_us=8000 and hard_budget=True and are free of that confound."
+            ),
+            "four_way_csv_scope_note": (
+                "four_way.csv reports strictly arena-scoped per-opponent move/hook/controller/latency/"
+                "overrun metrics (summed in all_matched). Arm-only transposition probe and process "
+                "peak memory columns are populated on all_matched only. Separate tp_wall and tp_iter "
+                "live GPU forward counts are recorded in parity.json."
             ),
             "seeds": {
                 "arena_base": SEED_ARENA_BASE,
