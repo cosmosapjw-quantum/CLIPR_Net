@@ -1,0 +1,228 @@
+{
+  "node": "G06",
+  "title": "Integrated release-candidate recount, capability audit, soak, SIGTERM resume, rollback, break-even, and fallback verification",
+  "purpose": "Run an independent release-candidate audit for CLIPR-Net 1.3.0.dev0 without importing builder summary getters: recount SHA-256 digests and raw numerical summaries across P0-P11, R01-R05, J01-J07, A01-A05, and G01-G05; audit public capability claims and defaults; exercise a long-session soak, a real SIGTERM interrupt and WAL resume drill, an ephemeral-venv sequential wheel compatibility and rollback drill (v1.0.0..1.3.0.dev0 -> v1.0.0), a cross-node cost break-even synthesis table, and unsupported-device/missing-engine graceful fallback checks.",
+  "problem_and_hypothesis": "Before the final v1.3.0 release gate (G07), individual node records alone cannot rule out cumulative recount drift, overclaimed documentation, unbounded session/cache growth, corrupt WAL recovery on SIGTERM, broken backward-compatibility or rollback to v1.0.0, or unsafe degradation when CUDA or QUARTZ is absent. An independent end-to-end audit script must verify all seven properties directly from raw committed evidence and isolated runtime checks.",
+  "motivation_link": "Implements roadmap G06 under its pass and fail rules: reproduction mismatches, false capability claims, and unresolved mandatory contract failures must all equal 0, with clean rollback to the direct/mlp v1.0.0 path verified.",
+  "failure_conditions": [
+    "Any SHA-256 or raw-evidence numerical recount mismatch across P0-P11, R01-R05, J01-J07, A01-A05, or G01-G05",
+    "Any false capability claim, default promotion away from direct/mlp, or active CPU / cpu_plus_gpu enabled by default",
+    "torch or any of the 6 lazy research modules imported by bare 'import clipr_net'",
+    "Unbounded cache growth, non-zero observe_only interventions, or non-zero reset diff during the soak",
+    "Corrupt WAL record, mismatched final digest after SIGTERM resume, orphan PID, or leaked AF_UNIX socket (>= 108 B)",
+    "Failure of sequential wheel check (10/10) or rollback to packages/v1.0.0",
+    "Unhandled crash or silent corruption under CUDA_VISIBLE_DEVICES='' or missing/invalid QUARTZ_BIN",
+    "Public-safe hygiene violation, committed .pt file, or modified frozen node record"
+  ],
+  "input": {
+    "depends_on": [
+      "G02",
+      "G05"
+    ],
+    "base_commit": "1aa48208f584987a832553cd71b301a861fa1fd1",
+    "base_tree": "8f17b1db351f1a74077adb97acbf99b19e00d397",
+    "data_sha256": {
+      "production/nodes/G02.json": "a22474d06714416ecd9d168cc7be6052a80577caf2d2ecce28fa3d2ec7fef925",
+      "production/nodes/G05.json": "46501111a121d22b6ad6351cb75231a7117e30c56e4362adb6cab4c7eec94298",
+      "studies/games/rc_audit.py": "59d9ff1cd6902c6e9318d636ae927a493e100ce00ca40edd1b30140dfd0a8c67",
+      "tests/test_g06_rc_audit.py": "e768d934715fa4245dcf3c845cf94540d5b298843db5b2c5acf82ee159b2b41f",
+      "production/evidence/G06/audit.json": "70bad4ef1b28cf922c7143f6a8a3d67aeb6e82af825f173f32592f976c559939",
+      "production/evidence/G06/rollback.log": "7a771a1d9458ce62d043ada6c67523286648e905b533622ac6a8c00987b267d4"
+    }
+  },
+  "definitions_and_premises": "All recounts use pure Python stdlib + git without importing studies/* builder summary getters. Historical living source/doc files modified by later nodes (10/161 entries) are verified at the git commit that last wrote their citing node record; all raw evidence archives and JSON/CSV files (147 live + 4 pinned) are verified directly at HEAD or explicit pinned commit. P0-P11 recounts realized accuracy differences against stored cell realized means (stored contrasts use exact expected accuracy over the 6-bit input distribution). J07 recounts exact r_bar-adjusted net_gain_pct = 100 * (hits - r_bar * paid) / reads with r_bar=0.5. Ephemeral rollback venv symlinks non-clipr dependencies from the repo environment (zero preinstalled clipr_net leakage) and builds checkout 1.3.0.dev0 wheel offline via uv build with setuptools==84.2.1 in temp storage (no repo pollution). Invalid explicit QUARTZ_BIN must fail closed only on 'quartz client' with QuartzUnavailable: no_binary while unset QUARTZ_BIN skips cleanly (failed=[]); stream CLI always runs direct/mlp on CPU.",
+  "derivation_or_counterexamples": "Recount verified 34 nodes and 161 evidence entries (147 live, 4 pinned, 10 evolved living files verified at node commit, 0 mismatches). Raw recomputations matched P0-P11 (capped 3,328 / fixed 3,840 streams, 0 licensed reuses, direct/mlp default retained), R01-R05 (R02 10/10, R03 3/3 part PASS, R04 13/13, R05 4/4 archive SHA-256 matches), J01-J07 (4,560 rows, 0 fallbacks, 0 paid_wd, CPU primary +1.710121 / -1.130939 / -1.676265 pp, CUDA +1.995786 / -1.157633 / -1.535225 pp, J08 9,774/9,774 checks), A01-A05 (W1 exact fiber=2 regret=1/16, 183/111/420 CSV rows, 0 dense_mask_bypass, a04_rf_full_acc_samples=3 mean 0.699219, rf_reduced cpu id_static 0.907813), and G01-G05 (G01 7 key fields & 0 leaks, G02 2,568 games & fixed_sims matchup scores, G03 7/7 faults & parity <= 3.43e-7, G04 observe_only locked, G05 21 CSV rows summing exactly to parity.json with keep_unverified_paths_off=True). Negative control in tests/test_g06_rc_audit.py confirmed _verify_jsonl_wal rejects a tampered hash.",
+  "implementation": "Added studies/games/rc_audit.py and tests/test_g06_rc_audit.py; generated compact production/evidence/G06/audit.json (18,018 B < 400 KiB) and production/evidence/G06/rollback.log (7,096 B < 100 KiB); updated production/README.md. Tightened the A04 recount filter to require exactly 3 operator_ablation/rotated_role_frame/rf_full rows (caught and eliminated an initial silent 0-sample skip) and fixed the initial hygiene scanner variable-name false positive. Left src/clipr_net/, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', all frozen records, packages/v0.*..v1.2.0rc1, and QUARTZ dir untouched.",
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<quartz_release_mcts_demo> CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES='' .venv/bin/python -B studies/games/rc_audit.py",
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<quartz_release_mcts_demo> CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_g06_rc_audit.py tests/test_cli.py tests/test_roadmap.py tests/test_production_records.py tests/test_game_contract.py tests/test_quartz.py tests/test_quartz_cpu_controller.py tests/test_quartz_clipr_gpu.py tests/test_quartz_2x2.py",
+    "PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QUARTZ_BIN=<quartz_release_mcts_demo> CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B -m pytest -q tests/test_g06_rc_audit.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08 A01 A02 A03 A04 A05 A06 G01 G02 G03 G04 G05 G06"
+  ],
+  "regression_tests": [
+    "9-file CPU suite (before tightening A04 3-row assertion): 64 passed, 2 skipped, 26 subtests passed in 118.99s (0 failed)",
+    "tests/test_g06_rc_audit.py (after tightening A04 3-row assertion and regenerating audit.json): 6 passed in 19.37s (0 failed)",
+    "SHA256SUMS and package check: verified post-checksums via tests/test_release_artifacts.py"
+  ],
+  "independent_controls": [
+    "Pure-stdlib independent recount with zero imports from studies/* summary builders",
+    "Uninterrupted WAL + PersistentErrorBudget reference run compared byte-for-byte against SIGTERM-interrupted and resumed run",
+    "Clean ephemeral venv pre-check confirming clipr_net is absent prior to installing packages/v1.0.0",
+    "Negative control confirming _verify_jsonl_wal rejects corrupted hash-chained records"
+  ],
+  "seeds_and_splits": {
+    "soak_stream_seed": 8701,
+    "soak_synthetic_controller_seed": 26060101,
+    "fallback_stream_seed": 8701
+  },
+  "environment": {
+    "cuda_visible_devices": "",
+    "platform": "Linux x86-64",
+    "python": "3.12.13",
+    "quartz_binary": "mcts_demo",
+    "quartz_version": "1.3.0",
+    "wheel_builder": "uv build --offline (setuptools==84.2.1)"
+  },
+  "compute_cost": {
+    "rc_audit_wall_s": 67.578,
+    "pytest_9_file_wall_s": 118.99,
+    "pytest_g06_wall_s": 19.37,
+    "evidence_bytes": {
+      "audit.json": 18018,
+      "rollback.log": 7096
+    }
+  },
+  "evidence": [
+    {
+      "path": "production/evidence/G06/audit.json",
+      "sha256": "70bad4ef1b28cf922c7143f6a8a3d67aeb6e82af825f173f32592f976c559939"
+    },
+    {
+      "path": "production/evidence/G06/rollback.log",
+      "sha256": "7a771a1d9458ce62d043ada6c67523286648e905b533622ac6a8c00987b267d4"
+    },
+    {
+      "path": "studies/games/rc_audit.py",
+      "sha256": "59d9ff1cd6902c6e9318d636ae927a493e100ce00ca40edd1b30140dfd0a8c67"
+    },
+    {
+      "path": "tests/test_g06_rc_audit.py",
+      "sha256": "e768d934715fa4245dcf3c845cf94540d5b298843db5b2c5acf82ee159b2b41f"
+    }
+  ],
+  "results": {
+    "summary": {
+      "all_passed": true,
+      "elapsed_s": 67.578,
+      "fallback_passed": true,
+      "false_capability_claims": 0,
+      "hygiene_hit_count": 0,
+      "reproduction_mismatches": 0,
+      "rollback_passed": true,
+      "sigterm_resume_passed": true,
+      "soak_passed": true,
+      "unresolved_mandatory_contract_failures": 0
+    },
+    "pytest": {
+      "nine_file_suite": "64 passed, 2 skipped, 26 subtests passed in 118.99s (0 failed)",
+      "g06_post_tighten": "6 passed in 19.37s (0 failed)"
+    },
+    "recount_digest_totals": {
+      "nodes_checked": 34,
+      "total_entries": 161,
+      "checked_live": 147,
+      "checked_pinned": 4,
+      "checked_evolved_at_node_commit": 10,
+      "mismatches": 0
+    },
+    "a04_rf_full_acc_samples": 3,
+    "capability_audit": {
+      "checked_files_count": 43,
+      "false_capability_claims": 0,
+      "unresolved_mandatory_contract_failures": 0,
+      "hygiene_hits": 0,
+      "default_policy": "direct",
+      "default_style": "mlp",
+      "quartz_cpu_default_mode": "observe_only",
+      "cpu_plus_gpu_default_off": true
+    },
+    "soak": {
+      "bounded_cache_ok": true,
+      "cache_capacity": 64,
+      "cache_len_after_drop": 0,
+      "contract_errors": 0,
+      "episodes": 20,
+      "max_cache_len": 64,
+      "observe_only_interventions": 0,
+      "passed": true,
+      "reset_max_prob_diff": 0.0,
+      "steps_per_episode": 24,
+      "stream_blocks": 4,
+      "stream_policy": "direct",
+      "stream_style": "mlp",
+      "total_steps": 480,
+      "tracemalloc_current_mib": 0.0875,
+      "tracemalloc_growth_mib": 0.0904,
+      "tracemalloc_peak_mib": 0.1653
+    },
+    "sigterm_resume": {
+      "passed": true,
+      "sigterm_exit_code": 143,
+      "partial_records": 12,
+      "partial_corrupt_wal_records": 0,
+      "resumed_records": 30,
+      "resumed_corrupt_wal_records": 0,
+      "exact_wal_digest_match": true,
+      "exact_peb_snapshot_match": true,
+      "orphan_pids": 0,
+      "leaked_sockets": 0,
+      "sock_path_bytes": 35
+    },
+    "rollback": {
+      "passed": true,
+      "steps_passed": 6,
+      "steps_total": 6,
+      "rollback_to_v1_0_0_ok": true,
+      "log_bytes": 7096,
+      "log_sha256": "7a771a1d9458ce62d043ada6c67523286648e905b533622ac6a8c00987b267d4"
+    },
+    "cost_breakeven_nodes": [
+      "R03",
+      "J05/J07",
+      "A05",
+      "G02",
+      "G05"
+    ],
+    "fallback": {
+      "bare_import": {
+        "research_loaded": [],
+        "torch": false
+      },
+      "cli_check_invalid_quartz_failed": [
+        "quartz client"
+      ],
+      "cli_check_invalid_quartz_line": "FAIL quartz client: QuartzUnavailable: no_binary: /nonexistent/missing_mcts_demo is not an executable file (0.001 s)",
+      "cli_check_invalid_quartz_rc": 1,
+      "cli_check_unset_quartz_failed": [],
+      "cli_check_unset_quartz_rc": 0,
+      "passed": true,
+      "quartz_server_missing_binary": {
+        "raised": true,
+        "type": "QuartzUnavailable"
+      },
+      "quartz_sock_leaked": false,
+      "release_env_cuda_available": false,
+      "stream_cpu_fallback_ok": true
+    }
+  },
+  "failures_and_uncertainty": [
+    "Initial audit pass surfaced three script-level issues (realized vs expected contrast basis in P0-P11, r_bar-adjusted net_gain_pct in J07, and a silent 0-row filter on A04 role_reversal.csv plus a local hygiene variable-name match); all were fixed and re-verified cleanly with zero source or raw-evidence modifications.",
+    "Explicitly invalid QUARTZ_BIN causes 'clipr check' to exit 1 failing only 'quartz client' with QuartzUnavailable: no_binary (honest fail-closed contract; other 9/10 checks pass and 'clipr stream' still runs direct/mlp on CPU), whereas unset QUARTZ_BIN skips cleanly with failed=[].",
+    "10 historical living source/doc entries across earlier node records were intentionally evolved by later nodes and match byte-for-byte at the commit of their citing node record; 0 raw evidence archives drifted.",
+    "G06 ran with CUDA_VISIBLE_DEVICES='' (CPU verification plus fresh recount of committed CUDA evidence from R03, J05/J07, A05, G02, G03, and G05); it does not rerun GPU benchmarks or assert release promotion (held for G07)."
+  ],
+  "findings": [
+    "reproduction_mismatches=0 across 34 nodes (161 evidence entries) and all five raw-evidence recount suites (P0-P11, R01-R05, J01-J07, A01-A05, G01-G05).",
+    "false_capability_claims=0, unresolved_mandatory_contract_failures=0, and hygiene_hit_count=0 across docs, release.py, and all module docstrings; bare 'import clipr_net' loads zero torch and zero lazy research modules.",
+    "20-episode x 24-step soak passed with bounded cache (<=64, 0 after drop_all), 0 observe_only interventions, 0.0 reset prob diff, and 0.0904 MiB tracemalloc growth.",
+    "Real SIGTERM (rc=143) mid-WAL resumed cleanly (12 -> 30 steps, 0 corrupt WAL records, exact WAL and PersistentErrorBudget snapshot SHA-256 parity vs uninterrupted run, 0 orphan PIDs, 0 leaked sockets, 35 B socket path).",
+    "Sequential ephemeral-venv wheel verification passed 6/6 steps (v1.0.0 -> v1.0.1 -> v1.1.0rc1 -> v1.2.0rc1 -> 1.3.0.dev0 -> rollback_v1.0.0), each 10/10 'clipr check' PASS with direct/mlp default and bare torch-free import.",
+    "Cost break-even synthesis confirmed no research arm (R03, J05/J07, A05, G02, G05) qualifies to replace default direct/mlp; active CPU controller and cpu_plus_gpu stay OFF by default."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Independent raw recount mismatches == 0, false capability claims == 0, unresolved mandatory contract failures == 0, clean soak, clean SIGTERM/WAL resume, backward compatibility and rollback to v1.0.0 direct/mlp intact, cost break-even table complete, and clean unsupported-device/missing-engine fallback.",
+    "observed": "rc_audit.py completed in 67.578 s with all_passed=True: reproduction_mismatches=0 (34 nodes / 161 entries + raw P/R/J/A/G recomputations, a04_rf_full_acc_samples=3), false_capability_claims=0, unresolved_mandatory_contract_failures=0, hygiene_hit_count=0, soak_passed=True (cache<=64, 0 interventions, 0.0 reset diff, 0.0904 MiB growth), sigterm_resume_passed=True (rc=143, 12->30, 0 corrupt, exact SHA parity, 0 orphans/sockets), rollback_passed=True (6/6 steps 10/10 check PASS incl. rollback_v1.0.0, rollback.log 7,096 B), fallback_passed=True (unset skipped, invalid fails closed with QuartzUnavailable, stream stays direct/mlp, bare import torch-free). Pytest: 9-file CPU suite 64 passed, 2 skipped, 26 subtests passed in 118.99s (0 failed); post-tighten test_g06_rc_audit.py 6 passed in 19.37s (0 failed).",
+    "verdict": "passed"
+  },
+  "scope": "Integrated release-candidate audit for CLIPR-Net 1.3.0.dev0 on Linux x86-64 (CPU execution plus recount of committed CPU/CUDA raw evidence and real QUARTZ 1.3.0 binary for self-check and wheel rollback). Does not perform v1.3.0 tagging, GitHub Release publication, second-host restore verification, or default promotion (all belong to G07).",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "All seven G06 audit gates passed with 0 reproduction mismatches, 0 false capability claims, 0 unresolved mandatory contract failures, clean soak, exact SIGTERM/WAL resume, 6/6 wheel progression and v1.0.0 rollback pass, complete cost break-even synthesis, and clean unsupported-device/missing-QUARTZ fallback. Ready for G07 release decision.",
+  "next": [
+    "G07"
+  ],
+  "utc": "2026-12-26T09:37:26Z"
+}

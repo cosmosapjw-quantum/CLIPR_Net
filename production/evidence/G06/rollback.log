@@ -1,0 +1,78 @@
+CLIPR-Net G06 backward-compatibility and rollback drill
+python=3.12.13
+method=ephemeral clean venv (non-clipr deps symlinked; offline --no-deps --no-index wheel installs)
+
+pre_check: clipr_net absent in clean ephemeral venv (rc!=0) PASS
+[v1.0.0] whl=clipr_net-1.0.0-py3-none-any.whl sha256=077b53174e9a ver=1.0.0 default=direct/mlp bare_torch=False check=10/10 failed=[] stream_ok=True result=PASS
+  ok   estimator: equal policies have zero estimated difference (0.0 s)
+  ok   default stream: the default stream equals the archived direct trial (5074 hits in 2 blocks) (1.241 s)
+  ok   research gate: 9 policies besides 'direct' refuse to run without research=True (0.0 s)
+  ok   safe path: a failing policy leaves the direct table and is recorded (0.332 s)
+  ok   information boundary: decisions survive 135142 hidden perturbations at 3 checkpoints (0.449 s)
+  ok   ledger: one application per issue, early and late answers refused, journal recovered to the same state (0.002 s)
+  ok   board: empty selection skips the branch, full selection equals the dense pass, certified selection keeps decisions (0.009 s)
+  ok   memo: a repeated key is answered from the memo (0.0 s)
+  ok   search: search with an exact evaluator keeps the value of tic-tac-toe (0.101 s)
+  ok   quartz client: server 1.3.0 answers; a request for the GPU way was served as direct (0.01 s)
+
+[v1.0.1] whl=clipr_net-1.0.1-py3-none-any.whl sha256=834561b870f2 ver=1.0.1 default=direct/mlp bare_torch=False check=10/10 failed=[] stream_ok=True result=PASS
+  ok   estimator: equal policies have zero estimated difference (0.0 s)
+  ok   default stream: the default stream equals the archived direct trial (5074 hits in 2 blocks) (1.037 s)
+  ok   research gate: 9 policies besides 'direct' refuse to run without research=True (0.0 s)
+  ok   safe path: a failing policy leaves the direct table and is recorded (0.482 s)
+  ok   information boundary: decisions survive 135164 hidden perturbations at 3 checkpoints (0.719 s)
+  ok   ledger: one application per issue, early and late answers refused, journal recovered to the same state (0.002 s)
+  ok   board: empty selection skips the branch, full selection equals the dense pass, strict selection agrees on this fixture (0.009 s)
+  ok   memo: a repeated key is answered from the memo (0.0 s)
+  ok   search: search with an exact evaluator keeps the value of tic-tac-toe (0.096 s)
+  ok   quartz client: server 1.3.0 answers; a request for the GPU way was served as direct (0.027 s)
+
+[v1.1.0rc1] whl=clipr_net-1.1.0rc1-py3-none-any.whl sha256=f9a631e3052f ver=1.1.0rc1 default=direct/mlp bare_torch=False check=10/10 failed=[] stream_ok=True result=PASS
+  ok   estimator: equal policies have zero estimated difference (0.0 s)
+  ok   default stream: the default stream equals the archived direct trial (5074 hits in 2 blocks) (0.99 s)
+  ok   research gate: 9 policies besides 'direct' refuse to run without research=True (0.0 s)
+  ok   safe path: a failing policy leaves the direct table and is recorded (0.434 s)
+  ok   information boundary: decisions survive 135164 hidden perturbations at 3 checkpoints (0.617 s)
+  ok   ledger: one application per issue, early and late answers refused, journal recovered to the same state (0.002 s)
+  ok   board: empty selection skips the branch, full selection equals the dense pass, strict selection agrees on this fixture (0.009 s)
+  ok   memo: a repeated key is answered from the memo (0.0 s)
+  ok   search: search with an exact evaluator keeps the value of tic-tac-toe (0.095 s)
+  ok   quartz client: server 1.3.0 answers; a request for the GPU way was served as direct (0.027 s)
+
+[v1.2.0rc1] whl=clipr_net-1.2.0rc1-py3-none-any.whl sha256=28a4c47e6184 ver=1.2.0rc1 default=direct/mlp bare_torch=False check=10/10 failed=[] stream_ok=True result=PASS
+  ok   estimator: equal policies have zero estimated difference (0.0 s)
+  ok   default stream: the default stream equals the archived direct trial (5074 hits in 2 blocks) (0.984 s)
+  ok   research gate: 9 policies besides 'direct' refuse to run without research=True (0.0 s)
+  ok   safe path: a failing policy leaves the direct table and is recorded (0.442 s)
+  ok   information boundary: decisions survive 135164 hidden perturbations at 3 checkpoints (0.589 s)
+  ok   ledger: one application per issue, early and late answers refused, journal recovered to the same state (0.002 s)
+  ok   board: empty selection skips the branch, full selection equals the dense pass, strict selection agrees on this fixture (0.009 s)
+  ok   memo: a repeated key is answered from the memo (0.0 s)
+  ok   search: search with an exact evaluator keeps the value of tic-tac-toe (0.095 s)
+  ok   quartz client: server 1.3.0 answers; a request for the GPU way was served as direct (0.026 s)
+
+[checkout] whl=clipr_net-1.3.0.dev0-py3-none-any.whl sha256=61422f5971ad ver=1.3.0.dev0 default=direct/mlp bare_torch=False check=10/10 failed=[] stream_ok=True result=PASS
+  ok   estimator: equal policies have zero estimated difference (0.0 s)
+  ok   default stream: the default stream equals the archived direct trial (5074 hits in 2 blocks) (1.044 s)
+  ok   research gate: 9 policies besides 'direct' refuse to run without research=True (0.0 s)
+  ok   safe path: a failing policy leaves the direct table and is recorded (0.48 s)
+  ok   information boundary: decisions survive 135164 hidden perturbations at 3 checkpoints (0.626 s)
+  ok   ledger: one application per issue, early and late answers refused, journal recovered to the same state (0.007 s)
+  ok   board: empty selection skips the branch, full selection equals the dense pass, strict selection agrees on this fixture (0.01 s)
+  ok   memo: a repeated key is answered from the memo (0.0 s)
+  ok   search: search with an exact evaluator keeps the value of tic-tac-toe (0.102 s)
+  ok   quartz client: server 1.3.0 answers; a request for the GPU way was served as direct (0.028 s)
+
+[rollback_v1.0.0] whl=clipr_net-1.0.0-py3-none-any.whl sha256=077b53174e9a ver=1.0.0 default=direct/mlp bare_torch=False check=10/10 failed=[] stream_ok=True result=PASS
+  ok   estimator: equal policies have zero estimated difference (0.0 s)
+  ok   default stream: the default stream equals the archived direct trial (5074 hits in 2 blocks) (1.072 s)
+  ok   research gate: 9 policies besides 'direct' refuse to run without research=True (0.0 s)
+  ok   safe path: a failing policy leaves the direct table and is recorded (0.379 s)
+  ok   information boundary: decisions survive 135142 hidden perturbations at 3 checkpoints (0.467 s)
+  ok   ledger: one application per issue, early and late answers refused, journal recovered to the same state (0.002 s)
+  ok   board: empty selection skips the branch, full selection equals the dense pass, certified selection keeps decisions (0.009 s)
+  ok   memo: a repeated key is answered from the memo (0.0 s)
+  ok   search: search with an exact evaluator keeps the value of tic-tac-toe (0.096 s)
+  ok   quartz client: server 1.3.0 answers; a request for the GPU way was served as direct (0.008 s)
+
+summary: 6/6 steps PASS; rollback_to_v1_0_0_ok=True
