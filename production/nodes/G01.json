@@ -22,18 +22,18 @@
       "pyproject.toml": "4fb4a199a3a7f1bcb2380edb8459ab8636a08ea796dc66aba070d07ebe34d662",
       "src/clipr_net/__init__.py": "d8c59b68794ba3c0c5dd2e883d399912bd1f9823d1f295648d0dedea5f97b471",
       "src/clipr_net/release.py": "ebf032d188c99662cf18bb194772b82fa824a053f7ed1b38faae296ca9ddbcae",
-      "src/clipr_net/game_contract.py": "f6cbb480edff5f1b8ce8f828a4b1afb387bafad6636e8b444ee4bf8aba47d05b",
+      "src/clipr_net/game_contract.py": "8778fa5625c9a619e07e08916f867a2f00397a8b92ca27d2a6501cdbccf5fe29",
       "tests/test_cli.py": "d172e189c5190502846ef72bd4294844104bf4dd5ec32569adcb6d48779e5342",
-      "tests/test_game_contract.py": "3728fe144e553893078bade33c58ffd76a5e5e67624d4d9683b846098ec29b40",
+      "tests/test_game_contract.py": "845b8adb3cec75f73d1d1028ab73e05410e9d0b40923b499f847aca51a6c8c08",
       "CHANGELOG.md": "d89c17a365e90ef0ef6335cb7cee2f001c44ae1feef3d74a0b5426b446aaac21",
       "production/README.md": "020f6a72c315c88962ceeba53a7aba999b4342e15503754a67409afa707cff9f",
       "production/evidence/G01/game_contract.json": "a9cc804750aaf9af9a223e70305cffd2938398a65a4833c401d48db58a250bc4",
       "production/nodes/A06.json": "c6d52044e0f54db32720eedba34fe15900bd3be14f39a1fe4b5f23822d1a346d"
     }
   },
-  "definitions_and_premises": "SingleReadoutContract registers single delayed binary bandit/stream readouts (feedback_cardinality=1, logged propensity in [min_propensity, 1.0], release_tick == tick + delay, allows_unread_outcomes=False, allows_policy_vector=False, allows_value_target=False). SelfPlayContract registers policy/value game trajectories (legal-masked policy_target summing to 1 within policy_sum_tol, scalar outcome within value_range released at or after terminal_ply + outcome_delay, requires_legal_mask=True, allows_unread_outcomes=False, allows_sibling_branch_rewards=False, allows_single_readout_bit=False). GameMemoKey canonically encodes all seven identifiers with type tags and 8-byte little-endian length prefixes: (state_key, path_key, rng_key, rule_id, weights_sha256, generation, evaluator_id), where path_key is nonempty bytes for history-dependent evaluation and None strictly for Markov evaluation. PartitionedGameCache keys entries by injective canonical_bytes() and verifies full GameMemoKey tuple equality on hits, checks expected_* bindings, tracks path-mode/observed_path aliasing on the 6-field base key, rejects nested forbidden signal fields and unobserved branch_rewards both when enabled and disabled, snapshots cached NumPy arrays read-only, and bypasses cache directly to pure_compute when enabled=False.",
-  "derivation_or_counterexamples": "Verified deterministic isolation properties: (1) ContractRegistry separates SingleReadoutContract ('single_delayed_bit_with_propensity') and SelfPlayContract ('policy_value_trajectory_with_legal_mask'), rejecting duplicate IDs, wrong-kind lookups, cross-contract signal validation, boolean reward_bit/outcome coercion, illegal policy mass, early delayed release, and forbidden unread/sibling fields (4/4 rejected in evidence JSON). (2) GameMemoKey yields 8/8 distinct SHA-256 digests when each of the 7 identifiers is mutated individually from the reference key, distinguishes rule_id='ab'/evaluator_id='c' from rule_id='a'/evaluator_id='bc', and rejects empty/missing/malformed SHA-256/bool-or-negative generation/control-separator inputs. (3) On MNK(3,3,3) transposition paths (0,4,1) and (1,4,0) sharing identical game.key(state), GuardedGameEvaluator automatically infers history_dependent=True from the controller, creates 2 separate cache entries (0.75 vs -0.25), achieves 2 repeat hits with 0 cross-path contamination, and Ring(8) transposition (0,2) vs (2,0) separates similarly (-2.0 vs 2.0); omitting path_key when history_dependent=True, switching observed_path under path_key=None, dropping observed_path on a previously tracked base key, or mixing path-keyed and pathless modes on the same base key all raise CachePartitionError. (4) SiblingBranchGuard blocks 8/8 unobserved sibling reads and 1/1 multi-branch writes on MNK(3,3,3) (0 leaks), and PartitionedGameCache rejects nested forbidden fields and multi-branch branch_rewards both enabled and disabled. (5) With enabled=False (or cache=None), GuardedGameEvaluator invokes pure_evaluator directly with 0 cache entries written, matches exact MNK(3,3,3) solve() value 0.0, and cross_check_with_pure catches poisoned memo outputs with CacheCorrupt and drops the cache.",
-  "implementation": "Bumped version to 1.3.0.dev0 in pyproject.toml, src/clipr_net/__init__.py, and tests/test_cli.py; updated CHANGELOG.md with Unreleased (1.3.0.dev0). Added research-only lazy-imported src/clipr_net/game_contract.py (torch-free; not imported by clipr_net.__init__), registered game_contract as research_only / IMPLEMENTATION_VERIFIED (G01) in src/clipr_net/release.py, and added G01 to known_nodes in tests/test_cli.py. Added tests/test_game_contract.py, deterministic 2x byte-identical production/evidence/G01/game_contract.json (4,679 B), production/nodes/G01.json, and G01-G07 section in production/README.md. policies.DEFAULT stays 'direct' and DEFAULT_STYLE stays 'mlp'.",
+  "definitions_and_premises": "SingleReadoutContract registers single delayed binary bandit/stream readouts (feedback_cardinality=1, logged propensity in [min_propensity, 1.0], release_tick == tick + delay, allows_unread_outcomes=False, allows_policy_vector=False, allows_value_target=False). SelfPlayContract registers policy/value game trajectories (legal-masked policy_target summing to 1 within policy_sum_tol, scalar outcome within value_range released at or after terminal_ply + outcome_delay, requires_legal_mask=True, allows_unread_outcomes=False, allows_sibling_branch_rewards=False, allows_single_readout_bit=False). GameMemoKey canonically encodes all seven identifiers with type tags and 8-byte little-endian length prefixes: (state_key, path_key, rng_key, rule_id, weights_sha256, generation, evaluator_id), where path_key is nonempty bytes for history-dependent evaluation and None strictly for Markov evaluation. PartitionedGameCache keys entries by injective canonical_bytes() and verifies full GameMemoKey tuple equality on hits, checks expected_* bindings, tracks path-mode/observed_path aliasing on the 6-field base key, recursively rejects nested forbidden signal fields and unobserved/unscoped branch_rewards across mappings, non-string sequences, and object-dtype NumPy arrays (with cycle tracking, on writes, hits, verify checks, and disabled bypasses, rejecting non-bool/negative observed_action), snapshots cached NumPy arrays read-only with cycle tracking, and bypasses cache directly to pure_compute when enabled=False.",
+  "derivation_or_counterexamples": "Verified deterministic isolation properties: (1) ContractRegistry separates SingleReadoutContract ('single_delayed_bit_with_propensity') and SelfPlayContract ('policy_value_trajectory_with_legal_mask'), rejecting duplicate IDs, wrong-kind lookups, cross-contract signal validation, boolean reward_bit/outcome coercion, illegal policy mass, early delayed release, and forbidden unread/sibling fields (4/4 rejected in evidence JSON). (2) GameMemoKey yields 8/8 distinct SHA-256 digests when each of the 7 identifiers is mutated individually from the reference key, distinguishes rule_id='ab'/evaluator_id='c' from rule_id='a'/evaluator_id='bc', and rejects empty/missing/malformed SHA-256/bool-or-negative generation/control-separator inputs. (3) On MNK(3,3,3) transposition paths (0,4,1) and (1,4,0) sharing identical game.key(state), GuardedGameEvaluator automatically infers history_dependent=True from the controller, creates 2 separate cache entries (0.75 vs -0.25), achieves 2 repeat hits with 0 cross-path contamination, and Ring(8) transposition (0,2) vs (2,0) separates similarly (-2.0 vs 2.0); omitting path_key when history_dependent=True, switching observed_path under path_key=None, dropping observed_path on a previously tracked base key, or mixing path-keyed and pathless modes on the same base key all raise CachePartitionError. (4) SiblingBranchGuard blocks 8/8 unobserved sibling reads and 1/1 multi-branch writes on MNK(3,3,3) (0 leaks), and PartitionedGameCache recursively rejects nested forbidden fields and 16/16 unobserved or unscoped branch_rewards payloads (top-level, nested dict, list/tuple/deque/object-ndarray-wrapped, non-mapping, non-strict-int keys, nested inside allowed branch_rewards, cyclic payloads, and observed_action=None) plus 2/2 cross-observed_action cache hits when enabled=True, and all 16/16 payloads rejected for both enabled=True and enabled=False. (5) With enabled=False (or cache=None), GuardedGameEvaluator invokes pure_evaluator directly with 0 cache entries written, matches exact MNK(3,3,3) solve() value 0.0, and cross_check_with_pure catches poisoned memo outputs with CacheCorrupt and drops the cache.",
+  "implementation": "Bumped version to 1.3.0.dev0 in pyproject.toml, src/clipr_net/__init__.py, and tests/test_cli.py; updated CHANGELOG.md with Unreleased (1.3.0.dev0). Added research-only lazy-imported src/clipr_net/game_contract.py (torch-free; not imported by clipr_net.__init__), registered game_contract as research_only / IMPLEMENTATION_VERIFIED (G01) in src/clipr_net/release.py, and added G01 to known_nodes in tests/test_cli.py. Hardened PartitionedGameCache._check_output_clean with cycle-safe recursive _check_branch_rewards (plus Sequence/object-ndarray traversal in _check_no_forbidden and _snapshot._freeze), strict observed_action validation, unscoped non-empty/non-mapping branch_rewards rejection when observed_action is None, and hit-path _check_output_clean re-validation. Added tests/test_game_contract.py, deterministic 2x byte-identical production/evidence/G01/game_contract.json (4,679 B), production/nodes/G01.json, and G01-G07 section in production/README.md. policies.DEFAULT stays 'direct' and DEFAULT_STYLE stays 'mlp'.",
   "commands": [
     "PYTHONPATH=src .venv/bin/python -B -m clipr_net.game_contract --out production/evidence/G01/game_contract.json",
     "PYTHONPATH=src .venv/bin/python -B -m clipr_net.game_contract --out /tmp/clipr_g01_check2.json && cmp production/evidence/G01/game_contract.json /tmp/clipr_g01_check2.json && rm -f /tmp/clipr_g01_check2.json",
@@ -45,14 +45,14 @@
     "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_release_artifacts.py"
   ],
   "regression_tests": [
-    "tests/test_game_contract.py, tests/test_cli.py, tests/test_contract.py, tests/test_cache.py, tests/test_search.py, tests/test_roadmap.py, tests/test_production_records.py: 55 passed, 1 skipped, 26 subtests passed in 83.66s (0 failed)."
+    "tests/test_game_contract.py, tests/test_cli.py, tests/test_contract.py, tests/test_cache.py, tests/test_search.py, tests/test_roadmap.py, tests/test_production_records.py, tests/test_release_artifacts.py: 56 passed, 2 skipped, 26 subtests passed in 95.70s (0 failed)."
   ],
   "independent_controls": "2x byte-identical generation of production/evidence/G01/game_contract.json verified via cmp (4,679 B); exact negamax cross-check against clipr_net.games.solve() on MNK(3,3,3); Ring(8) transposition separation test; fresh-subprocess import hygiene confirming bare import clipr_net excludes torch and clipr_net.game_contract and importing clipr_net.game_contract excludes torch.",
   "seeds_and_splits": "Deterministic unit-test and contract-evidence identifiers only (no training runs, no study seeds, no train/test splits): RNG keys derived via canonical_rng_key(1301001/1301002, 'selfplay', 0) in evidence JSON and synthetic integer keys in unit tests.",
   "environment": {
     "workstation": "Linux x86_64, Python 3.12.13, NumPy, CPU-only (CUDA_VISIBLE_DEVICES='', single-threaded OMP/OPENBLAS/MKL; torch unimported by clipr_net and clipr_net.game_contract)"
   },
-  "compute_cost": "CPU single-thread only; 2x game_contract.json generation <1s; targeted pytest suite 83.66s; evidence footprint 4,679 bytes (<200 KiB limit and <5 MiB cap).",
+  "compute_cost": "CPU single-thread only; 2x game_contract.json generation <1s; targeted pytest suite (including test_release_artifacts.py) 95.70s; evidence footprint 4,679 bytes (<200 KiB limit and <5 MiB cap).",
   "evidence": [
     {
       "path": "production/evidence/G01/game_contract.json",
@@ -60,11 +60,11 @@
     },
     {
       "path": "src/clipr_net/game_contract.py",
-      "sha256": "f6cbb480edff5f1b8ce8f828a4b1afb387bafad6636e8b444ee4bf8aba47d05b"
+      "sha256": "8778fa5625c9a619e07e08916f867a2f00397a8b92ca27d2a6501cdbccf5fe29"
     },
     {
       "path": "tests/test_game_contract.py",
-      "sha256": "3728fe144e553893078bade33c58ffd76a5e5e67624d4d9683b846098ec29b40"
+      "sha256": "845b8adb3cec75f73d1d1028ab73e05410e9d0b40923b499f847aca51a6c8c08"
     }
   ],
   "results": {
@@ -89,7 +89,7 @@
     "memo_off_bypasses": 1,
     "memo_off_pure_evals": 1,
     "memo_off_matches_pure": true,
-    "pytest_summary": "55 passed, 1 skipped, 26 subtests passed in 83.66s (0 failed)"
+    "pytest_summary": "56 passed, 2 skipped, 26 subtests passed in 95.70s (0 failed)"
   },
   "failures_and_uncertainty": [
     "G01 verifies observation-contract separation, 7-identifier memo partitioning, sibling-branch guards, and pure-evaluator fallback only; it does not run self-play training (G02), Quartz GPU/CPU integration (G03-G05), or end-to-end playing-strength experiments.",
@@ -116,5 +116,5 @@
     "G03",
     "G04"
   ],
-  "utc": "2026-12-26T07:31:37Z"
+  "utc": "2026-12-26T07:38:47Z"
 }

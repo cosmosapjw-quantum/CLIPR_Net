@@ -440,14 +440,67 @@ def test_zero_unobserved_sibling_branch_reward_leakage():
     w0 = _sample_weights(1.0)
     r0 = canonical_rng_key(1, "s", 0)
     key = GameMemoKey(game.key(s0), None, r0, "mnk-3x3-3", w0, 0, "e")
+    leak_cases = [
+        ({"branch_rewards": {0: 0.0, 1: 1.0}}, 0),
+        ({"meta": {"branch_rewards": {0: 0.0, 1: 1.0}}}, 0),
+        ([{"branch_rewards": {0: 0.0, 1: 1.0}}], 0),
+        ({"items": ({"branch_rewards": {1: 1.0}},)}, 0),
+        ({"branch_rewards": {0: 0.0, 1: 1.0}}, None),
+        ({"meta": {"branch_rewards": {0: 0.0, 1: 1.0}}}, None),
+        ([{"branch_rewards": {0: 0.0, 1: 1.0}}], None),
+        ({"branch_rewards": {0: 0.0}}, None),
+        ({"branch_rewards": [0.0, 1.0]}, 0),
+        ({"branch_rewards": []}, None),
+        ({"branch_rewards": {False: 0.0}}, 0),
+        ({"branch_rewards": {"0": 0.0}}, 0),
+        ({"branch_rewards": {0: {"branch_rewards": {1: 1.0}}}}, 0),
+        (np.array([{"branch_rewards": {0: 0.0, 1: 1.0}}], dtype=object), 0),
+    ]
+    from collections import deque
+
+    leak_cases.append((deque([{"branch_rewards": {0: 0.0, 1: 1.0}}]), 0))
+    cyclic_leak: dict[str, object] = {}
+    cyclic_leak["self"] = cyclic_leak
+    cyclic_leak["nested"] = [{"branch_rewards": {0: 0.0, 1: 1.0}}]
+    leak_cases.append((cyclic_leak, 0))
+
     for enabled in (True, False):
         cache = PartitionedGameCache(enabled=enabled)
         for bad_field in sorted(FORBIDDEN_SIGNAL_FIELDS)[:4]:
             with pytest.raises(UnobservedBranchError):
                 cache.evaluate(key, lambda f=bad_field: {"meta": {f: 1.0}})
-        with pytest.raises(UnobservedBranchError):
-            cache.evaluate(key, lambda: {"branch_rewards": {0: 0.0, 1: 1.0}}, observed_action=0)
+        for payload, obs_action in leak_cases:
+            with pytest.raises(UnobservedBranchError):
+                cache.evaluate(key, lambda p=payload: p, observed_action=obs_action)
+        assert cache.stats["rejected_branch_leaks"] == len(leak_cases)
+        with pytest.raises(CachePartitionError):
+            cache.evaluate(key, lambda: {"branch_rewards": {0: 0.0}}, observed_action=False)
+        with pytest.raises(CachePartitionError):
+            cache.evaluate(key, lambda: {"branch_rewards": {0: 0.0}}, observed_action=-1)
         assert len(cache) == 0
+        # Single matching observed action (nested or top-level) and empty unscoped mapping remain allowed.
+        assert cache.evaluate(key, lambda: {"branch_rewards": {0: 0.25}}, observed_action=0) == {
+            "branch_rewards": {0: 0.25}
+        }
+        if enabled:
+            with pytest.raises(UnobservedBranchError):
+                cache.evaluate(key, lambda: {"branch_rewards": {0: 0.25}}, observed_action=1)
+            with pytest.raises(UnobservedBranchError):
+                cache.evaluate(key, lambda: {"branch_rewards": {0: 0.25}}, observed_action=None)
+            assert cache.stats["rejected_branch_leaks"] == len(leak_cases) + 2
+            assert cache.stats["hits"] == 0
+            cache.drop_all()
+        assert cache.evaluate(key, lambda: {"meta": [{"branch_rewards": {0: 0.5}}]}, observed_action=0) == {
+            "meta": [{"branch_rewards": {0: 0.5}}]
+        }
+        if enabled:
+            cache.drop_all()
+        assert cache.evaluate(key, lambda: {"branch_rewards": {}}, observed_action=None) == {"branch_rewards": {}}
+        if enabled:
+            cache.drop_all()
+        cyclic_clean: dict[str, object] = {"value": 0.0}
+        cyclic_clean["self"] = cyclic_clean
+        assert cache.evaluate(key, lambda: cyclic_clean, observed_action=None)["value"] == 0.0
 
 
 def test_pure_evaluator_fallback_when_exact_memo_disabled():

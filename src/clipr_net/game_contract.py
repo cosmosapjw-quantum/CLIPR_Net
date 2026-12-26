@@ -201,14 +201,24 @@ def _len_prefixed(tag: bytes, payload: bytes) -> bytes:
 def _snapshot(value: Any) -> Any:
     """Deep-copy cached values and mark NumPy arrays read-only."""
     out = deepcopy(value)
+    seen: set[int] = set()
 
     def _freeze(obj: Any) -> None:
+        oid = id(obj)
+        if oid in seen:
+            return
         if isinstance(obj, np.ndarray):
+            seen.add(oid)
+            if obj.dtype.hasobject:
+                for item in obj.flat:
+                    _freeze(item)
             obj.setflags(write=False)
         elif isinstance(obj, Mapping):
+            seen.add(oid)
             for v in obj.values():
                 _freeze(v)
-        elif isinstance(obj, (list, tuple)):
+        elif isinstance(obj, Sequence) and not isinstance(obj, (str, bytes, bytearray, range, memoryview)):
+            seen.add(oid)
             for item in obj:
                 _freeze(item)
 
@@ -229,10 +239,54 @@ def _check_no_forbidden(obj: Any, where: str, _seen: set[int] | None = None) -> 
             if isinstance(k, str) and k in FORBIDDEN_SIGNAL_FIELDS:
                 raise UnobservedBranchError(f"forbidden signal field {k!r} in {where}")
             _check_no_forbidden(v, where, _seen)
-    elif isinstance(obj, (list, tuple)):
+    elif isinstance(obj, Sequence) and not isinstance(obj, (str, bytes, bytearray, range, memoryview)):
         _seen.add(oid)
         for item in obj:
             _check_no_forbidden(item, where, _seen)
+    elif isinstance(obj, np.ndarray) and obj.dtype.hasobject:
+        _seen.add(oid)
+        for item in obj.flat:
+            _check_no_forbidden(item, where, _seen)
+
+
+def _check_branch_rewards(
+    obj: Any,
+    observed_action: int | None,
+    where: str,
+    _seen: set[int] | None = None,
+) -> None:
+    """Fail closed if any nested mapping exposes unobserved branch_rewards."""
+    if _seen is None:
+        _seen = set()
+    oid = id(obj)
+    if oid in _seen:
+        return
+    if isinstance(obj, Mapping):
+        _seen.add(oid)
+        for k, v in obj.items():
+            if isinstance(k, str) and k == "branch_rewards":
+                if not isinstance(v, Mapping):
+                    raise UnobservedBranchError(
+                        f"non-mapping branch_rewards exposes unobserved sibling-branch rewards in {where}"
+                    )
+                if observed_action is None:
+                    if len(v) > 0:
+                        raise UnobservedBranchError(
+                            f"unscoped branch_rewards exposes unobserved branch rewards in {where}"
+                        )
+                elif any(not _is_strict_int(a) or int(a) != observed_action for a in v):
+                    raise UnobservedBranchError(
+                        f"cached output exposes unobserved sibling-branch rewards in {where}"
+                    )
+            _check_branch_rewards(v, observed_action, where, _seen)
+    elif isinstance(obj, Sequence) and not isinstance(obj, (str, bytes, bytearray, range, memoryview)):
+        _seen.add(oid)
+        for item in obj:
+            _check_branch_rewards(item, observed_action, where, _seen)
+    elif isinstance(obj, np.ndarray) and obj.dtype.hasobject:
+        _seen.add(oid)
+        for item in obj.flat:
+            _check_branch_rewards(item, observed_action, where, _seen)
 
 
 def _check_legal_mask(mask: Any, actions: int) -> np.ndarray:
@@ -1066,18 +1120,17 @@ class PartitionedGameCache:
             del self._base_paths[base]
 
     def _check_output_clean(self, value: Any, *, observed_action: int | None) -> None:
+        obs_action = None if observed_action is None else _require_nonneg_int(observed_action, "observed_action")
         try:
             _check_no_forbidden(value, "PartitionedGameCache output")
         except UnobservedBranchError:
             self.stats["rejected_forbidden_fields"] += 1
             raise
-        if isinstance(value, Mapping) and observed_action is not None and "branch_rewards" in value:
-            rewards = value["branch_rewards"]
-            if not isinstance(rewards, Mapping) or any(
-                not _is_strict_int(a) or int(a) != observed_action for a in rewards
-            ):
-                self.stats["rejected_branch_leaks"] += 1
-                raise UnobservedBranchError("cached output exposes unobserved sibling-branch rewards")
+        try:
+            _check_branch_rewards(value, obs_action, "PartitionedGameCache output")
+        except UnobservedBranchError:
+            self.stats["rejected_branch_leaks"] += 1
+            raise
 
     def evaluate(
         self,
@@ -1110,6 +1163,7 @@ class PartitionedGameCache:
             if stored_key.as_tuple() != key.as_tuple():
                 self.stats["rejected_collisions"] += 1
                 raise CachePartitionError("stored GameMemoKey differs from lookup key on one or more identifiers")
+            self._check_output_clean(stored_val, observed_action=observed_action)
             self._data.move_to_end(slot)
             self._record_base(base, key.path_key is not None, obs_tuple)
             self.stats["hits"] += 1
