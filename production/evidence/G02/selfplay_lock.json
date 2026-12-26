@@ -1,0 +1,388 @@
+{
+  "contract_registry": {
+    "schema": "clipr-game-contract-registry/1",
+    "self_play": {
+      "self_play/mnk_3x3_3_diag_v1": {
+        "actions": 9,
+        "allows_sibling_branch_rewards": false,
+        "allows_single_readout_bit": false,
+        "allows_unread_outcomes": false,
+        "contract_id": "self_play/mnk_3x3_3_diag_v1",
+        "contract_kind": "self_play",
+        "history_dependent": false,
+        "learning_signal_type": "policy_value_trajectory_with_legal_mask",
+        "obs_dtype": "float32",
+        "obs_shape": [
+          3,
+          3,
+          3
+        ],
+        "outcome_delay": 0,
+        "policy_sum_tol": 1e-05,
+        "requires_legal_mask": true,
+        "rule_id": "mnk-3x3-3",
+        "value_range": [
+          -1.0,
+          1.0
+        ]
+      },
+      "self_play/mnk_4x4_3_blocked_v1": {
+        "actions": 16,
+        "allows_sibling_branch_rewards": false,
+        "allows_single_readout_bit": false,
+        "allows_unread_outcomes": false,
+        "contract_id": "self_play/mnk_4x4_3_blocked_v1",
+        "contract_kind": "self_play",
+        "history_dependent": false,
+        "learning_signal_type": "policy_value_trajectory_with_legal_mask",
+        "obs_dtype": "float32",
+        "obs_shape": [
+          3,
+          4,
+          4
+        ],
+        "outcome_delay": 0,
+        "policy_sum_tol": 1e-05,
+        "requires_legal_mask": true,
+        "rule_id": "mnk-4x4-3-blocked",
+        "value_range": [
+          -1.0,
+          1.0
+        ]
+      },
+      "self_play/mnk_4x4_3_v1": {
+        "actions": 16,
+        "allows_sibling_branch_rewards": false,
+        "allows_single_readout_bit": false,
+        "allows_unread_outcomes": false,
+        "contract_id": "self_play/mnk_4x4_3_v1",
+        "contract_kind": "self_play",
+        "history_dependent": false,
+        "learning_signal_type": "policy_value_trajectory_with_legal_mask",
+        "obs_dtype": "float32",
+        "obs_shape": [
+          3,
+          4,
+          4
+        ],
+        "outcome_delay": 0,
+        "policy_sum_tol": 1e-05,
+        "requires_legal_mask": true,
+        "rule_id": "mnk-4x4-3",
+        "value_range": [
+          -1.0,
+          1.0
+        ]
+      },
+      "self_play/mnk_5x5_4_v1": {
+        "actions": 25,
+        "allows_sibling_branch_rewards": false,
+        "allows_single_readout_bit": false,
+        "allows_unread_outcomes": false,
+        "contract_id": "self_play/mnk_5x5_4_v1",
+        "contract_kind": "self_play",
+        "history_dependent": false,
+        "learning_signal_type": "policy_value_trajectory_with_legal_mask",
+        "obs_dtype": "float32",
+        "obs_shape": [
+          3,
+          5,
+          5
+        ],
+        "outcome_delay": 0,
+        "policy_sum_tol": 1e-05,
+        "requires_legal_mask": true,
+        "rule_id": "mnk-5x5-4",
+        "value_range": [
+          -1.0,
+          1.0
+        ]
+      },
+      "self_play/ring_6_v1": {
+        "actions": 6,
+        "allows_sibling_branch_rewards": false,
+        "allows_single_readout_bit": false,
+        "allows_unread_outcomes": false,
+        "contract_id": "self_play/ring_6_v1",
+        "contract_kind": "self_play",
+        "history_dependent": false,
+        "learning_signal_type": "policy_value_trajectory_with_legal_mask",
+        "obs_dtype": "float32",
+        "obs_shape": [
+          3,
+          1,
+          6
+        ],
+        "outcome_delay": 0,
+        "policy_sum_tol": 1e-05,
+        "requires_legal_mask": true,
+        "rule_id": "ring-6",
+        "value_range": [
+          -1.0,
+          1.0
+        ]
+      },
+      "self_play/ring_8_v1": {
+        "actions": 8,
+        "allows_sibling_branch_rewards": false,
+        "allows_single_readout_bit": false,
+        "allows_unread_outcomes": false,
+        "contract_id": "self_play/ring_8_v1",
+        "contract_kind": "self_play",
+        "history_dependent": false,
+        "learning_signal_type": "policy_value_trajectory_with_legal_mask",
+        "obs_dtype": "float32",
+        "obs_shape": [
+          3,
+          1,
+          8
+        ],
+        "outcome_delay": 0,
+        "policy_sum_tol": 1e-05,
+        "requires_legal_mask": true,
+        "rule_id": "ring-8",
+        "value_range": [
+          -1.0,
+          1.0
+        ]
+      }
+    },
+    "single_readout": {}
+  },
+  "default_policy": "direct",
+  "default_style": "mlp",
+  "eval_non_diagnostic_games": [
+    "mnk_4x4_3",
+    "ring_6",
+    "mnk_5x5_4",
+    "mnk_4x4_3_blocked",
+    "ring_8"
+  ],
+  "evaluation_separation": {
+    "equal_wall_time": {
+      "cpu_pairs_per_game": 6,
+      "cuda_meter": "clipr_net.cost.EventMeter(sync_top_level_entry=True)",
+      "cuda_pairs_per_game": 4,
+      "devices": [
+        "cpu",
+        "cuda_event_meter"
+      ],
+      "est_moves_per_game": 10.0,
+      "games": [
+        "mnk_4x4_3",
+        "ring_6",
+        "mnk_5x5_4",
+        "mnk_4x4_3_blocked",
+        "ring_8"
+      ],
+      "horizon_formula": "t_move_base = t_move_az + T_train_wall_s / (horizon_games * est_moves_per_game)",
+      "includes_training_cost": true,
+      "move_cap_az_s": 0.008,
+      "seed": 33020101
+    },
+    "fixed_sims": {
+      "calibration_metrics": [
+        "brier",
+        "brier_const_half",
+        "brier_skill",
+        "value_mse",
+        "ece_10bin"
+      ],
+      "ci_method": "two-sided 95% Student-t interval over pair scores",
+      "device": "cpu",
+      "diagnostic_opponent": "minimax_exact (3x3 diagnostic_only, never promoted)",
+      "opponents": [
+        "random",
+        "heuristic_ab",
+        "uniform_puct"
+      ],
+      "pairing": "RQ-24 color-alternating game pairs on identical opening state; unit=pair_score",
+      "pairs_diag_per_seed": 6,
+      "pairs_high_per_seed": 4,
+      "pairs_main_per_seed": 8,
+      "raw_net_ablation": "az_net_greedy (0 search sims)",
+      "sims_high": 64,
+      "sims_main": 32
+    }
+  },
+  "games": [
+    {
+      "actions": 16,
+      "contract_id": "self_play/mnk_4x4_3_v1",
+      "description": "4x4 connect-3 base training board",
+      "diagnostic_only": false,
+      "family": "mnk",
+      "name": "mnk_4x4_3",
+      "obs_shape": [
+        3,
+        4,
+        4
+      ],
+      "promoted_as_strategic_learning": false,
+      "rule_id": "mnk-4x4-3",
+      "split": "in_distribution"
+    },
+    {
+      "actions": 6,
+      "contract_id": "self_play/ring_6_v1",
+      "description": "6-site piece ring base training rule",
+      "diagnostic_only": false,
+      "family": "ring",
+      "name": "ring_6",
+      "obs_shape": [
+        3,
+        1,
+        6
+      ],
+      "promoted_as_strategic_learning": false,
+      "rule_id": "ring-6",
+      "split": "in_distribution"
+    },
+    {
+      "actions": 25,
+      "contract_id": "self_play/mnk_5x5_4_v1",
+      "description": "5x5 connect-4 held-out board size and k=4 rule",
+      "diagnostic_only": false,
+      "family": "mnk",
+      "name": "mnk_5x5_4",
+      "obs_shape": [
+        3,
+        5,
+        5
+      ],
+      "promoted_as_strategic_learning": false,
+      "rule_id": "mnk-5x5-4",
+      "split": "held_out"
+    },
+    {
+      "actions": 16,
+      "contract_id": "self_play/mnk_4x4_3_blocked_v1",
+      "description": "4x4 connect-3 with blocked center cells (5, 10)",
+      "diagnostic_only": false,
+      "family": "mnk",
+      "name": "mnk_4x4_3_blocked",
+      "obs_shape": [
+        3,
+        4,
+        4
+      ],
+      "promoted_as_strategic_learning": false,
+      "rule_id": "mnk-4x4-3-blocked",
+      "split": "held_out"
+    },
+    {
+      "actions": 8,
+      "contract_id": "self_play/ring_8_v1",
+      "description": "8-site piece ring held-out board size",
+      "diagnostic_only": false,
+      "family": "ring",
+      "name": "ring_8",
+      "obs_shape": [
+        3,
+        1,
+        8
+      ],
+      "promoted_as_strategic_learning": false,
+      "rule_id": "ring-8",
+      "split": "held_out"
+    },
+    {
+      "actions": 9,
+      "contract_id": "self_play/mnk_3x3_3_diag_v1",
+      "description": "3x3 exact minimax control strictly for diagnostics",
+      "diagnostic_only": true,
+      "family": "mnk",
+      "name": "mnk_3x3_3_diagnostic",
+      "obs_shape": [
+        3,
+        3,
+        3
+      ],
+      "promoted_as_strategic_learning": false,
+      "rule_id": "mnk-3x3-3",
+      "split": "diagnostic_only"
+    }
+  ],
+  "honesty_rules": [
+    "3x3 exact minimax tic-tac-toe is strictly diagnostic_only and never promoted as strategic learning.",
+    "Report memo-on vs memo-off call counts separately from strategic performance.",
+    "Report held-out rule/size regressions and equal-wall-time lags verbatim.",
+    "Separate fixed-simulation counts from equal-wall-time evaluations including training cost."
+  ],
+  "model": {
+    "arch": "GeneralAZNet",
+    "batch_norm": false,
+    "channels": 24,
+    "input_channel_meaning": [
+      "plane0",
+      "plane1",
+      "plane2",
+      "rule_family_flag"
+    ],
+    "input_channels": 4,
+    "policy_head": "conv1x1(C->8)->relu->conv1x1(8->1)->flatten",
+    "residual_blocks": 1,
+    "symmetries": {
+      "mnk": "dihedral_d4_8x",
+      "ring": "cyclic_shift_6x_no_reflection"
+    },
+    "value_head": "conv1x1(C->8)->relu->[mean,max](16)->fc(16->16)->relu->fc(16->1)->tanh"
+  },
+  "node": "G02",
+  "research_only": true,
+  "schema": "clipr-g02-selfplay-lock/1",
+  "seed_disjointness": {
+    "all_prior_seed_int_count": 443,
+    "candidate_seed_count": 7,
+    "checked_file_count": 60,
+    "g01_overlap": [],
+    "g02_seed_block": "33020000..33029999",
+    "ok": true,
+    "prior_collisions": [],
+    "unique_candidate_seeds": 7,
+    "v1_confirm_range_overlap": []
+  },
+  "seeds": {
+    "all_g02_seeds": [
+      33020101,
+      33020102,
+      33020103,
+      33021101,
+      33021102,
+      33021103,
+      33029001
+    ],
+    "diagnostic_seed": 33029001,
+    "equal_wall_seed": 33020101,
+    "eval_seeds": [
+      33021101,
+      33021102,
+      33021103
+    ],
+    "train_seeds": [
+      33020101,
+      33020102,
+      33020103
+    ]
+  },
+  "selfplay_training": {
+    "batch_size": 32,
+    "c_puct": 1.5,
+    "dirichlet_alpha_mnk": 0.3,
+    "dirichlet_alpha_ring": 0.4,
+    "dirichlet_eps": 0.25,
+    "epochs_per_gen": 8,
+    "games_per_gen_per_rule": 20,
+    "generations": 4,
+    "loss_formula": "masked_soft_ce(policy_logits, pi_visits) + mse(tanh(value_logit), z_outcome)",
+    "lr": 0.003,
+    "replay_buffer_generations": 3,
+    "selfplay_sims": 24,
+    "temp_one_plies": 4,
+    "weight_decay": 0.0001
+  },
+  "train_games": [
+    "mnk_4x4_3",
+    "ring_6"
+  ]
+}

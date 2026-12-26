@@ -1,0 +1,235 @@
+{
+  "node": "G02",
+  "title": "General policy/value self-play, PUCT, held-out rules/sizes, and equal-wall-time separation",
+  "purpose": "Evaluate a genuine PyTorch policy/value neural network (GeneralAZNet) trained by multi-generation self-play + PUCT under G01 SelfPlayContract and 7-identifier PartitionedGameCache across both in-distribution games (mnk_4x4_3, ring_6) and held-out unseen rule variants and board sizes (mnk_5x5_4, mnk_4x4_3_blocked, ring_8), while keeping 3x3 exact tic-tac-toe minimax strictly diagnostic_only and separating fixed-simulation comparisons from equal-wall-time evaluations (including training cost) on CPU and deterministic CUDA EventMeter.",
+  "problem_and_hypothesis": "Demonstrating strategic self-play learning requires testing beyond solved 3x3 tic-tac-toe and separating exact memo speedups from policy/value generalization. A shared size-agnostic residual convolutional policy/value network trained strictly on MNK(4,4,3) and Ring(6) may transfer zero-shot to larger boards (MNK(5,5,4), Ring(8)) and rule variants (blocked-center 4x4 connect-3) at fixed simulation counts; however, on small boards, upfront training wall time and distribution shift against stronger tactical search baselines may erase or reverse equal-wall-time advantage and degrade value calibration.",
+  "motivation_link": "Implements roadmap G02 under its pass and fail criteria: separate fixed simulation count from equal wall-time (including training cost), run paired color-alternating games (RQ-24 game-level pairing), evaluate against independent opponents (random, heuristic_ab, uniform_puct, and diagnostic-only exact minimax on 3x3), record 100% legal-move rate and value calibration (Brier score and 10-bin ECE), and never promote toy 3x3 memo gains as strategic learning.",
+  "failure_conditions": [
+    "selfplay_lock.json written after runs, non-deterministic, or colliding with any prior v1.0.0, J, A, or G01 seeds",
+    "3x3 exact tic-tac-toe minimax or memo hit counts promoted as strategic learning or included in training",
+    "fixed simulation counts conflated with equal wall-time or training cost omitted from equal-wall-time budgets",
+    "color-swapped games treated as independent samples instead of RQ-24 game-level pairs",
+    "any SelfPlayContract violation, pure-evaluator cross-check mismatch, or legal-move rate < 100%",
+    "held-out regressions, heuristic_ab lags, equal-wall-time reversals, or value miscalibration omitted",
+    "bare import clipr_net importing torch or game_contract, default policy drifting from direct/mlp, frozen files modified, or host-local identifiers leaking into tracked files"
+  ],
+  "input": {
+    "depends_on": [
+      "G01"
+    ],
+    "base_commit": "4cb56788343ba8d8dbf74f84061abfc298658795",
+    "base_tree": "f98fb47627cc54e497d3240a5c03a2056f74456d",
+    "data_sha256": {
+      "production/nodes/G01.json": "768c5e00b574c09fa3b5f1d812f6214a00f0bb67391416862423b5cbf0204263",
+      "src/clipr_net/game_contract.py": "da9d5ea9bec31c2d7fce6766392922908f3f12797691ee1c978f10400f182dc1",
+      "src/clipr_net/games.py": "ddb2b991835c6a308e85e527af8e3ebdf05109cc2bbca02e2c546e165e3dbd65",
+      "src/clipr_net/search.py": "178f779b7b4bc24a3477da26484acb9f18344018e4488354bd9089c7442691aa",
+      "src/clipr_net/cost.py": "2bc449064b2881688a66d590df53c4e3f148454d68511c3545305a995b006872",
+      "studies/games/az_general.py": "87ee70c4143210e13b87eea313aae0c55c20391d393df1123ddb77f5c1f41ebf",
+      "tests/test_az_general.py": "0aa5ae2b457ea90c9985dc3e02b301a318186e8ed111bc88a0b62ea759afb3da",
+      "production/evidence/G02/selfplay_lock.json": "00f34fe5ada85ffbbe536d1ea3677edce6e336b4c5777b567f1e5ffea9eecc32",
+      "production/evidence/G02/games.xz": "bfdd00ee064334dcb1f4a4c9a8b4c38d298b480be03ca17f48460bbb800b4126",
+      "production/evidence/G02/arena.json": "fe64efd74bbd78f3fc56f2a53a948e04efd2ee733d44330178ae584064fc5b88"
+    }
+  },
+  "definitions_and_premises": "Six SelfPlayContract entries are registered via clipr_net.game_contract.ContractRegistry: trained in-distribution (mnk_4x4_3, ring_6), held-out never-trained (mnk_5x5_4, mnk_4x4_3_blocked with permanently blocked cells (5, 10) encoded as state 3 / zero board planes and excluded from winning lines, and ring_8), and diagnostic_only (mnk_3x3_3_diagnostic using clipr_net.games.solve() strictly as an evaluator, never promoted). GeneralAZNet (12,002 params, 4 input planes [plane0, plane1, plane2, rule_family_flag], 24 channels, 1 residual block, zero BatchNorm, 1x1 conv policy head, mean+max pool value head) supports arbitrary (H, W) shapes. Dirichlet root noise is passed via Search.run(..., prior=noised) so GuardedGameEvaluator and its 7-identifier PartitionedGameCache remain strictly Markov and deterministic. Statistical unit is the RQ-24 color-alternating pair score d_p = (s_A + s_B) / 2 over shared openings with two-sided 95% Student-t CIs (unclamped linear intervals). Value calibration maps v in [-1, 1] to p = (v + 1) / 2 and outcome z in {-1, 0, 1} to y = (z + 1) / 2 for Brier score, constant-0.5 Brier skill, raw value MSE, and 10-bin ECE. Equal-wall-time charges training wall time T_train across arena horizon H via t_move_base = t_move_az + T_train / (H * est_moves_per_game) with est_moves_per_game=10.0.",
+  "derivation_or_counterexamples": "Observed empirical split across all locked evaluations: (1) Multi-generation training (seed 33020101, 4 gens) decreases policy CE 1.8687->1.6288 and value MSE 0.9580->0.2509 with 3,308 SelfPlayStepSignal steps validated (0 violations), 24/24 self-play and 15/15 arena pure-evaluator cross-checks passing, and 100% legal moves across all 2,568 replayed games in games.xz. (2) Fixed sims=32 (24 pairs / 48 games per matchup per game): az_net_puct beats uniform_puct on every in-distribution and held-out game (mnk_4x4_3 0.792 [0.685,0.898], ring_6 0.792 [0.685,0.898], mnk_4x4_3_blocked 0.750 [0.642,0.858], mnk_5x5_4 0.750 [0.625,0.875], ring_8 0.854 [0.756,0.952]); raw zero-search az_net_greedy beats random on all 5 games (0.646-0.948). Against independent tactical heuristic_ab, az_net_puct leads on Ring (ring_6 0.562 [0.491,0.634], ring_8 0.625 [0.469,0.781]) while honestly lagging on MNK (mnk_4x4_3 0.354 [0.256,0.452], mnk_4x4_3_blocked 0.312 [0.218,0.407], mnk_5x5_4 0.167 [0.065,0.268]), though still ahead of uniform_puct (0.000/0.042/0.083). At sims=64 (12 pairs), az_net_puct stays ahead of uniform_puct (0.646-0.750) and reaches 0.500 vs heuristic_ab on mnk_4x4_3. (3) Equal wall-time including training cost reverses the advantage: CPU (13.7555 s train, az 8.0 ms/move vs base 30.926 ms/move, total az 15.673 s vs base 7.8525 s) drops to mnk_4x4_3 0.583, mnk_4x4_3_blocked 0.083 [-0.052,0.219], mnk_5x5_4 0.375, ring_6 0.500, ring_8 0.500; CUDA RTX 3070 Ti EventMeter (36.7501 s train = 2.67x slower than CPU, exact phase telescoping total_excl_wall_ms=31513.081 diff 0.0, cpu_submit_ms=23040.141, compute_gpu_ms=14961.616, transfer_h2d_gpu_ms=7785.630, transfer_d2h_gpu_ms=601.115, sync_exit_ms=4931.166) loses across all 5 games (0.000-0.375, total az 38.1507 s vs base 15.669 s). (4) Value calibration is strong on in-distribution ring_6 (Brier 0.0600/0.0675, skill +0.760/+0.730, ECE 0.0775/0.1021) but severely miscalibrated on held-out MNK vs heuristic_ab (mnk_5x5_4 Brier 0.6267, skill -1.507, ECE 0.6485; mnk_4x4_3_blocked Brier 0.3300 vs const-0.5 0.0756, skill -3.363, ECE 0.4981, raw legal mass 0.7159). (5) Diagnostic 3x3 control records memo_on 81 net calls / 13 hits vs memo_off 94 pure calls / 0 entries with identical moves [4,0,3,5,8,1,2,6,7], explicitly labeled diagnostic_only and never promoted.",
+  "implementation": "Added research-only studies/games/az_general.py (leaving src/clipr_net/, policies.DEFAULT=\"direct\", DEFAULT_STYLE=\"mlp\", and frozen records untouched), locked 2x byte-identical production/evidence/G02/selfplay_lock.json (10,513 B) first, executed CPU run (70.115 s) emitting production/evidence/G02/games.xz (25,484 B, 2,568 games) and production/evidence/G02/arena.json (133,859 B -> 139,950 B after CUDA merge), executed deterministic CUDA EventMeter slice (58 s, RTX 3070 Ti, CUBLAS_WORKSPACE_CONFIG=:4096:8), added tests/test_az_general.py (7 tests incl. 100% replay of all 2,568 games), and updated production/README.md.",
+  "commands": [
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B studies/games/az_general.py --lock-only",
+    "CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B studies/games/az_general.py --lock-only (2x byte-identical cmp verified)",
+    "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B studies/games/az_general.py --run-cpu",
+    "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUBLAS_WORKSPACE_CONFIG=:4096:8 CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src .venv/bin/python -B studies/games/az_general.py --run-cuda",
+    "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_az_general.py tests/test_game_contract.py tests/test_cli.py tests/test_roadmap.py tests/test_production_records.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08 A01 A02 A03 A04 A05 A06 G01 G02",
+    "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' PYTHONPATH=src .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_release_artifacts.py"
+  ],
+  "regression_tests": [
+    "tests/test_az_general.py, tests/test_game_contract.py, tests/test_cli.py, tests/test_roadmap.py, tests/test_production_records.py, tests/test_release_artifacts.py: 36 passed, 1 skipped, 26 subtests passed (0 failed; includes 100% legality and terminal-outcome replay of all 2,568 games in games.xz and test_release_artifacts.py re-run after SHA256SUMS regeneration)."
+  ],
+  "independent_controls": "Independent opponents (uniform random, hand-coded tactical alpha-beta heuristic_ab, uniform_puct search-only control, raw zero-search az_net_greedy, and diagnostic-only exact 3x3 minimax via clipr_net.games.solve()); 2x byte-identical selfplay_lock.json; 24/24 self-play, 15/15 CPU arena, and 8/8 CUDA pure-evaluator cross-checks; memo-on vs memo-off exact move parity on 3x3; 100% replay verification of all 2,568 games in games.xz; fresh-subprocess import hygiene confirming clipr_net excludes torch and clipr_net.game_contract.",
+  "seeds_and_splits": "Disjoint seed block 33020000..33029999 verified with 0 collisions across 60 prior files / 443 prior seed ints, v1.0.0 [9001..9128], and G01 (1301001, 1301002, 1302016): train_seeds=[33020101, 33020102, 33020103], eval_seeds=[33021101, 33021102, 33021103], diagnostic_seed=33029001, equal_wall_seed=33020101. Train split={mnk_4x4_3, ring_6}; held-out split={mnk_5x5_4, mnk_4x4_3_blocked, ring_8}; diagnostic-only={mnk_3x3_3_diagnostic}.",
+  "environment": {
+    "cpu": "Linux x86_64, Python 3.12.13, PyTorch 2.11.0+cu128, CPU-only (CUDA_VISIBLE_DEVICES='', OMP/OPENBLAS/MKL=1)",
+    "cuda": "NVIDIA GeForce RTX 3070 Ti, CUBLAS_WORKSPACE_CONFIG=:4096:8, torch.use_deterministic_algorithms(True), EventMeter(sync_top_level_entry=True)"
+  },
+  "compute_cost": "CPU full self-play + fixed-sims + diag + CPU equal-wall-time: 70.115 s; CUDA EventMeter equal-wall-time slice: ~58 s (36.7501 s train); total evidence directory: 175,947 B (<5 MiB cap; games.xz 25,484 B < 2 MiB; arena.json 139,950 B < 300 KiB).",
+  "evidence": [
+    {
+      "path": "production/evidence/G02/selfplay_lock.json",
+      "sha256": "00f34fe5ada85ffbbe536d1ea3677edce6e336b4c5777b567f1e5ffea9eecc32"
+    },
+    {
+      "path": "production/evidence/G02/games.xz",
+      "sha256": "bfdd00ee064334dcb1f4a4c9a8b4c38d298b480be03ca17f48460bbb800b4126"
+    },
+    {
+      "path": "production/evidence/G02/arena.json",
+      "sha256": "fe64efd74bbd78f3fc56f2a53a948e04efd2ee733d44330178ae584064fc5b88"
+    },
+    {
+      "path": "studies/games/az_general.py",
+      "sha256": "87ee70c4143210e13b87eea313aae0c55c20391d393df1123ddb77f5c1f41ebf"
+    },
+    {
+      "path": "tests/test_az_general.py",
+      "sha256": "0aa5ae2b457ea90c9985dc3e02b301a318186e8ed111bc88a0b62ea759afb3da"
+    }
+  ],
+  "results": {
+    "default_policy": "direct/mlp",
+    "selfplay_lock_sha256": "00f34fe5ada85ffbbe536d1ea3677edce6e336b4c5777b567f1e5ffea9eecc32",
+    "selfplay_lock_bytes": 10513,
+    "games_xz_sha256": "bfdd00ee064334dcb1f4a4c9a8b4c38d298b480be03ca17f48460bbb800b4126",
+    "games_xz_bytes": 25484,
+    "games_record_count": 2568,
+    "arena_json_sha256": "fe64efd74bbd78f3fc56f2a53a948e04efd2ee733d44330178ae584064fc5b88",
+    "arena_json_bytes": 139950,
+    "total_evidence_bytes": 175947,
+    "seed_collisions": 0,
+    "prior_files_checked": 60,
+    "prior_seed_ints_checked": 443,
+    "model_param_count": 12002,
+    "contract_steps_validated_cpu": 3308,
+    "contract_violations_cpu": 0,
+    "contract_violations_cuda": 0,
+    "all_legal_move_rate_100pct": true,
+    "selfplay_pure_checks": "24/24",
+    "arena_pure_checks": "15/15",
+    "cuda_pure_checks": "8/8",
+    "fixed_sims_32_vs_uniform_puct_wr": {
+      "mnk_4x4_3": 0.791667,
+      "mnk_4x4_3_blocked": 0.75,
+      "mnk_5x5_4": 0.75,
+      "ring_6": 0.791667,
+      "ring_8": 0.854167
+    },
+    "fixed_sims_32_vs_heuristic_ab_wr": {
+      "mnk_4x4_3": 0.354167,
+      "mnk_4x4_3_blocked": 0.3125,
+      "mnk_5x5_4": 0.166667,
+      "ring_6": 0.5625,
+      "ring_8": 0.625
+    },
+    "fixed_sims_32_vs_random_wr": {
+      "mnk_4x4_3": 0.958333,
+      "mnk_4x4_3_blocked": 0.947917,
+      "mnk_5x5_4": 0.9375,
+      "ring_6": 0.833333,
+      "ring_8": 0.854167
+    },
+    "fixed_sims_64_vs_uniform_puct_wr": {
+      "mnk_4x4_3": 0.708333,
+      "mnk_4x4_3_blocked": 0.645833,
+      "mnk_5x5_4": 0.75,
+      "ring_6": 0.75,
+      "ring_8": 0.75
+    },
+    "fixed_sims_64_vs_heuristic_ab_wr": {
+      "mnk_4x4_3": 0.5,
+      "mnk_4x4_3_blocked": 0.395833,
+      "mnk_5x5_4": 0.166667,
+      "ring_6": 0.583333,
+      "ring_8": 0.583333
+    },
+    "equal_wall_time_cpu_train_s": 13.7555,
+    "equal_wall_time_cpu_wr": {
+      "mnk_4x4_3": 0.583333,
+      "mnk_4x4_3_blocked": 0.083333,
+      "mnk_5x5_4": 0.375,
+      "ring_6": 0.5,
+      "ring_8": 0.5
+    },
+    "equal_wall_time_cuda_train_s": 36.7501,
+    "equal_wall_time_cuda_wr": {
+      "mnk_4x4_3": 0.375,
+      "mnk_4x4_3_blocked": 0.0,
+      "mnk_5x5_4": 0.125,
+      "ring_6": 0.375,
+      "ring_8": 0.125
+    },
+    "cuda_event_meter_totals_ms": {
+      "compute_gpu_ms": 14961.616,
+      "cpu_submit_ms": 23040.141,
+      "cpu_sync_spin_ms": 5054.205,
+      "sync_entry_ms": 138.028,
+      "sync_exit_ms": 4931.166,
+      "total_excl_wall_ms": 31513.081,
+      "transfer_d2h_gpu_ms": 601.115,
+      "transfer_h2d_gpu_ms": 7785.63
+    },
+    "cuda_phase_telescoping_diff_ms": 0.0,
+    "equal_wall_time_verdict": "NEGATIVE_LAGS_UNIFORM_PUCT",
+    "mnk_vs_heuristic_ab_verdict": "LAGS_HEURISTIC_AB",
+    "value_calibration_vs_heuristic_ab": {
+      "mnk_4x4_3": {
+        "brier": 0.231805,
+        "brier_skill": 0.072779,
+        "ece": 0.21906
+      },
+      "mnk_4x4_3_blocked": {
+        "brier": 0.330006,
+        "brier_skill": -3.362788,
+        "ece": 0.498056
+      },
+      "mnk_5x5_4": {
+        "brier": 0.626699,
+        "brier_skill": -1.506796,
+        "ece": 0.648544
+      },
+      "ring_6": {
+        "brier": 0.060018,
+        "brier_skill": 0.759929,
+        "ece": 0.077509
+      },
+      "ring_8": {
+        "brier": 0.221502,
+        "brier_skill": 0.113993,
+        "ece": 0.193186
+      }
+    },
+    "raw_legal_mass_mean": {
+      "mnk_3x3_3_diagnostic": 0.916375,
+      "mnk_4x4_3": 0.988312,
+      "mnk_4x4_3_blocked": 0.715938,
+      "mnk_5x5_4": 0.987066,
+      "ring_6": 0.999624,
+      "ring_8": 0.999668
+    },
+    "diagnostic_3x3_promoted_as_strategic_learning": false,
+    "diagnostic_3x3_memo_on_calls": 81,
+    "diagnostic_3x3_memo_off_calls": 94,
+    "diagnostic_3x3_memo_exact_match": true,
+    "pytest_summary": "36 passed, 1 skipped, 26 subtests passed (0 failed)"
+  },
+  "failures_and_uncertainty": [
+    "Equal-wall-time evaluation (including training cost) is NEGATIVE: az_net_puct loses or ties uniform_puct on 4/5 CPU games (0.083 on mnk_4x4_3_blocked, 0.375 on mnk_5x5_4, 0.500 on ring_6/ring_8) and loses all 5/5 CUDA games (0.000-0.375) because small-board training takes 13.76 s on CPU and 36.75 s on RTX 3070 Ti (2.67x slower due to launch/H2D/sync overhead). Actual games averaged ~4 moves/player (< locked est_moves_per_game=10.0), so uniform_puct spent less than half of az_total_wall_s and still outperformed.",
+    "Against hand-coded tactical heuristic_ab, az_net_puct honestly lags across all three MNK boards at sims=32 (0.167-0.354) and on held-out mnk_4x4_3_blocked (0.396) and mnk_5x5_4 (0.167) at sims=64.",
+    "Value calibration degrades severely under distribution shift to heuristic_ab on held-out MNK (mnk_5x5_4 Brier=0.6267, skill=-1.507, ECE=0.6485; mnk_4x4_3_blocked Brier=0.3300 vs const-0.5 0.0756, skill=-3.363, ECE=0.4981), and unmasked raw policy mass on mnk_4x4_3_blocked drops to mean 0.7159 (min 0.0000) because the unblocked-trained net places mass on permanently blocked cells prior to legal masking.",
+    "Unclamped symmetric Student-t 95% CIs can extend slightly past [0, 1] near extreme win rates (e.g., 0.958 -> [0.899, 1.018]).",
+    "3x3 exact minimax results and memo hit counts are strictly diagnostic controls and never promoted as strategic learning. Only 3 training seeds (and 1 seed for equal-wall-time CPU/CUDA) were evaluated; larger self-play budgets or batched GPU MCTS could shift the break-even horizon."
+  ],
+  "findings": [
+    "At fixed sims=32, a single 12,002-param size-agnostic GeneralAZNet trained solely on mnk_4x4_3 and ring_6 transfers zero-shot to beat uniform_puct on every in-distribution and held-out game (0.750-0.854, all 95% CI lows > 0.50), and raw zero-search az_net_greedy beats random on all 5 games (0.646-0.948).",
+    "At fixed sims=32, az_net_puct beats independent heuristic_ab on Ring (ring_6 0.562, ring_8 0.625) and clearly outperforms uniform_puct on MNK, yet honestly lags heuristic_ab on MNK (0.167-0.354).",
+    "When training wall cost is charged in equal-wall-time evaluation, upfront overhead dominates at short horizons: CPU lags/ties on 4/5 games (held-out mnk_4x4_3_blocked 0.083) and CUDA RTX 3070 Ti lags on 5/5 games (0.000-0.375; train 36.75 s vs CPU 13.76 s, cpu_submit_ms 23,040 ms vs compute_gpu_ms 14,962 ms, exact phase telescoping diff 0.0 ms).",
+    "Value calibration (Brier/ECE) separates genuine transfer (ring_6 Brier 0.0600/ECE 0.0775) from shift-induced overconfidence (held-out mnk_5x5_4 vs heuristic_ab Brier 0.6267/ECE 0.6485; blocked-center raw legal mass 0.7159).",
+    "G01 SelfPlayContract and 7-identifier PartitionedGameCache operated with 0 contract violations, 47/47 passing pure-evaluator cross-checks across CPU/CUDA, 100% legal moves across all 2,568 replayed games, and strict diagnostic-only isolation of 3x3 minimax; policies.DEFAULT=\"direct\" and DEFAULT_STYLE=\"mlp\" remain unchanged."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Separate fixed simulation count from equal wall-time (including training cost), evaluate across unseen rules and board sizes with paired color-alternating games (RQ-24), record independent evaluators, 95% paired CIs, 100% legal-move rate, and value calibration (Brier/ECE), and never promote toy 3x3 memo gains as strategic learning.",
+    "observed": "selfplay_lock.json locked first (2x byte-identical, 0 collisions across 60 prior files / 443 prior seed ints); fixed sims=32/64 and equal wall-time (CPU + CUDA RTX 3070 Ti EventMeter, exact telescoping diff 0.0 ms) strictly separated; RQ-24 paired CIs, independent evaluators (random, heuristic_ab, uniform_puct, diagnostic-only 3x3 minimax), 100% legal moves across all 2,568 replayed games, 0 G01 contract violations, 47/47 pure cross-checks, and Brier/ECE calibration all recorded; honest negative equal-wall-time, MNK heuristic_ab lag, and held-out value miscalibration disclosed verbatim; 3x3 minimax strictly diagnostic_only; 36 passed, 1 skipped, 26 subtests passed (0 failed).",
+    "verdict": "PASS"
+  },
+  "scope": "Research-only G02 self-play evaluation for 1.3.0.dev0. Leaves src/clipr_net/, frozen P*.json/R*.json/J*.json/A*.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, policies.DEFAULT=\"direct\", DEFAULT_STYLE=\"mlp\", and the 3 untracked host-local files untouched. Does not execute G03-G07, touch read-only QUARTZ, create tags, or push.",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "Completed locked G02 self-play study (studies/games/az_general.py) on 3 disjoint 3302xxxx seeds using G01 contracts and 7-identifier memo partitioning, showing zero-shot fixed-sim transfer over uniform_puct across all 5 in-distribution and held-out games (0.750-0.854 at sims=32), honest lags against tactical heuristic_ab on MNK (0.167-0.354) and in equal-wall-time CPU (0.083-0.583) and CUDA (0.000-0.375) evaluations, and held-out MNK value miscalibration (Brier up to 0.6267, ECE up to 0.6485), with 3x3 minimax kept strictly diagnostic_only and 100% legal replay across 2,568 games.",
+  "next": [
+    "G06"
+  ],
+  "utc": "2026-12-26T08:00:37Z"
+}

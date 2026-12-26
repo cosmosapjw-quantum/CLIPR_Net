@@ -1,0 +1,4538 @@
+{
+  "contract_audit": {
+    "all_legal_move_rate_100pct": true,
+    "arena_memo_hits": 53051,
+    "arena_memo_misses": 30023,
+    "arena_pure_checks_ok": 15,
+    "arena_pure_checks_total": 15,
+    "selfplay_contract_violations": 0,
+    "selfplay_memo_hits": 42811,
+    "selfplay_memo_misses": 14510,
+    "selfplay_pure_checks_ok": 24,
+    "selfplay_pure_checks_total": 24,
+    "selfplay_steps_validated": 3308
+  },
+  "cpu_study_wall_s": 70.115,
+  "default_policy": "direct",
+  "default_style": "mlp",
+  "diagnostic_3x3_control": {
+    "diagnostic_only": true,
+    "matchups": {
+      "az_net_puct_vs_heuristic_ab": {
+        "ci95_high": -0.132051,
+        "ci95_low": -0.47906,
+        "ci95_wr_high": 0.433974,
+        "ci95_wr_low": 0.26047,
+        "draws": 19,
+        "legal_move_rate": 1.0,
+        "legal_moves": 220,
+        "losses": 14,
+        "mean_score": -0.305556,
+        "n_pairs": 18,
+        "per_seed": {
+          "33020101": {
+            "ci95_high": 0.095097,
+            "ci95_low": -0.761764,
+            "ci95_wr_high": 0.547548,
+            "ci95_wr_low": 0.119118,
+            "mean_score": -0.333333,
+            "n_pairs": 6,
+            "sd_pair": 0.408248,
+            "se_pair": 0.166667,
+            "total_games": 12,
+            "win_rate_half_draw": 0.333333
+          },
+          "33020102": {
+            "ci95_high": -0.202452,
+            "ci95_low": -0.630882,
+            "ci95_wr_high": 0.398774,
+            "ci95_wr_low": 0.184559,
+            "mean_score": -0.416667,
+            "n_pairs": 6,
+            "sd_pair": 0.204124,
+            "se_pair": 0.083333,
+            "total_games": 12,
+            "win_rate_half_draw": 0.291667
+          },
+          "33020103": {
+            "ci95_high": 0.261764,
+            "ci95_low": -0.595097,
+            "ci95_wr_high": 0.630882,
+            "ci95_wr_low": 0.202452,
+            "mean_score": -0.166667,
+            "n_pairs": 6,
+            "sd_pair": 0.408248,
+            "se_pair": 0.166667,
+            "total_games": 12,
+            "win_rate_half_draw": 0.416667
+          }
+        },
+        "sd_pair": 0.348901,
+        "se_pair": 0.082237,
+        "total_games": 36,
+        "total_moves": 220,
+        "win_rate_half_draw": 0.347222,
+        "wins": 3
+      },
+      "az_net_puct_vs_minimax_exact": {
+        "ci95_high": -0.082885,
+        "ci95_low": -0.472671,
+        "ci95_wr_high": 0.458558,
+        "ci95_wr_low": 0.263665,
+        "draws": 12,
+        "legal_move_rate": 1.0,
+        "legal_moves": 202,
+        "losses": 17,
+        "mean_score": -0.277778,
+        "n_pairs": 18,
+        "per_seed": {
+          "33020101": {
+            "ci95_high": -0.021673,
+            "ci95_low": -0.81166,
+            "ci95_wr_high": 0.489163,
+            "ci95_wr_low": 0.09417,
+            "mean_score": -0.416667,
+            "n_pairs": 6,
+            "sd_pair": 0.376386,
+            "se_pair": 0.153659,
+            "total_games": 12,
+            "win_rate_half_draw": 0.291667
+          },
+          "33020102": {
+            "ci95_high": 0.099232,
+            "ci95_low": -0.932565,
+            "ci95_wr_high": 0.549616,
+            "ci95_wr_low": 0.033717,
+            "mean_score": -0.416667,
+            "n_pairs": 6,
+            "sd_pair": 0.491596,
+            "se_pair": 0.200693,
+            "total_games": 12,
+            "win_rate_half_draw": 0.291667
+          },
+          "33020103": {
+            "ci95_high": 0.0,
+            "ci95_low": 0.0,
+            "ci95_wr_high": 0.5,
+            "ci95_wr_low": 0.5,
+            "mean_score": 0.0,
+            "n_pairs": 6,
+            "sd_pair": 0.0,
+            "se_pair": 0.0,
+            "total_games": 12,
+            "win_rate_half_draw": 0.5
+          }
+        },
+        "sd_pair": 0.391912,
+        "se_pair": 0.092374,
+        "total_games": 36,
+        "total_moves": 202,
+        "win_rate_half_draw": 0.361111,
+        "wins": 7
+      },
+      "az_net_puct_vs_random": {
+        "ci95_high": 0.956653,
+        "ci95_low": 0.654458,
+        "ci95_wr_high": 0.978326,
+        "ci95_wr_low": 0.827229,
+        "draws": 5,
+        "legal_move_rate": 1.0,
+        "legal_moves": 174,
+        "losses": 1,
+        "mean_score": 0.805556,
+        "n_pairs": 18,
+        "per_seed": {
+          "33020101": {
+            "ci95_high": 1.130882,
+            "ci95_low": 0.702452,
+            "ci95_wr_high": 1.065441,
+            "ci95_wr_low": 0.851226,
+            "mean_score": 0.916667,
+            "n_pairs": 6,
+            "sd_pair": 0.204124,
+            "se_pair": 0.083333,
+            "total_games": 12,
+            "win_rate_half_draw": 0.958333
+          },
+          "33020102": {
+            "ci95_high": 0.978327,
+            "ci95_low": 0.18834,
+            "ci95_wr_high": 0.989163,
+            "ci95_wr_low": 0.59417,
+            "mean_score": 0.583333,
+            "n_pairs": 6,
+            "sd_pair": 0.376386,
+            "se_pair": 0.153659,
+            "total_games": 12,
+            "win_rate_half_draw": 0.791667
+          },
+          "33020103": {
+            "ci95_high": 1.130882,
+            "ci95_low": 0.702452,
+            "ci95_wr_high": 1.065441,
+            "ci95_wr_low": 0.851226,
+            "mean_score": 0.916667,
+            "n_pairs": 6,
+            "sd_pair": 0.204124,
+            "se_pair": 0.083333,
+            "total_games": 12,
+            "win_rate_half_draw": 0.958333
+          }
+        },
+        "sd_pair": 0.303842,
+        "se_pair": 0.071616,
+        "total_games": 36,
+        "total_moves": 174,
+        "win_rate_half_draw": 0.902778,
+        "wins": 30
+      }
+    },
+    "memo_comparison": {
+      "diagnostic_only": true,
+      "exact_minimax_value_calibration": {
+        "bins": [
+          {
+            "count": 1,
+            "gap": 0.4333,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0667,
+            "mean_y": 0.5
+          },
+          {
+            "count": 2,
+            "gap": 0.1354,
+            "hi": 0.4,
+            "lo": 0.3,
+            "mean_p": 0.3646,
+            "mean_y": 0.5
+          },
+          {
+            "count": 3,
+            "gap": 0.1474,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6474,
+            "mean_y": 0.5
+          },
+          {
+            "count": 1,
+            "gap": 0.2818,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7818,
+            "mean_y": 0.5
+          },
+          {
+            "count": 3,
+            "gap": 0.1972,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8639,
+            "mean_y": 0.6667
+          },
+          {
+            "count": 30,
+            "gap": 0.1562,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9729,
+            "mean_y": 0.8167
+          }
+        ],
+        "brier": 0.07458,
+        "brier_const_half": 0.125,
+        "brier_skill": 0.403363,
+        "ece": 0.167648,
+        "n": 40,
+        "value_mse": 0.298318
+      },
+      "exact_move_sequence_match": true,
+      "memo_off": {
+        "cache_bypasses": 94,
+        "cache_entries": 0,
+        "cache_hits": 0,
+        "cache_misses": 0,
+        "direct_net_calls": 0,
+        "moves": [
+          4,
+          0,
+          3,
+          5,
+          8,
+          1,
+          2,
+          6,
+          7
+        ],
+        "pure_net_calls": 94,
+        "score_vs_minimax": -0.0,
+        "wall_s": 0.030144
+      },
+      "memo_on": {
+        "cache_bypasses": 0,
+        "cache_entries": 81,
+        "cache_hits": 13,
+        "cache_misses": 81,
+        "direct_net_calls": 81,
+        "moves": [
+          4,
+          0,
+          3,
+          5,
+          8,
+          1,
+          2,
+          6,
+          7
+        ],
+        "pure_net_calls": 0,
+        "score_vs_minimax": -0.0,
+        "wall_s": 0.028057
+      },
+      "note": "Exact 3x3 tic-tac-toe minimax and memo hit counts are strictly diagnostic controls.",
+      "promoted_as_strategic_learning": false
+    },
+    "promoted_as_strategic_learning": false,
+    "value_calibration_vs_opponents": {
+      "heuristic_ab": {
+        "bins": [
+          {
+            "count": 35,
+            "gap": 0.2917,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0369,
+            "mean_y": 0.3286
+          },
+          {
+            "count": 4,
+            "gap": 0.3627,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.1373,
+            "mean_y": 0.5
+          },
+          {
+            "count": 3,
+            "gap": 0.3618,
+            "hi": 0.4,
+            "lo": 0.3,
+            "mean_p": 0.3618,
+            "mean_y": 0.0
+          },
+          {
+            "count": 2,
+            "gap": 0.1597,
+            "hi": 0.5,
+            "lo": 0.4,
+            "mean_p": 0.4097,
+            "mean_y": 0.25
+          },
+          {
+            "count": 4,
+            "gap": 0.0439,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5439,
+            "mean_y": 0.5
+          },
+          {
+            "count": 2,
+            "gap": 0.1653,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6653,
+            "mean_y": 0.5
+          },
+          {
+            "count": 2,
+            "gap": 0.2519,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7519,
+            "mean_y": 0.5
+          },
+          {
+            "count": 6,
+            "gap": 0.5066,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.84,
+            "mean_y": 0.3333
+          },
+          {
+            "count": 51,
+            "gap": 0.4775,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9873,
+            "mean_y": 0.5098
+          }
+        ],
+        "brier": 0.223001,
+        "brier_const_half": 0.080275,
+        "brier_skill": -1.77795,
+        "ece": 0.380439,
+        "n": 109,
+        "value_mse": 0.892002
+      },
+      "minimax_exact": {
+        "bins": [
+          {
+            "count": 28,
+            "gap": 0.271,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0326,
+            "mean_y": 0.3036
+          },
+          {
+            "count": 3,
+            "gap": 0.5089,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.1578,
+            "mean_y": 0.6667
+          },
+          {
+            "count": 1,
+            "gap": 0.242,
+            "hi": 0.3,
+            "lo": 0.2,
+            "mean_p": 0.258,
+            "mean_y": 0.5
+          },
+          {
+            "count": 2,
+            "gap": 0.1327,
+            "hi": 0.4,
+            "lo": 0.3,
+            "mean_p": 0.3827,
+            "mean_y": 0.25
+          },
+          {
+            "count": 1,
+            "gap": 0.0338,
+            "hi": 0.5,
+            "lo": 0.4,
+            "mean_p": 0.4662,
+            "mean_y": 0.5
+          },
+          {
+            "count": 2,
+            "gap": 0.0439,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5439,
+            "mean_y": 0.5
+          },
+          {
+            "count": 1,
+            "gap": 0.1653,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6653,
+            "mean_y": 0.5
+          },
+          {
+            "count": 3,
+            "gap": 0.5767,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7434,
+            "mean_y": 0.1667
+          },
+          {
+            "count": 4,
+            "gap": 0.6031,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8531,
+            "mean_y": 0.25
+          },
+          {
+            "count": 54,
+            "gap": 0.561,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9869,
+            "mean_y": 0.4259
+          }
+        ],
+        "brier": 0.340183,
+        "brier_const_half": 0.133838,
+        "brier_skill": -1.541742,
+        "ece": 0.447911,
+        "n": 99,
+        "value_mse": 1.36073
+      },
+      "random": {
+        "bins": [
+          {
+            "count": 23,
+            "gap": 0.7835,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0426,
+            "mean_y": 0.8261
+          },
+          {
+            "count": 5,
+            "gap": 0.7624,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.1376,
+            "mean_y": 0.9
+          },
+          {
+            "count": 2,
+            "gap": 0.6173,
+            "hi": 0.4,
+            "lo": 0.3,
+            "mean_p": 0.3827,
+            "mean_y": 1.0
+          },
+          {
+            "count": 3,
+            "gap": 0.4537,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5463,
+            "mean_y": 1.0
+          },
+          {
+            "count": 2,
+            "gap": 0.0776,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6724,
+            "mean_y": 0.75
+          },
+          {
+            "count": 3,
+            "gap": 0.2367,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7633,
+            "mean_y": 1.0
+          },
+          {
+            "count": 9,
+            "gap": 0.0781,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8558,
+            "mean_y": 0.7778
+          },
+          {
+            "count": 46,
+            "gap": 0.0499,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9846,
+            "mean_y": 0.9348
+          }
+        ],
+        "brier": 0.251936,
+        "brier_const_half": 0.206989,
+        "brier_skill": -0.217145,
+        "ece": 0.304178,
+        "n": 93,
+        "value_mse": 1.007744
+      }
+    }
+  },
+  "equal_wall_time": {
+    "cpu": {
+      "az_eval_wall_s": 1.9174,
+      "az_total_wall_s": 15.673,
+      "base_total_wall_s": 7.8525,
+      "games": {
+        "mnk_4x4_3": {
+          "az_eval_wall_s": 0.2518,
+          "az_ms_per_move": 8.124,
+          "base_eval_wall_s": 0.9367,
+          "base_ms_per_move": 31.222,
+          "ci95_high": 0.595097,
+          "ci95_low": -0.261764,
+          "ci95_wr_high": 0.797548,
+          "ci95_wr_low": 0.369118,
+          "draws": 0,
+          "legal_move_rate": 1.0,
+          "losses": 5,
+          "mean_score": 0.166667,
+          "n_pairs": 6,
+          "sd_pair": 0.408248,
+          "se_pair": 0.166667,
+          "total_games": 12,
+          "win_rate_half_draw": 0.583333,
+          "wins": 7
+        },
+        "mnk_4x4_3_blocked": {
+          "az_eval_wall_s": 0.2844,
+          "az_ms_per_move": 8.125,
+          "base_eval_wall_s": 1.2468,
+          "base_ms_per_move": 31.17,
+          "ci95_high": -0.56237,
+          "ci95_low": -1.104296,
+          "ci95_wr_high": 0.218815,
+          "ci95_wr_low": -0.052148,
+          "draws": 2,
+          "legal_move_rate": 1.0,
+          "losses": 10,
+          "mean_score": -0.833333,
+          "n_pairs": 6,
+          "sd_pair": 0.258199,
+          "se_pair": 0.105409,
+          "total_games": 12,
+          "win_rate_half_draw": 0.083333,
+          "wins": 0
+        },
+        "mnk_5x5_4": {
+          "az_eval_wall_s": 0.6067,
+          "az_ms_per_move": 8.199,
+          "base_eval_wall_s": 2.477,
+          "base_ms_per_move": 32.592,
+          "ci95_high": 0.18901,
+          "ci95_low": -0.68901,
+          "ci95_wr_high": 0.594505,
+          "ci95_wr_low": 0.155495,
+          "draws": 1,
+          "legal_move_rate": 1.0,
+          "losses": 7,
+          "mean_score": -0.25,
+          "n_pairs": 6,
+          "sd_pair": 0.41833,
+          "se_pair": 0.170783,
+          "total_games": 12,
+          "win_rate_half_draw": 0.375,
+          "wins": 4
+        },
+        "ring_6": {
+          "az_eval_wall_s": 0.3138,
+          "az_ms_per_move": 8.046,
+          "base_eval_wall_s": 1.2109,
+          "base_ms_per_move": 31.048,
+          "ci95_high": 0.0,
+          "ci95_low": 0.0,
+          "ci95_wr_high": 0.5,
+          "ci95_wr_low": 0.5,
+          "draws": 0,
+          "legal_move_rate": 1.0,
+          "losses": 6,
+          "mean_score": 0.0,
+          "n_pairs": 6,
+          "sd_pair": 0.0,
+          "se_pair": 0.0,
+          "total_games": 12,
+          "win_rate_half_draw": 0.5,
+          "wins": 6
+        },
+        "ring_8": {
+          "az_eval_wall_s": 0.4607,
+          "az_ms_per_move": 8.083,
+          "base_eval_wall_s": 1.9811,
+          "base_ms_per_move": 34.756,
+          "ci95_high": 0.663721,
+          "ci95_low": -0.663721,
+          "ci95_wr_high": 0.831861,
+          "ci95_wr_low": 0.168139,
+          "draws": 0,
+          "legal_move_rate": 1.0,
+          "losses": 6,
+          "mean_score": 0.0,
+          "n_pairs": 6,
+          "sd_pair": 0.632456,
+          "se_pair": 0.258199,
+          "total_games": 12,
+          "win_rate_half_draw": 0.5,
+          "wins": 6
+        }
+      },
+      "horizon_games": 60,
+      "move_cap_az_s": 0.008,
+      "move_cap_base_s": 0.030926,
+      "seed": 33020101,
+      "train_wall_s": 13.7555
+    },
+    "cuda": {
+      "az_total_wall_s": 38.1507,
+      "base_total_wall_s": 15.669,
+      "contract_steps_validated": 1115,
+      "contract_violations": 0,
+      "cublas_workspace_config": ":4096:8",
+      "device_name": "NVIDIA GeForce RTX 3070 Ti",
+      "event_meter_phases": {
+        "entry_sync": {
+          "calls": 30744,
+          "cpu_submit_ms": 0.0,
+          "cpu_sync_ms": 133.776,
+          "excl_wall_ms": 138.028,
+          "gpu_event_ms": 0.0,
+          "kind": "overhead",
+          "overlap_ms": 0.0,
+          "rows": 0,
+          "sync_exit_ms": 0.0,
+          "wall_ms": 138.028
+        },
+        "infer_d2h": {
+          "calls": 5872,
+          "cpu_submit_ms": 967.204,
+          "cpu_sync_ms": 18.676,
+          "excl_wall_ms": 1536.82,
+          "gpu_event_ms": 464.769,
+          "kind": "transfer_d2h",
+          "overlap_ms": 29.962,
+          "rows": 5872,
+          "sync_exit_ms": 19.615,
+          "wall_ms": 1536.82
+        },
+        "infer_h2d": {
+          "calls": 5872,
+          "cpu_submit_ms": 1164.241,
+          "cpu_sync_ms": 223.698,
+          "excl_wall_ms": 1937.902,
+          "gpu_event_ms": 1501.828,
+          "kind": "transfer_h2d",
+          "overlap_ms": 926.911,
+          "rows": 5872,
+          "sync_exit_ms": 225.619,
+          "wall_ms": 1937.902
+        },
+        "infer_net": {
+          "calls": 5872,
+          "cpu_submit_ms": 3483.855,
+          "cpu_sync_ms": 779.512,
+          "excl_wall_ms": 5022.526,
+          "gpu_event_ms": 3377.073,
+          "kind": "compute",
+          "overlap_ms": 2665.818,
+          "rows": 5872,
+          "sync_exit_ms": 783.17,
+          "wall_ms": 5022.526
+        },
+        "train_d2h": {
+          "calls": 4376,
+          "cpu_submit_ms": 2571.767,
+          "cpu_sync_ms": 14.379,
+          "excl_wall_ms": 3098.163,
+          "gpu_event_ms": 136.346,
+          "kind": "transfer_d2h",
+          "overlap_ms": 0.038,
+          "rows": 138896,
+          "sync_exit_ms": 17.511,
+          "wall_ms": 3098.163
+        },
+        "train_h2d": {
+          "calls": 4376,
+          "cpu_submit_ms": 3510.985,
+          "cpu_sync_ms": 2514.609,
+          "excl_wall_ms": 6489.526,
+          "gpu_event_ms": 6283.802,
+          "kind": "transfer_h2d",
+          "overlap_ms": 3347.383,
+          "rows": 138896,
+          "sync_exit_ms": 2515.463,
+          "wall_ms": 6489.526
+        },
+        "train_net": {
+          "calls": 4376,
+          "cpu_submit_ms": 11342.09,
+          "cpu_sync_ms": 1369.557,
+          "excl_wall_ms": 13428.144,
+          "gpu_event_ms": 11584.543,
+          "kind": "compute",
+          "overlap_ms": 9647.706,
+          "rows": 138896,
+          "sync_exit_ms": 1369.787,
+          "wall_ms": 13428.144
+        }
+      },
+      "event_meter_totals": {
+        "compute_gpu_ms": 14961.616,
+        "cpu_submit_ms": 23040.141,
+        "cpu_sync_spin_ms": 5054.205,
+        "sync_entry_ms": 138.028,
+        "sync_exit_ms": 4931.166,
+        "total_excl_wall_ms": 31513.081,
+        "transfer_d2h_gpu_ms": 601.115,
+        "transfer_h2d_gpu_ms": 7785.63
+      },
+      "final_weights_sha256": "27cac9a3e597d91153d4c2d56f6866fd03ee49b4782cbd713c01b069aa2cde74",
+      "games": {
+        "mnk_4x4_3": {
+          "az_eval_wall_s": 0.1546,
+          "base_eval_wall_s": 1.8114,
+          "ci95_high": 0.545612,
+          "ci95_low": -1.045612,
+          "ci95_wr_high": 0.772806,
+          "ci95_wr_low": -0.022806,
+          "draws": 0,
+          "legal_move_rate": 1.0,
+          "losses": 5,
+          "mean_score": -0.25,
+          "n_pairs": 4,
+          "sd_pair": 0.5,
+          "se_pair": 0.25,
+          "total_games": 8,
+          "win_rate_half_draw": 0.375,
+          "wins": 3
+        },
+        "mnk_4x4_3_blocked": {
+          "az_eval_wall_s": 0.1772,
+          "base_eval_wall_s": 2.2741,
+          "ci95_high": -1.0,
+          "ci95_low": -1.0,
+          "ci95_wr_high": 0.0,
+          "ci95_wr_low": 0.0,
+          "draws": 0,
+          "legal_move_rate": 1.0,
+          "losses": 8,
+          "mean_score": -1.0,
+          "n_pairs": 4,
+          "sd_pair": 0.0,
+          "se_pair": 0.0,
+          "total_games": 8,
+          "win_rate_half_draw": 0.0,
+          "wins": 0
+        },
+        "mnk_5x5_4": {
+          "az_eval_wall_s": 0.4429,
+          "base_eval_wall_s": 4.5412,
+          "ci95_high": 0.045612,
+          "ci95_low": -1.545612,
+          "ci95_wr_high": 0.522806,
+          "ci95_wr_low": -0.272806,
+          "draws": 0,
+          "legal_move_rate": 1.0,
+          "losses": 7,
+          "mean_score": -0.75,
+          "n_pairs": 4,
+          "sd_pair": 0.5,
+          "se_pair": 0.25,
+          "total_games": 8,
+          "win_rate_half_draw": 0.125,
+          "wins": 1
+        },
+        "ring_6": {
+          "az_eval_wall_s": 0.3027,
+          "base_eval_wall_s": 2.9284,
+          "ci95_high": 0.545612,
+          "ci95_low": -1.045612,
+          "ci95_wr_high": 0.772806,
+          "ci95_wr_low": -0.022806,
+          "draws": 0,
+          "legal_move_rate": 1.0,
+          "losses": 5,
+          "mean_score": -0.25,
+          "n_pairs": 4,
+          "sd_pair": 0.5,
+          "se_pair": 0.25,
+          "total_games": 8,
+          "win_rate_half_draw": 0.375,
+          "wins": 3
+        },
+        "ring_8": {
+          "az_eval_wall_s": 0.3233,
+          "base_eval_wall_s": 4.1139,
+          "ci95_high": 0.045612,
+          "ci95_low": -1.545612,
+          "ci95_wr_high": 0.522806,
+          "ci95_wr_low": -0.272806,
+          "draws": 0,
+          "legal_move_rate": 1.0,
+          "losses": 7,
+          "mean_score": -0.75,
+          "n_pairs": 4,
+          "sd_pair": 0.5,
+          "se_pair": 0.25,
+          "total_games": 8,
+          "win_rate_half_draw": 0.125,
+          "wins": 1
+        }
+      },
+      "horizon_games": 40,
+      "move_cap_az_s": 0.008,
+      "move_cap_base_s": 0.099875,
+      "pure_checks_ok": 8,
+      "pure_checks_total": 8,
+      "seed": 33020101,
+      "selfplay_lock_sha256": "00f34fe5ada85ffbbe536d1ea3677edce6e336b4c5777b567f1e5ffea9eecc32",
+      "train_wall_s": 36.7501
+    }
+  },
+  "fixed_sims": {
+    "device": "cpu",
+    "sims_high": {
+      "games": {
+        "mnk_4x4_3": {
+          "matchups": {
+            "az_net_puct_vs_heuristic_ab": {
+              "ci95_high": 0.0,
+              "ci95_low": 0.0,
+              "ci95_wr_high": 0.5,
+              "ci95_wr_low": 0.5,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 106,
+              "losses": 12,
+              "mean_score": 0.0,
+              "n_pairs": 12,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.0,
+                  "ci95_low": 0.0,
+                  "ci95_wr_high": 0.5,
+                  "ci95_wr_low": 0.5,
+                  "mean_score": 0.0,
+                  "n_pairs": 4,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.5
+                },
+                "33020102": {
+                  "ci95_high": 0.0,
+                  "ci95_low": 0.0,
+                  "ci95_wr_high": 0.5,
+                  "ci95_wr_low": 0.5,
+                  "mean_score": 0.0,
+                  "n_pairs": 4,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.5
+                },
+                "33020103": {
+                  "ci95_high": 0.0,
+                  "ci95_low": 0.0,
+                  "ci95_wr_high": 0.5,
+                  "ci95_wr_low": 0.5,
+                  "mean_score": 0.0,
+                  "n_pairs": 4,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.5
+                }
+              },
+              "sd_pair": 0.0,
+              "se_pair": 0.0,
+              "total_games": 24,
+              "total_moves": 106,
+              "win_rate_half_draw": 0.5,
+              "wins": 12
+            },
+            "az_net_puct_vs_uniform_puct": {
+              "ci95_high": 0.743837,
+              "ci95_low": 0.089497,
+              "ci95_wr_high": 0.871918,
+              "ci95_wr_low": 0.544748,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 113,
+              "losses": 7,
+              "mean_score": 0.416667,
+              "n_pairs": 12,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.045612,
+                  "ci95_low": -0.545612,
+                  "ci95_wr_high": 1.022806,
+                  "ci95_wr_low": 0.227194,
+                  "mean_score": 0.25,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.625
+                },
+                "33020102": {
+                  "ci95_high": 1.545612,
+                  "ci95_low": -0.045612,
+                  "ci95_wr_high": 1.272806,
+                  "ci95_wr_low": 0.477194,
+                  "mean_score": 0.75,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020103": {
+                  "ci95_high": 1.045612,
+                  "ci95_low": -0.545612,
+                  "ci95_wr_high": 1.022806,
+                  "ci95_wr_low": 0.227194,
+                  "mean_score": 0.25,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.625
+                }
+              },
+              "sd_pair": 0.514929,
+              "se_pair": 0.148647,
+              "total_games": 24,
+              "total_moves": 113,
+              "win_rate_half_draw": 0.708333,
+              "wins": 17
+            }
+          },
+          "split": "in_distribution"
+        },
+        "mnk_4x4_3_blocked": {
+          "matchups": {
+            "az_net_puct_vs_heuristic_ab": {
+              "ci95_high": 0.004057,
+              "ci95_low": -0.420724,
+              "ci95_wr_high": 0.502029,
+              "ci95_wr_low": 0.289638,
+              "draws": 13,
+              "legal_move_rate": 1.0,
+              "legal_moves": 222,
+              "losses": 8,
+              "mean_score": -0.208333,
+              "n_pairs": 12,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.209347,
+                  "ci95_low": -0.709347,
+                  "ci95_wr_high": 0.604673,
+                  "ci95_wr_low": 0.145327,
+                  "mean_score": -0.25,
+                  "n_pairs": 4,
+                  "sd_pair": 0.288675,
+                  "se_pair": 0.144338,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.375
+                },
+                "33020102": {
+                  "ci95_high": -0.5,
+                  "ci95_low": -0.5,
+                  "ci95_wr_high": 0.25,
+                  "ci95_wr_low": 0.25,
+                  "mean_score": -0.5,
+                  "n_pairs": 4,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.25
+                },
+                "33020103": {
+                  "ci95_high": 0.522806,
+                  "ci95_low": -0.272806,
+                  "ci95_wr_high": 0.761403,
+                  "ci95_wr_low": 0.363597,
+                  "mean_score": 0.125,
+                  "n_pairs": 4,
+                  "sd_pair": 0.25,
+                  "se_pair": 0.125,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.5625
+                }
+              },
+              "sd_pair": 0.334279,
+              "se_pair": 0.096498,
+              "total_games": 24,
+              "total_moves": 222,
+              "win_rate_half_draw": 0.395833,
+              "wins": 3
+            },
+            "az_net_puct_vs_uniform_puct": {
+              "ci95_high": 0.685632,
+              "ci95_low": -0.102298,
+              "ci95_wr_high": 0.842816,
+              "ci95_wr_low": 0.448851,
+              "draws": 5,
+              "legal_move_rate": 1.0,
+              "legal_moves": 163,
+              "losses": 6,
+              "mean_score": 0.291667,
+              "n_pairs": 12,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.483765,
+                  "ci95_low": -1.233765,
+                  "ci95_wr_high": 1.241883,
+                  "ci95_wr_low": -0.116883,
+                  "mean_score": 0.125,
+                  "n_pairs": 4,
+                  "sd_pair": 0.853913,
+                  "se_pair": 0.426956,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.5625
+                },
+                "33020102": {
+                  "ci95_high": 1.022806,
+                  "ci95_low": 0.227194,
+                  "ci95_wr_high": 1.011403,
+                  "ci95_wr_low": 0.613597,
+                  "mean_score": 0.625,
+                  "n_pairs": 4,
+                  "sd_pair": 0.25,
+                  "se_pair": 0.125,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.8125
+                },
+                "33020103": {
+                  "ci95_high": 1.126123,
+                  "ci95_low": -0.876123,
+                  "ci95_wr_high": 1.063061,
+                  "ci95_wr_low": 0.061939,
+                  "mean_score": 0.125,
+                  "n_pairs": 4,
+                  "sd_pair": 0.629153,
+                  "se_pair": 0.314576,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.5625
+                }
+              },
+              "sd_pair": 0.620056,
+              "se_pair": 0.178995,
+              "total_games": 24,
+              "total_moves": 163,
+              "win_rate_half_draw": 0.645833,
+              "wins": 13
+            }
+          },
+          "split": "held_out"
+        },
+        "mnk_5x5_4": {
+          "matchups": {
+            "az_net_puct_vs_heuristic_ab": {
+              "ci95_high": -0.353832,
+              "ci95_low": -0.979501,
+              "ci95_wr_high": 0.323084,
+              "ci95_wr_low": 0.010249,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 164,
+              "losses": 20,
+              "mean_score": -0.666667,
+              "n_pairs": 12,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -1.0,
+                  "ci95_low": -1.0,
+                  "ci95_wr_high": 0.0,
+                  "ci95_wr_low": 0.0,
+                  "mean_score": -1.0,
+                  "n_pairs": 4,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.0
+                },
+                "33020102": {
+                  "ci95_high": 0.045612,
+                  "ci95_low": -1.545612,
+                  "ci95_wr_high": 0.522806,
+                  "ci95_wr_low": -0.272806,
+                  "mean_score": -0.75,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.125
+                },
+                "33020103": {
+                  "ci95_high": 0.545612,
+                  "ci95_low": -1.045612,
+                  "ci95_wr_high": 0.772806,
+                  "ci95_wr_low": -0.022806,
+                  "mean_score": -0.25,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.375
+                }
+              },
+              "sd_pair": 0.492366,
+              "se_pair": 0.142134,
+              "total_games": 24,
+              "total_moves": 164,
+              "win_rate_half_draw": 0.166667,
+              "wins": 4
+            },
+            "az_net_puct_vs_uniform_puct": {
+              "ci95_high": 0.831811,
+              "ci95_low": 0.168189,
+              "ci95_wr_high": 0.915905,
+              "ci95_wr_low": 0.584095,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 166,
+              "losses": 6,
+              "mean_score": 0.5,
+              "n_pairs": 12,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.045612,
+                  "ci95_low": -0.545612,
+                  "ci95_wr_high": 1.022806,
+                  "ci95_wr_low": 0.227194,
+                  "mean_score": 0.25,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.625
+                },
+                "33020102": {
+                  "ci95_high": 1.545612,
+                  "ci95_low": -0.045612,
+                  "ci95_wr_high": 1.272806,
+                  "ci95_wr_low": 0.477194,
+                  "mean_score": 0.75,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020103": {
+                  "ci95_high": 1.418693,
+                  "ci95_low": -0.418693,
+                  "ci95_wr_high": 1.209347,
+                  "ci95_wr_low": 0.290653,
+                  "mean_score": 0.5,
+                  "n_pairs": 4,
+                  "sd_pair": 0.57735,
+                  "se_pair": 0.288675,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.75
+                }
+              },
+              "sd_pair": 0.522233,
+              "se_pair": 0.150756,
+              "total_games": 24,
+              "total_moves": 166,
+              "win_rate_half_draw": 0.75,
+              "wins": 18
+            }
+          },
+          "split": "held_out"
+        },
+        "ring_6": {
+          "matchups": {
+            "az_net_puct_vs_heuristic_ab": {
+              "ci95_high": 0.413984,
+              "ci95_low": -0.080651,
+              "ci95_wr_high": 0.706992,
+              "ci95_wr_low": 0.459675,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 154,
+              "losses": 10,
+              "mean_score": 0.166667,
+              "n_pairs": 12,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.0,
+                  "ci95_low": 0.0,
+                  "ci95_wr_high": 0.5,
+                  "ci95_wr_low": 0.5,
+                  "mean_score": 0.0,
+                  "n_pairs": 4,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.5
+                },
+                "33020102": {
+                  "ci95_high": 1.045612,
+                  "ci95_low": -0.545612,
+                  "ci95_wr_high": 1.022806,
+                  "ci95_wr_low": 0.227194,
+                  "mean_score": 0.25,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.625
+                },
+                "33020103": {
+                  "ci95_high": 1.045612,
+                  "ci95_low": -0.545612,
+                  "ci95_wr_high": 1.022806,
+                  "ci95_wr_low": 0.227194,
+                  "mean_score": 0.25,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.625
+                }
+              },
+              "sd_pair": 0.389249,
+              "se_pair": 0.112367,
+              "total_games": 24,
+              "total_moves": 154,
+              "win_rate_half_draw": 0.583333,
+              "wins": 14
+            },
+            "az_net_puct_vs_uniform_puct": {
+              "ci95_high": 0.831811,
+              "ci95_low": 0.168189,
+              "ci95_wr_high": 0.915905,
+              "ci95_wr_low": 0.584095,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 166,
+              "losses": 6,
+              "mean_score": 0.5,
+              "n_pairs": 12,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.045612,
+                  "ci95_low": -0.545612,
+                  "ci95_wr_high": 1.022806,
+                  "ci95_wr_low": 0.227194,
+                  "mean_score": 0.25,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.625
+                },
+                "33020102": {
+                  "ci95_high": 1.545612,
+                  "ci95_low": -0.045612,
+                  "ci95_wr_high": 1.272806,
+                  "ci95_wr_low": 0.477194,
+                  "mean_score": 0.75,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020103": {
+                  "ci95_high": 1.418693,
+                  "ci95_low": -0.418693,
+                  "ci95_wr_high": 1.209347,
+                  "ci95_wr_low": 0.290653,
+                  "mean_score": 0.5,
+                  "n_pairs": 4,
+                  "sd_pair": 0.57735,
+                  "se_pair": 0.288675,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.75
+                }
+              },
+              "sd_pair": 0.522233,
+              "se_pair": 0.150756,
+              "total_games": 24,
+              "total_moves": 166,
+              "win_rate_half_draw": 0.75,
+              "wins": 18
+            }
+          },
+          "split": "in_distribution"
+        },
+        "ring_8": {
+          "matchups": {
+            "az_net_puct_vs_heuristic_ab": {
+              "ci95_high": 0.697103,
+              "ci95_low": -0.36377,
+              "ci95_wr_high": 0.848552,
+              "ci95_wr_low": 0.318115,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 222,
+              "losses": 10,
+              "mean_score": 0.166667,
+              "n_pairs": 12,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.418693,
+                  "ci95_low": -1.418693,
+                  "ci95_wr_high": 0.709347,
+                  "ci95_wr_low": -0.209347,
+                  "mean_score": -0.5,
+                  "n_pairs": 4,
+                  "sd_pair": 0.57735,
+                  "se_pair": 0.288675,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.25
+                },
+                "33020102": {
+                  "ci95_high": 1.77348,
+                  "ci95_low": -1.27348,
+                  "ci95_wr_high": 1.38674,
+                  "ci95_wr_low": -0.13674,
+                  "mean_score": 0.25,
+                  "n_pairs": 4,
+                  "sd_pair": 0.957427,
+                  "se_pair": 0.478714,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.625
+                },
+                "33020103": {
+                  "ci95_high": 1.545612,
+                  "ci95_low": -0.045612,
+                  "ci95_wr_high": 1.272806,
+                  "ci95_wr_low": 0.477194,
+                  "mean_score": 0.75,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.875
+                }
+              },
+              "sd_pair": 0.834847,
+              "se_pair": 0.241,
+              "total_games": 24,
+              "total_moves": 222,
+              "win_rate_half_draw": 0.583333,
+              "wins": 14
+            },
+            "az_net_puct_vs_uniform_puct": {
+              "ci95_high": 0.831811,
+              "ci95_low": 0.168189,
+              "ci95_wr_high": 0.915905,
+              "ci95_wr_low": 0.584095,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 234,
+              "losses": 6,
+              "mean_score": 0.5,
+              "n_pairs": 12,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.045612,
+                  "ci95_low": -0.545612,
+                  "ci95_wr_high": 1.022806,
+                  "ci95_wr_low": 0.227194,
+                  "mean_score": 0.25,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.625
+                },
+                "33020102": {
+                  "ci95_high": 1.418693,
+                  "ci95_low": -0.418693,
+                  "ci95_wr_high": 1.209347,
+                  "ci95_wr_low": 0.290653,
+                  "mean_score": 0.5,
+                  "n_pairs": 4,
+                  "sd_pair": 0.57735,
+                  "se_pair": 0.288675,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.75
+                },
+                "33020103": {
+                  "ci95_high": 1.545612,
+                  "ci95_low": -0.045612,
+                  "ci95_wr_high": 1.272806,
+                  "ci95_wr_low": 0.477194,
+                  "mean_score": 0.75,
+                  "n_pairs": 4,
+                  "sd_pair": 0.5,
+                  "se_pair": 0.25,
+                  "total_games": 8,
+                  "win_rate_half_draw": 0.875
+                }
+              },
+              "sd_pair": 0.522233,
+              "se_pair": 0.150756,
+              "total_games": 24,
+              "total_moves": 234,
+              "win_rate_half_draw": 0.75,
+              "wins": 18
+            }
+          },
+          "split": "held_out"
+        }
+      },
+      "simulations": 64
+    },
+    "sims_main": {
+      "games": {
+        "mnk_4x4_3": {
+          "matchups": {
+            "az_net_greedy_vs_heuristic_ab": {
+              "ci95_high": -0.243411,
+              "ci95_low": -0.673256,
+              "ci95_wr_high": 0.378294,
+              "ci95_wr_low": 0.163372,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 191,
+              "losses": 35,
+              "mean_score": -0.458333,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -0.053128,
+                  "ci95_low": -0.946872,
+                  "ci95_wr_high": 0.473436,
+                  "ci95_wr_low": 0.026564,
+                  "mean_score": -0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.25
+                },
+                "33020102": {
+                  "ci95_high": -0.192318,
+                  "ci95_low": -1.057682,
+                  "ci95_wr_high": 0.403841,
+                  "ci95_wr_low": -0.028841,
+                  "mean_score": -0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.1875
+                },
+                "33020103": {
+                  "ci95_high": 0.137002,
+                  "ci95_low": -0.637002,
+                  "ci95_wr_high": 0.568501,
+                  "ci95_wr_low": 0.181499,
+                  "mean_score": -0.25,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.375
+                }
+              },
+              "sd_pair": 0.508977,
+              "se_pair": 0.103895,
+              "total_games": 48,
+              "total_moves": 191,
+              "win_rate_half_draw": 0.270833,
+              "wins": 13
+            },
+            "az_net_greedy_vs_random": {
+              "ci95_high": 1.017654,
+              "ci95_low": 0.732346,
+              "ci95_wr_high": 1.008827,
+              "ci95_wr_low": 0.866173,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 215,
+              "losses": 3,
+              "mean_score": 0.875,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.0,
+                  "ci95_low": 1.0,
+                  "ci95_wr_high": 1.0,
+                  "ci95_wr_low": 1.0,
+                  "mean_score": 1.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 16,
+                  "win_rate_half_draw": 1.0
+                },
+                "33020102": {
+                  "ci95_high": 1.137002,
+                  "ci95_low": 0.362998,
+                  "ci95_wr_high": 1.068501,
+                  "ci95_wr_low": 0.681499,
+                  "mean_score": 0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020103": {
+                  "ci95_high": 1.170578,
+                  "ci95_low": 0.579422,
+                  "ci95_wr_high": 1.085289,
+                  "ci95_wr_low": 0.789711,
+                  "mean_score": 0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.9375
+                }
+              },
+              "sd_pair": 0.337832,
+              "se_pair": 0.06896,
+              "total_games": 48,
+              "total_moves": 215,
+              "win_rate_half_draw": 0.9375,
+              "wins": 45
+            },
+            "az_net_puct_vs_heuristic_ab": {
+              "ci95_high": -0.095608,
+              "ci95_low": -0.487726,
+              "ci95_wr_high": 0.452196,
+              "ci95_wr_low": 0.256137,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 209,
+              "losses": 31,
+              "mean_score": -0.291667,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.137002,
+                  "ci95_low": -0.637002,
+                  "ci95_wr_high": 0.568501,
+                  "ci95_wr_low": 0.181499,
+                  "mean_score": -0.25,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.375
+                },
+                "33020102": {
+                  "ci95_high": 0.057682,
+                  "ci95_low": -0.807682,
+                  "ci95_wr_high": 0.528841,
+                  "ci95_wr_low": 0.096159,
+                  "mean_score": -0.375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.3125
+                },
+                "33020103": {
+                  "ci95_high": 0.137002,
+                  "ci95_low": -0.637002,
+                  "ci95_wr_high": 0.568501,
+                  "ci95_wr_low": 0.181499,
+                  "mean_score": -0.25,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.375
+                }
+              },
+              "sd_pair": 0.464306,
+              "se_pair": 0.094776,
+              "total_games": 48,
+              "total_moves": 209,
+              "win_rate_half_draw": 0.354167,
+              "wins": 17
+            },
+            "az_net_puct_vs_random": {
+              "ci95_high": 1.035884,
+              "ci95_low": 0.797449,
+              "ci95_wr_high": 1.017942,
+              "ci95_wr_low": 0.898725,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 198,
+              "losses": 2,
+              "mean_score": 0.916667,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.170578,
+                  "ci95_low": 0.579422,
+                  "ci95_wr_high": 1.085289,
+                  "ci95_wr_low": 0.789711,
+                  "mean_score": 0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.9375
+                },
+                "33020102": {
+                  "ci95_high": 1.170578,
+                  "ci95_low": 0.579422,
+                  "ci95_wr_high": 1.085289,
+                  "ci95_wr_low": 0.789711,
+                  "mean_score": 0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.9375
+                },
+                "33020103": {
+                  "ci95_high": 1.0,
+                  "ci95_low": 1.0,
+                  "ci95_wr_high": 1.0,
+                  "ci95_wr_low": 1.0,
+                  "mean_score": 1.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 16,
+                  "win_rate_half_draw": 1.0
+                }
+              },
+              "sd_pair": 0.28233,
+              "se_pair": 0.05763,
+              "total_games": 48,
+              "total_moves": 198,
+              "win_rate_half_draw": 0.958333,
+              "wins": 46
+            },
+            "az_net_puct_vs_uniform_puct": {
+              "ci95_high": 0.795989,
+              "ci95_low": 0.370677,
+              "ci95_wr_high": 0.897995,
+              "ci95_wr_low": 0.685339,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 180,
+              "losses": 10,
+              "mean_score": 0.583333,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.946872,
+                  "ci95_low": 0.053128,
+                  "ci95_wr_high": 0.973436,
+                  "ci95_wr_low": 0.526564,
+                  "mean_score": 0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.75
+                },
+                "33020102": {
+                  "ci95_high": 1.057682,
+                  "ci95_low": 0.192318,
+                  "ci95_wr_high": 1.028841,
+                  "ci95_wr_low": 0.596159,
+                  "mean_score": 0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.8125
+                },
+                "33020103": {
+                  "ci95_high": 1.057682,
+                  "ci95_low": 0.192318,
+                  "ci95_wr_high": 1.028841,
+                  "ci95_wr_low": 0.596159,
+                  "mean_score": 0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.8125
+                }
+              },
+              "sd_pair": 0.50361,
+              "se_pair": 0.102799,
+              "total_games": 48,
+              "total_moves": 180,
+              "win_rate_half_draw": 0.791667,
+              "wins": 38
+            },
+            "uniform_puct_vs_heuristic_ab": {
+              "ci95_high": -1.0,
+              "ci95_low": -1.0,
+              "ci95_wr_high": 0.0,
+              "ci95_wr_low": 0.0,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 204,
+              "losses": 48,
+              "mean_score": -1.0,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -1.0,
+                  "ci95_low": -1.0,
+                  "ci95_wr_high": 0.0,
+                  "ci95_wr_low": 0.0,
+                  "mean_score": -1.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.0
+                },
+                "33020102": {
+                  "ci95_high": -1.0,
+                  "ci95_low": -1.0,
+                  "ci95_wr_high": 0.0,
+                  "ci95_wr_low": 0.0,
+                  "mean_score": -1.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.0
+                },
+                "33020103": {
+                  "ci95_high": -1.0,
+                  "ci95_low": -1.0,
+                  "ci95_wr_high": 0.0,
+                  "ci95_wr_low": 0.0,
+                  "mean_score": -1.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.0
+                }
+              },
+              "sd_pair": 0.0,
+              "se_pair": 0.0,
+              "total_games": 48,
+              "total_moves": 204,
+              "win_rate_half_draw": 0.0,
+              "wins": 0
+            },
+            "uniform_puct_vs_random": {
+              "ci95_high": 0.936778,
+              "ci95_low": 0.563222,
+              "ci95_wr_high": 0.968389,
+              "ci95_wr_low": 0.781611,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 250,
+              "losses": 6,
+              "mean_score": 0.75,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.137002,
+                  "ci95_low": 0.362998,
+                  "ci95_wr_high": 1.068501,
+                  "ci95_wr_low": 0.681499,
+                  "mean_score": 0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020102": {
+                  "ci95_high": 1.057682,
+                  "ci95_low": 0.192318,
+                  "ci95_wr_high": 1.028841,
+                  "ci95_wr_low": 0.596159,
+                  "mean_score": 0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.8125
+                },
+                "33020103": {
+                  "ci95_high": 1.170578,
+                  "ci95_low": 0.579422,
+                  "ci95_wr_high": 1.085289,
+                  "ci95_wr_low": 0.789711,
+                  "mean_score": 0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.9375
+                }
+              },
+              "sd_pair": 0.442326,
+              "se_pair": 0.090289,
+              "total_games": 48,
+              "total_moves": 250,
+              "win_rate_half_draw": 0.875,
+              "wins": 42
+            }
+          },
+          "split": "in_distribution"
+        },
+        "mnk_4x4_3_blocked": {
+          "matchups": {
+            "az_net_greedy_vs_heuristic_ab": {
+              "ci95_high": -0.487357,
+              "ci95_low": -0.804309,
+              "ci95_wr_high": 0.256321,
+              "ci95_wr_low": 0.097845,
+              "draws": 11,
+              "legal_move_rate": 1.0,
+              "legal_moves": 318,
+              "losses": 34,
+              "mean_score": -0.645833,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -0.596159,
+                  "ci95_low": -1.028841,
+                  "ci95_wr_high": 0.20192,
+                  "ci95_wr_low": -0.01442,
+                  "mean_score": -0.8125,
+                  "n_pairs": 8,
+                  "sd_pair": 0.258775,
+                  "se_pair": 0.091491,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.09375
+                },
+                "33020102": {
+                  "ci95_high": -0.254473,
+                  "ci95_low": -0.995527,
+                  "ci95_wr_high": 0.372763,
+                  "ci95_wr_low": 0.002237,
+                  "mean_score": -0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.443203,
+                  "se_pair": 0.156696,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.1875
+                },
+                "33020103": {
+                  "ci95_high": -0.184014,
+                  "ci95_low": -0.815986,
+                  "ci95_wr_high": 0.407993,
+                  "ci95_wr_low": 0.092007,
+                  "mean_score": -0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.377964,
+                  "se_pair": 0.133631,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.25
+                }
+              },
+              "sd_pair": 0.375302,
+              "se_pair": 0.076608,
+              "total_games": 48,
+              "total_moves": 318,
+              "win_rate_half_draw": 0.177083,
+              "wins": 3
+            },
+            "az_net_greedy_vs_random": {
+              "ci95_high": 0.706491,
+              "ci95_low": 0.293509,
+              "ci95_wr_high": 0.853245,
+              "ci95_wr_low": 0.646755,
+              "draws": 2,
+              "legal_move_rate": 1.0,
+              "legal_moves": 293,
+              "losses": 11,
+              "mean_score": 0.5,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.976761,
+                  "ci95_low": 0.148239,
+                  "ci95_wr_high": 0.988381,
+                  "ci95_wr_low": 0.574119,
+                  "mean_score": 0.5625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.495516,
+                  "se_pair": 0.175191,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.78125
+                },
+                "33020102": {
+                  "ci95_high": 0.807682,
+                  "ci95_low": -0.057682,
+                  "ci95_wr_high": 0.903841,
+                  "ci95_wr_low": 0.471159,
+                  "mean_score": 0.375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.6875
+                },
+                "33020103": {
+                  "ci95_high": 0.976761,
+                  "ci95_low": 0.148239,
+                  "ci95_wr_high": 0.988381,
+                  "ci95_wr_low": 0.574119,
+                  "mean_score": 0.5625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.495516,
+                  "se_pair": 0.175191,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.78125
+                }
+              },
+              "sd_pair": 0.48901,
+              "se_pair": 0.099819,
+              "total_games": 48,
+              "total_moves": 293,
+              "win_rate_half_draw": 0.75,
+              "wins": 35
+            },
+            "az_net_puct_vs_heuristic_ab": {
+              "ci95_high": -0.185646,
+              "ci95_low": -0.564354,
+              "ci95_wr_high": 0.407177,
+              "ci95_wr_low": 0.217823,
+              "draws": 22,
+              "legal_move_rate": 1.0,
+              "legal_moves": 402,
+              "losses": 22,
+              "mean_score": -0.375,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -0.184014,
+                  "ci95_low": -0.815986,
+                  "ci95_wr_high": 0.407993,
+                  "ci95_wr_low": 0.092007,
+                  "mean_score": -0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.377964,
+                  "se_pair": 0.133631,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.25
+                },
+                "33020102": {
+                  "ci95_high": 0.183986,
+                  "ci95_low": -0.808986,
+                  "ci95_wr_high": 0.591993,
+                  "ci95_wr_low": 0.095507,
+                  "mean_score": -0.3125,
+                  "n_pairs": 8,
+                  "sd_pair": 0.593867,
+                  "se_pair": 0.209964,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.34375
+                },
+                "33020103": {
+                  "ci95_high": -0.00149,
+                  "ci95_low": -0.62351,
+                  "ci95_wr_high": 0.499255,
+                  "ci95_wr_low": 0.188245,
+                  "mean_score": -0.3125,
+                  "n_pairs": 8,
+                  "sd_pair": 0.372012,
+                  "se_pair": 0.131526,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.34375
+                }
+              },
+              "sd_pair": 0.448427,
+              "se_pair": 0.091535,
+              "total_games": 48,
+              "total_moves": 402,
+              "win_rate_half_draw": 0.3125,
+              "wins": 4
+            },
+            "az_net_puct_vs_random": {
+              "ci95_high": 1.048072,
+              "ci95_low": 0.743595,
+              "ci95_wr_high": 1.024036,
+              "ci95_wr_low": 0.871797,
+              "draws": 1,
+              "legal_move_rate": 1.0,
+              "legal_moves": 288,
+              "losses": 2,
+              "mean_score": 0.895833,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.0,
+                  "ci95_low": 1.0,
+                  "ci95_wr_high": 1.0,
+                  "ci95_wr_low": 1.0,
+                  "mean_score": 1.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 16,
+                  "win_rate_half_draw": 1.0
+                },
+                "33020102": {
+                  "ci95_high": 1.183986,
+                  "ci95_low": 0.191014,
+                  "ci95_wr_high": 1.091993,
+                  "ci95_wr_low": 0.595507,
+                  "mean_score": 0.6875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.593867,
+                  "se_pair": 0.209964,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.84375
+                },
+                "33020103": {
+                  "ci95_high": 1.0,
+                  "ci95_low": 1.0,
+                  "ci95_wr_high": 1.0,
+                  "ci95_wr_low": 1.0,
+                  "mean_score": 1.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 16,
+                  "win_rate_half_draw": 1.0
+                }
+              },
+              "sd_pair": 0.36053,
+              "se_pair": 0.073593,
+              "total_games": 48,
+              "total_moves": 288,
+              "win_rate_half_draw": 0.947917,
+              "wins": 45
+            },
+            "az_net_puct_vs_uniform_puct": {
+              "ci95_high": 0.715672,
+              "ci95_low": 0.284328,
+              "ci95_wr_high": 0.857836,
+              "ci95_wr_low": 0.642164,
+              "draws": 12,
+              "legal_move_rate": 1.0,
+              "legal_moves": 301,
+              "losses": 6,
+              "mean_score": 0.5,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.887002,
+                  "ci95_low": 0.112998,
+                  "ci95_wr_high": 0.943501,
+                  "ci95_wr_low": 0.556499,
+                  "mean_score": 0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.75
+                },
+                "33020102": {
+                  "ci95_high": 0.995527,
+                  "ci95_low": 0.254473,
+                  "ci95_wr_high": 0.997763,
+                  "ci95_wr_low": 0.627237,
+                  "mean_score": 0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.443203,
+                  "se_pair": 0.156696,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.8125
+                },
+                "33020103": {
+                  "ci95_high": 0.910781,
+                  "ci95_low": -0.160781,
+                  "ci95_wr_high": 0.95539,
+                  "ci95_wr_low": 0.41961,
+                  "mean_score": 0.375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.64087,
+                  "se_pair": 0.226582,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.6875
+                }
+              },
+              "sd_pair": 0.510754,
+              "se_pair": 0.104257,
+              "total_games": 48,
+              "total_moves": 301,
+              "win_rate_half_draw": 0.75,
+              "wins": 30
+            },
+            "uniform_puct_vs_heuristic_ab": {
+              "ci95_high": -0.83629,
+              "ci95_low": -0.997043,
+              "ci95_wr_high": 0.081855,
+              "ci95_wr_low": 0.001478,
+              "draws": 4,
+              "legal_move_rate": 1.0,
+              "legal_moves": 284,
+              "losses": 44,
+              "mean_score": -0.916667,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -0.789711,
+                  "ci95_low": -1.085289,
+                  "ci95_wr_high": 0.105145,
+                  "ci95_wr_low": -0.042645,
+                  "mean_score": -0.9375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.176777,
+                  "se_pair": 0.0625,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.03125
+                },
+                "33020102": {
+                  "ci95_high": -0.681499,
+                  "ci95_low": -1.068501,
+                  "ci95_wr_high": 0.159251,
+                  "ci95_wr_low": -0.034251,
+                  "mean_score": -0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.231455,
+                  "se_pair": 0.081832,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.0625
+                },
+                "33020103": {
+                  "ci95_high": -0.789711,
+                  "ci95_low": -1.085289,
+                  "ci95_wr_high": 0.105145,
+                  "ci95_wr_low": -0.042645,
+                  "mean_score": -0.9375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.176777,
+                  "se_pair": 0.0625,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.03125
+                }
+              },
+              "sd_pair": 0.190347,
+              "se_pair": 0.038854,
+              "total_games": 48,
+              "total_moves": 284,
+              "win_rate_half_draw": 0.041667,
+              "wins": 0
+            },
+            "uniform_puct_vs_random": {
+              "ci95_high": 0.914723,
+              "ci95_low": 0.585277,
+              "ci95_wr_high": 0.957361,
+              "ci95_wr_low": 0.792639,
+              "draws": 4,
+              "legal_move_rate": 1.0,
+              "legal_moves": 291,
+              "losses": 4,
+              "mean_score": 0.75,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.07045,
+                  "ci95_low": 0.30455,
+                  "ci95_wr_high": 1.035225,
+                  "ci95_wr_low": 0.652275,
+                  "mean_score": 0.6875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.458063,
+                  "se_pair": 0.16195,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.84375
+                },
+                "33020102": {
+                  "ci95_high": 1.12351,
+                  "ci95_low": 0.50149,
+                  "ci95_wr_high": 1.061755,
+                  "ci95_wr_low": 0.750745,
+                  "mean_score": 0.8125,
+                  "n_pairs": 8,
+                  "sd_pair": 0.372012,
+                  "se_pair": 0.131526,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.90625
+                },
+                "33020103": {
+                  "ci95_high": 1.065986,
+                  "ci95_low": 0.434014,
+                  "ci95_wr_high": 1.032993,
+                  "ci95_wr_low": 0.717007,
+                  "mean_score": 0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.377964,
+                  "se_pair": 0.133631,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.875
+                }
+              },
+              "sd_pair": 0.390095,
+              "se_pair": 0.079628,
+              "total_games": 48,
+              "total_moves": 291,
+              "win_rate_half_draw": 0.875,
+              "wins": 40
+            }
+          },
+          "split": "held_out"
+        },
+        "mnk_5x5_4": {
+          "matchups": {
+            "az_net_greedy_vs_heuristic_ab": {
+              "ci95_high": -0.563222,
+              "ci95_low": -0.936778,
+              "ci95_wr_high": 0.218389,
+              "ci95_wr_low": 0.031611,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 308,
+              "losses": 42,
+              "mean_score": -0.75,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -0.362998,
+                  "ci95_low": -1.137002,
+                  "ci95_wr_high": 0.318501,
+                  "ci95_wr_low": -0.068501,
+                  "mean_score": -0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.125
+                },
+                "33020102": {
+                  "ci95_high": -0.192318,
+                  "ci95_low": -1.057682,
+                  "ci95_wr_high": 0.403841,
+                  "ci95_wr_low": -0.028841,
+                  "mean_score": -0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.1875
+                },
+                "33020103": {
+                  "ci95_high": -0.579422,
+                  "ci95_low": -1.170578,
+                  "ci95_wr_high": 0.210289,
+                  "ci95_wr_low": -0.085289,
+                  "mean_score": -0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.0625
+                }
+              },
+              "sd_pair": 0.442326,
+              "se_pair": 0.090289,
+              "total_games": 48,
+              "total_moves": 308,
+              "win_rate_half_draw": 0.125,
+              "wins": 6
+            },
+            "az_net_greedy_vs_random": {
+              "ci95_high": 1.020027,
+              "ci95_low": 0.771639,
+              "ci95_wr_high": 1.010014,
+              "ci95_wr_low": 0.88582,
+              "draws": 1,
+              "legal_move_rate": 1.0,
+              "legal_moves": 384,
+              "losses": 2,
+              "mean_score": 0.895833,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.085289,
+                  "ci95_low": 0.789711,
+                  "ci95_wr_high": 1.042645,
+                  "ci95_wr_low": 0.894855,
+                  "mean_score": 0.9375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.176777,
+                  "se_pair": 0.0625,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.96875
+                },
+                "33020102": {
+                  "ci95_high": 1.170578,
+                  "ci95_low": 0.579422,
+                  "ci95_wr_high": 1.085289,
+                  "ci95_wr_low": 0.789711,
+                  "mean_score": 0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.9375
+                },
+                "33020103": {
+                  "ci95_high": 1.170578,
+                  "ci95_low": 0.579422,
+                  "ci95_wr_high": 1.085289,
+                  "ci95_wr_low": 0.789711,
+                  "mean_score": 0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.9375
+                }
+              },
+              "sd_pair": 0.294115,
+              "se_pair": 0.060036,
+              "total_games": 48,
+              "total_moves": 384,
+              "win_rate_half_draw": 0.947917,
+              "wins": 45
+            },
+            "az_net_puct_vs_heuristic_ab": {
+              "ci95_high": -0.463329,
+              "ci95_low": -0.870005,
+              "ci95_wr_high": 0.268336,
+              "ci95_wr_low": 0.064998,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 328,
+              "losses": 40,
+              "mean_score": -0.666667,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -0.362998,
+                  "ci95_low": -1.137002,
+                  "ci95_wr_high": 0.318501,
+                  "ci95_wr_low": -0.068501,
+                  "mean_score": -0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.125
+                },
+                "33020102": {
+                  "ci95_high": -0.362998,
+                  "ci95_low": -1.137002,
+                  "ci95_wr_high": 0.318501,
+                  "ci95_wr_low": -0.068501,
+                  "mean_score": -0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.125
+                },
+                "33020103": {
+                  "ci95_high": -0.053128,
+                  "ci95_low": -0.946872,
+                  "ci95_wr_high": 0.473436,
+                  "ci95_wr_low": 0.026564,
+                  "mean_score": -0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.25
+                }
+              },
+              "sd_pair": 0.481543,
+              "se_pair": 0.098295,
+              "total_games": 48,
+              "total_moves": 328,
+              "win_rate_half_draw": 0.166667,
+              "wins": 8
+            },
+            "az_net_puct_vs_random": {
+              "ci95_high": 1.003351,
+              "ci95_low": 0.746649,
+              "ci95_wr_high": 1.001675,
+              "ci95_wr_low": 0.873325,
+              "draws": 2,
+              "legal_move_rate": 1.0,
+              "legal_moves": 381,
+              "losses": 2,
+              "mean_score": 0.875,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.0,
+                  "ci95_low": 1.0,
+                  "ci95_wr_high": 1.0,
+                  "ci95_wr_low": 1.0,
+                  "mean_score": 1.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 16,
+                  "win_rate_half_draw": 1.0
+                },
+                "33020102": {
+                  "ci95_high": 1.065986,
+                  "ci95_low": 0.434014,
+                  "ci95_wr_high": 1.032993,
+                  "ci95_wr_low": 0.717007,
+                  "mean_score": 0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.377964,
+                  "se_pair": 0.133631,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020103": {
+                  "ci95_high": 1.170578,
+                  "ci95_low": 0.579422,
+                  "ci95_wr_high": 1.085289,
+                  "ci95_wr_low": 0.789711,
+                  "mean_score": 0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.9375
+                }
+              },
+              "sd_pair": 0.303959,
+              "se_pair": 0.062045,
+              "total_games": 48,
+              "total_moves": 381,
+              "win_rate_half_draw": 0.9375,
+              "wins": 44
+            },
+            "az_net_puct_vs_uniform_puct": {
+              "ci95_high": 0.749037,
+              "ci95_low": 0.250963,
+              "ci95_wr_high": 0.874519,
+              "ci95_wr_low": 0.625481,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 318,
+              "losses": 12,
+              "mean_score": 0.5,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.807682,
+                  "ci95_low": -0.057682,
+                  "ci95_wr_high": 0.903841,
+                  "ci95_wr_low": 0.471159,
+                  "mean_score": 0.375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.6875
+                },
+                "33020102": {
+                  "ci95_high": 1.137002,
+                  "ci95_low": 0.362998,
+                  "ci95_wr_high": 1.068501,
+                  "ci95_wr_low": 0.681499,
+                  "mean_score": 0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020103": {
+                  "ci95_high": 0.997019,
+                  "ci95_low": -0.247019,
+                  "ci95_wr_high": 0.99851,
+                  "ci95_wr_low": 0.37649,
+                  "mean_score": 0.375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.744024,
+                  "se_pair": 0.263052,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.6875
+                }
+              },
+              "sd_pair": 0.589768,
+              "se_pair": 0.120386,
+              "total_games": 48,
+              "total_moves": 318,
+              "win_rate_half_draw": 0.75,
+              "wins": 36
+            },
+            "uniform_puct_vs_heuristic_ab": {
+              "ci95_high": -0.672581,
+              "ci95_low": -0.994086,
+              "ci95_wr_high": 0.16371,
+              "ci95_wr_low": 0.002957,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 276,
+              "losses": 44,
+              "mean_score": -0.833333,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -0.579422,
+                  "ci95_low": -1.170578,
+                  "ci95_wr_high": 0.210289,
+                  "ci95_wr_low": -0.085289,
+                  "mean_score": -0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.0625
+                },
+                "33020102": {
+                  "ci95_high": -0.362998,
+                  "ci95_low": -1.137002,
+                  "ci95_wr_high": 0.318501,
+                  "ci95_wr_low": -0.068501,
+                  "mean_score": -0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.125
+                },
+                "33020103": {
+                  "ci95_high": -0.579422,
+                  "ci95_low": -1.170578,
+                  "ci95_wr_high": 0.210289,
+                  "ci95_wr_low": -0.085289,
+                  "mean_score": -0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.0625
+                }
+              },
+              "sd_pair": 0.380693,
+              "se_pair": 0.077709,
+              "total_games": 48,
+              "total_moves": 276,
+              "win_rate_half_draw": 0.083333,
+              "wins": 4
+            },
+            "uniform_puct_vs_random": {
+              "ci95_high": 1.032177,
+              "ci95_low": 0.842823,
+              "ci95_wr_high": 1.016089,
+              "ci95_wr_low": 0.921411,
+              "draws": 1,
+              "legal_move_rate": 1.0,
+              "legal_moves": 448,
+              "losses": 1,
+              "mean_score": 0.9375,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.085289,
+                  "ci95_low": 0.789711,
+                  "ci95_wr_high": 1.042645,
+                  "ci95_wr_low": 0.894855,
+                  "mean_score": 0.9375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.176777,
+                  "se_pair": 0.0625,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.96875
+                },
+                "33020102": {
+                  "ci95_high": 1.170578,
+                  "ci95_low": 0.579422,
+                  "ci95_wr_high": 1.085289,
+                  "ci95_wr_low": 0.789711,
+                  "mean_score": 0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.9375
+                },
+                "33020103": {
+                  "ci95_high": 1.0,
+                  "ci95_low": 1.0,
+                  "ci95_wr_high": 1.0,
+                  "ci95_wr_low": 1.0,
+                  "mean_score": 1.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 16,
+                  "win_rate_half_draw": 1.0
+                }
+              },
+              "sd_pair": 0.224214,
+              "se_pair": 0.045767,
+              "total_games": 48,
+              "total_moves": 448,
+              "win_rate_half_draw": 0.96875,
+              "wins": 46
+            }
+          },
+          "split": "held_out"
+        },
+        "ring_6": {
+          "matchups": {
+            "az_net_greedy_vs_heuristic_ab": {
+              "ci95_high": -0.243411,
+              "ci95_low": -0.673256,
+              "ci95_wr_high": 0.378294,
+              "ci95_wr_low": 0.163372,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 315,
+              "losses": 35,
+              "mean_score": -0.458333,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -0.362998,
+                  "ci95_low": -1.137002,
+                  "ci95_wr_high": 0.318501,
+                  "ci95_wr_low": -0.068501,
+                  "mean_score": -0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.125
+                },
+                "33020102": {
+                  "ci95_high": -0.192318,
+                  "ci95_low": -1.057682,
+                  "ci95_wr_high": 0.403841,
+                  "ci95_wr_low": -0.028841,
+                  "mean_score": -0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.1875
+                },
+                "33020103": {
+                  "ci95_high": 0.0,
+                  "ci95_low": 0.0,
+                  "ci95_wr_high": 0.5,
+                  "ci95_wr_low": 0.5,
+                  "mean_score": 0.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.5
+                }
+              },
+              "sd_pair": 0.508977,
+              "se_pair": 0.103895,
+              "total_games": 48,
+              "total_moves": 315,
+              "win_rate_half_draw": 0.270833,
+              "wins": 13
+            },
+            "az_net_greedy_vs_random": {
+              "ci95_high": 0.583824,
+              "ci95_low": 0.166176,
+              "ci95_wr_high": 0.791912,
+              "ci95_wr_low": 0.583088,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 307,
+              "losses": 15,
+              "mean_score": 0.375,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.807682,
+                  "ci95_low": -0.057682,
+                  "ci95_wr_high": 0.903841,
+                  "ci95_wr_low": 0.471159,
+                  "mean_score": 0.375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.6875
+                },
+                "33020102": {
+                  "ci95_high": 0.637002,
+                  "ci95_low": -0.137002,
+                  "ci95_wr_high": 0.818501,
+                  "ci95_wr_low": 0.431499,
+                  "mean_score": 0.25,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.625
+                },
+                "33020103": {
+                  "ci95_high": 0.946872,
+                  "ci95_low": 0.053128,
+                  "ci95_wr_high": 0.973436,
+                  "ci95_wr_low": 0.526564,
+                  "mean_score": 0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.75
+                }
+              },
+              "sd_pair": 0.494535,
+              "se_pair": 0.100947,
+              "total_games": 48,
+              "total_moves": 307,
+              "win_rate_half_draw": 0.6875,
+              "wins": 33
+            },
+            "az_net_puct_vs_heuristic_ab": {
+              "ci95_high": 0.267654,
+              "ci95_low": -0.017654,
+              "ci95_wr_high": 0.633827,
+              "ci95_wr_low": 0.491173,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 287,
+              "losses": 21,
+              "mean_score": 0.125,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.420578,
+                  "ci95_low": -0.170578,
+                  "ci95_wr_high": 0.710289,
+                  "ci95_wr_low": 0.414711,
+                  "mean_score": 0.125,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.5625
+                },
+                "33020102": {
+                  "ci95_high": 0.420578,
+                  "ci95_low": -0.170578,
+                  "ci95_wr_high": 0.710289,
+                  "ci95_wr_low": 0.414711,
+                  "mean_score": 0.125,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.5625
+                },
+                "33020103": {
+                  "ci95_high": 0.420578,
+                  "ci95_low": -0.170578,
+                  "ci95_wr_high": 0.710289,
+                  "ci95_wr_low": 0.414711,
+                  "mean_score": 0.125,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.5625
+                }
+              },
+              "sd_pair": 0.337832,
+              "se_pair": 0.06896,
+              "total_games": 48,
+              "total_moves": 287,
+              "win_rate_half_draw": 0.5625,
+              "wins": 27
+            },
+            "az_net_puct_vs_random": {
+              "ci95_high": 0.870005,
+              "ci95_low": 0.463329,
+              "ci95_wr_high": 0.935002,
+              "ci95_wr_low": 0.731664,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 296,
+              "losses": 8,
+              "mean_score": 0.666667,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.137002,
+                  "ci95_low": 0.362998,
+                  "ci95_wr_high": 1.068501,
+                  "ci95_wr_low": 0.681499,
+                  "mean_score": 0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020102": {
+                  "ci95_high": 1.137002,
+                  "ci95_low": 0.362998,
+                  "ci95_wr_high": 1.068501,
+                  "ci95_wr_low": 0.681499,
+                  "mean_score": 0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020103": {
+                  "ci95_high": 0.946872,
+                  "ci95_low": 0.053128,
+                  "ci95_wr_high": 0.973436,
+                  "ci95_wr_low": 0.526564,
+                  "mean_score": 0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.75
+                }
+              },
+              "sd_pair": 0.481543,
+              "se_pair": 0.098295,
+              "total_games": 48,
+              "total_moves": 296,
+              "win_rate_half_draw": 0.833333,
+              "wins": 40
+            },
+            "az_net_puct_vs_uniform_puct": {
+              "ci95_high": 0.795989,
+              "ci95_low": 0.370677,
+              "ci95_wr_high": 0.897995,
+              "ci95_wr_low": 0.685339,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 316,
+              "losses": 10,
+              "mean_score": 0.583333,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.057682,
+                  "ci95_low": 0.192318,
+                  "ci95_wr_high": 1.028841,
+                  "ci95_wr_low": 0.596159,
+                  "mean_score": 0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.8125
+                },
+                "33020102": {
+                  "ci95_high": 1.137002,
+                  "ci95_low": 0.362998,
+                  "ci95_wr_high": 1.068501,
+                  "ci95_wr_low": 0.681499,
+                  "mean_score": 0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020103": {
+                  "ci95_high": 0.807682,
+                  "ci95_low": -0.057682,
+                  "ci95_wr_high": 0.903841,
+                  "ci95_wr_low": 0.471159,
+                  "mean_score": 0.375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.6875
+                }
+              },
+              "sd_pair": 0.50361,
+              "se_pair": 0.102799,
+              "total_games": 48,
+              "total_moves": 316,
+              "win_rate_half_draw": 0.791667,
+              "wins": 38
+            },
+            "uniform_puct_vs_heuristic_ab": {
+              "ci95_high": -0.370677,
+              "ci95_low": -0.795989,
+              "ci95_wr_high": 0.314661,
+              "ci95_wr_low": 0.102005,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 320,
+              "losses": 38,
+              "mean_score": -0.583333,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -0.192318,
+                  "ci95_low": -1.057682,
+                  "ci95_wr_high": 0.403841,
+                  "ci95_wr_low": -0.028841,
+                  "mean_score": -0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.1875
+                },
+                "33020102": {
+                  "ci95_high": -0.362998,
+                  "ci95_low": -1.137002,
+                  "ci95_wr_high": 0.318501,
+                  "ci95_wr_low": -0.068501,
+                  "mean_score": -0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.125
+                },
+                "33020103": {
+                  "ci95_high": 0.057682,
+                  "ci95_low": -0.807682,
+                  "ci95_wr_high": 0.528841,
+                  "ci95_wr_low": 0.096159,
+                  "mean_score": -0.375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.3125
+                }
+              },
+              "sd_pair": 0.50361,
+              "se_pair": 0.102799,
+              "total_games": 48,
+              "total_moves": 320,
+              "win_rate_half_draw": 0.208333,
+              "wins": 10
+            },
+            "uniform_puct_vs_random": {
+              "ci95_high": 0.756589,
+              "ci95_low": 0.326744,
+              "ci95_wr_high": 0.878294,
+              "ci95_wr_low": 0.663372,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 301,
+              "losses": 11,
+              "mean_score": 0.541667,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.807682,
+                  "ci95_low": -0.057682,
+                  "ci95_wr_high": 0.903841,
+                  "ci95_wr_low": 0.471159,
+                  "mean_score": 0.375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.6875
+                },
+                "33020102": {
+                  "ci95_high": 1.137002,
+                  "ci95_low": 0.362998,
+                  "ci95_wr_high": 1.068501,
+                  "ci95_wr_low": 0.681499,
+                  "mean_score": 0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020103": {
+                  "ci95_high": 0.946872,
+                  "ci95_low": 0.053128,
+                  "ci95_wr_high": 0.973436,
+                  "ci95_wr_low": 0.526564,
+                  "mean_score": 0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.75
+                }
+              },
+              "sd_pair": 0.508977,
+              "se_pair": 0.103895,
+              "total_games": 48,
+              "total_moves": 301,
+              "win_rate_half_draw": 0.770833,
+              "wins": 37
+            }
+          },
+          "split": "in_distribution"
+        },
+        "ring_8": {
+          "matchups": {
+            "az_net_greedy_vs_heuristic_ab": {
+              "ci95_high": -0.326744,
+              "ci95_low": -0.756589,
+              "ci95_wr_high": 0.336628,
+              "ci95_wr_low": 0.121706,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 431,
+              "losses": 37,
+              "mean_score": -0.541667,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -0.053128,
+                  "ci95_low": -0.946872,
+                  "ci95_wr_high": 0.473436,
+                  "ci95_wr_low": 0.026564,
+                  "mean_score": -0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.25
+                },
+                "33020102": {
+                  "ci95_high": -0.192318,
+                  "ci95_low": -1.057682,
+                  "ci95_wr_high": 0.403841,
+                  "ci95_wr_low": -0.028841,
+                  "mean_score": -0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.1875
+                },
+                "33020103": {
+                  "ci95_high": -0.053128,
+                  "ci95_low": -0.946872,
+                  "ci95_wr_high": 0.473436,
+                  "ci95_wr_low": 0.026564,
+                  "mean_score": -0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.25
+                }
+              },
+              "sd_pair": 0.508977,
+              "se_pair": 0.103895,
+              "total_games": 48,
+              "total_moves": 431,
+              "win_rate_half_draw": 0.229167,
+              "wins": 11
+            },
+            "az_net_greedy_vs_random": {
+              "ci95_high": 0.555198,
+              "ci95_low": 0.028135,
+              "ci95_wr_high": 0.777599,
+              "ci95_wr_low": 0.514068,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 453,
+              "losses": 17,
+              "mean_score": 0.291667,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.446872,
+                  "ci95_low": -0.446872,
+                  "ci95_wr_high": 0.723436,
+                  "ci95_wr_low": 0.276564,
+                  "mean_score": 0.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.5
+                },
+                "33020102": {
+                  "ci95_high": 0.997019,
+                  "ci95_low": -0.247019,
+                  "ci95_wr_high": 0.99851,
+                  "ci95_wr_low": 0.37649,
+                  "mean_score": 0.375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.744024,
+                  "se_pair": 0.263052,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.6875
+                },
+                "33020103": {
+                  "ci95_high": 0.946872,
+                  "ci95_low": 0.053128,
+                  "ci95_wr_high": 0.973436,
+                  "ci95_wr_low": 0.526564,
+                  "mean_score": 0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.75
+                }
+              },
+              "sd_pair": 0.624094,
+              "se_pair": 0.127393,
+              "total_games": 48,
+              "total_moves": 453,
+              "win_rate_half_draw": 0.645833,
+              "wins": 31
+            },
+            "az_net_puct_vs_heuristic_ab": {
+              "ci95_high": 0.561296,
+              "ci95_low": -0.061296,
+              "ci95_wr_high": 0.780648,
+              "ci95_wr_low": 0.469352,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 436,
+              "losses": 18,
+              "mean_score": 0.25,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.631972,
+                  "ci95_low": -0.631972,
+                  "ci95_wr_high": 0.815986,
+                  "ci95_wr_low": 0.184014,
+                  "mean_score": 0.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.755929,
+                  "se_pair": 0.267261,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.5
+                },
+                "33020102": {
+                  "ci95_high": 0.822679,
+                  "ci95_low": -0.572679,
+                  "ci95_wr_high": 0.911339,
+                  "ci95_wr_low": 0.213661,
+                  "mean_score": 0.125,
+                  "n_pairs": 8,
+                  "sd_pair": 0.834523,
+                  "se_pair": 0.295048,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.5625
+                },
+                "33020103": {
+                  "ci95_high": 1.057682,
+                  "ci95_low": 0.192318,
+                  "ci95_wr_high": 1.028841,
+                  "ci95_wr_low": 0.596159,
+                  "mean_score": 0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.8125
+                }
+              },
+              "sd_pair": 0.73721,
+              "se_pair": 0.150482,
+              "total_games": 48,
+              "total_moves": 436,
+              "win_rate_half_draw": 0.625,
+              "wins": 30
+            },
+            "az_net_puct_vs_random": {
+              "ci95_high": 0.940592,
+              "ci95_low": 0.476075,
+              "ci95_wr_high": 0.970296,
+              "ci95_wr_low": 0.738037,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 433,
+              "losses": 7,
+              "mean_score": 0.708333,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 1.170578,
+                  "ci95_low": 0.579422,
+                  "ci95_wr_high": 1.085289,
+                  "ci95_wr_low": 0.789711,
+                  "mean_score": 0.875,
+                  "n_pairs": 8,
+                  "sd_pair": 0.353553,
+                  "se_pair": 0.125,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.9375
+                },
+                "33020102": {
+                  "ci95_high": 1.137002,
+                  "ci95_low": 0.362998,
+                  "ci95_wr_high": 1.068501,
+                  "ci95_wr_low": 0.681499,
+                  "mean_score": 0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.875
+                },
+                "33020103": {
+                  "ci95_high": 1.131972,
+                  "ci95_low": -0.131972,
+                  "ci95_wr_high": 1.065986,
+                  "ci95_wr_low": 0.434014,
+                  "mean_score": 0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.755929,
+                  "se_pair": 0.267261,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.75
+                }
+              },
+              "sd_pair": 0.550033,
+              "se_pair": 0.112275,
+              "total_games": 48,
+              "total_moves": 433,
+              "win_rate_half_draw": 0.854167,
+              "wins": 41
+            },
+            "az_net_puct_vs_uniform_puct": {
+              "ci95_high": 0.904392,
+              "ci95_low": 0.512274,
+              "ci95_wr_high": 0.952196,
+              "ci95_wr_low": 0.756137,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 459,
+              "losses": 7,
+              "mean_score": 0.708333,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.946872,
+                  "ci95_low": 0.053128,
+                  "ci95_wr_high": 0.973436,
+                  "ci95_wr_low": 0.526564,
+                  "mean_score": 0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.75
+                },
+                "33020102": {
+                  "ci95_high": 1.057682,
+                  "ci95_low": 0.192318,
+                  "ci95_wr_high": 1.028841,
+                  "ci95_wr_low": 0.596159,
+                  "mean_score": 0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.8125
+                },
+                "33020103": {
+                  "ci95_high": 1.0,
+                  "ci95_low": 1.0,
+                  "ci95_wr_high": 1.0,
+                  "ci95_wr_low": 1.0,
+                  "mean_score": 1.0,
+                  "n_pairs": 8,
+                  "sd_pair": 0.0,
+                  "se_pair": 0.0,
+                  "total_games": 16,
+                  "win_rate_half_draw": 1.0
+                }
+              },
+              "sd_pair": 0.464306,
+              "se_pair": 0.094776,
+              "total_games": 48,
+              "total_moves": 459,
+              "win_rate_half_draw": 0.854167,
+              "wins": 41
+            },
+            "uniform_puct_vs_heuristic_ab": {
+              "ci95_high": -0.326744,
+              "ci95_low": -0.756589,
+              "ci95_wr_high": 0.336628,
+              "ci95_wr_low": 0.121706,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 491,
+              "losses": 37,
+              "mean_score": -0.541667,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": -0.053128,
+                  "ci95_low": -0.946872,
+                  "ci95_wr_high": 0.473436,
+                  "ci95_wr_low": 0.026564,
+                  "mean_score": -0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.25
+                },
+                "33020102": {
+                  "ci95_high": -0.192318,
+                  "ci95_low": -1.057682,
+                  "ci95_wr_high": 0.403841,
+                  "ci95_wr_low": -0.028841,
+                  "mean_score": -0.625,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.1875
+                },
+                "33020103": {
+                  "ci95_high": -0.053128,
+                  "ci95_low": -0.946872,
+                  "ci95_wr_high": 0.473436,
+                  "ci95_wr_low": 0.026564,
+                  "mean_score": -0.5,
+                  "n_pairs": 8,
+                  "sd_pair": 0.534522,
+                  "se_pair": 0.188982,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.25
+                }
+              },
+              "sd_pair": 0.508977,
+              "se_pair": 0.103895,
+              "total_games": 48,
+              "total_moves": 491,
+              "win_rate_half_draw": 0.229167,
+              "wins": 11
+            },
+            "uniform_puct_vs_random": {
+              "ci95_high": 0.706721,
+              "ci95_low": 0.209946,
+              "ci95_wr_high": 0.853361,
+              "ci95_wr_low": 0.604973,
+              "draws": 0,
+              "legal_move_rate": 1.0,
+              "legal_moves": 457,
+              "losses": 13,
+              "mean_score": 0.458333,
+              "n_pairs": 24,
+              "per_seed": {
+                "33020101": {
+                  "ci95_high": 0.807682,
+                  "ci95_low": -0.057682,
+                  "ci95_wr_high": 0.903841,
+                  "ci95_wr_low": 0.471159,
+                  "mean_score": 0.375,
+                  "n_pairs": 8,
+                  "sd_pair": 0.517549,
+                  "se_pair": 0.182981,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.6875
+                },
+                "33020102": {
+                  "ci95_high": 0.841156,
+                  "ci95_low": -0.341156,
+                  "ci95_wr_high": 0.920578,
+                  "ci95_wr_low": 0.329422,
+                  "mean_score": 0.25,
+                  "n_pairs": 8,
+                  "sd_pair": 0.707107,
+                  "se_pair": 0.25,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.625
+                },
+                "33020103": {
+                  "ci95_high": 1.137002,
+                  "ci95_low": 0.362998,
+                  "ci95_wr_high": 1.068501,
+                  "ci95_wr_low": 0.681499,
+                  "mean_score": 0.75,
+                  "n_pairs": 8,
+                  "sd_pair": 0.46291,
+                  "se_pair": 0.163663,
+                  "total_games": 16,
+                  "win_rate_half_draw": 0.875
+                }
+              },
+              "sd_pair": 0.58823,
+              "se_pair": 0.120072,
+              "total_games": 48,
+              "total_moves": 457,
+              "win_rate_half_draw": 0.729167,
+              "wins": 35
+            }
+          },
+          "split": "held_out"
+        }
+      },
+      "simulations": 32
+    }
+  },
+  "games_json_bytes": 636068,
+  "games_record_count": 2568,
+  "games_xz_bytes": 25484,
+  "games_xz_sha256": "bfdd00ee064334dcb1f4a4c9a8b4c38d298b480be03ca17f48460bbb800b4126",
+  "node": "G02",
+  "policy_raw_legal_mass": {
+    "mnk_3x3_3_diagnostic": {
+      "count": 1648,
+      "mean_raw_legal_prob_mass": 0.916375,
+      "min_raw_legal_prob_mass": 0.017141,
+      "post_mask_legal_prob_mass": 1.0
+    },
+    "mnk_4x4_3": {
+      "count": 3625,
+      "mean_raw_legal_prob_mass": 0.988312,
+      "min_raw_legal_prob_mass": 0.039783,
+      "post_mask_legal_prob_mass": 1.0
+    },
+    "mnk_4x4_3_blocked": {
+      "count": 9088,
+      "mean_raw_legal_prob_mass": 0.715938,
+      "min_raw_legal_prob_mass": 0.0,
+      "post_mask_legal_prob_mass": 1.0
+    },
+    "mnk_5x5_4": {
+      "count": 12708,
+      "mean_raw_legal_prob_mass": 0.987066,
+      "min_raw_legal_prob_mass": 0.020227,
+      "post_mask_legal_prob_mass": 1.0
+    },
+    "ring_6": {
+      "count": 511,
+      "mean_raw_legal_prob_mass": 0.999624,
+      "min_raw_legal_prob_mass": 0.995578,
+      "post_mask_legal_prob_mass": 1.0
+    },
+    "ring_8": {
+      "count": 2458,
+      "mean_raw_legal_prob_mass": 0.999668,
+      "min_raw_legal_prob_mass": 0.99515,
+      "post_mask_legal_prob_mass": 1.0
+    }
+  },
+  "research_only": true,
+  "schema": "clipr-g02-arena/1",
+  "selfplay_lock_sha256": "00f34fe5ada85ffbbe536d1ea3677edce6e336b4c5777b567f1e5ffea9eecc32",
+  "training_cpu": [
+    {
+      "contract_steps_validated": 1116,
+      "final_generation": 4,
+      "final_weights_sha256": "15cebb4f94275959dc9a214d6602abfed5b0850c9f25af636969de389ab72476",
+      "gen_logs": [
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 936,
+            "ring_6": 972
+          },
+          "gen": 0,
+          "mean_first_outcome": {
+            "mnk_4x4_3": 0.3,
+            "ring_6": -0.6
+          },
+          "mean_policy_ce": 1.868743,
+          "mean_total_loss": 2.826746,
+          "mean_value_mse": 0.958002,
+          "weights_sha256_before": "c6881f5dbeb4876d1bfe0e0459f1d89cfeac1faeec20c2dfb5d032d15aa317c5"
+        },
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 912,
+            "ring_6": 948
+          },
+          "gen": 1,
+          "mean_first_outcome": {
+            "mnk_4x4_3": 0.8,
+            "ring_6": -0.6
+          },
+          "mean_policy_ce": 1.772235,
+          "mean_total_loss": 2.455384,
+          "mean_value_mse": 0.683149,
+          "weights_sha256_before": "2ec7d836dfb2bc265ec809b48e1999e4dcbf86522f2c46e9fb9f74b9b6fc350a"
+        },
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 960,
+            "ring_6": 1014
+          },
+          "gen": 2,
+          "mean_first_outcome": {
+            "mnk_4x4_3": 0.6,
+            "ring_6": -0.7
+          },
+          "mean_policy_ce": 1.729384,
+          "mean_total_loss": 2.199601,
+          "mean_value_mse": 0.470217,
+          "weights_sha256_before": "d85536e002384e17e050761bf94817833d4f93af27a739ec58bb399b25a05119"
+        },
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 896,
+            "ring_6": 984
+          },
+          "gen": 3,
+          "mean_first_outcome": {
+            "mnk_4x4_3": 1.0,
+            "ring_6": -0.8
+          },
+          "mean_policy_ce": 1.628775,
+          "mean_total_loss": 1.879675,
+          "mean_value_mse": 0.2509,
+          "weights_sha256_before": "8cf26e192265369f6f8a4c6efa319571fc7d555780ba75246fb24a6fa1fd6ad7"
+        }
+      ],
+      "param_count": 12002,
+      "seed": 33020101,
+      "train_wall_s": 13.7555
+    },
+    {
+      "contract_steps_validated": 1101,
+      "final_generation": 4,
+      "final_weights_sha256": "9f1e8dea7d96919ad9cc4ff508e31501af801137eb2940e445b21944fd6f18e7",
+      "gen_logs": [
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 984,
+            "ring_6": 960
+          },
+          "gen": 0,
+          "mean_first_outcome": {
+            "mnk_4x4_3": 0.5,
+            "ring_6": -0.6
+          },
+          "mean_policy_ce": 1.924341,
+          "mean_total_loss": 2.857283,
+          "mean_value_mse": 0.932942,
+          "weights_sha256_before": "4b09d7fb3d45e1c7a7ee8f91088c0279d897de858c6f058eb3321f1ee43a807b"
+        },
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 904,
+            "ring_6": 984
+          },
+          "gen": 1,
+          "mean_first_outcome": {
+            "mnk_4x4_3": 0.7,
+            "ring_6": -0.4
+          },
+          "mean_policy_ce": 1.762859,
+          "mean_total_loss": 2.393421,
+          "mean_value_mse": 0.630562,
+          "weights_sha256_before": "0777c249041f7d1a3a8362f7bfbbd74b8ead6e580e8f6d295f7118af2197f709"
+        },
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 872,
+            "ring_6": 936
+          },
+          "gen": 2,
+          "mean_first_outcome": {
+            "mnk_4x4_3": 0.7,
+            "ring_6": -0.2
+          },
+          "mean_policy_ce": 1.707624,
+          "mean_total_loss": 2.229294,
+          "mean_value_mse": 0.52167,
+          "weights_sha256_before": "af98a05d056655e57f87f5ea8d0ee9c762c084266de3798a76a71fb8c0460390"
+        },
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 824,
+            "ring_6": 1038
+          },
+          "gen": 3,
+          "mean_first_outcome": {
+            "mnk_4x4_3": 0.9,
+            "ring_6": -0.7
+          },
+          "mean_policy_ce": 1.557174,
+          "mean_total_loss": 1.916388,
+          "mean_value_mse": 0.359214,
+          "weights_sha256_before": "cb766219d96367b1c1f549c9ff27dae2f3e9ee6722695f078635f9c8bdfd7e11"
+        }
+      ],
+      "param_count": 12002,
+      "seed": 33020102,
+      "train_wall_s": 13.2173
+    },
+    {
+      "contract_steps_validated": 1091,
+      "final_generation": 4,
+      "final_weights_sha256": "7f7287b84246c0591f5da127b373229b42f0dc8a91bde56f1de0070b7d86a9ea",
+      "gen_logs": [
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 984,
+            "ring_6": 942
+          },
+          "gen": 0,
+          "mean_first_outcome": {
+            "mnk_4x4_3": -0.1,
+            "ring_6": -0.7
+          },
+          "mean_policy_ce": 1.915418,
+          "mean_total_loss": 2.838011,
+          "mean_value_mse": 0.922593,
+          "weights_sha256_before": "478d1c5704e60f662ebe6547f81f3e608dd5d5771fe60701d339dab679fdb13a"
+        },
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 936,
+            "ring_6": 966
+          },
+          "gen": 1,
+          "mean_first_outcome": {
+            "mnk_4x4_3": 0.5,
+            "ring_6": -0.9
+          },
+          "mean_policy_ce": 1.809004,
+          "mean_total_loss": 2.408093,
+          "mean_value_mse": 0.599089,
+          "weights_sha256_before": "b676ceb9c63f4c9f41a6c7183571be1770fcf6e08f38518dd2b9e09b93fcf45b"
+        },
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 840,
+            "ring_6": 972
+          },
+          "gen": 2,
+          "mean_first_outcome": {
+            "mnk_4x4_3": 0.7,
+            "ring_6": -0.6
+          },
+          "mean_policy_ce": 1.702867,
+          "mean_total_loss": 2.137298,
+          "mean_value_mse": 0.434431,
+          "weights_sha256_before": "2375a2bd79fe5922ae31977b4377b8a16fda038350065b65d9f8f7fd55b43c40"
+        },
+        {
+          "augmented_samples": {
+            "mnk_4x4_3": 824,
+            "ring_6": 978
+          },
+          "gen": 3,
+          "mean_first_outcome": {
+            "mnk_4x4_3": 0.9,
+            "ring_6": -0.7
+          },
+          "mean_policy_ce": 1.490893,
+          "mean_total_loss": 1.78282,
+          "mean_value_mse": 0.291927,
+          "weights_sha256_before": "bc34b4527883f0e6793ff219aa4bedc99be52cb7e1d119df949be26d5c7fe11c"
+        }
+      ],
+      "param_count": 12002,
+      "seed": 33020103,
+      "train_wall_s": 13.3565
+    }
+  ],
+  "value_calibration_fixed_sims_32": {
+    "mnk_4x4_3": {
+      "heuristic_ab": {
+        "bins": [
+          {
+            "count": 24,
+            "gap": 0.0089,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0506,
+            "mean_y": 0.0417
+          },
+          {
+            "count": 5,
+            "gap": 0.061,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.139,
+            "mean_y": 0.2
+          },
+          {
+            "count": 3,
+            "gap": 0.5844,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5844,
+            "mean_y": 0.0
+          },
+          {
+            "count": 3,
+            "gap": 0.3075,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6409,
+            "mean_y": 0.3333
+          },
+          {
+            "count": 4,
+            "gap": 0.0187,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7687,
+            "mean_y": 0.75
+          },
+          {
+            "count": 9,
+            "gap": 0.4022,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8466,
+            "mean_y": 0.4444
+          },
+          {
+            "count": 53,
+            "gap": 0.2875,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9856,
+            "mean_y": 0.6981
+          }
+        ],
+        "brier": 0.231805,
+        "brier_const_half": 0.25,
+        "brier_skill": 0.072779,
+        "ece": 0.21906,
+        "n": 101,
+        "value_mse": 0.927221
+      },
+      "random": {
+        "bins": [
+          {
+            "count": 16,
+            "gap": 0.8193,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0557,
+            "mean_y": 0.875
+          },
+          {
+            "count": 6,
+            "gap": 0.6879,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.1454,
+            "mean_y": 0.8333
+          },
+          {
+            "count": 1,
+            "gap": 0.7809,
+            "hi": 0.3,
+            "lo": 0.2,
+            "mean_p": 0.2191,
+            "mean_y": 1.0
+          },
+          {
+            "count": 1,
+            "gap": 0.6261,
+            "hi": 0.4,
+            "lo": 0.3,
+            "mean_p": 0.3739,
+            "mean_y": 1.0
+          },
+          {
+            "count": 2,
+            "gap": 0.0563,
+            "hi": 0.5,
+            "lo": 0.4,
+            "mean_p": 0.4437,
+            "mean_y": 0.5
+          },
+          {
+            "count": 2,
+            "gap": 0.4425,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5575,
+            "mean_y": 1.0
+          },
+          {
+            "count": 4,
+            "gap": 0.3415,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6585,
+            "mean_y": 1.0
+          },
+          {
+            "count": 6,
+            "gap": 0.2305,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7695,
+            "mean_y": 1.0
+          },
+          {
+            "count": 8,
+            "gap": 0.158,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.842,
+            "mean_y": 1.0
+          },
+          {
+            "count": 64,
+            "gap": 0.0021,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9865,
+            "mean_y": 0.9844
+          }
+        ],
+        "brier": 0.182129,
+        "brier_const_half": 0.25,
+        "brier_skill": 0.271483,
+        "ece": 0.216281,
+        "n": 110,
+        "value_mse": 0.728517
+      }
+    },
+    "mnk_4x4_3_blocked": {
+      "heuristic_ab": {
+        "bins": [
+          {
+            "count": 29,
+            "gap": 0.2776,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0327,
+            "mean_y": 0.3103
+          },
+          {
+            "count": 4,
+            "gap": 0.1285,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.1215,
+            "mean_y": 0.25
+          },
+          {
+            "count": 1,
+            "gap": 0.2891,
+            "hi": 0.3,
+            "lo": 0.2,
+            "mean_p": 0.2109,
+            "mean_y": 0.5
+          },
+          {
+            "count": 1,
+            "gap": 0.672,
+            "hi": 0.4,
+            "lo": 0.3,
+            "mean_p": 0.328,
+            "mean_y": 1.0
+          },
+          {
+            "count": 5,
+            "gap": 0.04,
+            "hi": 0.5,
+            "lo": 0.4,
+            "mean_p": 0.46,
+            "mean_y": 0.5
+          },
+          {
+            "count": 4,
+            "gap": 0.1578,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5328,
+            "mean_y": 0.375
+          },
+          {
+            "count": 4,
+            "gap": 0.4856,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7356,
+            "mean_y": 0.25
+          },
+          {
+            "count": 11,
+            "gap": 0.5938,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8665,
+            "mean_y": 0.2727
+          },
+          {
+            "count": 136,
+            "gap": 0.5757,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9911,
+            "mean_y": 0.4154
+          }
+        ],
+        "brier": 0.330006,
+        "brier_const_half": 0.075641,
+        "brier_skill": -3.362788,
+        "ece": 0.498056,
+        "n": 195,
+        "value_mse": 1.320023
+      },
+      "random": {
+        "bins": [
+          {
+            "count": 23,
+            "gap": 0.9065,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0283,
+            "mean_y": 0.9348
+          },
+          {
+            "count": 1,
+            "gap": 0.8271,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.1729,
+            "mean_y": 1.0
+          },
+          {
+            "count": 2,
+            "gap": 0.7705,
+            "hi": 0.3,
+            "lo": 0.2,
+            "mean_p": 0.2295,
+            "mean_y": 1.0
+          },
+          {
+            "count": 4,
+            "gap": 0.6439,
+            "hi": 0.4,
+            "lo": 0.3,
+            "mean_p": 0.3561,
+            "mean_y": 1.0
+          },
+          {
+            "count": 1,
+            "gap": 0.5791,
+            "hi": 0.5,
+            "lo": 0.4,
+            "mean_p": 0.4209,
+            "mean_y": 1.0
+          },
+          {
+            "count": 2,
+            "gap": 0.4756,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5244,
+            "mean_y": 1.0
+          },
+          {
+            "count": 4,
+            "gap": 0.3588,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6412,
+            "mean_y": 1.0
+          },
+          {
+            "count": 5,
+            "gap": 0.2493,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7507,
+            "mean_y": 1.0
+          },
+          {
+            "count": 9,
+            "gap": 0.1387,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8613,
+            "mean_y": 1.0
+          },
+          {
+            "count": 104,
+            "gap": 0.082,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9907,
+            "mean_y": 0.9087
+          }
+        ],
+        "brier": 0.217202,
+        "brier_const_half": 0.240323,
+        "brier_skill": 0.096205,
+        "ece": 0.256648,
+        "n": 155,
+        "value_mse": 0.86881
+      }
+    },
+    "mnk_5x5_4": {
+      "heuristic_ab": {
+        "bins": [
+          {
+            "count": 16,
+            "gap": 0.0677,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0677,
+            "mean_y": 0.0
+          },
+          {
+            "count": 1,
+            "gap": 0.1206,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.1206,
+            "mean_y": 0.0
+          },
+          {
+            "count": 5,
+            "gap": 0.2489,
+            "hi": 0.5,
+            "lo": 0.4,
+            "mean_p": 0.4489,
+            "mean_y": 0.2
+          },
+          {
+            "count": 3,
+            "gap": 0.1182,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5484,
+            "mean_y": 0.6667
+          },
+          {
+            "count": 4,
+            "gap": 0.6724,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6724,
+            "mean_y": 0.0
+          },
+          {
+            "count": 3,
+            "gap": 0.7513,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7513,
+            "mean_y": 0.0
+          },
+          {
+            "count": 8,
+            "gap": 0.4717,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8467,
+            "mean_y": 0.375
+          },
+          {
+            "count": 116,
+            "gap": 0.7729,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9884,
+            "mean_y": 0.2155
+          }
+        ],
+        "brier": 0.626699,
+        "brier_const_half": 0.25,
+        "brier_skill": -1.506796,
+        "ece": 0.648544,
+        "n": 156,
+        "value_mse": 2.506796
+      },
+      "random": {
+        "bins": [
+          {
+            "count": 9,
+            "gap": 0.6542,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.068,
+            "mean_y": 0.7222
+          },
+          {
+            "count": 4,
+            "gap": 0.8344,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.1656,
+            "mean_y": 1.0
+          },
+          {
+            "count": 1,
+            "gap": 0.7877,
+            "hi": 0.3,
+            "lo": 0.2,
+            "mean_p": 0.2123,
+            "mean_y": 1.0
+          },
+          {
+            "count": 1,
+            "gap": 0.5156,
+            "hi": 0.5,
+            "lo": 0.4,
+            "mean_p": 0.4844,
+            "mean_y": 1.0
+          },
+          {
+            "count": 4,
+            "gap": 0.1932,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5568,
+            "mean_y": 0.75
+          },
+          {
+            "count": 1,
+            "gap": 0.3014,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6986,
+            "mean_y": 1.0
+          },
+          {
+            "count": 6,
+            "gap": 0.2527,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7473,
+            "mean_y": 1.0
+          },
+          {
+            "count": 7,
+            "gap": 0.0971,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8315,
+            "mean_y": 0.9286
+          },
+          {
+            "count": 168,
+            "gap": 0.1163,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9943,
+            "mean_y": 0.878
+          }
+        ],
+        "brier": 0.128329,
+        "brier_const_half": 0.221393,
+        "brier_skill": 0.420355,
+        "ece": 0.165842,
+        "n": 201,
+        "value_mse": 0.513318
+      }
+    },
+    "ring_6": {
+      "heuristic_ab": {
+        "bins": [
+          {
+            "count": 56,
+            "gap": 0.0333,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0381,
+            "mean_y": 0.0714
+          },
+          {
+            "count": 8,
+            "gap": 0.108,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.142,
+            "mean_y": 0.25
+          },
+          {
+            "count": 4,
+            "gap": 0.6678,
+            "hi": 0.4,
+            "lo": 0.3,
+            "mean_p": 0.3322,
+            "mean_y": 1.0
+          },
+          {
+            "count": 2,
+            "gap": 0.4433,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5567,
+            "mean_y": 1.0
+          },
+          {
+            "count": 7,
+            "gap": 0.3379,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6621,
+            "mean_y": 1.0
+          },
+          {
+            "count": 6,
+            "gap": 0.2455,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7545,
+            "mean_y": 1.0
+          },
+          {
+            "count": 1,
+            "gap": 0.1402,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8598,
+            "mean_y": 1.0
+          },
+          {
+            "count": 61,
+            "gap": 0.016,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.984,
+            "mean_y": 1.0
+          }
+        ],
+        "brier": 0.060018,
+        "brier_const_half": 0.25,
+        "brier_skill": 0.759929,
+        "ece": 0.077509,
+        "n": 145,
+        "value_mse": 0.240071
+      },
+      "random": {
+        "bins": [
+          {
+            "count": 25,
+            "gap": 0.2143,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0257,
+            "mean_y": 0.24
+          },
+          {
+            "count": 6,
+            "gap": 0.1887,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.1446,
+            "mean_y": 0.3333
+          },
+          {
+            "count": 1,
+            "gap": 0.242,
+            "hi": 0.3,
+            "lo": 0.2,
+            "mean_p": 0.242,
+            "mean_y": 0.0
+          },
+          {
+            "count": 4,
+            "gap": 0.6676,
+            "hi": 0.4,
+            "lo": 0.3,
+            "mean_p": 0.3324,
+            "mean_y": 1.0
+          },
+          {
+            "count": 1,
+            "gap": 0.4673,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5327,
+            "mean_y": 1.0
+          },
+          {
+            "count": 7,
+            "gap": 0.342,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.658,
+            "mean_y": 1.0
+          },
+          {
+            "count": 4,
+            "gap": 0.2395,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7605,
+            "mean_y": 1.0
+          },
+          {
+            "count": 7,
+            "gap": 0.1362,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8638,
+            "mean_y": 1.0
+          },
+          {
+            "count": 101,
+            "gap": 0.0173,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9827,
+            "mean_y": 1.0
+          }
+        ],
+        "brier": 0.067471,
+        "brier_const_half": 0.25,
+        "brier_skill": 0.730114,
+        "ece": 0.10209,
+        "n": 156,
+        "value_mse": 0.269886
+      }
+    },
+    "ring_8": {
+      "heuristic_ab": {
+        "bins": [
+          {
+            "count": 24,
+            "gap": 0.2263,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.0653,
+            "mean_y": 0.2917
+          },
+          {
+            "count": 11,
+            "gap": 0.4114,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.134,
+            "mean_y": 0.5455
+          },
+          {
+            "count": 2,
+            "gap": 0.7763,
+            "hi": 0.3,
+            "lo": 0.2,
+            "mean_p": 0.2237,
+            "mean_y": 1.0
+          },
+          {
+            "count": 7,
+            "gap": 0.3645,
+            "hi": 0.4,
+            "lo": 0.3,
+            "mean_p": 0.3498,
+            "mean_y": 0.7143
+          },
+          {
+            "count": 20,
+            "gap": 0.0026,
+            "hi": 0.5,
+            "lo": 0.4,
+            "mean_p": 0.4526,
+            "mean_y": 0.45
+          },
+          {
+            "count": 8,
+            "gap": 0.1787,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.5537,
+            "mean_y": 0.375
+          },
+          {
+            "count": 6,
+            "gap": 0.3345,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6678,
+            "mean_y": 0.3333
+          },
+          {
+            "count": 15,
+            "gap": 0.5653,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7653,
+            "mean_y": 0.2
+          },
+          {
+            "count": 12,
+            "gap": 0.3747,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8747,
+            "mean_y": 0.5
+          },
+          {
+            "count": 116,
+            "gap": 0.1049,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9842,
+            "mean_y": 0.8793
+          }
+        ],
+        "brier": 0.221502,
+        "brier_const_half": 0.25,
+        "brier_skill": 0.113993,
+        "ece": 0.193186,
+        "n": 221,
+        "value_mse": 0.886007
+      },
+      "random": {
+        "bins": [
+          {
+            "count": 13,
+            "gap": 0.3446,
+            "hi": 0.1,
+            "lo": 0.0,
+            "mean_p": 0.04,
+            "mean_y": 0.3846
+          },
+          {
+            "count": 6,
+            "gap": 0.6936,
+            "hi": 0.2,
+            "lo": 0.1,
+            "mean_p": 0.1397,
+            "mean_y": 0.8333
+          },
+          {
+            "count": 4,
+            "gap": 0.5028,
+            "hi": 0.3,
+            "lo": 0.2,
+            "mean_p": 0.2472,
+            "mean_y": 0.75
+          },
+          {
+            "count": 1,
+            "gap": 0.6486,
+            "hi": 0.4,
+            "lo": 0.3,
+            "mean_p": 0.3514,
+            "mean_y": 1.0
+          },
+          {
+            "count": 8,
+            "gap": 0.3021,
+            "hi": 0.5,
+            "lo": 0.4,
+            "mean_p": 0.4479,
+            "mean_y": 0.75
+          },
+          {
+            "count": 8,
+            "gap": 0.337,
+            "hi": 0.6,
+            "lo": 0.5,
+            "mean_p": 0.538,
+            "mean_y": 0.875
+          },
+          {
+            "count": 10,
+            "gap": 0.2498,
+            "hi": 0.7,
+            "lo": 0.6,
+            "mean_p": 0.6502,
+            "mean_y": 0.9
+          },
+          {
+            "count": 11,
+            "gap": 0.1528,
+            "hi": 0.8,
+            "lo": 0.7,
+            "mean_p": 0.7563,
+            "mean_y": 0.9091
+          },
+          {
+            "count": 10,
+            "gap": 0.0387,
+            "hi": 0.9,
+            "lo": 0.8,
+            "mean_p": 0.8613,
+            "mean_y": 0.9
+          },
+          {
+            "count": 154,
+            "gap": 0.0751,
+            "hi": 1.0,
+            "lo": 0.9,
+            "mean_p": 0.9842,
+            "mean_y": 0.9091
+          }
+        ],
+        "brier": 0.141305,
+        "brier_const_half": 0.25,
+        "brier_skill": 0.434778,
+        "ece": 0.144642,
+        "n": 225,
+        "value_mse": 0.565222
+      }
+    }
+  }
+}
