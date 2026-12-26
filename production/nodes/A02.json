@@ -1,0 +1,222 @@
+{
+  "node": "A02",
+  "title": "Capsule and Conceptual Field: low-rank binding, iterative dynamic routing, Gram unbinding, and zero-leakage masked decoding",
+  "purpose": "Implement a research-only, lazy-imported torch module (src/clipr_net/capsule.py) for content x role low-rank outer-product tensor binding (Conceptual Field), capsule prediction votes, iterative dynamic routing, low-rank Gram/adjoint unbinding, and masked held-out raw-representation decoding directly from the role field (replacing the v1.0.0 HR linear-mean shortcut), and test slot permutation, role rotation, collapse, causal role intervention, masked target recovery, and novel-context transfer against equal-parameter-budget and equal-MAC mean-decoder controls.",
+  "problem_and_hypothesis": "The v1.0.0 HR path (board.held_out / model.held_out) applies a linear map to the role-blind mean of other positions, so it cannot separate which content belongs to which role when distinct roles carry different contents or under unseen role-frame rotations. A low-rank content x role Conceptual Field with equivariant role prototypes and masked observed-only Gram unbinding preserves exact slot-permutation symmetry, exact O(R) simultaneous role-rotation symmetry, and zero held-out target leakage, and should outperform equal-budget mean controls on role-bound retrieval (Regime A) and role-conditioned mux action (Regime B) while failing to beat simpler mean layers on a mean-sufficient task (Regime C).",
+  "motivation_link": "Executes roadmap node A02 strictly under its pass and fail rules: report joint slot-permutation output invariance, separate causal role intervention effects (do(role_i <- role_j) and swap) from unobserved held-out target recovery error, test rotation, collapse, and novel-context transfer against equal-budget mean controls, and explicitly drop the role-identification claim in any regime showing parity or worse performance versus the mean control. Keeps policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and torch-free 'import clipr_net' unchanged.",
+  "failure_conditions": [
+    "import clipr_net importing torch or capsule.py being eagerly imported by default paths",
+    "slot-permutation invariance/equivariance or simultaneous O(R) role-rotation symmetry failing float64 tolerance checks",
+    "nonzero forward perturbation difference or nonzero autograd gradient from masked raw targets raw[mask] into decoded[mask], logits, field, or observed residual feedback",
+    "conflating causal role intervention metrics with unobserved held-out target recovery error",
+    "claiming role identification in a regime where CapsuleConceptualField does not outperform equal-parameter-budget mean controls, or claiming unverified gains for T=3 routing, residual feedback, or Gram over simpler ablations",
+    "touching frozen P*.json, R*.json, J*.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, default direct/mlp, or leaking host-local identifiers into tracked files"
+  ],
+  "input": {
+    "depends_on": [
+      "A01"
+    ],
+    "base_commit": "0a9aa595a233d294c0d7d2b5ba2b3f68221a17df",
+    "base_tree": "4dcf13cd9b346f9edb6611f009ddd79a745b0671",
+    "data_sha256": {
+      "src/clipr_net/capsule.py": "508ff3dbb53203560732755d984b18229663ff544ee4509d15e4d14514a072ee",
+      "studies/arch/binding.py": "c0e80d763b11b7eb39a382e70f7cc9a2beea0ee8d69afbc2fae8c024d3ae17e5",
+      "tests/test_binding.py": "e7fd3515cd1d3c2d94e84131da90ac8518ad95d4ea87da8a80572abc71d2d2ce",
+      "production/README.md": "0bfbb21085659ece647a17ab7a6d271c3ffe468935e7978ce58b55d09abe7bb1",
+      "production/evidence/A02/intervention.json": "29330582ef30e8deb9dde6a5f4d915d1a087d8cff7286a54e2bc4ea0dd340ee3"
+    }
+  },
+  "definitions_and_premises": "Given raw slot representations raw in R^{B x N x C}, role descriptors roles in R^{B x N x R}, and boolean held-out mask mask in {0,1}^{B x N} (True = unobserved), observed entries are isolated immediately as x_obs = where(mask, 0, raw) with obs_f = 1 - mask. Unit-normalized roles r_hat = normalize(roles) form observed-only Gram matrix G_obs = sum_{i in obs} r_hat_i r_hat_i^T. Capsule content votes v_{i->k} = (u_obs_i W_k) * obs_f_i drive T iterations of content-addressed dynamic routing producing pose z_k = squash(sum_i a_i gamma_{ik} v_{i->k}), equivariant role prototype p_k = normalize(sum_i a_i gamma_{ik} r_obs_i), and low-rank outer-product Conceptual Field F = sum_{i in obs} a_i u_routed_i r_obs_i^T in R^{B x d_c x R}. Low-rank unbinding solves F_unbind = F (G_obs + lambda I_R)^{-1} (or adjoint F). Masked raw decoding computes dec(F_unbind r_hat_m), and only unmasked residuals res_obs = where(mask, 0, x_obs - x_rec) feed back into subsequent routing iterations. Downstream logits read either F_unbind @ normalize(query_roles) (queried mode) or [z_cap, p_cap p_cap^T] (gram_readout mode). Mean controls receive x_mean = mean_{i in obs} x_obs_i (with optional normalized role query concatenation) and match parameter count within 5% (plus an extra MAC-matched control in Regime A).",
+  "derivation_or_counterexamples": "Under any joint slot permutation pi of (raw, roles, mask), sums over observed slots keep G_obs, F, F_unbind, z_cap, and logits invariant, and permute decoded and gamma equivariantly. Under any simultaneous orthogonal role-frame transformation Q in O(R) (proper det=+1 and improper det=-1) applied to (roles, query_roles), F -> F Q^T, G_obs -> Q G_obs Q^T, F_unbind -> F_unbind Q^T, p_cap -> p_cap Q^T, so decoded, gamma, and logits remain invariant (Q^T Q = I). Because x_obs and res_obs strictly zero masked rows prior to every linear layer, Gram sum, and routing update, raw[mask] exerts exact zero forward and autograd influence on decoded[mask], logits, field, field_unbound, res_obs, and gamma. In Regime A (C=8, rank=5 isotropic Gaussian contents), the theoretical linear rank-5 reconstruction ceiling is R^2 = 5/8 = 0.625; capsule_gram reaches 0.6144 on novel_rotation (0.6302 on scale 1.5), whereas rank-agnostic and role-concatenated equal-budget mean controls remain near 0 (and the 5x-parameter MAC-matched control overfits to -2.1350). On orthonormal support roles, G_obs has eigenvalues 1 (x4) and 0 (x2), giving regularized condition number 1.01/0.01 = 101.0 and explaining why Gram and adjoint unbinding match closely (0.6144 vs 0.6144). In Regime C (mean-sufficient target), binding a single query role retrieves one slot rather than the mean, yielding R^2=0.0061 vs mean_hr R^2=0.9902 and confirming role identification must be dropped when the mean suffices.",
+  "implementation": "Added research-only src/clipr_net/capsule.py (CapsuleConfig, CapsuleConceptualField, MeanDecoderControl, budget/MAC helpers, effective_rank, mean_offdiag_cosine; lazy-imported only so __init__.py and import clipr_net stay torch-free and untouched). Added studies/arch/binding.py and tests/test_binding.py. Generated deterministic 2x byte-identical production/evidence/A02/intervention.json (39,590 B). Updated production/README.md with the A02 row. Left pyproject.toml, src/clipr_net/__init__.py, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and all frozen artifacts untouched.",
+  "commands": [
+    "PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.binding --out production/evidence/A02/intervention.json",
+    "PYTHONPATH=src:. .venv/bin/python -B -m studies.arch.binding --out /tmp/a02_intervention_check2.json && cmp production/evidence/A02/intervention.json /tmp/a02_intervention_check2.json",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_binding.py",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_board.py tests/test_cli.py tests/test_roadmap.py tests/test_production_records.py",
+    "bash tools/checksums.sh",
+    "sha256sum --quiet -c SHA256SUMS",
+    "git diff --cached --check",
+    ".venv/bin/python -B tools/check_roadmap.py --done R01 R02 R03 R04 R05 R06 J01 J02 J03 J04 J05 J06 J07 J08 A01 A02",
+    "CUDA_VISIBLE_DEVICES='' .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/test_release_artifacts.py"
+  ],
+  "regression_tests": [
+    "tests/test_binding.py: 11 passed in 5.63s (0 failed).",
+    "tests/test_board.py, tests/test_cli.py, tests/test_roadmap.py, tests/test_production_records.py: 55 passed, 26 subtests passed (0 failed; ran in same invocation with earlier draft of test_binding.py prior to fixing 2 test-only negative-control/untrained-collapse assertions, then test_binding.py re-run cleanly 11/11)."
+  ],
+  "independent_controls": "Negative controls include: (1) rotating roles without rotating query_roles breaks logits invariance (0.4504 max diff in float64) and rotating observed-only roles breaks decoded[mask] invariance; (2) NaN, 0, +1e6, and -1e6 perturbations on raw[mask] yield exact 0.0 forward diff and 0.0 autograd gradient on both CapsuleConceptualField and MeanDecoderControl; (3) constant-role collapse control drives p_cap_eff_rank from 2.9235 (trained) / 1.8749 (init) down to 1.0000 and p_cap_offdiag_cos to 1.0000; (4) capsule_unbound (binding=False), mean_hr_control (v1.0.0 HR shortcut family), mean_role_control (equal params + role query), and mean_role_mac_control (equal MACs, 5x params) benchmarked across 5 seeds in Regimes A/B/C; (5) 2x byte-identical intervention.json verified with cmp.",
+  "seeds_and_splits": "Disjoint 2202xxxx CPU seed registry (A02_SYM_SEED=22020011; 5 training/eval seeds 22020101-22020105; fixed rotation seeds 22021001/22021002, 22022001/22022002, 22023001/22023002), audited with 0 collisions against 160 prior J01-J06 stream seeds and v1.0.0 seeds 9001-9128. Train/id_test/novel_rotation/novel_content_scale splits use disjoint offsets (+1000..+9500).",
+  "environment": {
+    "workstation": "Linux x86_64, Python 3.12.13, torch 2.11.0+cu128 (CPU-only, CUDA_VISIBLE_DEVICES='', single-threaded BLAS/OMP, torch.use_deterministic_algorithms(True)), NumPy 2.4.4"
+  },
+  "compute_cost": "CPU single-thread only; studies/arch/binding.py generation 1m36.6s (2x determinism check 1m55s); tests/test_binding.py 5.63s; evidence footprint 39,590 bytes (<500 KiB limit and <5 MiB cap).",
+  "evidence": [
+    {
+      "path": "production/evidence/A02/intervention.json",
+      "sha256": "29330582ef30e8deb9dde6a5f4d915d1a087d8cff7286a54e2bc4ea0dd340ee3"
+    },
+    {
+      "path": "src/clipr_net/capsule.py",
+      "sha256": "508ff3dbb53203560732755d984b18229663ff544ee4509d15e4d14514a072ee"
+    },
+    {
+      "path": "studies/arch/binding.py",
+      "sha256": "c0e80d763b11b7eb39a382e70f7cc9a2beea0ee8d69afbc2fae8c024d3ae17e5"
+    },
+    {
+      "path": "tests/test_binding.py",
+      "sha256": "e7fd3515cd1d3c2d94e84131da90ac8518ad95d4ea87da8a80572abc71d2d2ce"
+    }
+  ],
+  "results": {
+    "version": "1.2.0.dev0",
+    "default_policy": "direct/mlp",
+    "torch_imported_by_clipr_net": false,
+    "capsule_imported_by_clipr_net": false,
+    "intervention_bytes": 39590,
+    "intervention_2x_byte_identical": true,
+    "seed_disjoint_ok": true,
+    "prior_stream_seeds_checked": 160,
+    "symmetries_float64_max_abs_diff": {
+      "queried_slot_permutation": 3.009e-14,
+      "queried_role_rotation_O_R": 2.798e-14,
+      "queried_zero_leakage_forward": 0.0,
+      "queried_zero_leakage_autograd": 0.0,
+      "queried_neg_ctrl_logits": 0.4503743188,
+      "gram_readout_slot_permutation": 2.01e-14,
+      "gram_readout_role_rotation_O_R": 2.331e-14,
+      "gram_readout_zero_leakage_forward": 0.0,
+      "gram_readout_zero_leakage_autograd": 0.0
+    },
+    "regime_a_role_bound_retrieval_novel_rotation": {
+      "budget": {
+        "capsule_gram": {
+          "params": 347,
+          "estimated_macs": 5376
+        },
+        "capsule_unbound": {
+          "params": 347,
+          "estimated_macs": 3720
+        },
+        "mean_hr_control": {
+          "params": 346,
+          "estimated_macs": 1080
+        },
+        "mean_role_control": {
+          "params": 330,
+          "estimated_macs": 1008
+        },
+        "mean_role_mac_control": {
+          "params": 1730,
+          "estimated_macs": 5418
+        }
+      },
+      "action_accuracy_mean": {
+        "capsule_gram": 0.9359375,
+        "capsule_unbound": 0.55,
+        "mean_hr_control": 0.5515625,
+        "mean_role_control": 0.5546875,
+        "mean_role_mac_control": 0.553125
+      },
+      "held_out_target_recovery_masked_r2_mean": {
+        "capsule_gram": 0.6144084,
+        "capsule_unbound": -0.03166571,
+        "mean_hr_control": 0.00053016,
+        "mean_role_control": -0.06411875,
+        "mean_role_mac_control": -2.13502154
+      },
+      "causal_role_intervention_mean": {
+        "do_overwrite_delta_logits_l2": 21.70189934,
+        "do_overwrite_delta_decoded_l2": 2.19874349,
+        "do_overwrite_action_flip_rate": 0.4578125,
+        "swap_delta_logits_l2": 30.03549767,
+        "swap_delta_decoded_l2": 3.02788396,
+        "swap_action_flip_rate": 0.4953125,
+        "swap_tracks_swapped_label_acc": 0.9421875,
+        "swap_retains_orig_label_rate": 0.5
+      },
+      "collapse_diagnostics_mean": {
+        "p_cap_eff_rank": 2.92354181,
+        "p_cap_offdiag_cos": 0.56884855,
+        "field_eff_rank": 2.91673395,
+        "batch_field_offdiag_cos": 0.02675676,
+        "gram_cond_mean": 101.00006758,
+        "const_role_neg_ctrl_p_cap_eff_rank": 1.0000009,
+        "const_role_neg_ctrl_p_cap_offdiag_cos": 1.0
+      },
+      "routing_and_unbinding_ablations_novel_r2_mean": {
+        "iters_1": 0.61606775,
+        "iters_3_no_res": 0.61482309,
+        "adjoint_unbinding": 0.61439437,
+        "iters_3_full": 0.6144084
+      },
+      "claim_status": "supported"
+    },
+    "regime_b_mux_role_exchange_novel_rotation": {
+      "budget": {
+        "capsule_gram": {
+          "params": 497,
+          "estimated_macs": 4712
+        },
+        "mean_hr_control": {
+          "params": 486,
+          "estimated_macs": 1258
+        },
+        "mean_role_control": {
+          "params": 474,
+          "estimated_macs": 976
+        }
+      },
+      "action_accuracy_mean": {
+        "capsule_gram": 0.8234375,
+        "capsule_unbound": 0.590625,
+        "mean_hr_control": 0.5890625,
+        "mean_role_control": 0.5390625
+      },
+      "swap_u_v_flip_rate_when_u_ne_v": 0.61550833,
+      "swap_u_v_tracks_swapped_label_acc": 0.803125,
+      "claim_status": "supported"
+    },
+    "regime_c_mean_sufficient_control_novel_rotation": {
+      "action_accuracy_mean": {
+        "capsule_gram": 0.621875,
+        "capsule_unbound": 0.915625,
+        "mean_hr_control": 0.9265625,
+        "mean_role_control": 0.8671875,
+        "mean_role_mac_control": 0.8796875
+      },
+      "held_out_target_recovery_masked_r2_mean": {
+        "capsule_gram": 0.00613466,
+        "capsule_unbound": 0.60813566,
+        "mean_hr_control": 0.99018374,
+        "mean_role_control": 0.3170782,
+        "mean_role_mac_control": 0.94565971
+      },
+      "claim_status": "dropped_no_gain_vs_mean_control"
+    }
+  },
+  "failures_and_uncertainty": [
+    "In Regime C (mean-sufficient target), CapsuleConceptualField underperforms mean_hr_control (-0.3047 acc, -0.9840 masked R^2); per the A02 fail rule, the role-identification claim is explicitly dropped for mean-sufficient regimes in favor of the simpler mean layer.",
+    "On clean orthonormal support roles (Regime A), T=3 dynamic routing sharpens normalized routing entropy (0.8478 -> 0.7645 -> 0.6387) but does NOT improve accuracy or masked R^2 over T=1 (0.9359/0.6144 vs 0.9438/0.6161), residual feedback shows no gain over no-residual (0.6144 vs 0.6148), and Gram unbinding matches adjoint (0.6144 vs 0.6144). The observed gain in Regimes A and B comes from content x role binding itself (binding=True vs binding=False / mean controls), not from multi-round routing depth or Gram inversion on orthonormal roles.",
+    "At random initialization before training, p_cap off-diagonal cosine is high (0.9600) due to near-uniform initial routing weights; training separates capsule role prototypes to 0.5688 (effective rank 2.9235 vs 1.0000 for constant-role collapse).",
+    "Experiments are compact CPU synthetic benchmarks (5 disjoint seeds, C=8, R=6, 4-5 slots); non-orthogonal/corrupted roles, large-scale vision/game boards, and CUDA performance/determinism remain outside A02 scope."
+  ],
+  "findings": [
+    "clipr_net.capsule.CapsuleConceptualField satisfies exact slot-permutation invariance/equivariance (<=3.01e-14 float64, <=1.09e-5 float32), exact simultaneous O(R) role-rotation symmetry (<=2.80e-14 float64, <=1.65e-5 float32, proper and improper rotations), and exact 0.0 forward/autograd held-out target leakage (including NaN and +-1e6 masked inputs).",
+    "Causal role interventions (do(role_i <- role_j), swap) and unobserved held-out target recovery (masked MSE/cosine/R^2) are reported separately: in Regime A novel rotation, swap tracks the swapped label at 0.9422 while masked target recovery reaches R^2=0.6144 (near the rank-5 ceiling 0.625); in Regime B mux role exchange, u<->v swap flips 0.6155 of u!=v predictions and tracks swapped labels at 0.8031.",
+    "Against equal-parameter-budget (and MAC-matched 5x-parameter) mean-decoder controls, content x role binding yields large novel-rotation gains in role-bound Regimes A (+0.3813 acc, +0.6139 to +2.7494 R^2) and B (+0.2344 to +0.2844 acc), and honestly loses in mean-sufficient Regime C (-0.3047 acc, -0.9840 R^2), where the role-identification claim is dropped."
+  ],
+  "criteria_and_verdict": {
+    "predeclared_pass": "Implement content x role binding, capsule votes, iterative routing, low-rank unbinding, and zero-leakage masked raw decoding; verify joint slot-permutation output invariance; test rotation, collapse, and novel-context transfer vs equal-budget mean controls; report causal role intervention and unobserved target recovery separately; drop role-identification claim where parity/worse vs mean control.",
+    "observed": "Exact float64 permutation (<=3.01e-14), O(R) rotation (<=2.80e-14), and zero leakage (0.0 fwd/autograd) verified in both queried and gram_readout modes; causal interventions and masked recovery reported separately across 5 disjoint CPU seeds; Regimes A and B support content x role binding over equal-budget/equal-MAC mean controls and binding=False ablation; Regime C honestly drops role identification (-0.3047 acc, -0.9840 R^2 vs mean_hr_control); no unverified gain claimed for T=3 routing, residual feedback, or Gram over T=1/no-res/adjoint on orthonormal roles; intervention.json is 39,590 B and 2x byte-identical.",
+    "verdict": "PASS"
+  },
+  "scope": "Research-only A02 Capsule and Conceptual Field module and compact 5-seed CPU synthetic benchmark for 1.2.0.dev0. Leaves frozen P*.json, R*.json, J*.json, packages/, results/*.csv, studies/production/*.{xz,json}, PROTOCOL.md, design.json, src/clipr_net/__init__.py, pyproject.toml, policies.DEFAULT='direct', DEFAULT_STYLE='mlp', and the 3 untracked host-local files untouched. Does not establish advantages on non-orthogonal/real-world tasks, CUDA speedups, or multi-round routing depth gains over T=1; does not execute A03-A06.",
+  "verdict_class": "NUMERICALLY_CHECKED",
+  "status": "passed",
+  "outcome": "A02 added lazy-imported research-only clipr_net.capsule (content x role Conceptual Field, iterative routing, Gram/adjoint unbinding, zero-leakage masked decoding replacing v1.0.0 HR mean shortcut), studies/arch/binding.py, tests/test_binding.py, and 2x byte-identical production/evidence/A02/intervention.json (39,590 B). Exact symmetry and zero-leakage invariants passed; binding outperformed equal-budget/equal-MAC mean controls in role-bound Regimes A and B and honestly dropped role identification in mean-sufficient Regime C (and disclosed parity for T=3/residual/Gram vs T=1/no-res/adjoint on orthonormal roles).",
+  "next": [
+    "A04"
+  ],
+  "utc": "2026-12-26T05:44:04Z"
+}
