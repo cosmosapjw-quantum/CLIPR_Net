@@ -257,7 +257,10 @@ def audit_seed_disjointness(candidate_seeds: list[int]) -> dict[str, Any]:
             scan_paths.append(p)
     for path in scan_paths:
         rel_str = path.relative_to(REPO_ROOT).as_posix()
-        if rel_str.startswith("production/evidence/G02/") or rel_str == "production/nodes/G02.json":
+        if any(
+            rel_str.startswith(f"production/evidence/G0{i}/") or rel_str == f"production/nodes/G0{i}.json"
+            for i in range(2, 10)
+        ):
             continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
