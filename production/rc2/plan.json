@@ -159,7 +159,7 @@
       "evidence": "production/rc2/validation/R4/identification.json",
       "accept": "관측 동치류와 기능 구별, 잠근 허용오차와 영가설 오류율 충족 시에만 해당 수준의 발견 인정",
       "on_failure": "좌표 미식별 또는 응답만 식별로 보고",
-      "status": "planned"
+      "status": "blocked"
     },
     {
       "id": "J2",

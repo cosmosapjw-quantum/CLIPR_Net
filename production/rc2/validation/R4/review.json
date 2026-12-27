@@ -1,0 +1,233 @@
+{
+  "node": "R4",
+  "accepted": false,
+  "reviewer": "independent_rc2_reviewer_r4",
+  "source_commit": "b7223c5733bc49c433cf9db9c381853511aa60a1",
+  "scope": "Independent CPU-only review of RC2 node R4 at builder commit b7223c5733bc49c433cf9db9c381853511aa60a1: git/preservation/packaging invariants, public-safe hygiene grep, runtime defaults, L1 R4 seed disjointness (base and derived offsets), full recount of all 10 conditions in production/rc2/validation/R4/identification.json without importing builder summary getters, exact hash checks (config_sha256, code_sha256, input_sha256), fresh independent recomputations for GL(r) gauge invariance and tr(Q_ca S) reduction (all 24 seeds + adversarial cond=20), unseen-rotation projector error ||P - P_true||_F (rho in {0.0, 0.5, 0.7}), intervention Jacobian rank/condition and flip accuracy, exhaustive 18-permutation same-S counterexample with direct 4th-moment control, null false-identification rate with BH-FDR and Clopper-Pearson 95% CIs, static audit confirming zero post-hoc rotation or refit on evaluation splits, and pytest studies/rc2/tests/test_r4_identifiability.py.",
+  "limitations": "1) Upstream node B1 remains status='blocked' in production/rc2/plan.json pending exclusive idle CUDA calibration (external quartz_v13 python compute processes PIDs 174192, 174553, 175058 occupied the GPU at 35%->43% util and 4744/8192 MiB across two checks 5 s apart). All R4 CPU math, recount, and contract checks passed (workstation_cpu_verified=true), so R4 is recorded as blocked solely due to upstream B1. 2) Non-blocking seed-offset hygiene items found outside load_r4_lock(): run_condition_i_pure_fair_coin_null (line 2329) uses manual_seed(a_seed + 9000) (44040001..44040024, inside J2 reserved_range [44040000, 44049999]) for a discarded dummy forward pass ('_ = model(x_al, c_al)'); run_condition_b2_degenerate_rho1 (line 1085) uses a_seed + 5000 (44036001..44036024, matching R4.fourth_moment_witness_seeds) for an unrelated alignment split disjoint from b2 train/eval. Neither causes intra-condition leakage or alters any metric; both should be moved to unused intra-R4 offsets before R4 re-run and promotion once B1 unblocks. 3) In run_condition_i_pure_fair_coin_null (lines 2341-2346), model predictions on the evaluation split are discarded and hits=y_ev.sum() is tested; under an exact independent Bern(0.5) fair coin this matches 1[pred==y_ev] in distribution, though direct comparison is recommended for clarity. 4) Honest non-passing sub-conditions keep all_thresholds_passed=false: b1 rho=0.7 mean Frobenius 0.5037 > 0.25 (11/24 seeds > 0.25, level='none'); c colliding d=2 gap 0.0854 < 0.10; e iterative_role_field mean 0.7869 < 0.90 (and r3_autonomous_field_net mean 0.7329) while direct_fourth_moment_stat=1.0 and beats_direct_fourth_moment_stat=false. 5) In condition d's symmetric u0*u1 negative control, 3/24 seeds show resp_signature_cond < 10 (min=4.68, median=18.8484, 21/24 > 10) due to finite-sample SGD asymmetry.",
+  "sha256": "9f1f04f9d4f33420c43b26e92306478f3457cbcef890d29a3df4359494573e20",
+  "workstation_cpu_verified": true,
+  "external_blockers": [
+    "upstream_B1_blocked_on_external_gpu"
+  ],
+  "checks": {
+    "git_and_preservation": {
+      "passed": true,
+      "source_commit": "b7223c5733bc49c433cf9db9c381853511aa60a1",
+      "branch": "repair/v1.3.0rc2",
+      "clean_tree_at_start": true,
+      "sha256sums_ok": true,
+      "changed_files": [
+        "SHA256SUMS",
+        "production/rc2/validation/R4/identification.json",
+        "studies/rc2/identifiability.py",
+        "studies/rc2/tests/test_r4_identifiability.py"
+      ],
+      "build_release_sources_overlap": [],
+      "protected_files_untouched": true,
+      "hygiene_grep_hits": 0
+    },
+    "gpu_non_interference": {
+      "gpu_idle_gate": false,
+      "cuda_visible_devices": "",
+      "cpu_pin": "taskset -c 2",
+      "external_jobs_interrupted": false,
+      "checks_5s_apart": [
+        {
+          "gpu_utilization_pct": 35,
+          "memory_used_mib": 4744,
+          "memory_total_mib": 8192,
+          "compute_apps": [
+            {
+              "pid": 174192,
+              "project": "quartz_v13_20261220",
+              "used_memory_mib": 212
+            },
+            {
+              "pid": 174553,
+              "project": "quartz_v13_20261220",
+              "used_memory_mib": 2212
+            },
+            {
+              "pid": 175058,
+              "project": "quartz_v13_20261220",
+              "used_memory_mib": 2212
+            }
+          ]
+        },
+        {
+          "gpu_utilization_pct": 43,
+          "memory_used_mib": 4744,
+          "memory_total_mib": 8192,
+          "compute_apps": [
+            {
+              "pid": 174192,
+              "project": "quartz_v13_20261220",
+              "used_memory_mib": 212
+            },
+            {
+              "pid": 174553,
+              "project": "quartz_v13_20261220",
+              "used_memory_mib": 2212
+            },
+            {
+              "pid": 175058,
+              "project": "quartz_v13_20261220",
+              "used_memory_mib": 2212
+            }
+          ]
+        }
+      ]
+    },
+    "runtime_defaults": {
+      "passed": true,
+      "policies_default": "direct",
+      "default_style": "mlp",
+      "quartz_cpu_mode": "observe_only",
+      "quartz_active": false,
+      "cpu_plus_gpu": false
+    },
+    "evidence_hashes_and_recount": {
+      "passed": true,
+      "imported_builder_summary_getters": false,
+      "identification_json_bytes": 162904,
+      "identification_json_sha256": "9f1f04f9d4f33420c43b26e92306478f3457cbcef890d29a3df4359494573e20",
+      "config_sha256_match": true,
+      "code_sha256_match": true,
+      "input_sha256_match_pre_plan_edit": true,
+      "condition_count": 10,
+      "all_10_summaries_recomputed_match": true,
+      "all_thresholds_passed": false
+    },
+    "seed_disjointness": {
+      "passed": true,
+      "r4_base_seeds": 168,
+      "r4_reserved_range": [
+        44030000,
+        44039999
+      ],
+      "other_pools_checked": [
+        "A1",
+        "B1",
+        "J2",
+        "Q1",
+        "R3",
+        "R5"
+      ],
+      "base_and_derived_offsets_disjoint": true,
+      "non_blocking_hardcoded_offset_notes": [
+        "condition_i line 2329: a_seed+9000 (44040001..44040024) inside J2 range, discarded dummy forward pass only",
+        "condition_b2 line 1085: a_seed+5000 (44036001..44036024) matches R4.fourth_moment_witness_seeds, unrelated alignment split"
+      ]
+    },
+    "independent_math_verification": {
+      "passed": true,
+      "temp_scripts_removed": true,
+      "condition_a_glr_and_quad": {
+        "n_seeds_replayed": 24,
+        "max_glr_diff": 2.22e-15,
+        "max_quad_diff": 8.882e-16,
+        "adversarial_cond20_max_glr_diff": 1.055e-14,
+        "tolerance": 1e-12,
+        "max_diff_vs_json": {
+          "glr": 1.33e-15,
+          "quad": 0.0
+        }
+      },
+      "condition_b1_projector_frobenius": {
+        "seed0_replays_exact_to_rounding": {
+          "rho_0.0": {
+            "recomputed": 0.049051,
+            "recorded": 0.049051,
+            "diff": 4.01e-07
+          },
+          "rho_0.5": {
+            "recomputed": 0.057696,
+            "recorded": 0.057696,
+            "diff": 7.74e-08
+          },
+          "rho_0.7": {
+            "recomputed": 0.068895,
+            "recorded": 0.068895,
+            "diff": 1.58e-07
+          }
+        },
+        "outliers_gt_025": {
+          "rho_0.5": "2/24",
+          "rho_0.7": "11/24"
+        }
+      },
+      "condition_d_intervention_jacobian": {
+        "seed0_replay_exact": {
+          "frobenius": 0.032891,
+          "jacobian_rank": 2,
+          "jacobian_cond": 1.184,
+          "flip_sign_acc": 0.997475
+        },
+        "all_24_rank_2_and_cond_le_10": true,
+        "sym_control_cond_gt_10": "21/24",
+        "sym_control_cond_median": 18.8484
+      },
+      "condition_e_same_S_witness": {
+        "distinct_permutations_checked": 18,
+        "mean_abs_diff_max": 1e-15,
+        "S_abs_diff_max": 1e-15,
+        "m4_values": [
+          4.0,
+          8.0
+        ],
+        "direct_fourth_moment_stat_mean": 1.0,
+        "quadratic_S_only_mean": 0.49739583,
+        "beats_direct_fourth_moment_stat": false
+      },
+      "condition_i_null_fdr": {
+        "binom_pvalues_recomputed_match": true,
+        "raw_fp_count": 1,
+        "raw_fp_rate": 0.041667,
+        "raw_fp_cp95": [
+          0.001054,
+          0.211202
+        ],
+        "bh_fdr_fp_count": 0,
+        "bh_fdr_fp_rate": 0.0,
+        "joint_false_id_count": 0,
+        "joint_false_id_rate": 0.0,
+        "joint_false_id_cp95": [
+          0.0,
+          0.142474
+        ]
+      },
+      "zero_post_hoc_eval_rotation_or_refit": true
+    },
+    "pytest": {
+      "passed": true,
+      "command": "CUDA_VISIBLE_DEVICES='' taskset -c 2 pytest -q -p no:cacheprovider studies/rc2/tests/test_r4_identifiability.py",
+      "result": "6 passed in 2.75s"
+    }
+  },
+  "findings": [
+    "PASS: Exact GL(4) gauge invariance (max 2.22e-15, adversarial cond=20 max 1.06e-14) and tr(Q_ca S) quadratic reduction (max 8.88e-16) verified across all 24 seeds (<= 1e-12).",
+    "PASS: Strict two-split protocol verified across all 10 conditions with zero post-hoc rotation or refitting on evaluation splits; state_dict_sha256 and alignment hashes remain invariant.",
+    "PASS: Condition (b1) rho=0.0, 0.5, 0.7 seed-0 replays match recorded ||P - P_true||_F exactly to 6-decimal rounding; rho=0.7 failure (mean 0.5037, 11/24 > 0.25, level='none') is honestly reported.",
+    "PASS: Condition (d) seed-0 replay matches ||P - P_true||_F=0.032891, Jacobian rank=2, cond=1.184, flip_sign_acc=0.997475; all 24 seeds have rank=2 and cond <= 10.0.",
+    "PASS: Condition (e) exhaustive 18-permutation algebraic check confirms identical mean=0 and S=4/3 (<=1e-15) with m4=4 vs 8; direct 4th-moment control achieves 1.0 and beats_direct_fourth_moment_stat=false is honestly reported.",
+    "PASS: Condition (i) null binomial p-values, BH-FDR (0/24), joint false-ID (0/24), and Clopper-Pearson 95% CIs match exactly.",
+    "NON-BLOCKING NOTE: Hardcoded offsets a_seed+9000 (condition i line 2329, unused dummy pass, falls in J2 range) and a_seed+5000 (condition b2 line 1085, matches fourth_moment_witness_seeds, unrelated alignment split) should be replaced with unused intra-R4 offsets before R4 promotion.",
+    "NON-BLOCKING NOTE: Condition (i) line 2342 discards argmax pred and counts y_ev.sum(); identical in distribution under exact Bern(0.5), though direct comparison (pred == y_ev) is cleaner.",
+    "EXTERNAL BLOCKER: Upstream B1 is 'blocked' pending exclusive idle CUDA calibration; R4 is marked 'blocked' solely for this upstream dependency."
+  ],
+  "allowed_claims": [
+    "RC2 R4 CPU-only identifiability suite passed independent math, recount, determinism, two-split freeze, and pytest verification at commit b7223c5733bc49c433cf9db9c381853511aa60a1.",
+    "GL(r) gauge invariance and exact tr(Q_ca S) reduction hold to <= 1e-12 across all 24 locked seeds (and cond=20 adversarial transforms).",
+    "Under asymmetric single-axis interventions with alignment-split Jacobian estimation (condition d), signed_permutation identification passes all locked L1 thresholds (rank=2, cond<=1.243, mean ||P-P_true||_F=0.0326, flip/scale/swap sign acc >= 0.994).",
+    "The exact same-S witness (-1,-1,1,1) vs (-sqrt(2),0,0,sqrt(2)) defeats quadratic S-only readouts (~50%) while a direct 4th-moment control achieves 100%, scoping necessity strictly relative to S.",
+    "Under the pure fair-coin null (condition i), BH-FDR and joint false-identification rates are both 0/24 (Clopper-Pearson 95% CI [0.0, 0.1425])."
+  ],
+  "disallowed_claims": [
+    "Do NOT claim R4 is accepted/reviewed or that release promotion is allowed while upstream B1 remains blocked.",
+    "Do NOT claim all R4 sub-condition thresholds passed (b1 rho=0.7, c colliding d=2 gap, and e iterative_role_field are false).",
+    "Do NOT claim superiority over a direct fourth-moment baseline on the same-S witness (beats_direct_fourth_moment_stat is false).",
+    "Do NOT claim individual role coordinate identification under passive logits alone (a, b1, f, g, h are capped at response_or_subspace_only; b2 and i are none).",
+    "Do NOT change defaults from policies.DEFAULT='direct', DEFAULT_STYLE='mlp', quartz_cpu='observe_only', active=OFF, cpu_plus_gpu=OFF."
+  ]
+}
