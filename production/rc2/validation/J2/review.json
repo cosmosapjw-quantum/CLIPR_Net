@@ -1,0 +1,185 @@
+{
+  "node": "J2",
+  "accepted": false,
+  "reviewer": "independent_rc2_reviewer_j2",
+  "source_commit": "b6bd7f2764a4fe7cb1ca2146e9763ab9b6287b49",
+  "scope": "Independent CPU-only review of RC2 node J2 at builder commit b6bd7f2764a4fe7cb1ca2146e9763ab9b6287b49: git/preservation/packaging invariants, public-safe hygiene grep (case-sensitive and case-insensitive), runtime defaults, exact SHA-256 verification of production/rc2/validation/J2/joint.jsonl and summary.json plus code/input/config hashes, full independent recount of all 896 run records (4 worlds x 32 L1-locked seeds x 7 arms) and all 28 (world, arm) aggregates without importing builder summary getters, independent prefix-digest and exact integer binomial-tail Bonferroni replay (including enum35 sensitivity counts), prefix-only causal flip invariance over [CUT-D, T), paid==0 unestimated_zero_exposure contract verification across all runs and strata, null FDR and Clopper-Pearson 95% FWER CI checks, B=4000 paired cluster-bootstrap simultaneous 95% CI and Holm-Bonferroni recomputation, matched and raw timing-ratio gate recomputation, and pytest studies/rc2/tests/test_j2_confirm.py.",
+  "limitations": "1) Upstream node B1 remains status='blocked' in production/rc2/plan.json pending exclusive idle CUDA calibration (external quartz_v13_20261220 python compute processes PIDs 174192, 174553, 175058 occupied the RTX 3070 Ti at 41%->34% util and 4744 MiB across two checks 5 s apart). All J2 executable CPU, math, causality, recount, and contract checks passed (workstation_cpu_verified=true), so J2 is recorded as blocked solely due to upstream B1. 2) All 16 strata with total_paid == 0 (all 7 arms in null, plus direct_reinvest, unary_screen, and cheap_proxy in complementary_xor, sign_reversal, and disappear_reenter) are strictly reported as unestimated_zero_exposure; no reconstruction effect is inferred there. 3) Raw all-7-arm timing ratios fail the L1 equal-compute gate (median_ratio=1.160848 > 1.05, p90_ratio=1.165997 > 1.10) because cheaper controls were not residual-padded; only the matched direct_reinvest vs random_bundle_joint pair passes (overall median_ratio=1.011221, p90_ratio=1.010911; all 4 worlds individually pass). 4) random_bundle_joint clears +1.0 pp simultaneously over simple controls in 0/4 worlds (and 0/24 primary contrasts clear +0.01 even pointwise): cheap_proxy (full 63-character prefix Walsh sketch without Bonferroni gating) and direct_reinvest outperform random_bundle_joint on complementary_xor, sign_reversal, and disappear_reenter. 5) exact_full_enum_small gates reconstruction using conditional prefix-frozen family size (len(family) * looks) matching prospective.confirm; conservative unconditional Bonferroni (35 * 4 * 8 = 1120) is also tracked separately and both yield 0 false discoveries in all 4 worlds. 6) Null world FWER is 0/32 (exact Clopper-Pearson 95% CI [0.0, 0.108881]), reflecting finite-sample power of N=32.",
+  "sha256": "54f946e0f4143274636e56c527a9cf7b1e88e9785358790f549497004ebbc413",
+  "workstation_cpu_verified": true,
+  "external_blockers": [
+    "upstream_B1_blocked_on_external_gpu"
+  ],
+  "checks": {
+    "git_and_preservation": {
+      "passed": true,
+      "source_commit": "b6bd7f2764a4fe7cb1ca2146e9763ab9b6287b49",
+      "branch": "repair/v1.3.0rc2",
+      "clean_tree_at_start": true,
+      "sha256sums_ok": true,
+      "changed_files": [
+        "SHA256SUMS",
+        "production/rc2/validation/J2/joint.jsonl",
+        "production/rc2/validation/J2/summary.json",
+        "studies/rc2/joint_confirm.py",
+        "studies/rc2/tests/test_j2_confirm.py"
+      ],
+      "build_release_sources_overlap": [],
+      "protected_files_untouched": true,
+      "hygiene_grep_hits": 0,
+      "case_insensitive_hygiene_grep_hits": 0
+    },
+    "gpu_non_interference": {
+      "gpu_idle_gate": false,
+      "cuda_visible_devices": "",
+      "cpu_pin": "taskset -c 2",
+      "external_jobs_interrupted": false,
+      "checks_5s_apart": [
+        {
+          "gpu_index": 0,
+          "utilization_gpu_pct": 41,
+          "memory_used_mib": 4744,
+          "compute_apps": [
+            {
+              "pid": 174192,
+              "project": "quartz_v13_20261220",
+              "process_basename": "python",
+              "used_memory_mib": 212
+            },
+            {
+              "pid": 174553,
+              "project": "quartz_v13_20261220",
+              "process_basename": "python",
+              "used_memory_mib": 2212
+            },
+            {
+              "pid": 175058,
+              "project": "quartz_v13_20261220",
+              "process_basename": "python",
+              "used_memory_mib": 2212
+            }
+          ]
+        },
+        {
+          "gpu_index": 0,
+          "utilization_gpu_pct": 34,
+          "memory_used_mib": 4744,
+          "compute_apps": [
+            {
+              "pid": 174192,
+              "project": "quartz_v13_20261220",
+              "process_basename": "python",
+              "used_memory_mib": 212
+            },
+            {
+              "pid": 174553,
+              "project": "quartz_v13_20261220",
+              "process_basename": "python",
+              "used_memory_mib": 2212
+            },
+            {
+              "pid": 175058,
+              "project": "quartz_v13_20261220",
+              "process_basename": "python",
+              "used_memory_mib": 2212
+            }
+          ]
+        }
+      ]
+    },
+    "runtime_defaults": {
+      "passed": true,
+      "policies_default": "direct",
+      "default_style": "mlp",
+      "quartz_cpu_mode": "observe_only",
+      "quartz_active": false,
+      "quartz_cpu_plus_gpu": false
+    },
+    "independent_artifact_and_math_audit": {
+      "passed": true,
+      "imported_builder_summary_getters": false,
+      "joint_jsonl_sha256": "54f946e0f4143274636e56c527a9cf7b1e88e9785358790f549497004ebbc413",
+      "summary_json_sha256": "97bdd07ca74030c79b5e8f4923a759781176a423d70d2bc0eb57992623b11d2f",
+      "footer_summary_sha256_match": true,
+      "config_sha256_match": true,
+      "code_sha256_match": true,
+      "input_sha256_match_pre_plan_edit": true,
+      "run_records_verified": 896,
+      "world_seed_pairs": 128,
+      "prefix_mismatch_pairs": 0,
+      "l1_seed_pool_disjoint": true,
+      "meter_violations": 0,
+      "peak_cuda_mib_all_zero": true,
+      "zero_exposure_strata_count": 16,
+      "zero_exposure_run_violations": 0,
+      "nonzero_exposure_run_violations": 0,
+      "rb_vs_no_attention_discovery_diffs": 0,
+      "aggregate_mismatches": 0,
+      "bonferroni_replay_mismatches": 0,
+      "enum35_replay_mismatches": 0,
+      "causal_flip_CUT_minus_D_invariant": true,
+      "cluster_bootstrap_mismatches": 0,
+      "holm_m6_and_m24_mismatches": 0,
+      "override_gain_mean_mismatches": 0,
+      "direct_reinvest_extra_steps_range": [
+        4,
+        56
+      ],
+      "direct_reinvest_zero_extra_runs": 0
+    },
+    "null_fdr_and_fwer": {
+      "passed": true,
+      "null_empirical_fdr_all_arms": 0.0,
+      "null_conditional_fdr_all_arms": null,
+      "null_fwer_all_arms": 0.0,
+      "null_fwer_cp95_ci": [
+        0.0,
+        0.108881
+      ],
+      "all_worlds_false_discoveries_total": 0
+    },
+    "timing_ratio_gates": {
+      "passed": true,
+      "direct_reinvest_vs_random_bundle_joint_overall": {
+        "median_ratio": 1.011221,
+        "median_max": 1.05,
+        "p90_ratio": 1.010911,
+        "p90_max": 1.1,
+        "passed": true
+      },
+      "direct_reinvest_vs_random_bundle_joint_by_world_all_passed": true,
+      "all_7_arms_raw_unmatched": {
+        "median_ratio": 1.160848,
+        "p90_ratio": 1.165997,
+        "passed": false,
+        "status": "time_unmatched_invalid_for_superiority"
+      }
+    },
+    "pytest": {
+      "passed": true,
+      "command": "CUDA_VISIBLE_DEVICES='' PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 taskset -c 2 pytest -q -p no:cacheprovider studies/rc2/tests/test_j2_confirm.py",
+      "result": "7 passed in 3.06s"
+    }
+  },
+  "findings": [
+    "All 896 runs match L1-locked J2 seed pools (4 worlds x 32 seeds x 7 arms) with zero overlap against other nodes' reserved ranges and identical prefix_digest_sha256 across all 7 arms per (world, seed).",
+    "Independent tampering test flipping labels across [CUT-D, T) leaves prefix_digest_sha256, all four prefix proposal functions, and cheap_proxy unchanged.",
+    "Independent replay using exact integer binomial tails at BASE=3/5 reproduced exact tested, accepted, false_disc, expired, retained, reentered, and enum35 counts for seed 0 of every world across all 5 confirmation arms.",
+    "Every run and summary stratum with paid == 0 records activated_reconstruction_effect='unestimated_zero_exposure' (16 strata total); every run with paid > 0 records a structured oracle audit dict whose override mean per tick matches sum / ticks.",
+    "Paired cluster-bootstrap simultaneous 95% CIs (B=4000, seed=44049999) and Holm-Bonferroni (m=6 and m=24) match summary.json exactly; 0/24 primary contrasts clear +0.01 (even pointwise), so beats_all_simple_controls_1pp is honestly false across all 4 worlds.",
+    "Matched direct_reinvest vs random_bundle_joint passes equal-compute timing ratios overall (median 1.011221, p90 1.010911) and in every world, with direct_reinvest executing 4..56 real extra Adam/SGD steps on every seed; raw all-7-arm timing is honestly flagged time_unmatched_invalid_for_superiority.",
+    "Zero code failures, zero preservation/packaging violations, and zero public-safe hygiene hits; blocked status is solely due to upstream B1 being blocked on external GPU occupancy."
+  ],
+  "allowed_claims": [
+    "On CPU under workstation_cpu_verified=true (isolated from occupied external GPU), J2's prospective prefix-only causality (slot < CUT - D), exact Bonferroni confirmation, paid==0 unestimated_zero_exposure handling, B1 14-phase accounting, and matched direct_reinvest vs random_bundle_joint timing parity (median 1.011221, p90 1.010911) are independently verified.",
+    "Across all 4 worlds (N=32 L1-locked seeds each), empirical null FDR is 0.0 (FWER 0/32, CP95 [0.0, 0.108881]) and stale_incumbent_post_shift is 0 in both sign_reversal and disappear_reenter.",
+    "In this d=6 CPU suite, random_bundle_joint does not clear +1.0 pp simultaneously over simple controls in any world; cheap_proxy and direct_reinvest achieve higher deployed accuracy in complementary_xor, sign_reversal, and disappear_reenter."
+  ],
+  "disallowed_claims": [
+    "Do not claim J2 is reviewed or accepted for RC2 promotion while upstream B1 remains blocked on exclusive idle CUDA calibration.",
+    "Do not claim random_bundle_joint superiority over direct_reinvest, unary_screen, cheap_proxy, or joint_no_proposal.",
+    "Do not claim reconstruction effects for any of the 16 zero-exposure strata (paid == 0), which are strictly unestimated_zero_exposure.",
+    "Do not claim raw 7-arm equal-compute timing validity (all_7_arms_raw_unmatched is time_unmatched_invalid_for_superiority).",
+    "Do not claim any change to runtime defaults (policies.DEFAULT='direct', DEFAULT_STYLE='mlp', Quartz CPU observe_only, active=OFF, cpu_plus_gpu=OFF) or publication readiness."
+  ]
+}

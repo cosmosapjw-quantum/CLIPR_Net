@@ -172,7 +172,7 @@
       "evidence": "production/rc2/validation/J2/joint.jsonl",
       "accept": "각 후보·시점 보정, 무효·상보·반전·복귀군에서 실제 노출과 비용 및 오탐률 공개",
       "on_failure": "노출 0은 효과 미추정, 탐색만 유지",
-      "status": "planned"
+      "status": "blocked"
     },
     {
       "id": "R5",
