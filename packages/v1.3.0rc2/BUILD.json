@@ -1,0 +1,21 @@
+{
+ "commit": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+ "source_date_epoch": 1798350628,
+ "version": "1.3.0rc2",
+ "setuptools": "84.2.1",
+ "python": "3.12.13",
+ "zlib": "1.3.2",
+ "modules": 29,
+ "source_files": 110,
+ "uv": "uv 0.13.14 (x86_64-unknown-linux-gnu)",
+ "files": {
+  "clipr_net-1.3.0rc2-py3-none-any.whl": {
+   "sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+   "bytes": 197006
+  },
+  "clipr_net-1.3.0rc2.tar.gz": {
+   "sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
+   "bytes": 449683
+  }
+ }
+}

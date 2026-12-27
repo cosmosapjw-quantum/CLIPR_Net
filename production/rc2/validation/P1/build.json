@@ -1,0 +1,130 @@
+{
+  "schema": "clipr-rc2-p1-build/1",
+  "node": "P1",
+  "version": "1.3.0rc2",
+  "publication": "held_before_tag",
+  "commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+  "tree_a": "f96cf4de49b451e4b569796d785ac5e81ac5c25e",
+  "source_date_epoch": 1798350628,
+  "packages_dir": "packages/v1.3.0rc2",
+  "wheel": {
+    "filename": "clipr_net-1.3.0rc2-py3-none-any.whl",
+    "sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+    "bytes": 197006,
+    "file_modes": [
+      "0o644"
+    ]
+  },
+  "sdist": {
+    "filename": "clipr_net-1.3.0rc2.tar.gz",
+    "sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
+    "bytes": 449683
+  },
+  "modules": 29,
+  "source_files": 110,
+  "python": "3.12.13",
+  "setuptools": "84.2.1",
+  "zlib": "1.3.2",
+  "uv": "uv 0.13.14 (x86_64-unknown-linux-gnu)",
+  "umask_rebuilds": {
+    "002": {
+      "bytes": true,
+      "members": true,
+      "wheel": {
+        "bytes": true,
+        "members": true
+      },
+      "sdist": {
+        "bytes": true,
+        "members": true
+      },
+      "wheel_sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+      "sdist_sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
+      "wheel_file_modes": [
+        "0o644"
+      ]
+    },
+    "022": {
+      "bytes": true,
+      "members": true,
+      "wheel": {
+        "bytes": true,
+        "members": true
+      },
+      "sdist": {
+        "bytes": true,
+        "members": true
+      },
+      "wheel_sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+      "sdist_sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
+      "wheel_file_modes": [
+        "0o644"
+      ]
+    },
+    "077": {
+      "bytes": true,
+      "members": true,
+      "wheel": {
+        "bytes": true,
+        "members": true
+      },
+      "sdist": {
+        "bytes": true,
+        "members": true
+      },
+      "wheel_sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+      "sdist_sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
+      "wheel_file_modes": [
+        "0o644"
+      ]
+    }
+  },
+  "shipped_diff_after_commit_a_empty": true,
+  "debian_reachable": false,
+  "debian_note": "Second-host Debian SSH probe (BatchMode=yes, ConnectTimeout=5) exited 255 (connection timed out); cross-host rebuild and restore verification remain deferred to P3.",
+  "locked_defaults": {
+    "policies_default": "direct",
+    "default_style": "mlp",
+    "quartz_cpu": "observe_only",
+    "active_controller": false,
+    "cpu_plus_gpu": false
+  },
+  "gpu_idle_gate": {
+    "gate_passed": false,
+    "cuda_visible_devices": "",
+    "external_jobs_interrupted": false,
+    "wait_seconds_between_checks": 5.0,
+    "checks": [
+      {
+        "check_index": 1,
+        "utilization_gpu_pct": 100,
+        "memory_used_mib": 358,
+        "memory_total_mib": 8192,
+        "compute_apps": [
+          {
+            "pid": 776839,
+            "process_name": "/tmp/v10q_n05/graph_stream_check",
+            "used_memory_mib": 256
+          }
+        ]
+      },
+      {
+        "check_index": 2,
+        "utilization_gpu_pct": 100,
+        "memory_used_mib": 358,
+        "memory_total_mib": 8192,
+        "compute_apps": [
+          {
+            "pid": 776839,
+            "process_name": "/tmp/v10q_n05/graph_stream_check",
+            "used_memory_mib": 256
+          }
+        ]
+      }
+    ]
+  },
+  "commit_a_tests": {
+    "command": "CUDA_VISIBLE_DEVICES='' python -B -m pytest -q -p no:cacheprovider tests/test_cli.py tests/test_rc2*.py tests/test_cost.py",
+    "result": "77 passed, 6 subtests passed in 28.89s"
+  }
+}
