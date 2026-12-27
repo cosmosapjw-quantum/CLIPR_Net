@@ -146,7 +146,7 @@
       "evidence": "production/rc2/validation/R3/roles_train.jsonl",
       "accept": "모델에 방향·정답 역할수·그래프·정답 부호·미선택 결과 입력 0, 정보 흐름 오염 시험 통과",
       "on_failure": "발견 주장을 중지하고 재설계",
-      "status": "planned"
+      "status": "reviewed"
     },
     {
       "id": "R4",

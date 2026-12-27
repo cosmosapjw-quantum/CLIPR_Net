@@ -1,0 +1,254 @@
+{
+  "node": "R3",
+  "accepted": true,
+  "reviewer": "independent_rc2_reviewer_r3",
+  "source_commit": "3fbaf318cf9420a8014b167815fc056cce32564a",
+  "scope": "Independent CPU-only review of RC2 node R3 at commit 3fbaf318cf9420a8014b167815fc056cce32564a: repository preservation and public-safe hygiene, full recount and hash verification of production/rc2/validation/R3/roles_train.jsonl (192 rows), L1 R3 seed disjointness against all other locked pools (base and derived offsets), K_max validation, operator-name audit, pytest verification, and fresh independent poison/leak tests (unselected-arm flip, oracle axis perm/relabel, future delayed-bit tamper, missing payload value/grad poison, gc.get_referents/closure/storage isolation with negative controls, HeldOutPredictor value+grad target masking incl. NaN, and entity permutation equivariance).",
+  "limitations": "1) R3 is 100% CPU-only and depended only on L1 (reviewed); external GPU occupancy by quartz_v13_20261220 (PIDs 174192, 174553, 175058 on RTX 3070 Ti, 43%->36% util, 4744/8192 MiB across two checks 5 s apart) required CUDA_VISIBLE_DEVICES='' and taskset -c 2, without blocking R3 acceptance. 2) Learned active-rank shrinkage gate sums are not monotone with oracle true rank r* after 80 rounds of uniform-action logging (rank 0: 0.2097, rank 1: 1.1902, rank 2: 0.5921, rank 3: 0.6547); R3 certifies isolation and leak-free training mechanics, not monotone rank recovery. 3) Mean held-out reconstruction MSE (~0.984-1.017) is slightly above the zero-baseline MSE (~0.978-1.010) because generated entities are isotropic Gaussian with small orthogonal noise, making zero the theoretical floor; held-out reconstruction cannot be cited as beating zero on these synthetic scenes. 4) Non-blocking audit-helper note: check_no_legacy_operator_names splits module names on '_' rather than '[._]'; our stricter independent audit split on '[._]' and checked substrings across all module, class, parameter, and buffer names with zero hits. 5) Upstream B1 remains blocked pending exclusive idle CUDA calibration, so downstream nodes requiring B1 (R4, R5, J2, A1, Q1, D1) remain gated and no superiority, identification, or release-promotion claim is granted.",
+  "sha256": "e8c2a64b4a38bc25a924a791b9de9685d3a737f1989998fb31d1ca8d947cddde",
+  "workstation_cpu_verified": true,
+  "external_blockers": [],
+  "checks": {
+    "git_and_preservation": {
+      "passed": true,
+      "source_commit": "3fbaf318cf9420a8014b167815fc056cce32564a",
+      "parent_commit": "de1a923b7221b3ed4ef492986180e3c974a0b9b1",
+      "branch": "repair/v1.3.0rc2",
+      "clean_tree_at_start": true,
+      "sha256sums_ok": true,
+      "changed_files": [
+        "SHA256SUMS",
+        "production/rc2/validation/R3/audit_summary.json",
+        "production/rc2/validation/R3/roles_train.jsonl",
+        "studies/rc2/roles_discovery.py",
+        "studies/rc2/tests/test_r3_discovery.py"
+      ],
+      "build_release_sources_overlap": [],
+      "protected_files_untouched": true,
+      "hygiene_grep_hits": 0
+    },
+    "gpu_non_interference": {
+      "gpu_idle_gate": false,
+      "cuda_visible_devices": "",
+      "cpu_pin": "taskset -c 2",
+      "external_jobs_interrupted": false,
+      "checks_5s_apart": [
+        {
+          "gpu_utilization_pct": 43,
+          "memory_used_mib": 4744,
+          "memory_total_mib": 8192,
+          "compute_apps": [
+            {
+              "pid": 174192,
+              "process_basename": "python",
+              "used_memory_mib": 212
+            },
+            {
+              "pid": 174553,
+              "process_basename": "python",
+              "used_memory_mib": 2212
+            },
+            {
+              "pid": 175058,
+              "process_basename": "python",
+              "used_memory_mib": 2212
+            }
+          ]
+        },
+        {
+          "gpu_utilization_pct": 36,
+          "memory_used_mib": 4744,
+          "memory_total_mib": 8192,
+          "compute_apps": [
+            {
+              "pid": 174192,
+              "process_basename": "python",
+              "used_memory_mib": 212
+            },
+            {
+              "pid": 174553,
+              "process_basename": "python",
+              "used_memory_mib": 2212
+            },
+            {
+              "pid": 175058,
+              "process_basename": "python",
+              "used_memory_mib": 2212
+            }
+          ]
+        }
+      ]
+    },
+    "runtime_defaults": {
+      "passed": true,
+      "policies_default": "direct",
+      "default_style": "mlp",
+      "quartz_cpu_mode": "observe_only",
+      "quartz_active": false,
+      "cpu_plus_gpu": false
+    },
+    "evidence_recount_and_replay": {
+      "passed": true,
+      "imported_builder_summary_getters": false,
+      "roles_train_jsonl_bytes": 387204,
+      "roles_train_jsonl_sha256": "e8c2a64b4a38bc25a924a791b9de9685d3a737f1989998fb31d1ca8d947cddde",
+      "n_rows": 192,
+      "aggregates_recomputed_match": true,
+      "all_input_and_code_sha256_match": true,
+      "quartz_bin_sha256_match": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
+      "deterministic_replays_exact": [
+        {
+          "row": 5,
+          "seed": 44020002,
+          "seed_pool": "train_seeds",
+          "exact_match": true
+        },
+        {
+          "row": 110,
+          "seed": 44021008,
+          "seed_pool": "hidden_context_seeds",
+          "exact_match": true
+        }
+      ],
+      "mean_eval_accuracy_by_rank_oracle_only": {
+        "0": 0.501,
+        "1": 0.6286,
+        "2": 0.5586,
+        "3": 0.5851
+      }
+    },
+    "seed_disjointness": {
+      "passed": true,
+      "r3_base_seeds_incl_warmup": 73,
+      "warmup_seed_excluded_from_jsonl": true,
+      "other_pools_checked": [
+        "A1",
+        "B1",
+        "J2",
+        "Q1",
+        "R4",
+        "R5"
+      ],
+      "derived_offsets_pairwise_disjoint": true
+    },
+    "independent_poison_and_leak_tests": {
+      "passed": true,
+      "temp_script_removed": true,
+      "unselected_arm_flip": {
+        "oracle_unsel_diff": 1.0,
+        "param_max_diff": 0.0,
+        "logit_max_diff": 0.0,
+        "passed": true
+      },
+      "oracle_axis_perm_relabel": {
+        "rank_2": {
+          "axis_tensor_diff": 1.2424060106277466,
+          "param_max_diff": 0.0,
+          "logit_max_diff": 0.0
+        },
+        "rank_3": {
+          "axis_tensor_diff": 1.2424060106277466,
+          "param_max_diff": 0.0,
+          "logit_max_diff": 0.0
+        },
+        "passed": true
+      },
+      "future_delayed_bit_tamper_and_missing_poison": {
+        "pre_arrival_max_diff": 0.0,
+        "post_arrival_param_diff_nonvacuous": 0.02546005843320509,
+        "missing_payload_grad_diffs": {
+          "flip": 0.0,
+          "inf": 0.0,
+          "nan": 0.0,
+          "ninf": 0.0
+        },
+        "passed": true
+      },
+      "gc_closure_and_storage_isolation": {
+        "clean_nodes_scanned": 1061,
+        "negative_controls_caught": 3,
+        "oracle_or_closure_or_storage_hits": 0,
+        "passed": true
+      },
+      "held_out_target_masking": {
+        "k_max_checked": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "contexts_checked": [
+          "observed",
+          "hidden"
+        ],
+        "targets_checked": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "max_val_diff_incl_nan": 0.0,
+        "max_target_grad": 0.0,
+        "min_nontarget_grad": 0.0006008413561396572,
+        "passed": true
+      },
+      "entity_permutation_equivariance": {
+        "observed_ctx_max_diff": 2.7755575615628914e-17,
+        "hidden_ctx_max_diff": 5.551115123125783e-17,
+        "passed": true
+      },
+      "operators_legacy_names_and_kmax": {
+        "required_operators": [
+          "SharedCostEstimator",
+          "ConditionalResponse",
+          "ConstraintRelaxation",
+          "HeldOutPredictor"
+        ],
+        "graph_kind": "candidate_free_G_latent",
+        "uses_static_comp_graph": false,
+        "strict_legacy_hits": [],
+        "valid_k_max": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "invalid_k_max_rejected": [
+          -2,
+          0,
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        "passed": true
+      }
+    },
+    "pytest_r3": {
+      "passed": true,
+      "command": "CUDA_VISIBLE_DEVICES='' pytest -q studies/rc2/tests/test_r3_discovery.py",
+      "result": "9 passed in 4.43s"
+    }
+  },
+  "findings": [
+    "All R3 oracle-isolation, causality, missing-exclusion, target-masking, operator-naming, seed-disjointness, and evidence-recount gates passed with exact zero leakage across independent tests.",
+    "Two exact deterministic replays (row 5 train_seeds, row 110 hidden_context_seeds) matched logged metrics bit-for-bit.",
+    "Non-blocking minor observation: check_no_legacy_operator_names in studies/rc2/roles_discovery.py splits module attribute names on '_' rather than '[._]'; stricter independent audit found zero legacy hits across all modules, classes, parameters, and buffers.",
+    "Non-blocking descriptive observation: mean_eval_accuracy is 0.5010 at oracle rank 0 (chance) and 0.5586-0.6286 across ranks 1-3; effective_rank_sum is not monotone with oracle rank after 80 uniform-logging rounds, and held-out MSE sits just above the zero-prediction floor on isotropic Gaussian scenes."
+  ],
+  "allowed_claims": [
+    "At commit 3fbaf318cf9420a8014b167815fc056cce32564a, AutonomousFieldNet receives zero oracle axes, true rank, static/candidate relation graph, hidden sign, or unselected outcomes and passes all five contamination tests plus independent poison/leak audits.",
+    "All 192 logged R3 CPU runs use exclusively L1-locked R3 seeds disjoint from R4, R5, B1, J2, A1, and Q1 (including derived +1M/+2M/+3M offsets) with K_max in (2, 4, 6, 8) and warmup seed excluded.",
+    "HeldOutPredictor masks target_idx strictly before encoding with 0.0 forward value diff (including NaN poisoning) and 0.0 target gradient across all K_max in (2, 4, 6, 8) and both observed and hidden contexts.",
+    "All four descriptive operators (SharedCostEstimator, ConditionalResponse, ConstraintRelaxation, HeldOutPredictor) use zero legacy operator names on NN classes/modules/parameters/buffers, and runtime defaults remain direct/mlp/observe_only with active=OFF and cpu_plus_gpu=OFF."
+  ],
+  "disallowed_claims": [
+    "Do not claim R3 recovers true latent rank r* monotonically or proves causal/geometric role identification (deferred to R4).",
+    "Do not claim held-out entity reconstruction beats the zero baseline on i.i.d. isotropic Gaussian R3 synthetic scenes.",
+    "Do not claim empirical superiority over baselines, compute-budget parity, or GPU performance (deferred to R5/A1/Q1/D1 and blocked B1).",
+    "Do not claim release readiness, publication approval, or default policy promotion."
+  ]
+}
