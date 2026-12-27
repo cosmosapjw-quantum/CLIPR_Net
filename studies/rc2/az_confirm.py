@@ -102,6 +102,7 @@ from studies.rc2.budget_meter import (
     collect_versions_and_defaults,
     evaluate_timing_ratio_gate,
     peak_rss_mib,
+    probe_cuda_exclusivity,
     sha256_file,
     sha256_json,
 )
@@ -143,87 +144,93 @@ def _sanitize_project_name(raw_proc: str) -> str:
     return Path(raw_proc).name if raw_proc else "unknown"
 
 
-def probe_gpu_idle_gate(wait_s: float = 5.0) -> dict[str, Any]:
-    """Run two nvidia-smi checks ``wait_s`` apart with path-sanitized output."""
-    checks: list[dict[str, Any]] = []
-    for idx in range(2):
-        if idx > 0 and wait_s > 0.0:
-            time.sleep(wait_s)
-        entry: dict[str, Any] = {
-            "check_index": idx + 1,
-            "nvidia_smi_ok": False,
-            "gpu_name": None,
-            "utilization_gpu_pct": None,
-            "memory_used_mib": None,
-            "memory_total_mib": None,
-            "compute_apps": [],
-            "idle": False,
-        }
-        try:
-            gproc = subprocess.run(
-                [
-                    "nvidia-smi",
-                    "--query-gpu=name,utilization.gpu,memory.used,memory.total",
-                    "--format=csv,noheader,nounits",
-                ],
-                capture_output=True,
-                text=True,
-                timeout=5,
-                check=False,
-            )
-            aproc = subprocess.run(
-                [
-                    "nvidia-smi",
-                    "--query-compute-apps=pid,process_name,used_memory",
-                    "--format=csv,noheader,nounits",
-                ],
-                capture_output=True,
-                text=True,
-                timeout=5,
-                check=False,
-            )
-            if gproc.returncode == 0 and gproc.stdout.strip() and aproc.returncode == 0:
-                cols = [c.strip() for c in gproc.stdout.strip().splitlines()[0].split(",")]
-                if len(cols) >= 4:
-                    util = int(float(cols[1]))
-                    mem_used = int(float(cols[2]))
-                    mem_total = int(float(cols[3]))
-                    apps: list[dict[str, Any]] = []
-                    for line in aproc.stdout.splitlines():
-                        s = line.strip()
-                        if not s:
-                            continue
-                        ac = [c.strip() for c in s.split(",")]
-                        if len(ac) >= 3:
-                            apps.append(
-                                {
-                                    "pid": int(float(ac[0])),
-                                    "project": _sanitize_project_name(ac[1]),
-                                    "process_basename": Path(ac[1]).name if ac[1] else "unknown",
-                                    "used_memory_mib": int(float(ac[2])),
-                                }
-                            )
-                    entry.update(
-                        {
-                            "nvidia_smi_ok": True,
-                            "gpu_name": cols[0],
-                            "utilization_gpu_pct": util,
-                            "memory_used_mib": mem_used,
-                            "memory_total_mib": mem_total,
-                            "compute_apps": apps,
-                            "idle": (len(apps) == 0 and util <= 5 and mem_used < 500),
-                        }
-                    )
-        except (OSError, subprocess.TimeoutExpired, ValueError):
-            pass
-        checks.append(entry)
-    return {
-        "checks": checks,
-        "wait_seconds_between_checks": float(wait_s),
-        "gate_passed": len(checks) == 2 and all(c["idle"] for c in checks),
-        "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>"),
-        "external_jobs_interrupted": False,
-    }
+def probe_gpu_idle_gate(wait_s: float = 5.0, *, max_retries: int = 3) -> dict[str, Any]:
+    """Run two nvidia-smi checks ``wait_s`` apart with passive retry for transient spikes."""
+    for attempt in range(max_retries + 1):
+        checks: list[dict[str, Any]] = []
+        for idx in range(2):
+            if idx > 0 and wait_s > 0.0:
+                time.sleep(wait_s)
+            entry: dict[str, Any] = {
+                "check_index": idx + 1,
+                "nvidia_smi_ok": False,
+                "gpu_name": None,
+                "utilization_gpu_pct": None,
+                "memory_used_mib": None,
+                "memory_total_mib": None,
+                "compute_apps": [],
+                "idle": False,
+            }
+            try:
+                gproc = subprocess.run(
+                    [
+                        "nvidia-smi",
+                        "--query-gpu=name,utilization.gpu,memory.used,memory.total",
+                        "--format=csv,noheader,nounits",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                    check=False,
+                )
+                aproc = subprocess.run(
+                    [
+                        "nvidia-smi",
+                        "--query-compute-apps=pid,process_name,used_memory",
+                        "--format=csv,noheader,nounits",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                    check=False,
+                )
+                if gproc.returncode == 0 and gproc.stdout.strip() and aproc.returncode == 0:
+                    cols = [c.strip() for c in gproc.stdout.strip().splitlines()[0].split(",")]
+                    if len(cols) >= 4:
+                        util = int(float(cols[1]))
+                        mem_used = int(float(cols[2]))
+                        mem_total = int(float(cols[3]))
+                        apps: list[dict[str, Any]] = []
+                        for line in aproc.stdout.splitlines():
+                            s = line.strip()
+                            if not s:
+                                continue
+                            ac = [c.strip() for c in s.split(",")]
+                            if len(ac) >= 3:
+                                apps.append(
+                                    {
+                                        "pid": int(float(ac[0])),
+                                        "project": _sanitize_project_name(ac[1]),
+                                        "process_basename": Path(ac[1]).name if ac[1] else "unknown",
+                                        "used_memory_mib": int(float(ac[2])),
+                                    }
+                                )
+                        entry.update(
+                            {
+                                "nvidia_smi_ok": True,
+                                "gpu_name": cols[0],
+                                "utilization_gpu_pct": util,
+                                "memory_used_mib": mem_used,
+                                "memory_total_mib": mem_total,
+                                "compute_apps": apps,
+                                "idle": (len(apps) == 0 and util <= 5 and mem_used < 500),
+                            }
+                        )
+            except (OSError, subprocess.TimeoutExpired, ValueError):
+                pass
+            checks.append(entry)
+        gate_passed = len(checks) == 2 and all(c["idle"] for c in checks)
+        if gate_passed or attempt >= max_retries or wait_s <= 0.0:
+            return {
+                "checks": checks,
+                "attempt": attempt + 1,
+                "wait_seconds_between_checks": float(wait_s),
+                "gate_passed": gate_passed,
+                "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>"),
+                "external_jobs_interrupted": False,
+            }
+        time.sleep(wait_s)
+    raise AssertionError("unreachable")
 
 
 def load_a1_lock(lock_path: Path | None = None) -> dict[str, Any]:
@@ -386,6 +393,19 @@ def _record_unused_phases(ledger: TotalComputeLedger) -> None:
             pass
 
 
+def _wait_cuda_exclusivity(torch_mod: Any, device: Any, *, max_wait_s: float = 6.0) -> dict[str, Any]:
+    """Wait briefly for nvidia-smi rolling util to decay after our own CUDA kernels."""
+    torch_mod.cuda.synchronize(device)
+    deadline = time.monotonic() + max_wait_s
+    while True:
+        info = probe_cuda_exclusivity()
+        if info.get("exclusive_idle", False) or int(info.get("concurrent_app_count", 0)) > 0:
+            return info
+        if time.monotonic() >= deadline:
+            return info
+        time.sleep(1.0)
+
+
 def train_one_seed_metered(
     seed: int,
     device_str: str,
@@ -401,12 +421,14 @@ def train_one_seed_metered(
     else:
         torch.set_num_threads(1)
     device = torch.device(device_str)
+    cuda_excl = _wait_cuda_exclusivity(torch, device) if device.type == "cuda" else None
     ledger = TotalComputeLedger(
         device=device_str,
         gap_tolerance_ms=10.0,
         mandatory_phases=SECTION5_PHASES,
         use_cuda_events=(device.type == "cuda"),
         require_exclusive_cuda=(device.type == "cuda"),
+        cuda_exclusivity=cuda_excl,
     )
     ledger.start()
     t_train_start = time.perf_counter()
@@ -474,87 +496,167 @@ def train_one_seed_metered(
                 alpha = SELFPLAY_DIRICHLET_ALPHA_MNK if spec.family == "mnk" else SELFPLAY_DIRICHLET_ALPHA_RING
 
             for g_idx in range(SELFPLAY_GAMES_PER_GEN):
+                g_cpu0 = time.process_time_ns()
+                g_t0 = time.perf_counter_ns()
+                sp_exp_ns = 0
+                sp_exp_cpu = 0
+                sp_exp_rows = 0
+                sp_ref_ns = 0
+                sp_ref_cpu = 0
+                sp_ref_work = 0
+                sp_ref_rows = 0
+                sp_enc_rows = 1
+                sp_enc_work = 1
+                sp_ev0 = None
+                sp_ev1 = None
+                if ledger.use_cuda_events:
+                    sp_ev0 = torch.cuda.Event(enable_timing=True)
+                    sp_ev1 = torch.cuda.Event(enable_timing=True)
+                    sp_ev0.record()
                 state = game.initial()
                 traj: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, int, tuple[int, ...]]] = []
                 moves: list[int] = []
+                out = game.outcome(state)
                 while True:
-                    out = game.outcome(state)
                     if out is not None:
+                        sp_enc_rows += len(traj)
+                        sp_enc_work += len(traj)
                         term_ply = len(moves)
                         first_result = float(out) if term_ply % 2 == 0 else -float(out)
                         outcomes_list.append(first_result)
-                        with ledger.phase("data_encode", rows=len(traj), work_units=len(traj)):
-                            for ply, (enc3, enc4, leg, pi, _act, obs_acts) in enumerate(traj):
-                                z = first_result if ply % 2 == 0 else -first_result
-                                sig = SelfPlayStepSignal(
-                                    game_id=f"s{seed}_g{gen}_{name}_{g_idx}",
-                                    ply=ply,
-                                    observation=enc3,
-                                    legal_mask=leg,
-                                    policy_target=pi,
-                                    outcome=z,
-                                    terminal_ply=term_ply,
-                                    observed_at_ply=term_ply,
-                                    observed_actions=obs_acts,
-                                )
-                                try:
-                                    contract.validate_step(sig)
-                                    contract_steps += 1
-                                except Exception:
-                                    contract_violations += 1
-                                    raise
-                                if spec.family == "mnk":
-                                    gen_samples.extend(_augment_mnk_d4(enc4, pi, z))
-                                else:
-                                    gen_samples.extend(_augment_ring_cyclic(enc4, pi, z))
-                            if record_games:
-                                selfplay_records.append(
-                                    {
-                                        "record_type": "selfplay_game",
-                                        "phase": "selfplay",
-                                        "device": device_str,
-                                        "seed": int(seed),
-                                        "gen": int(gen),
-                                        "game": name,
-                                        "game_idx": int(g_idx),
-                                        "first_result": float(first_result),
-                                        "plies": int(term_ply),
-                                        "moves": list(moves),
-                                    }
-                                )
+                        for ply, (enc3, enc4, leg, pi, _act, obs_acts) in enumerate(traj):
+                            z = first_result if ply % 2 == 0 else -first_result
+                            sig = SelfPlayStepSignal(
+                                game_id=f"s{seed}_g{gen}_{name}_{g_idx}",
+                                ply=ply,
+                                observation=enc3,
+                                legal_mask=leg,
+                                policy_target=pi,
+                                outcome=z,
+                                terminal_ply=term_ply,
+                                observed_at_ply=term_ply,
+                                observed_actions=obs_acts,
+                            )
+                            try:
+                                contract.validate_step(sig)
+                                contract_steps += 1
+                            except Exception:
+                                contract_violations += 1
+                                raise
+                            if spec.family == "mnk":
+                                gen_samples.extend(_augment_mnk_d4(enc4, pi, z))
+                            else:
+                                gen_samples.extend(_augment_ring_cyclic(enc4, pi, z))
+                        if record_games:
+                            selfplay_records.append(
+                                {
+                                    "record_type": "selfplay_game",
+                                    "phase": "selfplay",
+                                    "device": device_str,
+                                    "seed": int(seed),
+                                    "gen": int(gen),
+                                    "game": name,
+                                    "game_idx": int(g_idx),
+                                    "first_result": float(first_result),
+                                    "plies": int(term_ply),
+                                    "moves": list(moves),
+                                }
+                            )
                         break
 
-                    with ledger.phase("explore_random", rows=1, work_units=1):
-                        prior_det, _ = gev(state)
-                        leg = game.legal(state)
-                        legal_idx = np.flatnonzero(leg)
-                        noise = np_rng.dirichlet([alpha] * len(legal_idx))
-                        noised = np.zeros_like(prior_det)
-                        for pos_i, act_i in enumerate(legal_idx):
-                            noised[act_i] = (
-                                (1.0 - SELFPLAY_DIRICHLET_EPS) * prior_det[act_i]
-                                + SELFPLAY_DIRICHLET_EPS * noise[pos_i]
-                            )
-                        noised = noised / noised.sum()
+                    c0 = time.process_time_ns()
+                    t0 = time.perf_counter_ns()
+                    prior_det, _ = gev(state)
+                    leg = game.legal(state)
+                    legal_idx = np.flatnonzero(leg)
+                    noise = np_rng.dirichlet([alpha] * len(legal_idx))
+                    noised = np.zeros_like(prior_det)
+                    for pos_i, act_i in enumerate(legal_idx):
+                        noised[act_i] = (
+                            (1.0 - SELFPLAY_DIRICHLET_EPS) * prior_det[act_i]
+                            + SELFPLAY_DIRICHLET_EPS * noise[pos_i]
+                        )
+                    noised = noised / noised.sum()
+                    t1 = time.perf_counter_ns()
+                    c1 = time.process_time_ns()
+                    sp_exp_ns += max(0, t1 - t0)
+                    sp_exp_cpu += max(0, c1 - c0)
+                    sp_exp_rows += 1
 
-                    with ledger.phase("iterative_refine", rows=1, work_units=SELFPLAY_SIMS):
-                        res = srch.run(state, simulations=SELFPLAY_SIMS, prior=noised)
+                    res = srch.run(state, simulations=SELFPLAY_SIMS, prior=noised)
+                    t2 = time.perf_counter_ns()
+                    c2 = time.process_time_ns()
+                    sp_ref_ns += max(0, t2 - t1)
+                    sp_ref_cpu += max(0, c2 - c1)
+                    sp_ref_rows += 1
+                    sp_ref_work += SELFPLAY_SIMS
 
-                    with ledger.phase("explore_random", rows=1, work_units=1):
-                        visits = np.asarray(res.visits, dtype=np.float64)
-                        pi = visits / visits.sum()
-                        if len(moves) < SELFPLAY_TEMP_PLIES:
-                            action = int(np_rng.choice(game.actions, p=pi))
-                        else:
-                            action = int(res.action)
-                        if not leg[action]:
-                            raise RuntimeError(f"illegal self-play action {action} in {name}")
-                    with ledger.phase("data_encode", rows=1, work_units=1):
-                        enc3 = game.encode(state)
-                        enc4 = encode_input(game, spec, state)
-                        traj.append((enc3, enc4, leg.copy(), pi.copy(), action, tuple(moves)))
-                        moves.append(action)
-                        state = game.play(state, action)
+                    visits = np.asarray(res.visits, dtype=np.float64)
+                    pi = visits / visits.sum()
+                    if len(moves) < SELFPLAY_TEMP_PLIES:
+                        action = int(np_rng.choice(game.actions, p=pi))
+                    else:
+                        action = int(res.action)
+                    if not leg[action]:
+                        raise RuntimeError(f"illegal self-play action {action} in {name}")
+                    t3 = time.perf_counter_ns()
+                    c3 = time.process_time_ns()
+                    sp_exp_ns += max(0, t3 - t2)
+                    sp_exp_cpu += max(0, c3 - c2)
+                    sp_exp_rows += 1
+
+                    enc3 = game.encode(state)
+                    enc4 = encode_input(game, spec, state)
+                    traj.append((enc3, enc4, leg.copy(), pi.copy(), action, tuple(moves)))
+                    moves.append(action)
+                    state = game.play(state, action)
+                    out = game.outcome(state)
+                    sp_enc_rows += 1
+                    sp_enc_work += 1
+
+                sp_gpu_ms = 0.0
+                if sp_ev0 is not None and sp_ev1 is not None:
+                    sp_ev1.record()
+                    sp_ev1.synchronize()
+                    sp_gpu_ms = max(0.0, float(sp_ev0.elapsed_time(sp_ev1)))
+                    sp_ev0 = None
+                    sp_ev1 = None
+                g_t1 = max(g_t0, time.perf_counter_ns())
+                g_cpu1 = max(g_cpu0, time.process_time_ns())
+                g_cpu_tot = g_cpu1 - g_cpu0
+                t_a = min(g_t1, g_t0 + sp_exp_ns)
+                t_b = min(g_t1, t_a + sp_ref_ns)
+                cpu_exp = min(g_cpu_tot, sp_exp_cpu)
+                cpu_ref = min(g_cpu_tot - cpu_exp, sp_ref_cpu)
+                cpu_enc = max(0, g_cpu_tot - cpu_exp - cpu_ref)
+                ledger.record_interval(
+                    "explore_random",
+                    g_t0,
+                    t_a,
+                    stream="cpu",
+                    cpu_ns=cpu_exp,
+                    rows=sp_exp_rows,
+                    work_units=sp_exp_rows,
+                )
+                ledger.record_interval(
+                    "iterative_refine",
+                    t_a,
+                    t_b,
+                    stream=device_str,
+                    cpu_ns=cpu_ref,
+                    gpu_event_ms=sp_gpu_ms,
+                    rows=sp_ref_rows,
+                    work_units=sp_ref_work,
+                )
+                ledger.record_interval(
+                    "data_encode",
+                    t_b,
+                    g_t1,
+                    stream="cpu",
+                    cpu_ns=cpu_enc,
+                    rows=sp_enc_rows,
+                    work_units=sp_enc_work,
+                )
 
             with ledger.phase("memory_cache", rows=1, work_units=int(cache.stats["hits"] + cache.stats["misses"])):
                 chk = gev.cross_check_with_pure(game.initial())
@@ -567,9 +669,10 @@ def train_one_seed_metered(
                 gen_outcomes[name] = outcomes_list
                 gen_positions[name] = len(gen_samples)
 
-        net.train()
-        loss_p_acc: list[float] = []
-        loss_v_acc: list[float] = []
+        with ledger.phase("init_train", rows=0, work_units=1):
+            net.train()
+            loss_p_acc: list[float] = []
+            loss_v_acc: list[float] = []
         for _epoch in range(TRAIN_EPOCHS_PER_GEN):
             for name in TRAIN_GAME_NAMES:
                 with ledger.phase("data_encode", rows=len(buffers[name]), work_units=1):
@@ -577,29 +680,95 @@ def train_one_seed_metered(
                     for chunk in buffers[name]:
                         flat.extend(chunk)
                     perm = np_rng.permutation(len(flat))
-                for start in range(0, len(flat), TRAIN_BATCH_SIZE):
+                    starts = list(range(0, len(flat), TRAIN_BATCH_SIZE))
+                eg_cpu0 = time.process_time_ns()
+                eg_t0 = time.perf_counter_ns()
+                tr_ns = 0
+                tr_cpu = 0
+                tr_rows = 0
+                bk_ns = 0
+                bk_cpu = 0
+                bk_rows = 0
+                bk_work = 0
+                eg_ev0 = None
+                eg_ev1 = None
+                if ledger.use_cuda_events:
+                    eg_ev0 = torch.cuda.Event(enable_timing=True)
+                    eg_ev1 = torch.cuda.Event(enable_timing=True)
+                    eg_ev0.record()
+                for start in starts:
+                    c0 = time.process_time_ns()
+                    t0 = time.perf_counter_ns()
                     idx = perm[start : start + TRAIN_BATCH_SIZE]
                     if len(idx) == 0:
                         continue
-                    with ledger.phase("device_transfer_sync", rows=len(idx), work_units=len(idx)):
-                        xs_np = np.stack([flat[int(i)][0] for i in idx], axis=0)
-                        ps_np = np.stack([flat[int(i)][1] for i in idx], axis=0).astype(np.float32)
-                        zs_np = np.asarray([flat[int(i)][2] for i in idx], dtype=np.float32)
-                        xb = torch.from_numpy(xs_np).to(device)
-                        pb = torch.from_numpy(ps_np).to(device)
-                        zb = torch.from_numpy(zs_np).to(device)
-                    with ledger.phase("backward_opt", rows=len(idx), work_units=1):
-                        opt.zero_grad(set_to_none=True)
-                        pol_logits, val_logits = net(xb)
-                        log_p = torch.log_softmax(pol_logits, dim=1)
-                        lp = -(pb * log_p).sum(dim=1).mean()
-                        lv = torch.mean((torch.tanh(val_logits) - zb) ** 2)
-                        loss = lp + lv
-                        loss.backward()
-                        opt.step()
-                    with ledger.phase("device_transfer_sync", rows=2, work_units=2):
-                        loss_p_acc.append(float(lp.item()))
-                        loss_v_acc.append(float(lv.item()))
+                    xs_np = np.stack([flat[int(i)][0] for i in idx], axis=0)
+                    ps_np = np.stack([flat[int(i)][1] for i in idx], axis=0).astype(np.float32)
+                    zs_np = np.asarray([flat[int(i)][2] for i in idx], dtype=np.float32)
+                    xb = torch.from_numpy(xs_np).to(device)
+                    pb = torch.from_numpy(ps_np).to(device)
+                    zb = torch.from_numpy(zs_np).to(device)
+                    t1 = time.perf_counter_ns()
+                    c1 = time.process_time_ns()
+                    tr_ns += max(0, t1 - t0)
+                    tr_cpu += max(0, c1 - c0)
+                    tr_rows += len(idx)
+
+                    opt.zero_grad(set_to_none=True)
+                    pol_logits, val_logits = net(xb)
+                    log_p = torch.log_softmax(pol_logits, dim=1)
+                    lp = -(pb * log_p).sum(dim=1).mean()
+                    lv = torch.mean((torch.tanh(val_logits) - zb) ** 2)
+                    loss = lp + lv
+                    loss.backward()
+                    opt.step()
+                    t2 = time.perf_counter_ns()
+                    c2 = time.process_time_ns()
+                    bk_ns += max(0, t2 - t1)
+                    bk_cpu += max(0, c2 - c1)
+                    bk_rows += len(idx)
+                    bk_work += 1
+
+                    loss_p_acc.append(float(lp.item()))
+                    loss_v_acc.append(float(lv.item()))
+                    t3 = time.perf_counter_ns()
+                    c3 = time.process_time_ns()
+                    tr_ns += max(0, t3 - t2)
+                    tr_cpu += max(0, c3 - c2)
+                    tr_rows += 2
+
+                eg_gpu_ms = 0.0
+                if eg_ev0 is not None and eg_ev1 is not None:
+                    eg_ev1.record()
+                    eg_ev1.synchronize()
+                    eg_gpu_ms = max(0.0, float(eg_ev0.elapsed_time(eg_ev1)))
+                    eg_ev0 = None
+                    eg_ev1 = None
+                eg_t1 = max(eg_t0, time.perf_counter_ns())
+                eg_cpu1 = max(eg_cpu0, time.process_time_ns())
+                eg_cpu_tot = eg_cpu1 - eg_cpu0
+                t_bk = min(eg_t1, eg_t0 + bk_ns)
+                cpu_bk = min(eg_cpu_tot, bk_cpu)
+                cpu_tr = max(0, eg_cpu_tot - cpu_bk)
+                ledger.record_interval(
+                    "backward_opt",
+                    eg_t0,
+                    t_bk,
+                    stream=device_str,
+                    cpu_ns=cpu_bk,
+                    gpu_event_ms=eg_gpu_ms,
+                    rows=bk_rows,
+                    work_units=bk_work,
+                )
+                ledger.record_interval(
+                    "device_transfer_sync",
+                    t_bk,
+                    eg_t1,
+                    stream="cpu",
+                    cpu_ns=cpu_tr,
+                    rows=tr_rows,
+                    work_units=tr_rows,
+                )
 
         with ledger.phase("feedback_eval", rows=1, work_units=1):
             gen_logs.append(
@@ -697,12 +866,14 @@ def _play_wall_slice_for_opponent(
     clock = WallBudget(tr["train_wall_s"], horizon)
     seed = tr["seed"]
     phase_label = f"wall_equal_{device.type}"
+    cuda_excl = _wait_cuda_exclusivity(torch_mod, device) if gpu else None
     eval_ledger = TotalComputeLedger(
         device=device.type,
         gap_tolerance_ms=10.0,
         mandatory_phases=("init_train", "iterative_refine", "memory_cache", "feedback_eval"),
         use_cuda_events=gpu,
         require_exclusive_cuda=gpu,
+        cuda_exclusivity=cuda_excl,
     )
     eval_ledger.start()
 
@@ -1519,19 +1690,25 @@ def run_a1_confirmation(
         arena_sink=arena_sink,
     )
 
-    cuda_visible = os.environ.get("CUDA_VISIBLE_DEVICES", "")
+    cuda_visible = os.environ.get("CUDA_VISIBLE_DEVICES")
     cuda_slice: dict[str, Any] | None = None
-    if allow_cuda and gpu_gate["gate_passed"] and cuda_visible != "":
-        cuda_slice = run_device_slice(
-            device_name="cuda",
-            train_seeds=lock_info["cuda_train_seeds"],
-            eval_seeds=lock_info["cuda_eval_seeds"],
-            opening_seeds=lock_info["opening_sample_seeds"],
-            diag_seed=lock_info["diagnostic_excluded_seed"],
-            lock_info=lock_info,
-            arena_sink=arena_sink,
-        )
-        cuda_slice_status = "completed"
+    if allow_cuda and gpu_gate["gate_passed"] and (cuda_visible is None or cuda_visible.strip() != ""):
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        import torch as _torch_chk
+
+        if _torch_chk.cuda.is_available():
+            cuda_slice = run_device_slice(
+                device_name="cuda",
+                train_seeds=lock_info["cuda_train_seeds"],
+                eval_seeds=lock_info["cuda_eval_seeds"],
+                opening_seeds=lock_info["opening_sample_seeds"],
+                diag_seed=lock_info["diagnostic_excluded_seed"],
+                lock_info=lock_info,
+                arena_sink=arena_sink,
+            )
+            cuda_slice_status = "completed"
+        else:
+            cuda_slice_status = CUDA_DEFERRED_STATUS
     else:
         cuda_slice_status = CUDA_DEFERRED_STATUS
 

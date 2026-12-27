@@ -231,37 +231,46 @@ def test_evidence_artifacts_replay_and_invariants() -> None:
     cpu = summary["cpu_slice"]
     assert cpu["n_train_seeds"] == 6
     assert cpu["all_14_section5_phases_covered"] is True
+    assert cpu["all_train_ledgers_valid"] is True
     assert cpu["all_eval_ledgers_valid"] is True
-    for sr in cpu["per_seed"]:
-        assert sr["train_ledger_missing_phases"] == []
-        for reason in sr["train_ledger_reasons"]:
-            assert reason.startswith("unaccounted_wall_gap_ms:"), reason
-        u_ms = sr["train_ledger_union_wall_ms"]
-        g_ms = sr["train_ledger_unaccounted_gap_ms"]
-        assert g_ms / u_ms < 0.025
-        # 100% of union + inter-span context-manager gap is charged inside train_wall_s.
-        assert abs(sr["train_wall_s"] * 1000.0 - (u_ms + g_ms)) < 5.0
-    assert cpu["contract_audit"]["selfplay_contract_violations"] == 0
-    assert DIAG_GAME_NAME not in cpu["equal_wall_time_summary"]["uniform_puct"]["per_game"]
-    assert DIAG_GAME_NAME not in cpu["equal_wall_time_summary"]["heuristic_ab"]["per_game"]
-    assert DIAG_GAME_NAME not in cpu["fixed_sims32_diagnostic"]["uniform_puct"]["per_game"]
-    assert cpu["diagnostic_3x3_excluded"]["included_in_transfer_metrics"] is False
-    assert len(SECTION5_PHASES) == 14
 
-    for opp in OPPONENTS:
-        tg = cpu["timing_gates"][opp]
-        for sr in cpu["per_seed"]:
-            w = sr["wall_opponents"][opp]
-            ratio = w["az_total_wall_s"] / w["base_total_wall_s"]
-            assert math.isclose(ratio, w["actual_time_ratio"], rel_tol=1e-5, abs_tol=1e-5)
-            in_band = (1.0 - WALL_TOLERANCE) <= ratio <= (1.0 + WALL_TOLERANCE)
-            if in_band:
-                assert w["reporting_mode"] == MATCHED_MODE
-            else:
-                assert w["reporting_mode"] == COST_CURVE_ONLY_MODE
-                assert w["timing_status"] == INVALID_SUPERIORITY_STATUS
-        if not tg["all_seeds_in_095_105_band"]:
-            assert tg["slice_reporting_mode"] == COST_CURVE_ONLY_MODE
+    slices_to_check = [cpu]
+    if summary["cuda_slice"] is not None:
+        cuda = summary["cuda_slice"]
+        assert cuda["all_14_section5_phases_covered"] is True
+        assert cuda["all_train_ledgers_valid"] is True
+        assert cuda["all_eval_ledgers_valid"] is True
+        slices_to_check.append(cuda)
+
+    for sl in slices_to_check:
+        for sr in sl["per_seed"]:
+            assert sr["train_ledger_missing_phases"] == []
+            assert sr["train_ledger_valid"] is True
+            assert sr["train_ledger_reasons"] == []
+            u_ms = sr["train_ledger_union_wall_ms"]
+            g_ms = sr["train_ledger_unaccounted_gap_ms"]
+            assert g_ms <= 10.0
+            assert abs(sr["train_wall_s"] * 1000.0 - (u_ms + g_ms)) < 5.0
+        assert sl["contract_audit"]["selfplay_contract_violations"] == 0
+        assert DIAG_GAME_NAME not in sl["equal_wall_time_summary"]["uniform_puct"]["per_game"]
+        assert DIAG_GAME_NAME not in sl["equal_wall_time_summary"]["heuristic_ab"]["per_game"]
+        assert DIAG_GAME_NAME not in sl["fixed_sims32_diagnostic"]["uniform_puct"]["per_game"]
+        assert sl["diagnostic_3x3_excluded"]["included_in_transfer_metrics"] is False
+        for opp in OPPONENTS:
+            tg = sl["timing_gates"][opp]
+            for sr in sl["per_seed"]:
+                w = sr["wall_opponents"][opp]
+                ratio = w["az_total_wall_s"] / w["base_total_wall_s"]
+                assert math.isclose(ratio, w["actual_time_ratio"], rel_tol=1e-5, abs_tol=1e-5)
+                in_band = (1.0 - WALL_TOLERANCE) <= ratio <= (1.0 + WALL_TOLERANCE)
+                if in_band:
+                    assert w["reporting_mode"] == MATCHED_MODE
+                else:
+                    assert w["reporting_mode"] == COST_CURVE_ONLY_MODE
+                    assert w["timing_status"] == INVALID_SUPERIORITY_STATUS
+            if not tg["all_seeds_in_095_105_band"]:
+                assert tg["slice_reporting_mode"] == COST_CURVE_ONLY_MODE
+    assert len(SECTION5_PHASES) == 14
 
     # Replay 100% of self-play and arena games from arena.jsonl!
     games_cache = {name: make_game(name) for name in (*EVAL_NON_DIAG_NAMES, DIAG_GAME_NAME)}
@@ -269,7 +278,7 @@ def test_evidence_artifacts_replay_and_invariants() -> None:
     assert lines[0]["record_type"] == "meta"
     assert len(lines) == summary["arena_record_counts"]["total_lines"]
 
-    seen_pair_openings: dict[tuple[str, int, str, str, int], list[tuple[bool, tuple[int, ...]]]] = {}
+    seen_pair_openings: dict[tuple[str, str, int, str, str, int], list[tuple[bool, tuple[int, ...]]]] = {}
     replayed_sp = 0
     replayed_arena = 0
 
@@ -302,7 +311,7 @@ def test_evidence_artifacts_replay_and_invariants() -> None:
                 assert rec["split"] == "diagnostic_only"
             else:
                 assert rec["diagnostic_only"] is False
-            key = (rec["phase"], rec["seed"], rec["opponent"], rec["game"], rec["pair_idx"])
+            key = (rec.get("device", "cpu"), rec["phase"], rec["seed"], rec["opponent"], rec["game"], rec["pair_idx"])
             seen_pair_openings.setdefault(key, []).append((rec["contender_first"], opening))
             replayed_arena += 1
         else:
