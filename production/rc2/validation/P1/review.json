@@ -2,145 +2,17 @@
   "node": "P1",
   "accepted": false,
   "reviewer": "independent_rc2_reviewer_p1",
-  "source_commit": "4270740874653cb9484f80ec9324b1ef5fd6ebfe",
-  "scope": "Independent review of RC2 node P1 (1.3.0rc2) at Commit A 8cf3272495a707581d8a671c3f573e711c1c09e3 (tree f96cf4de49b451e4b569796d785ac5e81ac5c25e, epoch 1798350628) and Commit B 4270740874653cb9484f80ec9324b1ef5fd6ebfe: empty diff across shipped paths (LICENSE, README.md, CHANGELOG.md, MANIFEST.in, pyproject.toml, src/, tests/, docs/, examples/) and zero overlap with all 110 tools/build_release.py:sources paths after Commit A; packages/v1.3.0rc2/BUILD.json, packages/v1.3.0rc2/SHA256SUMS, and production/rc2/validation/P1/build.json cross-check against disk artifacts; independent tools/build_release.py --verify packages/v1.3.0rc2 rebuilds under umask 002, 022, and 077 confirming bytes=true, members=true, and wheel member file modes all 0o644 (35 members, 0 dir entries); root sha256sum -c --quiet SHA256SUMS; pytest tests/test_release_artifacts.py tests/test_rc2_validation.py tests/test_cli.py with CUDA_VISIBLE_DEVICES=''; strict public-safe hygiene audit over 4bd389e..HEAD (0 hits) plus archive scan; tag check confirming only v0.1.0..v1.0.0; protected-path preservation check; runtime defaults check (policies.DEFAULT='direct', DEFAULT_STYLE='mlp', quartz_cpu.DEFAULT_AUTHORITY_MODE='observe_only', active=false, cpu_plus_gpu=false); exact SHA-256 of production/rc2/validation/P1/build.json; and live decision-gate check of D1 status in production/rc2/plan.json and build.json['debian_reachable'].",
-  "limitations": "1) Live production/rc2/plan.json records D1 as status='blocked' (upstream R5, A1, and Q1 remain blocked on external GPU occupancy via B1 and deferred CUDA/GPU-arm slices). 2) production/rc2/validation/P1/build.json records debian_reachable=false (second-host Debian SSH probe timed out; cross-host rebuild and restore verification remain deferred to P3). Therefore P1 cannot be accepted yet (accepted=false, plan_status='blocked') even though all workstation packaging, reproducibility, checksum, pytest, hygiene, tag, and default-preservation checks passed (workstation_verified=true). 3) Non-blocking note: the source distribution includes a pre-existing hygiene-regex pattern line inside tests/test_quartz_cpu_controller.py (unchanged since before RC2); no actual path, credential, or host leak exists in 4bd389e..HEAD or in the wheel/sdist payloads. 4) Publication remains held_before_tag; no tags or GitHub Releases were created or modified.",
-  "sha256": "f5c21026779eb373bd0d580ac22fa29ae4fd85e174a168bb1caf4254f6c629d8",
+  "source_commit": "eeab6e502be805dbd2df91a81237d5fb02156aea",
+  "scope": "Independent read-only review of RC2 node P1 (1.3.0rc2) at Commit A 57c5cf95479345f3bedc09e1db4f53dd1164d90e (tree 7f12f5443a7f72efabb230bc0e36ab78c864b375, epoch 1798360456) and Commit B eeab6e502be805dbd2df91a81237d5fb02156aea: clean working tree and HEAD check; root and packages/v1.3.0rc2 SHA256SUMS verification; upstream D1 status in production/rc2/plan.json and D1/review.json SHA-256 binding; shipped-file freeze verification between Commit A and Commit B via tools/build_release.py:sources (110 paths, 0 overlap, empty symmetric diff); independent tools/build_release.py --verify packages/v1.3.0rc2 runs under default umask and umask 002, 022, and 077 confirming bytes=true and members=true for both wheel and sdist; parity audit of packages/v1.3.0rc2/BUILD.json, production/rc2/validation/P1/build.json, and on-disk wheel/sdist hashes, sizes, member counts, modes, and owners; locked runtime defaults check directly from src/clipr_net; public-safe hygiene audit across 6063619..HEAD diff, commit messages, P1/build.json, BUILD.json, packages/v1.3.0rc2/SHA256SUMS, and archive members; git tag inventory check; and SHA-256 computation of production/rc2/validation/P1/build.json.",
+  "limitations": "production/rc2/validation/P1/build.json records debian_reachable=false (second-host Debian SSH probe timed out), so two-host reproducible build verification remains unverified and P1 cannot be accepted yet (accepted=false, plan_status='blocked') even though upstream D1 is reviewed and all workstation packaging, umask 002/022/077 reproducibility, checksum, freeze, hygiene, tag, and locked-default checks passed (workstation_verified=true); this read-only review did not re-execute build.json commit_a_tests (77 passed, 6 subtests passed); the sdist carries two pre-existing hygiene-regex definition lines inside tests/test_quartz_cpu_controller.py (lines 400 and 413) alongside public repository URL/copyright metadata with zero actual leaks; and publication remains held_before_tag with no tags or releases created or modified.",
+  "sha256": "5e129129a41b6a4c5beaa658628341b5b16589fdf5fd9016c5e71703658250ae",
   "workstation_verified": true,
   "external_blockers": [
-    "upstream_D1_blocked_on_external_gpu",
-    "debian_host_unreachable_two_host_build_unverified"
+    "debian_host_unreachable"
   ],
-  "checks": {
-    "git_and_preservation": {
-      "passed": true,
-      "commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
-      "tree_a": "f96cf4de49b451e4b569796d785ac5e81ac5c25e",
-      "source_date_epoch": 1798350628,
-      "commit_b": "4270740874653cb9484f80ec9324b1ef5fd6ebfe",
-      "branch": "repair/v1.3.0rc2",
-      "shipped_diff_after_commit_a_empty": true,
-      "build_release_sources_total": 110,
-      "build_release_sources_overlap_after_commit_a": [],
-      "protected_files_untouched": true,
-      "tags": [
-        "v0.1.0",
-        "v0.2.0",
-        "v0.3.0",
-        "v1.0.0"
-      ],
-      "unauthorized_tags": [],
-      "sha256sums_ok_before_review": true,
-      "packages_sha256sums_ok": true,
-      "hygiene_4bd389e_to_head_hits": 0,
-      "leftover_sockets": 0
-    },
-    "artifact_metadata_and_checksums": {
-      "passed": true,
-      "build_json_path": "production/rc2/validation/P1/build.json",
-      "build_json_sha256": "f5c21026779eb373bd0d580ac22fa29ae4fd85e174a168bb1caf4254f6c629d8",
-      "build_json_bytes": 3706,
-      "pkg_build_json_commit": "8cf3272495a707581d8a671c3f573e711c1c09e3",
-      "version": "1.3.0rc2",
-      "modules": 29,
-      "source_files": 110,
-      "setuptools": "84.2.1",
-      "python": "3.12.13",
-      "zlib": "1.3.2",
-      "uv": "uv 0.13.14 (x86_64-unknown-linux-gnu)",
-      "wheel": {
-        "filename": "clipr_net-1.3.0rc2-py3-none-any.whl",
-        "sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
-        "bytes": 197006,
-        "members": 35,
-        "file_modes": [
-          "0o644"
-        ],
-        "dir_modes": [],
-        "matches_disk_and_build_json": true
-      },
-      "sdist": {
-        "filename": "clipr_net-1.3.0rc2.tar.gz",
-        "sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
-        "bytes": 449683,
-        "matches_disk_and_build_json": true
-      }
-    },
-    "independent_umask_verify": {
-      "passed": true,
-      "command": "tools/build_release.py --verify packages/v1.3.0rc2",
-      "002": {
-        "wheel": {
-          "bytes": true,
-          "members": true
-        },
-        "sdist": {
-          "bytes": true,
-          "members": true
-        }
-      },
-      "022": {
-        "wheel": {
-          "bytes": true,
-          "members": true
-        },
-        "sdist": {
-          "bytes": true,
-          "members": true
-        }
-      },
-      "077": {
-        "wheel": {
-          "bytes": true,
-          "members": true
-        },
-        "sdist": {
-          "bytes": true,
-          "members": true
-        }
-      }
-    },
-    "runtime_defaults": {
-      "passed": true,
-      "policies_default": "direct",
-      "default_style": "mlp",
-      "quartz_cpu_mode": "observe_only",
-      "active_controller": false,
-      "cpu_plus_gpu": false
-    },
-    "pytest": {
-      "passed": true,
-      "command": "CUDA_VISIBLE_DEVICES='' python -B -m pytest -q -p no:cacheprovider tests/test_release_artifacts.py tests/test_rc2_validation.py tests/test_cli.py",
-      "result": "12 passed in 37.05s"
-    },
-    "decision_gate": {
-      "upstream_d1_status": "blocked",
-      "debian_reachable": false,
-      "accepted": false,
-      "plan_status": "blocked",
-      "publication": "held_before_tag"
-    }
-  },
-  "findings": {
-    "code_failures": [],
-    "external_blockers": [
-      "upstream_D1_blocked_on_external_gpu",
-      "debian_host_unreachable_two_host_build_unverified"
-    ],
-    "non_blocking_notes": [
-      "All workstation build, umask 002/022/077 reproducibility, wheel-mode (0o644), checksum, pytest, hygiene (4bd389e..HEAD), tag, and default-preservation checks passed cleanly with zero code failures.",
-      "P1 remains blocked strictly on external gates: upstream D1 is status='blocked' in production/rc2/plan.json, and build.json records debian_reachable=false so two-host Debian rebuild/restore verification remains unverified.",
-      "A pre-existing hygiene-regex pattern line in tests/test_quartz_cpu_controller.py (unchanged since before RC2) matched a literal-string scan of the sdist; it is the test's own matcher definition, not a leak."
-    ]
-  },
-  "allowed_claims": [
-    "From frozen Commit A 8cf3272495a707581d8a671c3f573e711c1c09e3, packages/v1.3.0rc2 contains 1.3.0rc2 wheel (badc1592..., 197006 B, 35 members, all file modes 0o644) and sdist (e698ed09..., 449683 B, 29 modules, 110 source files), matching BUILD.json, packages/v1.3.0rc2/SHA256SUMS, and production/rc2/validation/P1/build.json (SHA-256 f5c21026779eb373bd0d580ac22fa29ae4fd85e174a168bb1caf4254f6c629d8).",
-    "Independent tools/build_release.py --verify packages/v1.3.0rc2 runs under umask 002, 022, and 077 all returned bytes=true and members=true for both wheel and sdist on this workstation.",
-    "Root SHA256SUMS, strict public-safe hygiene across 4bd389e..HEAD, tag inventory (v0.1.0..v1.0.0 only), locked defaults, and pytest tests/test_release_artifacts.py tests/test_rc2_validation.py tests/test_cli.py (12 passed) all verified on CPU."
-  ],
-  "disallowed_claims": [
-    "Do not mark P1 as accepted or reviewed while D1 remains blocked or debian_reachable is false.",
-    "Do not claim two-host reproducible build verification or Debian restore verification passed.",
-    "Do not create/move release tags or publish a GitHub Release while publication='held_before_tag', and do not alter locked defaults."
-  ]
+  "artifact_sha256": {
+    "production/rc2/validation/P1/build.json": "5e129129a41b6a4c5beaa658628341b5b16589fdf5fd9016c5e71703658250ae",
+    "packages/v1.3.0rc2/clipr_net-1.3.0rc2-py3-none-any.whl": "ddbb5c8af63828f3d930048beae8d9f35e6903e93ad8df27eeb1fe2b68c74c90",
+    "packages/v1.3.0rc2/clipr_net-1.3.0rc2.tar.gz": "9be96554d986161410b35b72a533e4684c5b8257e53ebcd15db41eaa4b46675e"
+  }
 }
