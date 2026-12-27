@@ -237,7 +237,7 @@
       "evidence": "production/rc2/validation/P1/build.json",
       "accept": "두 호스트 wheel·sdist 바이트·구성·버전·모듈과 원본 커밋 일치",
       "on_failure": "일치 전 후보 무효",
-      "status": "planned"
+      "status": "blocked"
     },
     {
       "id": "P2",
