@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import copy
 import importlib.util
+import io
 import json
 import math
+import os
 import re
+import subprocess
+import tarfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -30,6 +34,7 @@ from studies.rc2.lock_protocol import (
 )
 
 LOCK_FILE = REPO_ROOT / LOCK_RELPATH
+L1_LOCK_COMMIT = "23c3301116ed82b8138bf78848e2d74e6d45a4c6"
 _FORBIDDEN_PARTS = (
     "/" + "home",
     "cosmo" + "sapjw",
@@ -46,16 +51,42 @@ _FORBIDDEN_PARTS = (
 HYGIENE_RE = re.compile("(" + "|".join(_FORBIDDEN_PARTS) + ")")
 
 
-def test_lock_artifact_exists_compact_and_byte_deterministic():
+@pytest.fixture(scope="module")
+def l1_snapshot(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    archive = subprocess.check_output(
+        ["git", "archive", "--format=tar", L1_LOCK_COMMIT],
+        cwd=REPO_ROOT,
+    )
+    snap = tmp_path_factory.mktemp("l1_snapshot")
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as tf:
+        tf.extractall(snap, filter="data")
+    return snap
+
+
+def test_lock_artifact_exists_compact_and_byte_deterministic(l1_snapshot: Path):
     assert LOCK_FILE.is_file()
     raw = LOCK_FILE.read_bytes()
     assert 0 < len(raw) < 5 * 1024 * 1024
-    regen_a = canonical_json_bytes(build_lock(REPO_ROOT))
-    regen_b = canonical_json_bytes(build_lock(REPO_ROOT))
-    assert regen_a == regen_b
-    assert raw == regen_a
     lock = json.loads(raw.decode("utf-8"))
-    assert verify_lock(lock, REPO_ROOT)["ok"] is True
+    assert raw == canonical_json_bytes(lock)
+
+    regen_a = canonical_json_bytes(build_lock(l1_snapshot))
+    regen_b = canonical_json_bytes(build_lock(l1_snapshot))
+    assert regen_a == regen_b
+
+    expected = copy.deepcopy(lock)
+    rebuilt = json.loads(regen_a.decode("utf-8"))
+    if (
+        os.environ.get("CUDA_VISIBLE_DEVICES") == ""
+        and expected["environment"]["cuda_available"] is True
+        and rebuilt["environment"]["cuda_available"] is False
+    ):
+        assert rebuilt["environment"]["cudnn_version"] is None
+        assert rebuilt["environment"]["gpu_name"] is None
+        for key in ("cuda_available", "cudnn_version", "gpu_name"):
+            expected["environment"][key] = rebuilt["environment"][key]
+    assert canonical_json_bytes(expected) == regen_a
+    assert verify_lock(lock, l1_snapshot)["ok"] is True
 
 
 def test_seed_pools_disjoint_from_all_prior_and_v1_confirm():
@@ -121,10 +152,18 @@ def test_quartz_hash_disclosure_honest():
 
 
 @pytest.mark.parametrize(
-    "tamper",
-    ["budget", "phase_missing", "early_stop", "r4_tol", "default_policy", "input_hash", "q1_boot"],
+    ("tamper", "expected_error"),
+    [
+        ("budget", "wrong short_budget_ms"),
+        ("phase_missing", "must list exact 14 Section 5 cost phases"),
+        ("early_stop", "bad multiplicity settings"),
+        ("r4_tol", "bad R4 identifiability thresholds"),
+        ("default_policy", "policies.DEFAULT must be direct"),
+        ("input_hash", "input_sha256 mismatch"),
+        ("q1_boot", "bad Q1 bootstrap seed"),
+    ],
 )
-def test_verify_lock_rejects_tampering(tamper):
+def test_verify_lock_rejects_tampering(tamper, expected_error, l1_snapshot: Path):
     lock = copy.deepcopy(json.loads(LOCK_FILE.read_text(encoding="utf-8")))
     if tamper == "budget":
         lock["protocol"]["budgets_ms"]["short_budget_ms"] = 300.0
@@ -140,8 +179,8 @@ def test_verify_lock_rejects_tampering(tamper):
         lock["input_sha256"]["production/rc2/plan.json"] = "0" * 64
     else:
         lock["seed_pools"]["Q1"]["bootstrap_seed"] = 44009998
-    with pytest.raises(ValueError):
-        verify_lock(lock, REPO_ROOT)
+    with pytest.raises(ValueError, match=expected_error):
+        verify_lock(lock, l1_snapshot)
 
 
 def test_public_hygiene_and_outside_release_sources():
