@@ -185,7 +185,7 @@
       "evidence": "production/rc2/validation/R5/contrasts.jsonl",
       "accept": "모든 판독·시드·마감 결산, 두 예산별 대응차와 다중성 보정 구간, 비용 규칙 만족",
       "on_failure": "단순식과 구별 못 하면 연구 전용",
-      "status": "blocked"
+      "status": "reviewed"
     },
     {
       "id": "A1",
