@@ -54,7 +54,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_VERSION = "1.3.0rc2"
 def _resolve_frozen_commit_a() -> str:
-    bpath = ROOT / "packages" / f"v{EXPECTED_VERSION}" / "build.json"
+    bpath = ROOT / "packages" / f"v{EXPECTED_VERSION}" / "BUILD.json"
     if bpath.is_file():
         return str(json.loads(bpath.read_text(encoding="utf-8")).get("commit", ""))
     return ""
