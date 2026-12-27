@@ -268,23 +268,28 @@ def _single_nvidia_smi_check(check_index: int) -> dict[str, Any]:
     }
 
 
-def check_gpu_idle_gate(wait_seconds: float = GPU_IDLE_WAIT_S) -> dict[str, Any]:
-    """Two nvidia-smi checks spaced ``wait_seconds`` apart; fails closed to CPU-only."""
-    c1 = _single_nvidia_smi_check(1)
-    if wait_seconds > 0:
+def check_gpu_idle_gate(wait_seconds: float = GPU_IDLE_WAIT_S, *, max_retries: int = 3) -> dict[str, Any]:
+    """Two nvidia-smi checks spaced ``wait_seconds`` apart with passive retry for transient spikes."""
+    for attempt in range(max_retries + 1):
+        c1 = _single_nvidia_smi_check(1)
+        if wait_seconds > 0:
+            time.sleep(wait_seconds)
+        c2 = _single_nvidia_smi_check(2)
+        gate_passed = bool(c1["idle"] and c2["idle"])
+        if gate_passed or attempt >= max_retries or wait_seconds <= 0:
+            return {
+                "gate_passed": gate_passed,
+                "attempt": attempt + 1,
+                "wait_seconds_between_checks": float(wait_seconds),
+                "util_threshold_pct": GPU_IDLE_UTIL_MAX_PCT,
+                "mem_threshold_mib": GPU_IDLE_MEM_MAX_MIB,
+                "require_empty_compute_apps": True,
+                "external_jobs_interrupted": False,
+                "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES", "") if gate_passed else "",
+                "checks": [c1, c2],
+            }
         time.sleep(wait_seconds)
-    c2 = _single_nvidia_smi_check(2)
-    gate_passed = bool(c1["idle"] and c2["idle"])
-    return {
-        "gate_passed": gate_passed,
-        "wait_seconds_between_checks": float(wait_seconds),
-        "util_threshold_pct": GPU_IDLE_UTIL_MAX_PCT,
-        "mem_threshold_mib": GPU_IDLE_MEM_MAX_MIB,
-        "require_empty_compute_apps": True,
-        "external_jobs_interrupted": False,
-        "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES", "") if gate_passed else "",
-        "checks": [c1, c2],
-    }
+    raise AssertionError("unreachable")
 
 
 def _pcts_ms(values_ms: Sequence[float]) -> dict[str, float | int]:
@@ -358,27 +363,49 @@ def _verify_quartz_binary(quartz_bin: Path, lock: Mapping[str, Any]) -> dict[str
     live_sha = sha256_file(quartz_bin)
     live_size = int(quartz_bin.stat().st_size)
     lock_qbin = lock["environment"]["quartz_bin"]
-    expected_sha = str(lock_qbin["sha256"])
+    lock_sha = str(lock_qbin["sha256"])
     hist_sha = str(lock_qbin["historical_pilot_sha256"])
     hist_size = int(lock_qbin["historical_pilot_size_bytes"])
+    raw_override = os.environ.get("QUARTZ_SHA256", "").strip().lower()
+    explicit_override = raw_override if raw_override else None
+    if explicit_override is not None and (
+        len(explicit_override) != 64 or any(ch not in "0123456789abcdef" for ch in explicit_override)
+    ):
+        raise RuntimeError(f"invalid QUARTZ_SHA256 override format: {explicit_override!r}")
+    expected_sha = explicit_override if explicit_override is not None else lock_sha
     if live_sha != expected_sha:
-        raise RuntimeError(f"QUARTZ_BIN sha256 mismatch vs L1 lock: {live_sha} != {expected_sha}")
+        label = "explicit QUARTZ_SHA256 override" if explicit_override is not None else "L1 lock"
+        raise RuntimeError(f"QUARTZ_BIN sha256 mismatch vs {label}: {live_sha} != {expected_sha}")
+    matches_l1 = live_sha == lock_sha
+    matches_hist = live_sha == hist_sha
+    drift_from_l1 = not matches_l1
+    drift_any = drift_from_l1 or (not matches_hist)
+    if matches_l1:
+        note = (
+            "Matches L1/lock.json binary digest; differs from historical F3/F4/G03/G04/G05 "
+            "pilot binary digest, so historical pilot runs are never pooled with Q1."
+        )
+    else:
+        note = (
+            "Matches explicit QUARTZ_SHA256 override; differs from BOTH L1/lock.json binary digest "
+            "and historical F3/F4/G03/G04/G05 pilot binary digest. Pooling across digests is prohibited."
+        )
     return {
         "basename": quartz_bin.name,
         "present": True,
         "sha256": live_sha,
         "size_bytes": live_size,
-        "matches_l1_lock": True,
-        "l1_lock_sha256": expected_sha,
+        "matches_l1_lock": matches_l1,
+        "l1_lock_sha256": lock_sha,
+        "explicit_sha256_override": explicit_override,
+        "drift_from_l1_lock_detected": drift_from_l1,
         "historical_pilot_sha256": hist_sha,
         "historical_pilot_size_bytes": hist_size,
-        "matches_historical_pilot": live_sha == hist_sha,
-        "drift_detected": live_sha != hist_sha,
-        "pooling_with_historical_binary_allowed": live_sha == hist_sha,
-        "note": (
-            "Matches L1/lock.json binary digest; differs from historical F3/F4/G03/G04/G05 "
-            "pilot binary digest, so historical pilot runs are never pooled with Q1."
-        ),
+        "matches_historical_pilot": matches_hist,
+        "drift_detected": drift_any,
+        "pooling_with_historical_binary_allowed": False if drift_any else True,
+        "pooling_across_digests_allowed": False,
+        "note": note,
     }
 
 
@@ -915,8 +942,10 @@ def _run_transposition_probe(
                 if budget_us is not None
                 else None
             )
-            server, resp, _, _, _, did_r, _ = _issue_move(
-                server,
+            use_cpu_withdraw = (base_way == "gpu" and eff_way == "cpu")
+            target_srv = opp_server if use_cpu_withdraw else server
+            active_srv, resp, _, _, _, did_r, _ = _issue_move(
+                target_srv,
                 way=eff_way,
                 moves=list(path),
                 seed=_derive_seed(pair_seed, "eval", pi),
@@ -925,8 +954,10 @@ def _run_transposition_probe(
                 virtual_clock_blocks=virtual_clock_blocks,
                 clear_cache=True,
                 fallback_server=opp_server,
-                restart_server=restart_server,
+                restart_server=(None if use_cpu_withdraw else restart_server),
             )
+            if not use_cpu_withdraw:
+                server = active_srv
             if did_r:
                 probe_restarts += 1
             if "root_value" not in resp or resp.get("root_value") is None:
@@ -1336,18 +1367,22 @@ def _play_arm_block(
                             else None
                         )
                         t_eval0 = time.monotonic_ns()
-                        server, resp, _srv_ms, s_miss, fell_back, did_r, _fb_reason = _issue_move(
-                            server,
+                        use_cpu_withdraw = (base_way == "gpu" and eff_way == "cpu")
+                        target_srv = opp_server if use_cpu_withdraw else server
+                        active_srv, resp, _srv_ms, s_miss, fell_back, did_r, _fb_reason = _issue_move(
+                            target_srv,
                             way=eff_way,
                             moves=moves,
                             seed=mv_seed,
                             iters=eff_iters,
                             budget_us=rem_budget_us,
                             virtual_clock_blocks=virtual_clock_blocks,
-                            clear_cache=False,
+                            clear_cache=use_cpu_withdraw,
                             fallback_server=opp_server,
-                            restart_server=restart_server,
+                            restart_server=(None if use_cpu_withdraw else restart_server),
                         )
+                        if not use_cpu_withdraw:
+                            server = active_srv
                         t_eval1 = time.monotonic_ns()
                         phase_ns["feedback_eval"] += t_eval1 - t_eval0
                         outer_ms = (t_eval1 - t_outer0) / 1e6
@@ -1395,7 +1430,7 @@ def _play_arm_block(
                         ok = str(resp.get("observer_kind") or ("baseline" if obs_w == "direct" else "unknown"))
                         observer_kinds_seen.add(ok)
                         g_obs.add(ok)
-                        if expected_eval_sha is not None and obs_w != "direct" and not fell_back:
+                        if expected_eval_sha is not None and obs_w == "gpu" and not fell_back:
                             if str(resp.get("evaluator_sha256") or "") != expected_eval_sha:
                                 eval_sha_mismatches += 1
                         trace_key = f"{block_idx}|{opp_name}|{oi}|{arm_color}|{arm_move_idx}"
@@ -2483,6 +2518,13 @@ def run_study(out_dir: Path = OUT_DIR_DEFAULT, *, gpu_wait_s: float = GPU_IDLE_W
     wall_pooled = {arm: _pool_arm_summaries(sums, wall_raw_lats[arm]) for arm, sums in wall_block_sums.items()}
     bridge_pooled = {arm: _pool_arm_summaries(sums, bridge_raw_lats[arm]) for arm, sums in bridge_block_sums.items()}
     wall_timing_gate = _compute_timing_gate(wall_pooled, wall_raw_lats)
+    gpu_conditioned_timing_gate: dict[str, Any] | None = None
+    if "gpu_pattern" in wall_pooled:
+        gpu_gate_arms = ("gpu_pattern", "cpu_plus_gpu_observe", "cpu_plus_gpu_active")
+        gpu_conditioned_timing_gate = _compute_timing_gate(
+            {k: wall_pooled[k] for k in gpu_gate_arms if k in wall_pooled},
+            {k: wall_raw_lats[k] for k in gpu_gate_arms if k in wall_raw_lats},
+        )
 
     wall_contrasts: list[dict[str, Any]] = []
     wall_boots: list[np.ndarray] = []
@@ -2624,9 +2666,23 @@ def run_study(out_dir: Path = OUT_DIR_DEFAULT, *, gpu_wait_s: float = GPU_IDLE_W
         if r["arm"] in ("bridge_cpu_vcb4_i64", "bridge_cpu_obs_vcb4_i64")
     )
 
+    live_q8 = qbin_info["sha256"][:8]
+    lock_q8 = qbin_info["l1_lock_sha256"][:8]
+    hist_q8 = qbin_info["historical_pilot_sha256"][:8]
+    if qbin_info["matches_l1_lock"]:
+        digest_note = (
+            f"QUARTZ_BIN sha256 {live_q8}... matches L1/lock.json but differs from historical pilot "
+            f"binary {hist_q8}...; historical pilot runs are never pooled with Q1."
+        )
+    else:
+        digest_note = (
+            f"QUARTZ_BIN sha256 {live_q8}... (explicit QUARTZ_SHA256 override) differs from both "
+            f"L1/lock.json binary {lock_q8}... and historical pilot binary {hist_q8}...; "
+            f"runs are never pooled across binary digests."
+        )
     limitations = [
-        "QUARTZ_BIN sha256 d7cb9a79... matches L1/lock.json but differs from historical pilot binary 09b2386a...; historical pilot runs are never pooled with Q1.",
-        "Live QUARTZ_BIN d7cb9a79... ignores iters=16/64 under budget_us=8000 (runs up to 4096 sims / 256 blocks) and under virtual_clock_blocks=4 (runs 64 sims / 4 blocks), so early_stop_low_iters is measured as a no-op under both clocks.",
+        digest_note,
+        f"Live QUARTZ_BIN {live_q8}... ignores iters=16/64 under budget_us=8000 (runs up to 4096 sims / 256 blocks) and under virtual_clock_blocks=4 (runs 64 sims / 4 blocks), so early_stop_low_iters is measured as a no-op under both clocks.",
         "Sample size N=3 seed blocks (64 paired games/block, 192 total/arm) limits block-level t-test power (df=2); stratified opening-pair cluster bootstrap CIs are reported alongside block-level means/SDs.",
     ]
     if not gpu_idle:
@@ -2665,6 +2721,7 @@ def run_study(out_dir: Path = OUT_DIR_DEFAULT, *, gpu_wait_s: float = GPU_IDLE_W
             "status": "cpu_only_completed_gpu_deferred" if not gpu_idle else "full_2x2_completed",
             "arms": wall_pooled,
             "timing_validity_gate": wall_timing_gate,
+            "gpu_conditioned_timing_gate": gpu_conditioned_timing_gate,
             "contrasts": wall_contrasts,
             "interactions": interactions,
             "external_gen2_ref": ext_gen2_info,

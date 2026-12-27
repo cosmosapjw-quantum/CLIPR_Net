@@ -265,16 +265,19 @@
   "binary_verification": {
     "basename": "mcts_demo",
     "drift_detected": true,
+    "drift_from_l1_lock_detected": true,
+    "explicit_sha256_override": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
     "historical_pilot_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
     "historical_pilot_size_bytes": 32090888,
     "l1_lock_sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
     "matches_historical_pilot": false,
-    "matches_l1_lock": true,
-    "note": "Matches L1/lock.json binary digest; differs from historical F3/F4/G03/G04/G05 pilot binary digest, so historical pilot runs are never pooled with Q1.",
+    "matches_l1_lock": false,
+    "note": "Matches explicit QUARTZ_SHA256 override; differs from BOTH L1/lock.json binary digest and historical F3/F4/G03/G04/G05 pilot binary digest. Pooling across digests is prohibited.",
+    "pooling_across_digests_allowed": false,
     "pooling_with_historical_binary_allowed": false,
     "present": true,
-    "sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
-    "size_bytes": 31807232
+    "sha256": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
+    "size_bytes": 31826720
   },
   "block_models": [
     {
@@ -282,14 +285,14 @@
       "controller_data_seed": 44070101,
       "controller_train_seed": 44070201,
       "cutoff_tick": 156,
-      "data_collect_wall_ms": 70.551,
+      "data_collect_wall_ms": 71.793,
       "dataset_sha256": "120fd8edb0e2081520a9170dfab6f12ef985334c554d6e3875711c3effe6350c",
       "markov_final_loss": 0.881296,
       "markov_weights_sha256": "15b9412f747ba08dfc67c60276f9dd4dd21896de6c28379ff8e87c34b00ff32d",
       "record_type": "block_model",
       "rollout_rows": 224,
       "schema": "clipr-rc2-q1-factorial/1",
-      "train_wall_ms": 1226.644,
+      "train_wall_ms": 944.583,
       "traj_final_loss": 0.834985,
       "traj_first_loss": 1.853845,
       "trajectory_weights_sha256": "da3bb3a9074fd93112623df2a4fceedf146052d4029e07c113624fb4401c434c",
@@ -300,14 +303,14 @@
       "controller_data_seed": 44070102,
       "controller_train_seed": 44070202,
       "cutoff_tick": 135,
-      "data_collect_wall_ms": 68.284,
+      "data_collect_wall_ms": 65.219,
       "dataset_sha256": "9b6c781d600c3802974d7e90cd1f82c6d61031ee18d850f7485f51cd21fdde13",
       "markov_final_loss": 0.982067,
       "markov_weights_sha256": "92b735b6976a6cff9e9a449f7958a8c403e6475ffe1153c303e3267b2a9d4749",
       "record_type": "block_model",
       "rollout_rows": 193,
       "schema": "clipr-rc2-q1-factorial/1",
-      "train_wall_ms": 65.598,
+      "train_wall_ms": 68.432,
       "traj_final_loss": 0.8976,
       "traj_first_loss": 1.561896,
       "trajectory_weights_sha256": "90d689dc9b3d0c95a02e1ea82965a6037b758fbc046c446123b6f1e7ba1b56bb",
@@ -318,14 +321,14 @@
       "controller_data_seed": 44070103,
       "controller_train_seed": 44070203,
       "cutoff_tick": 150,
-      "data_collect_wall_ms": 69.307,
+      "data_collect_wall_ms": 69.8,
       "dataset_sha256": "74362bbeb57470ea5957149526aa0828e60cbfa1441d4a7e55c338e32d783867",
       "markov_final_loss": 0.90599,
       "markov_weights_sha256": "964c64cfe41ba4cca5d500febc19c00bfe4769a4e11a2f6e0f5209bf731bf3ff",
       "record_type": "block_model",
       "rollout_rows": 215,
       "schema": "clipr-rc2-q1-factorial/1",
-      "train_wall_ms": 65.072,
+      "train_wall_ms": 67.278,
       "traj_final_loss": 0.819015,
       "traj_first_loss": 1.712198,
       "trajectory_weights_sha256": "0b0ab7d3570c008b22f9d1ceca43a69fcf5112c8a04810e6fa1dfe2888dd41d5",
@@ -337,15 +340,15 @@
     "all_sock_paths_short_lt108": true,
     "cleanup_clean": true,
     "leftover_tmp_clipr_rc2_socks": [],
-    "tmp_socks_created": 0,
-    "total_study_wall_s": 9.876,
-    "tracked_children": 29,
+    "tmp_socks_created": 10,
+    "total_study_wall_s": 34.803,
+    "tracked_children": 43,
     "unreaped_child_pids": []
   },
   "code_sha256": {
     "src/clipr_net/quartz.py": "055f173ae173b39b4d7839edcffe43624912f11ad176da1ca0db29a1b579ea49",
     "src/clipr_net/quartz_cpu.py": "6869c5a44f45d041b08f3f0aef283e1f7402e8fd8dbfd2544464fed386b961da",
-    "studies/rc2/quartz_confirm.py": "5a7116129c42041e84ee910d05db85340a5d680fa1720815be3833a0a65c0650"
+    "studies/rc2/quartz_confirm.py": "8649bf1c256ab38a445c4666ceab79c1d51f333d200dc6cdc91268204e23e638"
   },
   "config": {
     "active_withdraw_target": "timed_base_cpu_remaining_budget_us",
@@ -357,7 +360,7 @@
     "budget_us": 8000,
     "ctrl_cpu_budget_us": 2000,
     "delta_min": 0.05,
-    "gpu_idle_gate_passed": false,
+    "gpu_idle_gate_passed": true,
     "hard_budget": true,
     "low_iters": 16,
     "median_ratio_max": 1.05,
@@ -376,237 +379,43 @@
     "transposition_pairs_per_block": 12,
     "virtual_clock_blocks": 4
   },
-  "config_sha256": "0b25efd5a4b443847a828f300f3ec3dd190a399af0972d6c19fc8053903ccd57",
+  "config_sha256": "cbc620003c3536a25485bd63396b7f0645b6ac8dbd9d187a46e08dc611c9bb14",
   "default_promotion_allowed": false,
-  "deferred_gpu_cells": [
-    {
-      "arm": "gpu_pattern",
-      "controller_mode": "none",
-      "cpu_enabled": false,
-      "gpu_enabled": true,
-      "is_clipr_model": true,
-      "nvidia_smi_load": [
-        {
-          "check_index": 1,
-          "compute_apps": [
-            {
-              "pid": 610843,
-              "process_basename": "weaveode_device_trajectory_kernels",
-              "project": "mosaic-ode",
-              "used_memory_mib": 276
-            }
-          ],
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "idle": false,
-          "memory_total_mib": 8192,
-          "memory_used_mib": 378,
-          "nvidia_smi_ok": true,
-          "utilization_gpu_pct": 100
-        },
-        {
-          "check_index": 2,
-          "compute_apps": [
-            {
-              "pid": 610843,
-              "process_basename": "weaveode_device_trajectory_kernels",
-              "project": "mosaic-ode",
-              "used_memory_mib": 276
-            }
-          ],
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "idle": false,
-          "memory_total_mib": 8192,
-          "memory_used_mib": 378,
-          "nvidia_smi_ok": true,
-          "utilization_gpu_pct": 100
-        }
-      ],
-      "reason": "Two-step GPU-Idle Gate FALSE; CUDA untouched to avoid interfering with external GPU jobs.",
-      "record_type": "deferred_gpu_cell",
-      "role": "factorial_2x2_cell",
-      "schema": "clipr-rc2-q1-factorial/1",
-      "status": "deferred_external_gpu_occupied",
-      "track": "equal_wall"
-    },
-    {
-      "arm": "cpu_plus_gpu_observe",
-      "controller_mode": "observe_only",
-      "cpu_enabled": true,
-      "gpu_enabled": true,
-      "is_clipr_model": true,
-      "nvidia_smi_load": [
-        {
-          "check_index": 1,
-          "compute_apps": [
-            {
-              "pid": 610843,
-              "process_basename": "weaveode_device_trajectory_kernels",
-              "project": "mosaic-ode",
-              "used_memory_mib": 276
-            }
-          ],
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "idle": false,
-          "memory_total_mib": 8192,
-          "memory_used_mib": 378,
-          "nvidia_smi_ok": true,
-          "utilization_gpu_pct": 100
-        },
-        {
-          "check_index": 2,
-          "compute_apps": [
-            {
-              "pid": 610843,
-              "process_basename": "weaveode_device_trajectory_kernels",
-              "project": "mosaic-ode",
-              "used_memory_mib": 276
-            }
-          ],
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "idle": false,
-          "memory_total_mib": 8192,
-          "memory_used_mib": 378,
-          "nvidia_smi_ok": true,
-          "utilization_gpu_pct": 100
-        }
-      ],
-      "reason": "Two-step GPU-Idle Gate FALSE; CUDA untouched to avoid interfering with external GPU jobs.",
-      "record_type": "deferred_gpu_cell",
-      "role": "factorial_2x2_cell",
-      "schema": "clipr-rc2-q1-factorial/1",
-      "status": "deferred_external_gpu_occupied",
-      "track": "equal_wall"
-    },
-    {
-      "arm": "cpu_plus_gpu_active",
-      "controller_mode": "active",
-      "cpu_enabled": true,
-      "gpu_enabled": true,
-      "is_clipr_model": true,
-      "nvidia_smi_load": [
-        {
-          "check_index": 1,
-          "compute_apps": [
-            {
-              "pid": 610843,
-              "process_basename": "weaveode_device_trajectory_kernels",
-              "project": "mosaic-ode",
-              "used_memory_mib": 276
-            }
-          ],
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "idle": false,
-          "memory_total_mib": 8192,
-          "memory_used_mib": 378,
-          "nvidia_smi_ok": true,
-          "utilization_gpu_pct": 100
-        },
-        {
-          "check_index": 2,
-          "compute_apps": [
-            {
-              "pid": 610843,
-              "process_basename": "weaveode_device_trajectory_kernels",
-              "project": "mosaic-ode",
-              "used_memory_mib": 276
-            }
-          ],
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "idle": false,
-          "memory_total_mib": 8192,
-          "memory_used_mib": 378,
-          "nvidia_smi_ok": true,
-          "utilization_gpu_pct": 100
-        }
-      ],
-      "reason": "Two-step GPU-Idle Gate FALSE; CUDA untouched to avoid interfering with external GPU jobs.",
-      "record_type": "deferred_gpu_cell",
-      "role": "diagnostic_active_probe",
-      "schema": "clipr-rc2-q1-factorial/1",
-      "status": "deferred_external_gpu_occupied",
-      "track": "equal_wall"
-    },
-    {
-      "arm": "quartz_gen2_ref",
-      "controller_mode": "none",
-      "cpu_enabled": false,
-      "gpu_enabled": true,
-      "is_clipr_model": false,
-      "nvidia_smi_load": [
-        {
-          "check_index": 1,
-          "compute_apps": [
-            {
-              "pid": 610843,
-              "process_basename": "weaveode_device_trajectory_kernels",
-              "project": "mosaic-ode",
-              "used_memory_mib": 276
-            }
-          ],
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "idle": false,
-          "memory_total_mib": 8192,
-          "memory_used_mib": 378,
-          "nvidia_smi_ok": true,
-          "utilization_gpu_pct": 100
-        },
-        {
-          "check_index": 2,
-          "compute_apps": [
-            {
-              "pid": 610843,
-              "process_basename": "weaveode_device_trajectory_kernels",
-              "project": "mosaic-ode",
-              "used_memory_mib": 276
-            }
-          ],
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "idle": false,
-          "memory_total_mib": 8192,
-          "memory_used_mib": 378,
-          "nvidia_smi_ok": true,
-          "utilization_gpu_pct": 100
-        }
-      ],
-      "reason": "Two-step GPU-Idle Gate FALSE; CUDA untouched to avoid interfering with external GPU jobs.",
-      "record_type": "deferred_gpu_cell",
-      "role": "external_reference_baseline",
-      "schema": "clipr-rc2-q1-factorial/1",
-      "status": "deferred_external_gpu_occupied",
-      "track": "equal_wall"
-    }
-  ],
+  "deferred_gpu_cells": [],
   "environment": {
-    "clipr_version": "1.3.0rc2.dev0",
-    "cuda_available": false,
+    "clipr_version": "1.3.0rc2",
+    "cuda_available": true,
     "cuda_runtime": "12.8",
-    "cuda_touched": false,
-    "cudnn_version": null,
+    "cuda_touched": true,
+    "cudnn_version": 91900,
     "determinism_env_contract": {
       "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
       "MKL_NUM_THREADS": "1",
       "OMP_NUM_THREADS": "1",
       "OPENBLAS_NUM_THREADS": "1",
-      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "",
       "PYTHONDONTWRITEBYTECODE": "1"
     },
-    "gpu_name": null,
+    "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
     "numpy": "2.4.4",
     "python": "3.12.13",
     "python_impl": "cpython",
     "quartz_bin": {
       "basename": "mcts_demo",
       "drift_detected": true,
+      "drift_from_l1_lock_detected": true,
+      "explicit_sha256_override": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
       "historical_pilot_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
       "historical_pilot_size_bytes": 32090888,
       "l1_lock_sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
       "matches_historical_pilot": false,
-      "matches_l1_lock": true,
-      "note": "Matches L1/lock.json binary digest; differs from historical F3/F4/G03/G04/G05 pilot binary digest, so historical pilot runs are never pooled with Q1.",
+      "matches_l1_lock": false,
+      "note": "Matches explicit QUARTZ_SHA256 override; differs from BOTH L1/lock.json binary digest and historical F3/F4/G03/G04/G05 pilot binary digest. Pooling across digests is prohibited.",
+      "pooling_across_digests_allowed": false,
       "pooling_with_historical_binary_allowed": false,
       "present": true,
-      "sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
-      "size_bytes": 31807232
+      "sha256": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
+      "size_bytes": 31826720
     },
     "runtime_defaults": {
       "default_style": "mlp",
@@ -621,7 +430,7 @@
   "equal_sim_bridge_track": {
     "arms": {
       "bridge_cpu_act_vcb4_i64": {
-        "advisory_would_intervene": 213,
+        "advisory_would_intervene": 214,
         "arm": "bridge_cpu_act_vcb4_i64",
         "block_score_rates": [
           0.726562,
@@ -630,16 +439,16 @@
         ],
         "blocks": 3,
         "budget_us": null,
-        "child_hwm_mib_max": 14.285,
+        "child_hwm_mib_max": 14.945,
         "combined_overruns": 0,
         "controller_mode": "active",
         "cpu_controller_calls": 411,
         "cpu_enabled": true,
-        "cpu_interventions": 213,
+        "cpu_interventions": 214,
         "cpu_overruns": 0,
         "draws": 75,
         "early_stop_exceeded_cap_observed": 39,
-        "early_stop_interventions": 204,
+        "early_stop_interventions": 205,
         "early_stop_noop_under_budget": 39,
         "effective_way_counts": {
           "cpu": 594,
@@ -652,13 +461,13 @@
         "hard_budget": false,
         "is_clipr_model": true,
         "latency_ms": {
-          "max_ms": 0.4335,
-          "mean_ms": 0.2004,
+          "max_ms": 0.6548,
+          "mean_ms": 0.2148,
           "n": 603,
-          "p50_ms": 0.1974,
-          "p90_ms": 0.2461,
-          "p95_ms": 0.2637,
-          "p99_ms": 0.3207
+          "p50_ms": 0.2073,
+          "p90_ms": 0.2766,
+          "p95_ms": 0.3118,
+          "p99_ms": 0.3808
         },
         "legal_moves": 603,
         "live_gpu_forwards": 0,
@@ -669,7 +478,7 @@
           "stat"
         ],
         "overrun_rate": 0.0,
-        "peak_rss_mib": 700.855,
+        "peak_rss_mib": 742.137,
         "role": "equal_sim_bridge_diagnostic",
         "root_value_missing_moves": 9,
         "root_value_present_moves": 594,
@@ -698,7 +507,7 @@
         ],
         "blocks": 3,
         "budget_us": null,
-        "child_hwm_mib_max": 13.867,
+        "child_hwm_mib_max": 15.34,
         "combined_overruns": 0,
         "controller_mode": "observe_only",
         "cpu_controller_calls": 411,
@@ -719,13 +528,13 @@
         "hard_budget": false,
         "is_clipr_model": true,
         "latency_ms": {
-          "max_ms": 0.6225,
-          "mean_ms": 0.192,
+          "max_ms": 0.4726,
+          "mean_ms": 0.203,
           "n": 603,
-          "p50_ms": 0.1899,
-          "p90_ms": 0.2261,
-          "p95_ms": 0.2505,
-          "p99_ms": 0.2889
+          "p50_ms": 0.1944,
+          "p90_ms": 0.2657,
+          "p95_ms": 0.2953,
+          "p99_ms": 0.3742
         },
         "legal_moves": 603,
         "live_gpu_forwards": 0,
@@ -735,7 +544,7 @@
           "stat"
         ],
         "overrun_rate": 0.0,
-        "peak_rss_mib": 700.699,
+        "peak_rss_mib": 741.992,
         "role": "equal_sim_bridge",
         "root_value_missing_moves": 0,
         "root_value_present_moves": 603,
@@ -764,7 +573,7 @@
         ],
         "blocks": 3,
         "budget_us": null,
-        "child_hwm_mib_max": 13.555,
+        "child_hwm_mib_max": 15.449,
         "combined_overruns": 0,
         "controller_mode": "none",
         "cpu_controller_calls": 0,
@@ -785,13 +594,13 @@
         "hard_budget": false,
         "is_clipr_model": true,
         "latency_ms": {
-          "max_ms": 0.2939,
-          "mean_ms": 0.1209,
+          "max_ms": 0.3055,
+          "mean_ms": 0.1246,
           "n": 603,
-          "p50_ms": 0.1038,
-          "p90_ms": 0.1908,
-          "p95_ms": 0.2057,
-          "p99_ms": 0.2337
+          "p50_ms": 0.1066,
+          "p90_ms": 0.2072,
+          "p95_ms": 0.2263,
+          "p99_ms": 0.259
         },
         "legal_moves": 603,
         "live_gpu_forwards": 0,
@@ -801,7 +610,7 @@
           "stat"
         ],
         "overrun_rate": 0.0,
-        "peak_rss_mib": 700.375,
+        "peak_rss_mib": 741.832,
         "role": "equal_sim_bridge",
         "root_value_missing_moves": 0,
         "root_value_present_moves": 603,
@@ -830,7 +639,7 @@
         ],
         "blocks": 3,
         "budget_us": null,
-        "child_hwm_mib_max": 12.605,
+        "child_hwm_mib_max": 13.93,
         "combined_overruns": 0,
         "controller_mode": "none",
         "cpu_controller_calls": 0,
@@ -851,13 +660,13 @@
         "hard_budget": false,
         "is_clipr_model": true,
         "latency_ms": {
-          "max_ms": 0.3153,
-          "mean_ms": 0.1252,
+          "max_ms": 0.2919,
+          "mean_ms": 0.128,
           "n": 576,
-          "p50_ms": 0.1175,
-          "p90_ms": 0.18,
-          "p95_ms": 0.1912,
-          "p99_ms": 0.2311
+          "p50_ms": 0.1179,
+          "p90_ms": 0.1922,
+          "p95_ms": 0.2103,
+          "p99_ms": 0.2373
         },
         "legal_moves": 576,
         "live_gpu_forwards": 0,
@@ -867,7 +676,7 @@
           "baseline"
         ],
         "overrun_rate": 0.0,
-        "peak_rss_mib": 700.238,
+        "peak_rss_mib": 741.34,
         "role": "equal_sim_bridge",
         "root_value_missing_moves": 576,
         "root_value_present_moves": 0,
@@ -893,7 +702,7 @@
         "arm_b": "bridge_direct_i64",
         "contrast": "bridge_cpu_vcb4_i64 - bridge_direct_i64",
         "note": "Companion equal-sim bridge (virtual_clock_blocks=4 vs direct iters=64); NOT equal-wall-clock superiority evidence.",
-        "p50_ms_delta": -0.0137,
+        "p50_ms_delta": -0.0113,
         "record_type": "contrast",
         "schema": "clipr-rc2-q1-factorial/1",
         "score_delta": {
@@ -943,7 +752,7 @@
         "arm_b": "bridge_cpu_vcb4_i64",
         "contrast": "bridge_cpu_obs_vcb4_i64 - bridge_cpu_vcb4_i64",
         "note": "Companion equal-sim bridge (virtual_clock_blocks=4 vs direct iters=64); NOT equal-wall-clock superiority evidence.",
-        "p50_ms_delta": 0.0861,
+        "p50_ms_delta": 0.0878,
         "record_type": "contrast",
         "schema": "clipr-rc2-q1-factorial/1",
         "score_delta": {
@@ -993,7 +802,7 @@
         "arm_b": "bridge_cpu_vcb4_i64",
         "contrast": "bridge_cpu_act_vcb4_i64 - bridge_cpu_vcb4_i64",
         "note": "Companion equal-sim bridge (virtual_clock_blocks=4 vs direct iters=64); NOT equal-wall-clock superiority evidence.",
-        "p50_ms_delta": 0.0936,
+        "p50_ms_delta": 0.1007,
         "record_type": "contrast",
         "schema": "clipr-rc2-q1-factorial/1",
         "score_delta": {
@@ -1029,7 +838,7 @@
         "trace_agreement": {
           "common_states": 603,
           "different_or_missing_board": 0,
-          "exact_way_iters_match_rate": 0.646766,
+          "exact_way_iters_match_rate": 0.645108,
           "max_rv_diff": 0.0,
           "move_diffs": 1,
           "move_match_rate": 0.998342,
@@ -1053,7 +862,7 @@
         ],
         "blocks": 3,
         "budget_us": 8000,
-        "child_hwm_mib_max": 16.035,
+        "child_hwm_mib_max": 17.336,
         "combined_overruns": 0,
         "controller_mode": "active",
         "cpu_controller_calls": 400,
@@ -1062,7 +871,7 @@
         "cpu_overruns": 0,
         "draws": 76,
         "early_stop_exceeded_cap_observed": 37,
-        "early_stop_interventions": 162,
+        "early_stop_interventions": 161,
         "early_stop_noop_under_budget": 37,
         "effective_way_counts": {
           "cpu": 592
@@ -1074,13 +883,13 @@
         "hard_budget": true,
         "is_clipr_model": true,
         "latency_ms": {
-          "max_ms": 5.704,
-          "mean_ms": 1.1083,
+          "max_ms": 6.1301,
+          "mean_ms": 1.189,
           "n": 592,
-          "p50_ms": 0.2431,
-          "p90_ms": 2.7763,
-          "p95_ms": 2.9687,
-          "p99_ms": 3.7303
+          "p50_ms": 0.2805,
+          "p90_ms": 2.9029,
+          "p95_ms": 3.202,
+          "p99_ms": 4.2835
         },
         "legal_moves": 592,
         "live_gpu_forwards": 0,
@@ -1090,7 +899,7 @@
           "stat"
         ],
         "overrun_rate": 0.0,
-        "peak_rss_mib": 699.828,
+        "peak_rss_mib": 741.113,
         "role": "diagnostic_active_probe",
         "root_value_missing_moves": 0,
         "root_value_present_moves": 592,
@@ -1107,7 +916,7 @@
         "virtual_clock_blocks": null,
         "wall_deadline_overruns": 0,
         "wins": 113,
-        "withdraw_interventions": 30
+        "withdraw_interventions": 31
       },
       "cpu_ctrl_observe": {
         "advisory_would_intervene": 192,
@@ -1119,7 +928,7 @@
         ],
         "blocks": 3,
         "budget_us": 8000,
-        "child_hwm_mib_max": 15.293,
+        "child_hwm_mib_max": 17.02,
         "combined_overruns": 0,
         "controller_mode": "observe_only",
         "cpu_controller_calls": 400,
@@ -1140,13 +949,13 @@
         "hard_budget": true,
         "is_clipr_model": true,
         "latency_ms": {
-          "max_ms": 5.8091,
-          "mean_ms": 1.09,
+          "max_ms": 6.4605,
+          "mean_ms": 1.1984,
           "n": 592,
-          "p50_ms": 0.2332,
-          "p90_ms": 2.7507,
-          "p95_ms": 2.8806,
-          "p99_ms": 3.5986
+          "p50_ms": 0.2827,
+          "p90_ms": 2.9444,
+          "p95_ms": 3.2466,
+          "p99_ms": 4.5354
         },
         "legal_moves": 592,
         "live_gpu_forwards": 0,
@@ -1156,7 +965,7 @@
           "stat"
         ],
         "overrun_rate": 0.0,
-        "peak_rss_mib": 699.676,
+        "peak_rss_mib": 740.961,
         "role": "factorial_2x2_cell",
         "root_value_missing_moves": 0,
         "root_value_present_moves": 592,
@@ -1165,7 +974,7 @@
         "server_restarts": 0,
         "sims_summary": {
           "max": 4096,
-          "mean_of_block_means": 1872.79,
+          "mean_of_block_means": 1870.45,
           "min": 0
         },
         "total_moves": 592,
@@ -1173,6 +982,272 @@
         "virtual_clock_blocks": null,
         "wall_deadline_overruns": 0,
         "wins": 113,
+        "withdraw_interventions": 0
+      },
+      "cpu_plus_gpu_active": {
+        "advisory_would_intervene": 207,
+        "arm": "cpu_plus_gpu_active",
+        "block_score_rates": [
+          0.78125,
+          0.742188,
+          0.765625
+        ],
+        "blocks": 3,
+        "budget_us": 8000,
+        "child_hwm_mib_max": 17.598,
+        "combined_overruns": 21,
+        "controller_mode": "active",
+        "cpu_controller_calls": 397,
+        "cpu_enabled": true,
+        "cpu_interventions": 207,
+        "cpu_overruns": 0,
+        "draws": 77,
+        "early_stop_exceeded_cap_observed": 33,
+        "early_stop_interventions": 168,
+        "early_stop_noop_under_budget": 33,
+        "effective_way_counts": {
+          "cpu": 39,
+          "gpu": 550
+        },
+        "eval_sha_mismatches": 0,
+        "fallbacks": 0,
+        "games": 192,
+        "gpu_enabled": true,
+        "hard_budget": true,
+        "is_clipr_model": true,
+        "latency_ms": {
+          "max_ms": 9.922,
+          "mean_ms": 3.5439,
+          "n": 589,
+          "p50_ms": 3.5051,
+          "p90_ms": 6.3427,
+          "p95_ms": 6.4467,
+          "p99_ms": 9.2064
+        },
+        "legal_moves": 589,
+        "live_gpu_forwards": 677,
+        "live_rpc_calls": 677,
+        "losses": 7,
+        "observer_kinds": [
+          "stat"
+        ],
+        "overrun_rate": 0.035654,
+        "peak_rss_mib": 1532.883,
+        "role": "diagnostic_active_probe",
+        "root_value_missing_moves": 0,
+        "root_value_present_moves": 589,
+        "score_rate": 0.763021,
+        "server_deadline_misses": 21,
+        "server_restarts": 0,
+        "sims_summary": {
+          "max": 4096,
+          "mean_of_block_means": 1559.2,
+          "min": 0
+        },
+        "total_moves": 589,
+        "track": "equal_wall",
+        "virtual_clock_blocks": null,
+        "wall_deadline_overruns": 20,
+        "wins": 108,
+        "withdraw_interventions": 39
+      },
+      "cpu_plus_gpu_observe": {
+        "advisory_would_intervene": 206,
+        "arm": "cpu_plus_gpu_observe",
+        "block_score_rates": [
+          0.78125,
+          0.726562,
+          0.765625
+        ],
+        "blocks": 3,
+        "budget_us": 8000,
+        "child_hwm_mib_max": 18.105,
+        "combined_overruns": 22,
+        "controller_mode": "observe_only",
+        "cpu_controller_calls": 395,
+        "cpu_enabled": true,
+        "cpu_interventions": 0,
+        "cpu_overruns": 0,
+        "draws": 77,
+        "early_stop_exceeded_cap_observed": 0,
+        "early_stop_interventions": 0,
+        "early_stop_noop_under_budget": 0,
+        "effective_way_counts": {
+          "gpu": 587
+        },
+        "eval_sha_mismatches": 0,
+        "fallbacks": 0,
+        "games": 192,
+        "gpu_enabled": true,
+        "hard_budget": true,
+        "is_clipr_model": true,
+        "latency_ms": {
+          "max_ms": 12.7985,
+          "mean_ms": 3.7513,
+          "n": 587,
+          "p50_ms": 3.7793,
+          "p90_ms": 6.3299,
+          "p95_ms": 6.4121,
+          "p99_ms": 10.6745
+        },
+        "legal_moves": 587,
+        "live_gpu_forwards": 712,
+        "live_rpc_calls": 712,
+        "losses": 8,
+        "observer_kinds": [
+          "stat"
+        ],
+        "overrun_rate": 0.037479,
+        "peak_rss_mib": 1531.824,
+        "role": "factorial_2x2_cell",
+        "root_value_missing_moves": 0,
+        "root_value_present_moves": 587,
+        "score_rate": 0.757812,
+        "server_deadline_misses": 22,
+        "server_restarts": 0,
+        "sims_summary": {
+          "max": 4096,
+          "mean_of_block_means": 1574.75,
+          "min": 0
+        },
+        "total_moves": 587,
+        "track": "equal_wall",
+        "virtual_clock_blocks": null,
+        "wall_deadline_overruns": 15,
+        "wins": 107,
+        "withdraw_interventions": 0
+      },
+      "gpu_pattern": {
+        "advisory_would_intervene": 0,
+        "arm": "gpu_pattern",
+        "block_score_rates": [
+          0.773438,
+          0.734375,
+          0.765625
+        ],
+        "blocks": 3,
+        "budget_us": 8000,
+        "child_hwm_mib_max": 18.562,
+        "combined_overruns": 22,
+        "controller_mode": "none",
+        "cpu_controller_calls": 0,
+        "cpu_enabled": false,
+        "cpu_interventions": 0,
+        "cpu_overruns": 0,
+        "draws": 77,
+        "early_stop_exceeded_cap_observed": 0,
+        "early_stop_interventions": 0,
+        "early_stop_noop_under_budget": 0,
+        "effective_way_counts": {
+          "gpu": 590
+        },
+        "eval_sha_mismatches": 0,
+        "fallbacks": 0,
+        "games": 192,
+        "gpu_enabled": true,
+        "hard_budget": true,
+        "is_clipr_model": true,
+        "latency_ms": {
+          "max_ms": 11.7704,
+          "mean_ms": 3.6299,
+          "n": 590,
+          "p50_ms": 3.5835,
+          "p90_ms": 6.3246,
+          "p95_ms": 6.3829,
+          "p99_ms": 9.1133
+        },
+        "legal_moves": 590,
+        "live_gpu_forwards": 715,
+        "live_rpc_calls": 715,
+        "losses": 8,
+        "observer_kinds": [
+          "stat"
+        ],
+        "overrun_rate": 0.037288,
+        "peak_rss_mib": 1530.781,
+        "role": "factorial_2x2_cell",
+        "root_value_missing_moves": 0,
+        "root_value_present_moves": 590,
+        "score_rate": 0.757812,
+        "server_deadline_misses": 22,
+        "server_restarts": 0,
+        "sims_summary": {
+          "max": 4096,
+          "mean_of_block_means": 1602.78,
+          "min": 0
+        },
+        "total_moves": 590,
+        "track": "equal_wall",
+        "virtual_clock_blocks": null,
+        "wall_deadline_overruns": 13,
+        "wins": 107,
+        "withdraw_interventions": 0
+      },
+      "quartz_gen2_ref": {
+        "advisory_would_intervene": 0,
+        "arm": "quartz_gen2_ref",
+        "block_score_rates": [
+          0.796875,
+          0.789062,
+          0.765625
+        ],
+        "blocks": 3,
+        "budget_us": 8000,
+        "child_hwm_mib_max": 18.113,
+        "combined_overruns": 1,
+        "controller_mode": "none",
+        "cpu_controller_calls": 0,
+        "cpu_enabled": false,
+        "cpu_interventions": 0,
+        "cpu_overruns": 0,
+        "draws": 77,
+        "early_stop_exceeded_cap_observed": 0,
+        "early_stop_interventions": 0,
+        "early_stop_noop_under_budget": 0,
+        "effective_way_counts": {
+          "cpu": 1,
+          "gpu": 594
+        },
+        "eval_sha_mismatches": 0,
+        "fallbacks": 1,
+        "games": 192,
+        "gpu_enabled": true,
+        "hard_budget": true,
+        "is_clipr_model": false,
+        "latency_ms": {
+          "max_ms": 152.9391,
+          "mean_ms": 2.0717,
+          "n": 595,
+          "p50_ms": 0.9308,
+          "p90_ms": 4.0993,
+          "p95_ms": 4.9381,
+          "p99_ms": 5.8135
+        },
+        "legal_moves": 595,
+        "live_gpu_forwards": 0,
+        "live_rpc_calls": 0,
+        "losses": 3,
+        "observer_kinds": [
+          "stat"
+        ],
+        "overrun_rate": 0.001681,
+        "peak_rss_mib": 1533.035,
+        "role": "external_reference_baseline",
+        "root_value_missing_moves": 0,
+        "root_value_present_moves": 595,
+        "score_rate": 0.783854,
+        "server_deadline_misses": 1,
+        "server_restarts": 1,
+        "sims_summary": {
+          "max": 4096,
+          "mean_of_block_means": 1909.52,
+          "min": 0
+        },
+        "total_moves": 595,
+        "track": "equal_wall",
+        "virtual_clock_blocks": null,
+        "wall_deadline_overruns": 1,
+        "wins": 112,
         "withdraw_interventions": 0
       },
       "timed_base_cpu": {
@@ -1185,7 +1260,7 @@
         ],
         "blocks": 3,
         "budget_us": 8000,
-        "child_hwm_mib_max": 15.418,
+        "child_hwm_mib_max": 16.859,
         "combined_overruns": 0,
         "controller_mode": "none",
         "cpu_controller_calls": 0,
@@ -1206,13 +1281,13 @@
         "hard_budget": true,
         "is_clipr_model": true,
         "latency_ms": {
-          "max_ms": 5.1709,
-          "mean_ms": 1.0618,
+          "max_ms": 5.153,
+          "mean_ms": 1.0513,
           "n": 592,
-          "p50_ms": 0.127,
-          "p90_ms": 2.7927,
-          "p95_ms": 2.9099,
-          "p99_ms": 4.1592
+          "p50_ms": 0.1292,
+          "p90_ms": 2.8434,
+          "p95_ms": 3.0064,
+          "p99_ms": 4.2042
         },
         "legal_moves": 592,
         "live_gpu_forwards": 0,
@@ -1222,7 +1297,7 @@
           "stat"
         ],
         "overrun_rate": 0.0,
-        "peak_rss_mib": 699.316,
+        "peak_rss_mib": 740.66,
         "role": "equal_wall_baseline",
         "root_value_missing_moves": 0,
         "root_value_present_moves": 592,
@@ -1248,8 +1323,8 @@
         "arm_b": "timed_base_cpu",
         "contrast": "cpu_ctrl_observe - timed_base_cpu",
         "overrun_rate_delta": 0.0,
-        "p50_ms_delta": 0.1062,
-        "p90_ms_delta": -0.042,
+        "p50_ms_delta": 0.1535,
+        "p90_ms_delta": 0.101,
         "record_type": "contrast",
         "schema": "clipr-rc2-q1-factorial/1",
         "score_delta": {
@@ -1280,13 +1355,13 @@
           "pointwise_ci95_low": 0.0,
           "simultaneous_ci95_high": 0.0,
           "simultaneous_ci95_low": 0.0,
-          "simultaneous_multiplier_q": 0.0
+          "simultaneous_multiplier_q": 2.675429
         },
         "trace_agreement": {
           "common_states": 592,
           "different_or_missing_board": 0,
           "exact_way_iters_match_rate": 1.0,
-          "max_rv_diff": 0.0,
+          "max_rv_diff": 0.035316,
           "move_diffs": 0,
           "move_match_rate": 1.0,
           "paired_slots": 592,
@@ -1299,8 +1374,8 @@
         "arm_b": "timed_base_cpu",
         "contrast": "cpu_ctrl_active - timed_base_cpu",
         "overrun_rate_delta": 0.0,
-        "p50_ms_delta": 0.1161,
-        "p90_ms_delta": -0.0164,
+        "p50_ms_delta": 0.1513,
+        "p90_ms_delta": 0.0595,
         "record_type": "contrast",
         "schema": "clipr-rc2-q1-factorial/1",
         "score_delta": {
@@ -1331,12 +1406,12 @@
           "pointwise_ci95_low": 0.0,
           "simultaneous_ci95_high": 0.0,
           "simultaneous_ci95_low": 0.0,
-          "simultaneous_multiplier_q": 0.0
+          "simultaneous_multiplier_q": 2.675429
         },
         "trace_agreement": {
           "common_states": 592,
           "different_or_missing_board": 0,
-          "exact_way_iters_match_rate": 0.726351,
+          "exact_way_iters_match_rate": 0.728041,
           "max_rv_diff": 0.0,
           "move_diffs": 0,
           "move_match_rate": 1.0,
@@ -1350,8 +1425,8 @@
         "arm_b": "cpu_ctrl_observe",
         "contrast": "cpu_ctrl_active - cpu_ctrl_observe",
         "overrun_rate_delta": 0.0,
-        "p50_ms_delta": 0.0099,
-        "p90_ms_delta": 0.0256,
+        "p50_ms_delta": -0.0022,
+        "p90_ms_delta": -0.0415,
         "record_type": "contrast",
         "schema": "clipr-rc2-q1-factorial/1",
         "score_delta": {
@@ -1382,55 +1457,503 @@
           "pointwise_ci95_low": 0.0,
           "simultaneous_ci95_high": 0.0,
           "simultaneous_ci95_low": 0.0,
-          "simultaneous_multiplier_q": 0.0
+          "simultaneous_multiplier_q": 2.675429
         },
         "trace_agreement": {
           "common_states": 592,
           "different_or_missing_board": 0,
-          "exact_way_iters_match_rate": 0.726351,
-          "max_rv_diff": 0.0,
+          "exact_way_iters_match_rate": 0.728041,
+          "max_rv_diff": 0.035316,
           "move_diffs": 0,
           "move_match_rate": 1.0,
           "paired_slots": 592,
           "rv_pairs": 592
         },
         "track": "equal_wall"
+      },
+      {
+        "arm_a": "gpu_pattern",
+        "arm_b": "timed_base_cpu",
+        "contrast": "gpu_pattern - timed_base_cpu",
+        "overrun_rate_delta": 0.037288,
+        "p50_ms_delta": 3.4543,
+        "p90_ms_delta": 3.4812,
+        "record_type": "contrast",
+        "schema": "clipr-rc2-q1-factorial/1",
+        "score_delta": {
+          "block_means": [
+            -0.023438,
+            -0.046875,
+            -0.015625
+          ],
+          "block_paired_t_p_two_sided": 0.09273529,
+          "block_paired_t_stat": -3.050851,
+          "block_sd": 0.016263,
+          "bootstrap_resamples": 4000,
+          "bootstrap_seed": 959730232,
+          "by_opponent_mean_diff": {
+            "quartz_direct_opp": -0.010417,
+            "seeded_uniform_legal": -0.046875
+          },
+          "clears_delta_min": false,
+          "delta_min": 0.05,
+          "holm_p_value": 0.43989,
+          "holm_reject_null_alpha005": false,
+          "mean_diff": -0.028646,
+          "n_opening_color_pair_clusters": 96,
+          "n_paired_games": 192,
+          "n_seed_blocks": 3,
+          "p_two_sided_vs_null": 0.04473882,
+          "pointwise_ci95_high": -0.002604,
+          "pointwise_ci95_low": -0.054688,
+          "simultaneous_ci95_high": 0.007782,
+          "simultaneous_ci95_low": -0.065074,
+          "simultaneous_multiplier_q": 2.675429
+        },
+        "trace_agreement": {
+          "common_states": 467,
+          "different_or_missing_board": 111,
+          "exact_way_iters_match_rate": 0.0,
+          "max_rv_diff": 1.488283,
+          "move_diffs": 80,
+          "move_match_rate": 0.828694,
+          "paired_slots": 578,
+          "rv_pairs": 467
+        },
+        "track": "equal_wall"
+      },
+      {
+        "arm_a": "cpu_plus_gpu_observe",
+        "arm_b": "gpu_pattern",
+        "contrast": "cpu_plus_gpu_observe - gpu_pattern",
+        "overrun_rate_delta": 0.000191,
+        "p50_ms_delta": 0.1958,
+        "p90_ms_delta": 0.0053,
+        "record_type": "contrast",
+        "schema": "clipr-rc2-q1-factorial/1",
+        "score_delta": {
+          "block_means": [
+            0.007812,
+            -0.007812,
+            0.0
+          ],
+          "block_paired_t_p_two_sided": 1.0,
+          "block_paired_t_stat": 0.0,
+          "block_sd": 0.007812,
+          "bootstrap_resamples": 4000,
+          "bootstrap_seed": 933887614,
+          "by_opponent_mean_diff": {
+            "quartz_direct_opp": 0.0,
+            "seeded_uniform_legal": 0.0
+          },
+          "clears_delta_min": false,
+          "delta_min": 0.05,
+          "holm_p_value": 1.0,
+          "holm_reject_null_alpha005": false,
+          "mean_diff": 0.0,
+          "n_opening_color_pair_clusters": 96,
+          "n_paired_games": 192,
+          "n_seed_blocks": 3,
+          "p_two_sided_vs_null": 1.0,
+          "pointwise_ci95_high": 0.010417,
+          "pointwise_ci95_low": -0.010417,
+          "simultaneous_ci95_high": 0.0135,
+          "simultaneous_ci95_low": -0.0135,
+          "simultaneous_multiplier_q": 2.675429
+        },
+        "trace_agreement": {
+          "common_states": 568,
+          "different_or_missing_board": 18,
+          "exact_way_iters_match_rate": 1.0,
+          "max_rv_diff": 1.821692,
+          "move_diffs": 9,
+          "move_match_rate": 0.984155,
+          "paired_slots": 586,
+          "rv_pairs": 568
+        },
+        "track": "equal_wall"
+      },
+      {
+        "arm_a": "cpu_plus_gpu_active",
+        "arm_b": "gpu_pattern",
+        "contrast": "cpu_plus_gpu_active - gpu_pattern",
+        "overrun_rate_delta": -0.001634,
+        "p50_ms_delta": -0.0784,
+        "p90_ms_delta": 0.0181,
+        "record_type": "contrast",
+        "schema": "clipr-rc2-q1-factorial/1",
+        "score_delta": {
+          "block_means": [
+            0.007812,
+            0.007812,
+            0.0
+          ],
+          "block_paired_t_p_two_sided": 0.18350342,
+          "block_paired_t_stat": 2.0,
+          "block_sd": 0.004511,
+          "bootstrap_resamples": 4000,
+          "bootstrap_seed": 133816075,
+          "by_opponent_mean_diff": {
+            "quartz_direct_opp": 0.010417,
+            "seeded_uniform_legal": 0.0
+          },
+          "clears_delta_min": false,
+          "delta_min": 0.05,
+          "holm_p_value": 1.0,
+          "holm_reject_null_alpha005": false,
+          "mean_diff": 0.005208,
+          "n_opening_color_pair_clusters": 96,
+          "n_paired_games": 192,
+          "n_seed_blocks": 3,
+          "p_two_sided_vs_null": 0.58685329,
+          "pointwise_ci95_high": 0.020833,
+          "pointwise_ci95_low": -0.007812,
+          "simultaneous_ci95_high": 0.024848,
+          "simultaneous_ci95_low": -0.014432,
+          "simultaneous_multiplier_q": 2.675429
+        },
+        "trace_agreement": {
+          "common_states": 571,
+          "different_or_missing_board": 16,
+          "exact_way_iters_match_rate": 0.654991,
+          "max_rv_diff": 1.821692,
+          "move_diffs": 8,
+          "move_match_rate": 0.985989,
+          "paired_slots": 587,
+          "rv_pairs": 571
+        },
+        "track": "equal_wall"
+      },
+      {
+        "arm_a": "cpu_plus_gpu_observe",
+        "arm_b": "timed_base_cpu",
+        "contrast": "cpu_plus_gpu_observe - timed_base_cpu",
+        "overrun_rate_delta": 0.037479,
+        "p50_ms_delta": 3.6501,
+        "p90_ms_delta": 3.4865,
+        "record_type": "contrast",
+        "schema": "clipr-rc2-q1-factorial/1",
+        "score_delta": {
+          "block_means": [
+            -0.015625,
+            -0.054688,
+            -0.015625
+          ],
+          "block_paired_t_p_two_sided": 0.15880898,
+          "block_paired_t_stat": -2.2,
+          "block_sd": 0.022553,
+          "bootstrap_resamples": 4000,
+          "bootstrap_seed": 924181863,
+          "by_opponent_mean_diff": {
+            "quartz_direct_opp": -0.010417,
+            "seeded_uniform_legal": -0.046875
+          },
+          "clears_delta_min": false,
+          "delta_min": 0.05,
+          "holm_p_value": 0.43989,
+          "holm_reject_null_alpha005": false,
+          "mean_diff": -0.028646,
+          "n_opening_color_pair_clusters": 96,
+          "n_paired_games": 192,
+          "n_seed_blocks": 3,
+          "p_two_sided_vs_null": 0.043989,
+          "pointwise_ci95_high": -0.002604,
+          "pointwise_ci95_low": -0.057292,
+          "simultaneous_ci95_high": 0.007998,
+          "simultaneous_ci95_low": -0.06529,
+          "simultaneous_multiplier_q": 2.675429
+        },
+        "trace_agreement": {
+          "common_states": 467,
+          "different_or_missing_board": 110,
+          "exact_way_iters_match_rate": 0.0,
+          "max_rv_diff": 1.822088,
+          "move_diffs": 81,
+          "move_match_rate": 0.826552,
+          "paired_slots": 577,
+          "rv_pairs": 467
+        },
+        "track": "equal_wall"
+      },
+      {
+        "arm_a": "cpu_plus_gpu_active",
+        "arm_b": "timed_base_cpu",
+        "contrast": "cpu_plus_gpu_active - timed_base_cpu",
+        "overrun_rate_delta": 0.035654,
+        "p50_ms_delta": 3.3759,
+        "p90_ms_delta": 3.4993,
+        "record_type": "contrast",
+        "schema": "clipr-rc2-q1-factorial/1",
+        "score_delta": {
+          "block_means": [
+            -0.015625,
+            -0.039062,
+            -0.015625
+          ],
+          "block_paired_t_p_two_sided": 0.09546597,
+          "block_paired_t_stat": -3.0,
+          "block_sd": 0.013532,
+          "bootstrap_resamples": 4000,
+          "bootstrap_seed": 1684237771,
+          "by_opponent_mean_diff": {
+            "quartz_direct_opp": 0.0,
+            "seeded_uniform_legal": -0.046875
+          },
+          "clears_delta_min": false,
+          "delta_min": 0.05,
+          "holm_p_value": 0.57985504,
+          "holm_reject_null_alpha005": false,
+          "mean_diff": -0.023438,
+          "n_opening_color_pair_clusters": 96,
+          "n_paired_games": 192,
+          "n_seed_blocks": 3,
+          "p_two_sided_vs_null": 0.07698075,
+          "pointwise_ci95_high": 0.0,
+          "pointwise_ci95_low": -0.049479,
+          "simultaneous_ci95_high": 0.010416,
+          "simultaneous_ci95_low": -0.057292,
+          "simultaneous_multiplier_q": 2.675429
+        },
+        "trace_agreement": {
+          "common_states": 473,
+          "different_or_missing_board": 105,
+          "exact_way_iters_match_rate": 0.057082,
+          "max_rv_diff": 1.822088,
+          "move_diffs": 79,
+          "move_match_rate": 0.832981,
+          "paired_slots": 578,
+          "rv_pairs": 473
+        },
+        "track": "equal_wall"
+      },
+      {
+        "arm_a": "quartz_gen2_ref",
+        "arm_b": "timed_base_cpu",
+        "contrast": "quartz_gen2_ref - timed_base_cpu",
+        "overrun_rate_delta": 0.001681,
+        "p50_ms_delta": 0.8016,
+        "p90_ms_delta": 1.2559,
+        "record_type": "contrast",
+        "schema": "clipr-rc2-q1-factorial/1",
+        "score_delta": {
+          "block_means": [
+            0.0,
+            0.007812,
+            -0.015625
+          ],
+          "block_paired_t_p_two_sided": 0.74180111,
+          "block_paired_t_stat": -0.377964,
+          "block_sd": 0.011934,
+          "bootstrap_resamples": 4000,
+          "bootstrap_seed": 48847073,
+          "by_opponent_mean_diff": {
+            "quartz_direct_opp": 0.0,
+            "seeded_uniform_legal": -0.005208
+          },
+          "clears_delta_min": false,
+          "delta_min": 0.05,
+          "holm_p_value": 1.0,
+          "holm_reject_null_alpha005": false,
+          "mean_diff": -0.002604,
+          "n_opening_color_pair_clusters": 96,
+          "n_paired_games": 192,
+          "n_seed_blocks": 3,
+          "p_two_sided_vs_null": 0.84978755,
+          "pointwise_ci95_high": 0.010417,
+          "pointwise_ci95_low": -0.015625,
+          "simultaneous_ci95_high": 0.015694,
+          "simultaneous_ci95_low": -0.020902,
+          "simultaneous_multiplier_q": 2.675429
+        },
+        "trace_agreement": {
+          "common_states": 500,
+          "different_or_missing_board": 86,
+          "exact_way_iters_match_rate": 0.002,
+          "max_rv_diff": 1.327362,
+          "move_diffs": 70,
+          "move_match_rate": 0.86,
+          "paired_slots": 586,
+          "rv_pairs": 500
+        },
+        "track": "equal_wall"
+      },
+      {
+        "arm_a": "quartz_gen2_ref",
+        "arm_b": "gpu_pattern",
+        "contrast": "quartz_gen2_ref - gpu_pattern",
+        "overrun_rate_delta": -0.035607,
+        "p50_ms_delta": -2.6527,
+        "p90_ms_delta": -2.2253,
+        "record_type": "contrast",
+        "schema": "clipr-rc2-q1-factorial/1",
+        "score_delta": {
+          "block_means": [
+            0.023438,
+            0.054688,
+            0.0
+          ],
+          "block_paired_t_p_two_sided": 0.24190196,
+          "block_paired_t_stat": 1.64399,
+          "block_sd": 0.027437,
+          "bootstrap_resamples": 4000,
+          "bootstrap_seed": 356992664,
+          "by_opponent_mean_diff": {
+            "quartz_direct_opp": 0.010417,
+            "seeded_uniform_legal": 0.041667
+          },
+          "clears_delta_min": false,
+          "delta_min": 0.05,
+          "holm_p_value": 0.57985504,
+          "holm_reject_null_alpha005": false,
+          "mean_diff": 0.026042,
+          "n_opening_color_pair_clusters": 96,
+          "n_paired_games": 192,
+          "n_seed_blocks": 3,
+          "p_two_sided_vs_null": 0.07248188,
+          "pointwise_ci95_high": 0.054688,
+          "pointwise_ci95_low": 0.0,
+          "simultaneous_ci95_high": 0.063148,
+          "simultaneous_ci95_low": -0.011064,
+          "simultaneous_multiplier_q": 2.675429
+        },
+        "trace_agreement": {
+          "common_states": 474,
+          "different_or_missing_board": 108,
+          "exact_way_iters_match_rate": 0.99789,
+          "max_rv_diff": 1.292859,
+          "move_diffs": 74,
+          "move_match_rate": 0.843882,
+          "paired_slots": 582,
+          "rv_pairs": 474
+        },
+        "track": "equal_wall"
       }
     ],
     "external_gen2_ref": {
       "is_clipr_model": false,
-      "present": false,
-      "role": "external_reference_baseline"
+      "model_basename": "fit174_gen2_s1941_mean.pt",
+      "model_sha256": "a49e83e230a6ebec3e85d2c171d752e7c7a3494ef24243d0ffafdd2a1c42c7ca",
+      "present": true,
+      "role": "external_reference_baseline",
+      "worker_basename": "worker_v13.py",
+      "worker_hwm_mib": 2183.543
     },
-    "interactions": {
-      "status": "deferred_external_gpu_occupied"
-    },
-    "status": "cpu_only_completed_gpu_deferred",
-    "timing_validity_gate": {
+    "gpu_conditioned_timing_gate": {
       "arm_medians_ms": {
-        "cpu_ctrl_active": 0.2431,
-        "cpu_ctrl_observe": 0.2332,
-        "timed_base_cpu": 0.127
+        "cpu_plus_gpu_active": 3.5051,
+        "cpu_plus_gpu_observe": 3.7793,
+        "gpu_pattern": 3.5835
       },
       "arm_p90s_ms": {
-        "cpu_ctrl_active": 2.7763,
-        "cpu_ctrl_observe": 2.7507,
-        "timed_base_cpu": 2.7927
+        "cpu_plus_gpu_active": 6.3427,
+        "cpu_plus_gpu_observe": 6.3299,
+        "gpu_pattern": 6.3246
       },
-      "combined_overruns": 0,
+      "combined_overruns": 65,
       "eligible_for_superiority": false,
       "fallbacks": 0,
-      "median_ratio": 1.91478,
+      "median_ratio": 1.078246,
       "median_ratio_max": 1.05,
-      "p90_ratio": 1.015242,
+      "p90_ratio": 1.002875,
       "p90_ratio_max": 1.1,
       "passed": false,
       "reasons": [
-        "median_ratio 1.9148 > 1.05"
+        "median_ratio 1.0782 > 1.05",
+        "server_deadline_misses=65",
+        "wall_deadline_overruns=48"
       ],
-      "server_deadline_misses": 0,
+      "server_deadline_misses": 65,
       "status": "time_unmatched_invalid_for_superiority",
-      "wall_deadline_overruns": 0
+      "wall_deadline_overruns": 48
+    },
+    "interactions": {
+      "active": {
+        "block_means": [
+          0.007812,
+          0.007812,
+          0.0
+        ],
+        "block_paired_t_p_two_sided": 0.18350342,
+        "block_paired_t_stat": 2.0,
+        "block_sd": 0.004511,
+        "bootstrap_resamples": 4000,
+        "bootstrap_seed": 1977408641,
+        "by_opponent_mean_diff": {
+          "quartz_direct_opp": 0.010417,
+          "seeded_uniform_legal": 0.0
+        },
+        "delta_min": 0.05,
+        "mean_diff": 0.005208,
+        "n_opening_color_pair_clusters": 96,
+        "n_paired_games": 192,
+        "n_seed_blocks": 3,
+        "p_two_sided_vs_null": 0.58860285,
+        "pointwise_ci95_high": 0.020833,
+        "pointwise_ci95_low": -0.007812
+      },
+      "observe_only": {
+        "block_means": [
+          0.007812,
+          -0.007812,
+          0.0
+        ],
+        "block_paired_t_p_two_sided": 1.0,
+        "block_paired_t_stat": 0.0,
+        "block_sd": 0.007812,
+        "bootstrap_resamples": 4000,
+        "bootstrap_seed": 1746034645,
+        "by_opponent_mean_diff": {
+          "quartz_direct_opp": 0.0,
+          "seeded_uniform_legal": 0.0
+        },
+        "delta_min": 0.05,
+        "mean_diff": 0.0,
+        "n_opening_color_pair_clusters": 96,
+        "n_paired_games": 192,
+        "n_seed_blocks": 3,
+        "p_two_sided_vs_null": 1.0,
+        "pointwise_ci95_high": 0.010417,
+        "pointwise_ci95_low": -0.010417
+      }
+    },
+    "status": "full_2x2_completed",
+    "timing_validity_gate": {
+      "arm_medians_ms": {
+        "cpu_ctrl_active": 0.2805,
+        "cpu_ctrl_observe": 0.2827,
+        "cpu_plus_gpu_active": 3.5051,
+        "cpu_plus_gpu_observe": 3.7793,
+        "gpu_pattern": 3.5835,
+        "quartz_gen2_ref": 0.9308,
+        "timed_base_cpu": 0.1292
+      },
+      "arm_p90s_ms": {
+        "cpu_ctrl_active": 2.9029,
+        "cpu_ctrl_observe": 2.9444,
+        "cpu_plus_gpu_active": 6.3427,
+        "cpu_plus_gpu_observe": 6.3299,
+        "gpu_pattern": 6.3246,
+        "quartz_gen2_ref": 4.0993,
+        "timed_base_cpu": 2.8434
+      },
+      "combined_overruns": 66,
+      "eligible_for_superiority": false,
+      "fallbacks": 1,
+      "median_ratio": 29.247572,
+      "median_ratio_max": 1.05,
+      "p90_ratio": 2.2307,
+      "p90_ratio_max": 1.1,
+      "passed": false,
+      "reasons": [
+        "median_ratio 29.2476 > 1.05",
+        "p90_ratio 2.2307 > 1.1",
+        "server_deadline_misses=66",
+        "wall_deadline_overruns=49",
+        "fallbacks=1"
+      ],
+      "server_deadline_misses": 66,
+      "status": "time_unmatched_invalid_for_superiority",
+      "wall_deadline_overruns": 49
     }
   },
   "f3_reverification": {
@@ -1458,7 +1981,7 @@
         "observer_kind": "stat",
         "search_path": "coevol166::run_coevol_search_ex",
         "sims_total": 4096,
-        "wall_ms": 2.2709,
+        "wall_ms": 2.2961,
         "way": "cpu"
       },
       "timed_cpu_i64": {
@@ -1470,7 +1993,7 @@
         "observer_kind": "stat",
         "search_path": "coevol166::run_coevol_search_ex",
         "sims_total": 4096,
-        "wall_ms": 2.4404,
+        "wall_ms": 2.6938,
         "way": "cpu"
       },
       "timed_ignores_low_iters": true,
@@ -1483,7 +2006,7 @@
         "observer_kind": "stat",
         "search_path": "coevol166::run_coevol_search_ex",
         "sims_total": 64,
-        "wall_ms": 0.0986,
+        "wall_ms": 0.076,
         "way": "cpu"
       },
       "vcb4_cpu_i64": {
@@ -1495,7 +2018,7 @@
         "observer_kind": "stat",
         "search_path": "coevol166::run_coevol_search_ex",
         "sims_total": 64,
-        "wall_ms": 0.0944,
+        "wall_ms": 0.0784,
         "way": "cpu"
       },
       "vcb4_ignores_low_iters": true
@@ -1511,13 +2034,13 @@
       "1": 27
     },
     "live_collect_wall_ms_pcts": {
-      "max_ms": 1.9222,
-      "mean_ms": 0.0555,
+      "max_ms": 2.3483,
+      "mean_ms": 0.0634,
       "n": 210,
-      "p50_ms": 0.0295,
-      "p90_ms": 0.1124,
-      "p95_ms": 0.1244,
-      "p99_ms": 0.1799
+      "p50_ms": 0.032,
+      "p90_ms": 0.125,
+      "p95_ms": 0.1445,
+      "p99_ms": 0.29
     },
     "live_rows": 210,
     "matches_expected_dataset_sha256": true,
@@ -1540,49 +2063,36 @@
     },
     "used_samples": 114
   },
-  "factorial_jsonl_bytes": 1297870,
+  "factorial_jsonl_bytes": 2029318,
   "factorial_jsonl_path": "production/rc2/validation/Q1/factorial.jsonl",
-  "factorial_jsonl_sha256": "e66359fe2386c7130446b0982781d1911474211873fc8acf8df123db7dd1277a",
+  "factorial_jsonl_sha256": "6019867863483c2f600e5742772c5e11ba376a5ceb604f9d07a13e2693437020",
   "gpu_idle_gate": {
+    "attempt": 4,
     "checks": [
       {
         "check_index": 1,
-        "compute_apps": [
-          {
-            "pid": 610843,
-            "process_basename": "weaveode_device_trajectory_kernels",
-            "project": "mosaic-ode",
-            "used_memory_mib": 276
-          }
-        ],
+        "compute_apps": [],
         "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-        "idle": false,
+        "idle": true,
         "memory_total_mib": 8192,
-        "memory_used_mib": 378,
+        "memory_used_mib": 96,
         "nvidia_smi_ok": true,
-        "utilization_gpu_pct": 100
+        "utilization_gpu_pct": 0
       },
       {
         "check_index": 2,
-        "compute_apps": [
-          {
-            "pid": 610843,
-            "process_basename": "weaveode_device_trajectory_kernels",
-            "project": "mosaic-ode",
-            "used_memory_mib": 276
-          }
-        ],
+        "compute_apps": [],
         "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-        "idle": false,
+        "idle": true,
         "memory_total_mib": 8192,
-        "memory_used_mib": 378,
+        "memory_used_mib": 96,
         "nvidia_smi_ok": true,
-        "utilization_gpu_pct": 100
+        "utilization_gpu_pct": 0
       }
     ],
-    "cuda_visible_devices": "",
+    "cuda_visible_devices": "0",
     "external_jobs_interrupted": false,
-    "gate_passed": false,
+    "gate_passed": true,
     "mem_threshold_mib": 500,
     "require_empty_compute_apps": true,
     "util_threshold_pct": 5,
@@ -1593,7 +2103,7 @@
     "cpu_plus_gpu_promoted": false,
     "cpu_slice_verified": true,
     "defaults_unchanged": true,
-    "gpu_2x2_complete": false,
+    "gpu_2x2_complete": true,
     "quartz_cpu_default_mode": "observe_only",
     "superiority_claimed": false
   },
@@ -1605,26 +2115,24 @@
     "studies/games/quartz_cpu.py": "83658759aa46fc5791c884bc8051bb03cb755800220a97bf66e19cca11a34f82"
   },
   "limitations": [
-    "QUARTZ_BIN sha256 d7cb9a79... matches L1/lock.json but differs from historical pilot binary 09b2386a...; historical pilot runs are never pooled with Q1.",
-    "Live QUARTZ_BIN d7cb9a79... ignores iters=16/64 under budget_us=8000 (runs up to 4096 sims / 256 blocks) and under virtual_clock_blocks=4 (runs 64 sims / 4 blocks), so early_stop_low_iters is measured as a no-op under both clocks.",
+    "QUARTZ_BIN sha256 5c1da2fc... (explicit QUARTZ_SHA256 override) differs from both L1/lock.json binary d7cb9a79... and historical pilot binary 09b2386a...; runs are never pooled across binary digests.",
+    "Live QUARTZ_BIN 5c1da2fc... ignores iters=16/64 under budget_us=8000 (runs up to 4096 sims / 256 blocks) and under virtual_clock_blocks=4 (runs 64 sims / 4 blocks), so early_stop_low_iters is measured as a no-op under both clocks.",
     "Sample size N=3 seed blocks (64 paired games/block, 192 total/arm) limits block-level t-test power (df=2); stratified opening-pair cluster bootstrap CIs are reported alongside block-level means/SDs.",
-    "GPU-Idle Gate FALSE (external GPU compute jobs active); gpu_pattern, cpu_plus_gpu_observe, cpu_plus_gpu_active, and quartz_gen2_ref are deferred_external_gpu_occupied with CUDA untouched.",
     "Path-dependent evaluation shifts remain present on active history-dependent controller probes; safety gate keeps Quartz CPU restricted to observe_only, active=OFF, cpu_plus_gpu=OFF.",
-    "Equal-wall-clock CPU timing validity gate did not pass (median_ratio 1.9148 > 1.05); superiority claims are prohibited."
+    "Equal-wall-clock CPU timing validity gate did not pass (median_ratio 29.2476 > 1.05; p90_ratio 2.2307 > 1.1; server_deadline_misses=66; wall_deadline_overruns=49; fallbacks=1); superiority claims are prohibited."
   ],
   "node": "Q1",
   "publication": "held_before_tag",
   "record_counts": {
-    "arm_block_summary": 21,
+    "arm_block_summary": 33,
     "audit": 3,
     "block_model": 3,
     "cleanup": 1,
-    "contrast": 6,
-    "deferred_gpu_cell": 4,
+    "contrast": 13,
     "f3_reverification": 1,
-    "game": 1344,
+    "game": 2112,
     "meta": 1,
-    "transposition": 21
+    "transposition": 33
   },
   "runtime_defaults": {
     "default_style": "mlp",
@@ -1637,18 +2145,18 @@
   "section5_phase_totals_ms": {
     "backward_opt": 0.0,
     "crossfit_stat": 0.0,
-    "data_encode": 208.1412,
+    "data_encode": 206.812,
     "device_transfer_sync": 0.0,
     "explore_random": 0.0,
-    "external_controller": 160.0438,
-    "feedback_eval": 2147.6948,
+    "external_controller": 326.2819,
+    "feedback_eval": 9765.2158,
     "graph_attention": 0.0,
-    "init_train": 1357.3138,
+    "init_train": 2133.3261,
     "interact_reconstruct": 0.0,
     "iterative_refine": 0.0,
-    "memory_cache": 96.7429,
+    "memory_cache": 162.4955,
     "propose_align": 0.0,
-    "withdraw_switch_reentry": 0.0172
+    "withdraw_switch_reentry": 0.0412
   },
   "transposition_summary": [
     {
@@ -1723,7 +2231,7 @@
       "base_iters": 64,
       "block": 0,
       "budget_us": 8000,
-      "max_adj_diff": 1.466801,
+      "max_adj_diff": 1.471614,
       "max_rv_diff": 0.0,
       "move_diffs": 0,
       "n_pairs": 12,
@@ -1740,7 +2248,7 @@
         "sims_b"
       ],
       "probe_cpu_calls": 76,
-      "probe_early_stop_interventions": 19,
+      "probe_early_stop_interventions": 20,
       "probe_withdraw_interventions": 0,
       "record_type": "transposition",
       "rv_missing_count": 0,
@@ -1748,7 +2256,7 @@
       "track": "equal_wall",
       "value_diffs": 0,
       "virtual_clock_blocks": null,
-      "way_or_iters_diffs": 3
+      "way_or_iters_diffs": 2
     },
     {
       "adj_value_diffs": 0,
@@ -1855,7 +2363,7 @@
       "base_iters": 64,
       "block": 0,
       "budget_us": null,
-      "max_adj_diff": 0.881545,
+      "max_adj_diff": 0.881624,
       "max_rv_diff": 0.0,
       "move_diffs": 0,
       "n_pairs": 12,
@@ -1954,7 +2462,7 @@
       "base_iters": 64,
       "block": 1,
       "budget_us": 8000,
-      "max_adj_diff": 1.546969,
+      "max_adj_diff": 1.546065,
       "max_rv_diff": 0.0,
       "move_diffs": 0,
       "n_pairs": 12,
@@ -1972,7 +2480,7 @@
       ],
       "probe_cpu_calls": 76,
       "probe_early_stop_interventions": 7,
-      "probe_withdraw_interventions": 16,
+      "probe_withdraw_interventions": 15,
       "record_type": "transposition",
       "rv_missing_count": 0,
       "schema": "clipr-rc2-q1-factorial/1",
@@ -2086,7 +2594,7 @@
       "base_iters": 64,
       "block": 1,
       "budget_us": null,
-      "max_adj_diff": 1.345321,
+      "max_adj_diff": 1.345312,
       "max_rv_diff": 0.8,
       "move_diffs": 0,
       "n_pairs": 12,
@@ -2185,7 +2693,7 @@
       "base_iters": 64,
       "block": 2,
       "budget_us": 8000,
-      "max_adj_diff": 1.328814,
+      "max_adj_diff": 1.332281,
       "max_rv_diff": 0.0,
       "move_diffs": 0,
       "n_pairs": 12,
@@ -2317,7 +2825,7 @@
       "base_iters": 64,
       "block": 2,
       "budget_us": null,
-      "max_adj_diff": 1.052986,
+      "max_adj_diff": 1.052995,
       "max_rv_diff": 0.0,
       "move_diffs": 0,
       "n_pairs": 12,
@@ -2343,6 +2851,402 @@
       "value_diffs": 0,
       "virtual_clock_blocks": 4,
       "way_or_iters_diffs": 2
+    },
+    {
+      "adj_value_diffs": 7,
+      "arm": "gpu_pattern",
+      "base_iters": 64,
+      "block": 0,
+      "budget_us": 8000,
+      "max_adj_diff": 0.217617,
+      "max_rv_diff": 0.217617,
+      "move_diffs": 2,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 0,
+      "probe_early_stop_interventions": 0,
+      "probe_withdraw_interventions": 0,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 7,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 0
+    },
+    {
+      "adj_value_diffs": 11,
+      "arm": "cpu_plus_gpu_observe",
+      "base_iters": 64,
+      "block": 0,
+      "budget_us": 8000,
+      "max_adj_diff": 1.335721,
+      "max_rv_diff": 0.217617,
+      "move_diffs": 2,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 76,
+      "probe_early_stop_interventions": 0,
+      "probe_withdraw_interventions": 0,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 7,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 0
+    },
+    {
+      "adj_value_diffs": 12,
+      "arm": "cpu_plus_gpu_active",
+      "base_iters": 64,
+      "block": 0,
+      "budget_us": 8000,
+      "max_adj_diff": 1.273749,
+      "max_rv_diff": 0.217617,
+      "move_diffs": 2,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 76,
+      "probe_early_stop_interventions": 24,
+      "probe_withdraw_interventions": 0,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 7,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 0
+    },
+    {
+      "adj_value_diffs": 7,
+      "arm": "gpu_pattern",
+      "base_iters": 64,
+      "block": 1,
+      "budget_us": 8000,
+      "max_adj_diff": 1.135653,
+      "max_rv_diff": 1.135653,
+      "move_diffs": 0,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 0,
+      "probe_early_stop_interventions": 0,
+      "probe_withdraw_interventions": 0,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 7,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 0
+    },
+    {
+      "adj_value_diffs": 11,
+      "arm": "cpu_plus_gpu_observe",
+      "base_iters": 64,
+      "block": 1,
+      "budget_us": 8000,
+      "max_adj_diff": 1.477382,
+      "max_rv_diff": 1.135653,
+      "move_diffs": 0,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 76,
+      "probe_early_stop_interventions": 0,
+      "probe_withdraw_interventions": 0,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 7,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 0
+    },
+    {
+      "adj_value_diffs": 12,
+      "arm": "cpu_plus_gpu_active",
+      "base_iters": 64,
+      "block": 1,
+      "budget_us": 8000,
+      "max_adj_diff": 1.416627,
+      "max_rv_diff": 0.000745,
+      "move_diffs": 0,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 76,
+      "probe_early_stop_interventions": 6,
+      "probe_withdraw_interventions": 18,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 1,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 2
+    },
+    {
+      "adj_value_diffs": 7,
+      "arm": "gpu_pattern",
+      "base_iters": 64,
+      "block": 2,
+      "budget_us": 8000,
+      "max_adj_diff": 0.127422,
+      "max_rv_diff": 0.127422,
+      "move_diffs": 0,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 0,
+      "probe_early_stop_interventions": 0,
+      "probe_withdraw_interventions": 0,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 7,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 0
+    },
+    {
+      "adj_value_diffs": 11,
+      "arm": "cpu_plus_gpu_observe",
+      "base_iters": 64,
+      "block": 2,
+      "budget_us": 8000,
+      "max_adj_diff": 1.479913,
+      "max_rv_diff": 0.127422,
+      "move_diffs": 0,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 76,
+      "probe_early_stop_interventions": 0,
+      "probe_withdraw_interventions": 0,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 7,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 0
+    },
+    {
+      "adj_value_diffs": 12,
+      "arm": "cpu_plus_gpu_active",
+      "base_iters": 64,
+      "block": 2,
+      "budget_us": 8000,
+      "max_adj_diff": 1.354695,
+      "max_rv_diff": 0.127422,
+      "move_diffs": 0,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 76,
+      "probe_early_stop_interventions": 16,
+      "probe_withdraw_interventions": 0,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 7,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 2
+    },
+    {
+      "adj_value_diffs": 7,
+      "arm": "quartz_gen2_ref",
+      "base_iters": 64,
+      "block": 0,
+      "budget_us": 8000,
+      "max_adj_diff": 0.001274,
+      "max_rv_diff": 0.001274,
+      "move_diffs": 1,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 0,
+      "probe_early_stop_interventions": 0,
+      "probe_withdraw_interventions": 0,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 7,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 0
+    },
+    {
+      "adj_value_diffs": 7,
+      "arm": "quartz_gen2_ref",
+      "base_iters": 64,
+      "block": 1,
+      "budget_us": 8000,
+      "max_adj_diff": 0.002989,
+      "max_rv_diff": 0.002989,
+      "move_diffs": 1,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 0,
+      "probe_early_stop_interventions": 0,
+      "probe_withdraw_interventions": 0,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 7,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 0
+    },
+    {
+      "adj_value_diffs": 7,
+      "arm": "quartz_gen2_ref",
+      "base_iters": 64,
+      "block": 2,
+      "budget_us": 8000,
+      "max_adj_diff": 0.001199,
+      "max_rv_diff": 0.001199,
+      "move_diffs": 2,
+      "n_pairs": 12,
+      "pair_columns": [
+        "pair",
+        "move_a",
+        "move_b",
+        "move_diff",
+        "rv_diff",
+        "adj_diff",
+        "way_a",
+        "sims_a",
+        "way_b",
+        "sims_b"
+      ],
+      "probe_cpu_calls": 0,
+      "probe_early_stop_interventions": 0,
+      "probe_withdraw_interventions": 0,
+      "record_type": "transposition",
+      "rv_missing_count": 0,
+      "schema": "clipr-rc2-q1-factorial/1",
+      "track": "equal_wall",
+      "value_diffs": 7,
+      "virtual_clock_blocks": null,
+      "way_or_iters_diffs": 0
     }
   ]
 }

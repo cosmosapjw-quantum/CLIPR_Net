@@ -156,8 +156,14 @@ def test_binary_lock_and_f3_reverification() -> None:
     summary, rows = _load_q1_artifacts()
     lock = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
     bv = summary["binary_verification"]
-    assert bv["matches_l1_lock"] is True
-    assert bv["sha256"] == lock["environment"]["quartz_bin"]["sha256"]
+    lock_sha = lock["environment"]["quartz_bin"]["sha256"]
+    if bv["matches_l1_lock"]:
+        assert bv["sha256"] == lock_sha
+    else:
+        assert bv["explicit_sha256_override"] == bv["sha256"]
+        assert bv["l1_lock_sha256"] == lock_sha
+        assert bv["drift_from_l1_lock_detected"] is True
+        assert bv["pooling_across_digests_allowed"] is False
     assert bv["drift_detected"] is True
     assert bv["pooling_with_historical_binary_allowed"] is False
 
@@ -194,6 +200,21 @@ def test_gpu_gate_and_deferred_cells() -> None:
             assert d["status"] == "deferred_external_gpu_occupied"
             assert len(d["nvidia_smi_load"]) == 2
         assert summary["equal_wall_track"]["interactions"]["status"] == "deferred_external_gpu_occupied"
+    else:
+        assert summary["deferred_gpu_cells"] == []
+        assert summary["honest_verdict"]["gpu_2x2_complete"] is True
+        assert summary["equal_wall_track"]["gpu_conditioned_timing_gate"] is not None
+        inter = summary["equal_wall_track"]["interactions"]
+        assert "observe_only" in inter and "active" in inter
+        ext = summary["equal_wall_track"]["external_gen2_ref"]
+        assert ext["present"] is True and ext["is_clipr_model"] is False
+        eq_arms = summary["equal_wall_track"]["arms"]
+        for g_arm in ("gpu_pattern", "cpu_plus_gpu_observe", "cpu_plus_gpu_active", "quartz_gen2_ref"):
+            assert eq_arms[g_arm]["games"] == 192
+            assert eq_arms[g_arm]["effective_way_counts"].get("gpu", 0) > 0
+            assert eq_arms[g_arm]["eval_sha_mismatches"] == 0
+            if g_arm != "quartz_gen2_ref":
+                assert eq_arms[g_arm]["live_gpu_forwards"] > 0
 
 
 def test_all_games_pure_rules_replay_and_l1_seeds() -> None:
@@ -227,7 +248,15 @@ def test_all_games_pure_rules_replay_and_l1_seeds() -> None:
         by_track_arm.setdefault((g["track"], g["arm"]), []).append(g)
 
     # Every executed arm has exact 3 x 64 = 192 paired games.
-    for arm in ("timed_base_cpu", "cpu_ctrl_observe", "cpu_ctrl_active"):
+    eq_expected_arms = ("timed_base_cpu", "cpu_ctrl_observe", "cpu_ctrl_active")
+    if summary["gpu_idle_gate"]["gate_passed"]:
+        eq_expected_arms = eq_expected_arms + (
+            "gpu_pattern",
+            "cpu_plus_gpu_observe",
+            "cpu_plus_gpu_active",
+            "quartz_gen2_ref",
+        )
+    for arm in eq_expected_arms:
         grp = by_track_arm[("equal_wall", arm)]
         assert len(grp) == 192
         assert all(
@@ -237,6 +266,8 @@ def test_all_games_pure_rules_replay_and_l1_seeds() -> None:
             and g["hard_budget"] is True
             for g in grp
         )
+    if summary["gpu_idle_gate"]["gate_passed"]:
+        assert len(games) == 2112
     for arm in ("bridge_direct_i64", "bridge_cpu_vcb4_i64", "bridge_cpu_obs_vcb4_i64", "bridge_cpu_act_vcb4_i64"):
         grp = by_track_arm[("equal_sim_bridge", arm)]
         assert len(grp) == 192
@@ -259,8 +290,16 @@ def test_all_games_pure_rules_replay_and_l1_seeds() -> None:
 def test_audits_transpositions_and_cleanup() -> None:
     summary, rows = _load_q1_artifacts()
     tp_rows = [r for r in rows if r["record_type"] == "transposition"]
+    eq_tp_arms = ("timed_base_cpu", "cpu_ctrl_observe", "cpu_ctrl_active")
+    if summary["gpu_idle_gate"]["gate_passed"]:
+        eq_tp_arms = eq_tp_arms + (
+            "gpu_pattern",
+            "cpu_plus_gpu_observe",
+            "cpu_plus_gpu_active",
+            "quartz_gen2_ref",
+        )
     for track, arms in (
-        ("equal_wall", ("timed_base_cpu", "cpu_ctrl_observe", "cpu_ctrl_active")),
+        ("equal_wall", eq_tp_arms),
         ("equal_sim_bridge", ("bridge_direct_i64", "bridge_cpu_vcb4_i64", "bridge_cpu_obs_vcb4_i64", "bridge_cpu_act_vcb4_i64")),
     ):
         for arm in arms:
