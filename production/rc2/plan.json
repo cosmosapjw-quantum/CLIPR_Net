@@ -122,7 +122,7 @@
       "evidence": "production/rc2/validation/L1/lock.json",
       "accept": "기존 모든 파일럿과 서로소, 검정력 90% 목표와 표본 산정 근거, 평가 전 커밋 확인",
       "on_failure": "잠금 실패 시 확인 자료 생성 금지",
-      "status": "planned"
+      "status": "reviewed"
     },
     {
       "id": "B1",

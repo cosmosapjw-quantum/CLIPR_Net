@@ -1,0 +1,184 @@
+{
+  "node": "L1",
+  "accepted": true,
+  "reviewer": "independent_rc2_reviewer_l1",
+  "source_commit": "23c3301116ed82b8138bf78848e2d74e6d45a4c6",
+  "scope": "Independent pre-evaluation audit of RC2 L1 lock artifact production/rc2/validation/L1/lock.json, studies/rc2/lock_protocol.py, and studies/rc2/tests/test_l1_lock.py at commit 23c3301116ed82b8138bf78848e2d74e6d45a4c6 against parent 755b353282af5be5938b5126e2647dbf0a2b9b86: commit/tree/checksum integrity, packaged-file exclusion, public-safe hygiene, independent full-repo prior-seed scan (without importing lock_protocol.py), seed pool expansion and derived-offset disjointness, independent pilot variance/power/sample-size recount from production/rc2/pilots/budget.json, protocol constants (350/700 ms budgets, 14 cost phases, timing gates, multiplicity, identifiability thresholds, delta_min, inconclusive rule), input SHA-256 verification, live runtime/default/QUARTZ_BIN audit, pre-evaluation commit ordering, 2x byte-deterministic rebuild, and pytest execution.",
+  "limitations": "1) Live QUARTZ_BIN digest (d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345, 31807232 bytes) differs from the historical pilot binary digest recorded in parity.json and controller.json (09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400); Q1 must confirm or re-qualify the live binary before execution and must not pool runs from differing binary digests. 2) Q1 block bases use +100 block spacing and +1000 category spacing (arena_base 44071x01, opponent_base 44072x01, probe_base 44073x01, reset_base 44074x01, withdraw_base 44075x01); downstream Q1 code must not reuse the pilot quartz_2x2.py multiplicative strides (slot_idx*101, *31, *97) or probe_seed_base+1000 (which would collide with reset_base) against L1 bases. 3) Under worst-case unmatched pilot variance (overlap=0.0, roles_minus_direct, 1 deadline miss), R5's N=24 cluster seeds yield 77.19% power (n_req_t=34 unadjusted, 47 Holm-4) and fall below chi-square 95% upper-bound SD sample sizes (n_req_t_sd_upper95=50 at overlap=0.7), while A1 (N=6 CPU, N=4 CUDA) and Q1 (3 seed blocks) have large normalized MDEs (1.6704, 2.5069, 3.9234 SD units); D1 must enforce the locked inconclusive rule without early stopping or post-hoc expansion and should also evaluate multiplicity-adjusted n_req_t(s_obs) alongside unadjusted alpha=0.05. 4) Q1.bootstrap_seed (44009999) sits 1 below main_block_range [44010000, 44089999] and outside Q1.reserved_range [44070000, 44089999] (zero collisions verified). 5) lock.json input_sha256 pins 24 study/pilot/plan/doc/tool files rather than every src/clipr_net/*.py file; downstream runs must also record exact commit SHAs and full artifact hashes. 6) L1 establishes pre-evaluation locking only and confers zero confirmatory empirical claim or release approval.",
+  "sha256": "5e92affe47fd0813fff394f888b8a92f92d3fd79f78a04ee13346d2bcdd6e96f",
+  "checks": {
+    "commit_and_parent": {
+      "passed": true,
+      "head": "23c3301116ed82b8138bf78848e2d74e6d45a4c6",
+      "parent": "755b353282af5be5938b5126e2647dbf0a2b9b86",
+      "branch": "repair/v1.3.0rc2",
+      "clean_tree_at_review_start": true,
+      "sha256sums_ok": true,
+      "packaged_sources_untouched": true,
+      "protected_files_untouched": true
+    },
+    "hygiene_and_scope": {
+      "passed": true,
+      "diff_files": [
+        "SHA256SUMS",
+        "production/rc2/validation/L1/lock.json",
+        "studies/rc2/__init__.py",
+        "studies/rc2/lock_protocol.py",
+        "studies/rc2/tests/test_l1_lock.py"
+      ],
+      "hygiene_hits": 0
+    },
+    "independent_seed_audit": {
+      "passed": true,
+      "imported_lock_protocol": false,
+      "files_scanned": 379,
+      "independent_key_based_prior_seeds": 746,
+      "lock_reported_prior_seeds": 1032,
+      "lock_max_prior_seed": 33029999,
+      "v1_confirm_range": [9001, 9128],
+      "v1_confirm_count": 128,
+      "total_l1_expanded_seeds": 1539,
+      "per_node_counts": {
+        "B1": 33,
+        "R3": 73,
+        "R4": 168,
+        "J2": 193,
+        "R5": 27,
+        "A1": 27,
+        "Q1": 1018
+      },
+      "pairwise_node_and_range_disjoint": true,
+      "prior_collisions": 0,
+      "v1_confirm_collisions": 0,
+      "derived_offsets_checked": [1000000, 2000000, 3000000],
+      "derived_offset_seeds_checked": 4617,
+      "derived_offset_collisions": 0,
+      "quartz_probe_plus500_collisions": 0,
+      "integer_hits_in_44009999_to_47089999_excluding_float_fractions": 0
+    },
+    "independent_power_and_sample_size": {
+      "passed": true,
+      "pilot_source": "production/rc2/pilots/budget.json",
+      "pilot_rows": 72,
+      "alpha_two_sided": 0.05,
+      "target_power": 0.9,
+      "delta_min_accuracy_pp": 0.01,
+      "condition_contrast_rows_verified": 12,
+      "primary_focus_rows_verified": 4,
+      "game_margin_mdes_verified": {
+        "A1_cpu_n6_mde_in_sd_units": 1.6704,
+        "A1_cuda_n4_mde_in_sd_units": 2.5069,
+        "Q1_blocks_n3_mde_in_sd_units": 3.9234,
+        "Q1_paired_games_n192_bernoulli_worst_case_se": 0.036084
+      },
+      "mc_crosscheck_n24_sd_001734327": {
+        "analytic_power": 0.7719,
+        "mc_power_200k": 0.7712
+      },
+      "nct_tail_symmetry_verified": true,
+      "recount_errors": 0,
+      "inconclusive_rule_enabled": true,
+      "no_optional_early_stopping": true,
+      "no_unlocked_sample_expansion": true
+    },
+    "protocol_and_environment": {
+      "passed": true,
+      "budgets_ms": [350.0, 700.0],
+      "cost_phases_count": 14,
+      "timing_gates": {
+        "hard_misses": 0,
+        "stage_misses": 0,
+        "median_ratio_max": 1.05,
+        "p90_ratio_max": 1.1
+      },
+      "multiplicity": {
+        "method": "cluster_bootstrap_simultaneous_ci_plus_holm_bonferroni",
+        "bootstrap_resamples": 4000,
+        "simultaneous_ci_level": 0.95,
+        "holm_bonferroni_alpha": 0.05,
+        "optional_early_stopping": false
+      },
+      "r4_identifiability_thresholds": {
+        "quad_equiv_tol_max": 1e-12,
+        "subspace_frobenius_max": 0.25,
+        "intervention_sign_acc_min": 0.9,
+        "jacobian_cond_max": 10.0,
+        "null_fdr_max": 0.05
+      },
+      "delta_min": {
+        "R5": 0.01,
+        "J2": 0.01,
+        "A1": 0.05,
+        "Q1": 0.05
+      },
+      "input_sha256_verified": 24,
+      "runtime_defaults_verified": {
+        "clipr_version": "1.3.0rc2.dev0",
+        "policies_default": "direct",
+        "default_style": "mlp",
+        "quartz_cpu_mode": "observe_only",
+        "quartz_active": false,
+        "quartz_cpu_plus_gpu": false
+      },
+      "quartz_bin_drift_honestly_disclosed": true,
+      "quartz_bin_live_sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
+      "quartz_bin_historical_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400"
+    },
+    "pre_eval_ordering_and_determinism": {
+      "passed": true,
+      "validation_entries_present": ["L1/lock.json"],
+      "validation_entries_at_parent_commit": [],
+      "downstream_validation_data_present": false,
+      "plan_baseline_commit_matches": true,
+      "rebuild_2x_byte_identical": true,
+      "lock_bytes": 41306,
+      "lock_sha256": "5e92affe47fd0813fff394f888b8a92f92d3fd79f78a04ee13346d2bcdd6e96f",
+      "pytest_l1_lock": "13 passed in 5.38s"
+    }
+  },
+  "findings": [
+    {
+      "severity": "advisory",
+      "id": "L1-F1",
+      "summary": "QUARTZ_BIN binary digest drifted from historical F3/F4/G03/G04/G05 pilots (09b2386a... -> d7cb9a79...); lock.json honestly records drift_detected=true and gates Q1 on re-qualifying QUARTZ_BIN before execution."
+    },
+    {
+      "severity": "advisory",
+      "id": "L1-F2",
+      "summary": "Q1 block bases are spaced by +100 across blocks and +1000 across categories (probe_base -> reset_base); Q1 implementation must not apply pilot quartz_2x2.py multiplicative strides or probe_seed_base+1000 to L1 bases."
+    },
+    {
+      "severity": "advisory",
+      "id": "L1-F3",
+      "summary": "R5 N=24 is adequately powered (99.62%) under matched overlap=0.7 roles_minus_direct pilot SD (n_req_t=13, Holm-4=18), but below n_req_t=34 under unmatched overlap=0.0 pilot SD and below chi2 upper-95 SD bounds (50/140); A1 (N=6/4) and Q1 (3 blocks) also have large normalized MDEs. Realized-variance inconclusive gating is mandatory."
+    },
+    {
+      "severity": "info",
+      "id": "L1-F4",
+      "summary": "All 5 regex matches in [44009999..47089999] during broad text scanning of prior files were confirmed to be fractional digits of floating-point timings/values rather than integer seeds."
+    },
+    {
+      "severity": "info",
+      "id": "L1-F5",
+      "summary": "Q1.bootstrap_seed (44009999) lies outside main_block_range [44010000, 44089999] and Q1.reserved_range [44070000, 44089999], with zero prior or internal collisions."
+    },
+    {
+      "severity": "info",
+      "id": "L1-F6",
+      "summary": "lock.json input_sha256 hashes 24 study/pilot/plan/doc/tool inputs rather than src/clipr_net/*.py; downstream nodes must record exact git commit SHAs alongside artifact hashes."
+    }
+  ],
+  "allowed_claims": [
+    "RC2 L1 lock artifact production/rc2/validation/L1/lock.json is byte-deterministic across 2x rebuilds and verified at SHA-256 5e92affe47fd0813fff394f888b8a92f92d3fd79f78a04ee13346d2bcdd6e96f.",
+    "All 1539 allocated L1 seeds (including expanded Q1 ranges and +1M/+2M/+3M derived offsets on R3/R5 and all L1 pools) are pairwise disjoint and disjoint from audited prior repo seeds and v1 confirm range [9001, 9128].",
+    "Pilot variance, paired-t/z sample sizes, Holm-adjusted sample sizes, power at N=24/32, MDEs, and game-margin sensitivities in lock.json match independent recount from production/rc2/pilots/budget.json.",
+    "Pre-evaluation ordering holds: no B1..Q1, D1, P1..P3, or Z1 validation data exists at commit 23c3301116ed82b8138bf78848e2d74e6d45a4c6.",
+    "Live QUARTZ_BIN digest drift relative to historical pilots is transparently recorded and gated for Q1."
+  ],
+  "disallowed_claims": [
+    "Any claim of confirmatory empirical performance, superiority, or equivalence for R3, R4, J2, R5, A1, or Q1.",
+    "Any claim that R5 N=24 guarantees 90% power under worst-case unmatched pilot variance or chi-square upper-95 SD bounds, or that A1/Q1 can detect small score-rate effects below their MDE.",
+    "Any claim that live QUARTZ_BIN matches the historical pilot binary digest 09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400.",
+    "Any release, tag, publication, or default-policy promotion approval (publication remains held_before_tag; defaults remain direct/mlp/observe_only)."
+  ]
+}
