@@ -1,0 +1,1935 @@
+{
+  "claims": [
+    {
+      "allowed_claims": [
+        "tr(Q_ca S) is GL(4) gauge-invariant and numerically reducible to the quadratic summary S."
+      ],
+      "ci_note": "Deterministic algebraic identity verified across 24 seeds to <= 1e-12.",
+      "classification": "ESTABLISHED_REDUCTION",
+      "disallowed_claims": [
+        "Basis coordinates are uniquely identified under GL(r).",
+        "Default policy should change."
+      ],
+      "effect_size": {
+        "max_glr_diff": 1.3322676295501878e-15,
+        "max_quad_diff": 8.881784197001252e-16,
+        "r5_gauge_max_diff": 4.440892098500626e-16
+      },
+      "failure_modes": [
+        "Does not identify individual basis coordinates under GL(r); response/subspace only."
+      ],
+      "hypothesis": "Role-basis score tr(Q_ca S) is exact under GL(4) gauge transformations and admits exact quadratic reduction.",
+      "id": "C01_R4a_gauge_glr_quadratic_reduction",
+      "node": "R4",
+      "proof_or_counterexample": "Numerical identity across 24 seeds: GL(4) diff 1.33e-15, quadratic diff 8.88e-16, R5 gauge diff 4.44e-16.",
+      "simultaneous_ci95": null,
+      "validity_scope": "Quadratic trace functional tr(Q_ca S) on invertible GL(r) transforms."
+    },
+    {
+      "allowed_claims": [
+        "Second-moment S is provably insufficient; direct 4th-moment statistic solves the counterexample (1.0000 across 24 seeds)."
+      ],
+      "ci_note": "Exact deterministic counterexample witness verified in float64.",
+      "classification": "ESTABLISHED_REDUCTION",
+      "disallowed_claims": [
+        "Iterative role fields are necessary over direct 4th-moment statistics."
+      ],
+      "effect_size": {
+        "direct_fourth_moment_acc": 1.0,
+        "iterative_role_field_acc": 0.786947,
+        "quadratic_S_only_acc": 0.497396
+      },
+      "failure_modes": [
+        "Any model depending solely on S collapses to chance (~0.4974) on matched-S pairs."
+      ],
+      "hypothesis": "Second-moment matrix S is sufficient for 4th-moment bundle discrimination.",
+      "id": "C02_R4e_same_S_fourth_moment_counterexample",
+      "node": "R4",
+      "proof_or_counterexample": "Counterexample witnesses a=[-1,-1,1,1], b=[-sqrt(2),0,0,sqrt(2)]: S_a == S_b == 4/3 (|diff| <= 1e-12), fourth-power sum 4.0 vs 8.0.",
+      "simultaneous_ci95": null,
+      "validity_scope": "Distributions matching second-moment matrix S while differing in 4th moment."
+    },
+    {
+      "allowed_claims": [
+        "Under both locked CPU budgets, clipr_selective_reentry fails to beat simple baselines and reduces to direct_quadratic or direct_fourth_moment."
+      ],
+      "classification": "NEGATIVE_RESULT",
+      "disallowed_claims": [
+        "clipr_selective_reentry achieves superiority over simple baselines.",
+        "Promote selective reentry to runtime default."
+      ],
+      "effect_size": {
+        "long_best_diff": 0.005697,
+        "long_worst_diff": -0.239095,
+        "short_best_diff": -0.000326,
+        "short_worst_diff": -0.245931
+      },
+      "failure_modes": [
+        "Underperforms threshold_fixed_stat/direct_fourth_moment by -24.6 pp (short) and -23.9 pp (long) on same_S_fourth_moment."
+      ],
+      "hypothesis": "clipr_selective_reentry beats every simple baseline by simultaneous 95% CI lower bound > +1.0 pp under equal 350 ms and 700 ms budgets.",
+      "id": "C03_R5_reduction_to_simple_baselines",
+      "node": "R5",
+      "proof_or_counterexample": "960 timing-valid runs (24 seeds x 20 arms x 2 budgets): all 70 primary contrasts fail > +1.0 pp; formally reduced to direct_quadratic and direct_fourth_moment.",
+      "simultaneous_ci95": {
+        "long_max_lower_bound": -0.028809,
+        "long_worst": [
+          -0.2736,
+          -0.20459
+        ],
+        "short_max_lower_bound": -0.013672,
+        "short_worst": [
+          -0.266764,
+          -0.225098
+        ]
+      },
+      "validity_scope": "CPU single-thread equal-wall 350 ms and 700 ms synthetic benchmark suite."
+    },
+    {
+      "allowed_claims": [
+        "ALIN fixed ring does not exceed ablate_alin_graph or alin_random_graph; attention skip preserves exact logits at fewer executed edges."
+      ],
+      "ci_note": "Descriptive mean comparison across 24 seeds at equal long budget; attention-skip equivalence checked separately.",
+      "classification": "NEGATIVE_RESULT",
+      "disallowed_claims": [
+        "ALIN topology drives end-to-end accuracy superiority."
+      ],
+      "effect_size": {
+        "ablate_alin_graph": 0.578125,
+        "alin_fixed_ring": 0.573242,
+        "alin_random_graph": 0.578613,
+        "clipr_selective_reentry": 0.568685
+      },
+      "failure_modes": [
+        "Graph structure adds no accuracy gain over random graph or graph ablation at matched budget."
+      ],
+      "hypothesis": "Equal-edge ALIN graph outperforms graph ablation on overlap_0.7_quadratic.",
+      "id": "C04_R5_alin_and_attention_skip",
+      "node": "R5",
+      "proof_or_counterexample": "Long budget overlap_0.7_quadratic means: alin_fixed_ring 0.5732, alin_random_graph 0.5786, ablate_alin_graph 0.5781, clipr_selective_reentry 0.5687. Attention skip matches dense_mask_only logits (max diff 0.0) at 1/3 edges (1.1027x microbenchmark median speedup).",
+      "simultaneous_ci95": null,
+      "validity_scope": "R5 CPU synthetic benchmark; attention skip speedup is microbenchmark only."
+    },
+    {
+      "allowed_claims": [
+        "22 R5 (budget, arm) strata had zero reconstruction activations and remain unestimated."
+      ],
+      "ci_note": "Zero reconstruction activations in 22 (budget, arm) strata (11 arms x 2 budgets).",
+      "classification": "UNESTIMATED_ZERO_EXPOSURE",
+      "disallowed_claims": [
+        "Infer positive or negative own-activation reconstruction effect for zero-exposure arms."
+      ],
+      "effect_size": null,
+      "failure_modes": [
+        "Cannot estimate an effect for an unactivated mechanism."
+      ],
+      "hypothesis": "Own-activation iterative reconstruction effect is estimable for all 20 R5 arms at both budgets.",
+      "id": "C05_R5_zero_exposure_reconstruct",
+      "node": "R5",
+      "proof_or_counterexample": "Raw lineage_totals.reconstruct_activations == 0 across all 24 seeds in 22 (budget, arm) strata.",
+      "simultaneous_ci95": null,
+      "validity_scope": "R5 short and long budget runs for the 11 zero-reconstruction arms."
+    },
+    {
+      "allowed_claims": [
+        "Asymmetric synthetic roles satisfy signed-permutation intervention criteria (24 seeds); symmetric products do not."
+      ],
+      "ci_note": "24-seed threshold verification against locked R4 criteria (sign acc >= 0.90, jacobian cond <= 10.0).",
+      "classification": "NUMERICALLY_CONFIRMED_SCOPED",
+      "disallowed_claims": [
+        "General real-world role identifiability without asymmetry."
+      ],
+      "effect_size": {
+        "coord_selective_flip_acc_mean": 1.0,
+        "flip_sign_acc_mean": 0.996925,
+        "jacobian_cond_mean": 1.141463,
+        "role_swap_coord_match_mean": 0.999837,
+        "symmetric_control_level": "response_or_subspace_only",
+        "threshold_passed": true
+      },
+      "failure_modes": [
+        "Fails on symmetric product control (identification_level='none')."
+      ],
+      "hypothesis": "Asymmetric identifiable roles achieve signed-permutation identification under targeted interventions.",
+      "id": "C06_R4d_asymmetric_signed_permutation",
+      "node": "R4",
+      "proof_or_counterexample": "coord_selective_flip_acc=1.0000, role_swap_coord_match=0.999837, flip_sign_acc=0.996925, jacobian_cond=1.1415; symmetric control stays 'none'.",
+      "simultaneous_ci95": null,
+      "validity_scope": "Synthetic asymmetric role benchmark with explicit interventions."
+    },
+    {
+      "allowed_claims": [
+        "Subspace recovery meets the 0.25 threshold at rho=0.0 and mean rho=0.5, fails at rho=0.7, and collapses to rank 1 at degenerate rho=1.0."
+      ],
+      "ci_note": "24-seed threshold checks against locked subspace_frobenius_max=0.25.",
+      "classification": "NUMERICALLY_CONFIRMED_SCOPED",
+      "disallowed_claims": [
+        "Subspace recovery succeeds uniformly across all overlaps."
+      ],
+      "effect_size": {
+        "rho_0.0": {
+          "eff_rank_mean": 1.993811,
+          "frob_mean": 0.058102,
+          "passed": true
+        },
+        "rho_0.5": {
+          "eff_rank_mean": 1.729608,
+          "frob_mean": 0.120804,
+          "passed": true
+        },
+        "rho_0.7": {
+          "eff_rank_mean": 1.314473,
+          "frob_mean": 0.503704,
+          "passed": false
+        },
+        "rho_1.0": {
+          "effective_rank_mean": 1.001832,
+          "identification_level": "none",
+          "threshold_passed": true
+        }
+      },
+      "failure_modes": [
+        "Unreliable high-overlap regime: rho=0.5 shows high tail SD and rho=0.7 fails the locked threshold."
+      ],
+      "hypothesis": "Subspace recovery under unseen rotations remains below Frobenius error 0.25 across overlap rho in {0.0, 0.5, 0.7, 1.0}.",
+      "id": "C07_R4b1_rotation_overlap_sweep",
+      "node": "R4",
+      "proof_or_counterexample": "Passes at rho=0.0 (0.0581) and rho=0.5 (0.1208, SD 0.281), FAILS at rho=0.7 (0.5037 > 0.25, level='none'), collapses to rank 1.002 at rho=1.0 (expected 'none').",
+      "simultaneous_ci95": null,
+      "validity_scope": "R4 synthetic unseen-rotation sweep (24 seeds per overlap)."
+    },
+    {
+      "allowed_claims": [
+        "Hidden context breaks subspace identifiability despite near-matching held-out accuracy."
+      ],
+      "ci_note": "24-seed comparison of observed vs hidden-context blind models.",
+      "classification": "NEGATIVE_RESULT",
+      "disallowed_claims": [
+        "Good predictive accuracy establishes latent role identification."
+      ],
+      "effect_size": {
+        "hidden_blind_acc_mean": 0.77596,
+        "hidden_blind_frob_mean": 1.229604,
+        "observed_acc_mean": 0.783447,
+        "observed_frob_mean": 0.061111,
+        "threshold_passed": false
+      },
+      "failure_modes": [
+        "High predictive accuracy masks severe subspace misidentification under unobserved context."
+      ],
+      "hypothesis": "Subspace identifiability is preserved when context is hidden.",
+      "id": "C08_R4c_hidden_context_identifiability",
+      "node": "R4",
+      "proof_or_counterexample": "Blind hidden-context subspace Frobenius error 1.2296 > 0.25 (response cosine 0.5365) vs observed 0.0611 (cosine 0.9905), while accuracy differs by only 0.75 pp (0.7760 vs 0.7834).",
+      "simultaneous_ci95": null,
+      "validity_scope": "R4 context-switching identifiability benchmark."
+    },
+    {
+      "allowed_claims": [
+        "Scoped synthetic responses match expected symmetries and reversal tracking trade-offs."
+      ],
+      "ci_note": "24-seed synthetic diagnostics; no superiority claim over MLP in (g).",
+      "classification": "NUMERICALLY_CONFIRMED_SCOPED",
+      "disallowed_claims": [
+        "Role net beats MLP on cubic/quartic tasks.",
+        "Online tracking dominates frozen models across all phases."
+      ],
+      "effect_size": {
+        "f": {
+          "double_flip_invariance_mean": 1.0,
+          "nonlinear_mlp_acc_mean": 1.0,
+          "pairwise_interaction_acc_mean": 1.0,
+          "univariate_linear_acc_mean": 0.501221
+        },
+        "g": {
+          "direct_poly34_stat_acc_mean": 0.774333,
+          "nonlinear_mlp_acc_mean": 0.886882,
+          "nonlinear_role_net_acc_mean": 0.890869,
+          "quadratic_S_only_acc_mean": 0.809733
+        },
+        "h": {
+          "frozen_reappearance_pos_mean": 0.930013,
+          "frozen_sign_reversal_mean": 0.072266,
+          "online_reappearance_pos_mean": 0.810221,
+          "online_sign_reversal_mean": 0.874675
+        }
+      },
+      "failure_modes": [
+        "Online tracker forgets phase-1 positive mapping on reappearance (-12.0 pp vs frozen)."
+      ],
+      "hypothesis": "Synthetic interaction benchmarks (f zero-marginal product, g cubic/quartic, h reversal/reappearance) pass locked scoped diagnostics.",
+      "id": "C09_R4f_g_h_scoped_properties",
+      "node": "R4",
+      "proof_or_counterexample": "(f) double-flip invariance 1.0000, univariate 0.5012, pairwise/MLP 1.0000; (g) role net 0.8909 vs MLP 0.8869 (+0.40 pp, near-tied); (h) online tracker recovers sign_reversal 0.8747 vs frozen 0.0723 but drops on reappearance_pos (0.8102 vs 0.9300).",
+      "simultaneous_ci95": null,
+      "validity_scope": "R4 synthetic regime-specific probes (response/subspace only)."
+    },
+    {
+      "allowed_claims": [
+        "Observed null false-ID count is 0/24 (BH-FDR 0.0), with exact binomial upper 95% bound 0.1425."
+      ],
+      "ci_note": "Exact binomial Clopper-Pearson 95% CI for 0/24 joint false identifications.",
+      "classification": "NUMERICALLY_CONFIRMED_SCOPED",
+      "disallowed_claims": [
+        "True false-ID probability is proven <= 0.05 at 95% confidence from N=24 alone."
+      ],
+      "effect_size": {
+        "bh_fdr_fp_count": 0,
+        "held_out_acc_mean": 0.503499,
+        "joint_false_id_count": 0,
+        "raw_fp_count": 1
+      },
+      "failure_modes": [
+        "Small N=24 leaves exact upper 95% confidence bound at 14.25%."
+      ],
+      "hypothesis": "Pure fair-coin null yields controlled false-identification rate <= 0.05.",
+      "id": "C10_R4i_null_false_id_control",
+      "node": "R4",
+      "proof_or_counterexample": "BH-FDR FP 0/24, joint false-ID 0/24 (CP95 [0.0, 0.1425]), raw FP 1/24 (CP95 [0.0011, 0.2112]).",
+      "simultaneous_ci95": [
+        0.0,
+        0.142474
+      ],
+      "validity_scope": "24-seed fair-coin null synthetic setting."
+    },
+    {
+      "allowed_claims": [
+        "R3 training pipeline enforces no-leak and permutation-equivariance contracts."
+      ],
+      "ci_note": "Deterministic software/protocol audit across 192 CPU runs (72 unique seeds).",
+      "classification": "IMPLEMENTATION_VERIFIED",
+      "disallowed_claims": [
+        "R3 proves autonomous role discovery outperforms simple baselines."
+      ],
+      "effect_size": {
+        "max_perm_equiv_diff": 1.0658141036401503e-14,
+        "min_arrival_lag": 2,
+        "n_runs": 192
+      },
+      "failure_modes": [
+        "Implementation verification does not imply downstream accuracy superiority."
+      ],
+      "hypothesis": "Autonomous role-discovery training satisfies permutation equivariance, arrival lag, and contamination-isolation invariants.",
+      "id": "C11_R3_autonomous_no_leak_training",
+      "node": "R3",
+      "proof_or_counterexample": "Contamination tests all passed (unselected flip diff 0.0, latent-axis perm relabel diff 0.0); max_perm_equiv_diff <= 1.78e-14.",
+      "simultaneous_ci95": null,
+      "validity_scope": "R3 CPU-only training runs on L1-locked seeds."
+    },
+    {
+      "allowed_claims": [
+        "random_bundle_joint fails to beat cheap_proxy or direct_reinvest in any tested non-null world."
+      ],
+      "ci_note": "Global simultaneous 95% cluster-bootstrap CI over all 24 primary contrasts (N=32 seeds/world).",
+      "classification": "NEGATIVE_RESULT",
+      "disallowed_claims": [
+        "Joint bundle proposal improves deployed accuracy over simple controls."
+      ],
+      "effect_size": {
+        "complementary_xor_vs_cheap_proxy": -0.064758,
+        "complementary_xor_vs_direct_reinvest": -0.032485,
+        "disappear_reenter_vs_cheap_proxy": -0.032994,
+        "sign_reversal_vs_cheap_proxy": -0.046731
+      },
+      "failure_modes": [
+        "Attention module slightly degrades accuracy vs joint_no_attention; 7-arm raw timing is unmatched."
+      ],
+      "hypothesis": "random_bundle_joint outperforms every simple control by simultaneous 95% CI lower bound > +1.0 pp across non-null worlds.",
+      "id": "C12_J2_joint_proposal_net_utility",
+      "node": "J2",
+      "proof_or_counterexample": "cheap_proxy and direct_reinvest outperform random_bundle_joint in all 3 non-null worlds; joint_no_attention also edges out random_bundle_joint in all 3 non-null worlds; 7-arm raw timing ratio 1.1608 > 1.05.",
+      "simultaneous_ci95": [
+        -0.06999,
+        -0.059526
+      ],
+      "validity_scope": "J2 prospective CPU synthetic worlds (896 runs)."
+    },
+    {
+      "allowed_claims": [
+        "All 16 zero-paid J2 strata are strictly unestimated_zero_exposure; null FWER is 0/32 (CP95 [0.0, 0.1089])."
+      ],
+      "ci_note": "CP95 shown is for null FWER (0/32) on random_bundle_joint; paid==0 strata have no estimable reconstruction effect.",
+      "classification": "UNESTIMATED_ZERO_EXPOSURE",
+      "disallowed_claims": [
+        "Claim zero-exposure arms had zero or positive reconstruction effect."
+      ],
+      "effect_size": null,
+      "failure_modes": [
+        "Null conditional FDR is undefined when accepted==0."
+      ],
+      "hypothesis": "Activated reconstruction effect is estimable for all 28 (world, arm) cells in J2.",
+      "id": "C13_J2_zero_exposure_strata",
+      "node": "J2",
+      "proof_or_counterexample": "16 (world, arm) strata had total_paid == 0 (all 7 arms in null, plus direct_reinvest, unary_screen, cheap_proxy in all 3 non-null worlds).",
+      "simultaneous_ci95": [
+        0.0,
+        0.108881
+      ],
+      "validity_scope": "J2 896-run suite."
+    },
+    {
+      "allowed_claims": [
+        "Under matched CPU wall-clock time, az_net_puct significantly underperforms uniform_puct (-0.1153, p_holm=0.00753); fixed-sim evaluations reverse this sign by omitting neural latency."
+      ],
+      "ci_note": "Simultaneous 95% cluster-bootstrap diff CI vs 0.50 null across N=6 training seeds (timing-eligible vs uniform_puct only).",
+      "classification": "NEGATIVE_RESULT",
+      "disallowed_claims": [
+        "az_net_puct demonstrates equal-wall transfer superiority.",
+        "Use fixed-sim results as equal-wall evidence."
+      ],
+      "effect_size": {
+        "fixed_sims32_vs_heuristic_ab": -0.1625,
+        "fixed_sims32_vs_uniform_puct": 0.227778,
+        "vs_heuristic_ab_diff": -0.248611,
+        "vs_uniform_puct_diff": -0.115278
+      },
+      "failure_modes": [
+        "All 6 CPU training ledgers exceeded flat 10.0 ms gap tolerance (170.0..341.1 ms).",
+        "heuristic_ab timing ratio 1.4092 > 1.05 invalidates superiority comparison against heuristic_ab.",
+        "CUDA slice deferred."
+      ],
+      "hypothesis": "az_net_puct beats uniform_puct and heuristic_ab by >= +0.05 score rate under equal CPU wall-clock budget.",
+      "id": "C14_A1_cpu_equal_wall_transfer",
+      "node": "A1",
+      "proof_or_counterexample": "1,440 non-diagnostic arena games + 960 selfplay games replayed cleanly. Timing-eligible uniform_puct matchup yields 0.3847 (p_holm=0.00753, significantly worse); heuristic_ab matchup is timing-ineligible (med_ratio=1.4092) and scores 0.2514. Fixed sims=32 flips uniform_puct to 0.7278 while still losing to heuristic_ab (0.3375).",
+      "simultaneous_ci95": [
+        -0.168056,
+        -0.0625
+      ],
+      "validity_scope": "A1 CPU-only transfer suite (mnk_3x3_3_diagnostic excluded; 6 seeds)."
+    },
+    {
+      "allowed_claims": [
+        "Q1 CPU equal-wall is time_unmatched_invalid_for_superiority with zero observed score difference across 3 blocks; active mode stays OFF."
+      ],
+      "ci_note": "Equal-wall contrasts are [0.0, 0.0] with failed timing gate (median_ratio=1.9148 > 1.05); CI shown is companion equal-sim bridge only.",
+      "classification": "INCONCLUSIVE_UNDERPOWERED",
+      "disallowed_claims": [
+        "Promote Quartz CPU active mode.",
+        "Treat equal-sim bridge as equal-wall superiority evidence."
+      ],
+      "effect_size": {
+        "active_minus_base": 0.0,
+        "active_minus_observe": 0.0,
+        "bridge_vcb4_minus_direct": 0.018229
+      },
+      "failure_modes": [
+        "~0.11 ms controller overhead nearly doubles 0.127 ms baseline median latency.",
+        "Zero move divergence prevents observing active benefit.",
+        "GPU 2x2 factorial cells all deferred."
+      ],
+      "hypothesis": "CPU active controller improves Quartz score rate by >= +0.05 over timed_base_cpu or cpu_ctrl_observe under equal wall-clock budget.",
+      "id": "C15_Q1_cpu_observe_vs_active_and_bridge",
+      "node": "Q1",
+      "proof_or_counterexample": "All 1,344 mnk_3x3_3_diagnostic games replayed cleanly. Equal-wall arms all scored 113W/76D/3L (0.7865) with 100% move match, despite 192 active interventions changing way/iters on 27.4% of states (exact_way_iters_match_rate=0.7264). Timing gate fails median_ratio=1.9148 > 1.05.",
+      "simultaneous_ci95": [
+        -0.015625,
+        0.052083
+      ],
+      "validity_scope": "Q1 3-block CPU equal-wall and equal-sim bridge tracks on mnk_3x3_3_diagnostic."
+    },
+    {
+      "allowed_claims": [
+        "Quartz CPU harness exhibits zero leakage, exact F3 pilot parity, and clean process teardown."
+      ],
+      "ci_note": "Deterministic integrity/replay audit.",
+      "classification": "IMPLEMENTATION_VERIFIED",
+      "disallowed_claims": [
+        "Harness integrity establishes active-controller efficacy."
+      ],
+      "effect_size": {
+        "games_replayed": 1344
+      },
+      "failure_modes": [
+        "Integrity checks do not prove controller utility."
+      ],
+      "hypothesis": "Live Quartz F3 reverification, cross-game reset, leakage audits, and child-process cleanup pass cleanly.",
+      "id": "C16_Q1_f3_integrity_and_cleanup",
+      "node": "Q1",
+      "proof_or_counterexample": "f3_reverification passed with exact pilot dataset parity; audits_all_passed=true; cleanup_clean=true.",
+      "simultaneous_ci95": null,
+      "validity_scope": "Q1 CPU execution harness and F3 binary contract."
+    },
+    {
+      "allowed_claims": [
+        "RC2 validation seed pools are strictly disjoint from pilots and each other; L1 power assumptions are transparently reproducible."
+      ],
+      "ci_note": "Exact seed set-disjointness audit and noncentral-t power calculation.",
+      "classification": "IMPLEMENTATION_VERIFIED",
+      "disallowed_claims": [
+        "Seed locking alone guarantees confirmatory power or positive results."
+      ],
+      "effect_size": {
+        "delta_min": 0.01,
+        "n_req_t_alpha005_pow090": 34,
+        "n_req_t_holm2_pow090": 40,
+        "n_req_t_holm4_pow090": 47,
+        "pilot_n": 6,
+        "pilot_paired_mean": 0.05761719,
+        "pilot_paired_sd": 0.01734327,
+        "power_at_n24_t": 0.771919
+      },
+      "failure_modes": [
+        "n=24 would be underpowered for a true +1.0 pp effect (though R5 observed negative gaps -4.3 to -24.6 pp)."
+      ],
+      "hypothesis": "Pre-evaluation lock guarantees disjoint seed pools and documents pilot-based sample-size adequacy.",
+      "id": "C17_L1_pre_eval_lock_and_power",
+      "node": "L1",
+      "proof_or_counterexample": "0 pairwise seed collisions across 7 RC2 nodes and 0 collisions with prior archived seeds; power analysis documents n_req_t=34 (alpha=0.05) / 40..47 (Holm) vs power=0.7719 at n=24 for +1.0 pp.",
+      "simultaneous_ci95": null,
+      "validity_scope": "RC2 pre-evaluation lock protocol."
+    },
+    {
+      "allowed_claims": [
+        "CPU 14-phase meter and fault-injection probes pass locked acceptance criteria."
+      ],
+      "ci_note": "Deterministic meter & fault-injection suite (30 valid CPU calibration runs, 11 CPU probes, 2 deferred CUDA records).",
+      "classification": "IMPLEMENTATION_VERIFIED",
+      "disallowed_claims": [
+        "Live exclusive CUDA timing meter is already certified."
+      ],
+      "effect_size": {
+        "cpu_long_median_ratio": 1.000233,
+        "cpu_short_median_ratio": 1.000478,
+        "record_count": 43
+      },
+      "failure_modes": [
+        "Exclusive CUDA event timing not yet run live."
+      ],
+      "hypothesis": "14-phase monotonic CPU meter and fault-injection probes detect fake waits, missing phases, overruns, and timing-ratio violations.",
+      "id": "C18_B1_cpu_meter_and_probes",
+      "node": "B1",
+      "proof_or_counterexample": "Short gate med_ratio=1.0005, long gate med_ratio=1.0002, 0 hard misses; 11/11 CPU and fault probes true (valid_cuda_executed=false pending idle GPU).",
+      "simultaneous_ci95": null,
+      "validity_scope": "CPU single-thread execution path."
+    },
+    {
+      "allowed_claims": [
+        "Exclusive CUDA calibration deferred until GPU is idle."
+      ],
+      "ci_note": "Live state read from B1/summary.json and B1/timing.jsonl.",
+      "classification": "DEFERRED_EXTERNAL_GPU",
+      "disallowed_claims": [
+        "Treat CPU calibration as live exclusive CUDA certification."
+      ],
+      "effect_size": null,
+      "failure_modes": [
+        "Shared-GPU timings are forbidden for superiority claims."
+      ],
+      "hypothesis": "Live exclusive CUDA event calibration and probe_valid_cuda pass locked gates.",
+      "id": "C19_B1_exclusive_cuda_calibration",
+      "node": "B1",
+      "proof_or_counterexample": "cuda_exclusive_ran=false due to non-exclusive external GPU occupancy.",
+      "simultaneous_ci95": null,
+      "validity_scope": "Exclusive idle CUDA GPU execution."
+    },
+    {
+      "allowed_claims": [
+        "A1 CUDA slice remains deferred until exclusive GPU access."
+      ],
+      "ci_note": "Live cuda_slice_status=deferred_external_gpu_occupied.",
+      "classification": "DEFERRED_EXTERNAL_GPU",
+      "disallowed_claims": [
+        "Claim CUDA transfer superiority prior to exclusive GPU run."
+      ],
+      "effect_size": null,
+      "failure_modes": [
+        "Cannot extrapolate CPU equal-wall loss or fixed-sim results to exclusive CUDA."
+      ],
+      "hypothesis": "az_net_puct transfer performance under exclusive CUDA equal-wall budget.",
+      "id": "C20_A1_cuda_transfer_slice",
+      "node": "A1",
+      "proof_or_counterexample": "A1 CUDA slice deferred (deferred_external_gpu_occupied).",
+      "simultaneous_ci95": null,
+      "validity_scope": "Exclusive idle CUDA transfer slice."
+    },
+    {
+      "allowed_claims": [
+        "Q1 GPU 2x2 factorial remains deferred; cpu_plus_gpu stays OFF."
+      ],
+      "ci_note": "deferred_gpu_cells=4.",
+      "classification": "DEFERRED_EXTERNAL_GPU",
+      "disallowed_claims": [
+        "Promote cpu_plus_gpu or claim positive CPU x GPU interaction."
+      ],
+      "effect_size": null,
+      "failure_modes": [
+        "CPU-only track cannot identify CPU x GPU interaction."
+      ],
+      "hypothesis": "CPU x GPU 2x2 factorial interaction in Quartz improves score rate by >= +0.05 without overruns.",
+      "id": "C21_Q1_gpu_2x2_factorial",
+      "node": "Q1",
+      "proof_or_counterexample": "All 4 GPU cells (gpu_pattern, cpu_plus_gpu_observe, cpu_plus_gpu_active, quartz_gen2_ref) deferred.",
+      "simultaneous_ci95": null,
+      "validity_scope": "Exclusive idle CUDA Quartz 2x2 factorial."
+    },
+    {
+      "allowed_claims": [
+        "Pilot baselines pass structural replay via tools/check_rc2_pilots.py and remain strictly pilot/development."
+      ],
+      "ci_note": "Pilot/development archive replayed via tools/check_rc2_pilots.py (promotion_allowed=false).",
+      "classification": "INCONCLUSIVE_UNDERPOWERED",
+      "disallowed_claims": [
+        "Cite any pilot baseline as confirmatory evidence or release promotion support."
+      ],
+      "effect_size": {
+        "arena_cpu_ratio": 0.99174,
+        "arena_cuda_ratio": 0.998382,
+        "budget_unmatched_count": 1
+      },
+      "failure_modes": [
+        "Small n=6 pilots, deadline miss in overlap=0.0, reused exploratory data."
+      ],
+      "hypothesis": "RC2 pilot baselines (budget, qfinal, factor, az cpu/cuda) serve only as development baselines, never confirmatory evidence.",
+      "id": "C22_PILOT_baseline_scope",
+      "node": "PILOTS",
+      "proof_or_counterexample": "budget.json has n=6 seeds with 1 deadline miss at overlap=0.0, null=False; all pilots carry promotion_allowed=false.",
+      "simultaneous_ci95": null,
+      "validity_scope": "Historical RC2 pilot/development artifacts only (NEVER confirmatory)."
+    }
+  ],
+  "classification_counts": {
+    "DEFERRED_EXTERNAL_GPU": 3,
+    "ESTABLISHED_REDUCTION": 2,
+    "IMPLEMENTATION_VERIFIED": 4,
+    "INCONCLUSIVE_UNDERPOWERED": 2,
+    "NEGATIVE_RESULT": 5,
+    "NUMERICALLY_CONFIRMED_SCOPED": 4,
+    "UNESTIMATED_ZERO_EXPOSURE": 2
+  },
+  "default_policy_change_allowed": false,
+  "deferred_gpu_slices": [
+    {
+      "blocking_reason": "Exclusive GPU calibration did not execute; cuda_exclusive_ran is false.",
+      "node": "B1",
+      "slice": "exclusive_cuda_event_calibration_and_probe_valid_cuda",
+      "status": "deferred_external_gpu_occupied"
+    },
+    {
+      "blocking_reason": "A1 CUDA slice has not executed under exclusive GPU idle conditions.",
+      "node": "A1",
+      "slice": "cuda_equal_wall_and_fixed_sims32_transfer",
+      "status": "deferred_external_gpu_occupied"
+    },
+    {
+      "blocking_reason": "Q1 GPU 2x2 factorial cells deferred while external GPU workloads occupied the device.",
+      "cells": [
+        "gpu_pattern",
+        "cpu_plus_gpu_observe",
+        "cpu_plus_gpu_active",
+        "quartz_gen2_ref"
+      ],
+      "node": "Q1",
+      "slice": "gpu_2x2_factorial_cells",
+      "status": "deferred_external_gpu_occupied"
+    }
+  ],
+  "exaggeration_violation_details": [],
+  "exaggeration_violations": 0,
+  "locked_defaults": {
+    "active_controller": false,
+    "cpu_plus_gpu": false,
+    "default_style": "mlp",
+    "policies_default": "direct",
+    "quartz_cpu": "observe_only"
+  },
+  "node": "D1",
+  "nodes": {
+    "A1": {
+      "all_eval_ledgers_valid": true,
+      "all_train_ledgers_valid": false,
+      "arena_games_replayed": 1656,
+      "cpu_equal_wall": {
+        "heuristic_ab": {
+          "diff_vs_half": -0.248611,
+          "eligible_for_superiority": false,
+          "median_ratio": 1.409189,
+          "p90_ratio": 1.468365,
+          "p_holm_bonferroni": 0.00017626,
+          "simultaneous_95_boot_diff_ci": [
+            -0.294444,
+            -0.211111
+          ],
+          "simultaneous_95_t_diff_ci": [
+            -0.317157,
+            -0.180066
+          ],
+          "wdl": [
+            82,
+            17,
+            261
+          ],
+          "win_rate_half_draw": 0.251389
+        },
+        "uniform_puct": {
+          "diff_vs_half": -0.115278,
+          "eligible_for_superiority": true,
+          "median_ratio": 1.001614,
+          "p90_ratio": 1.000754,
+          "p_holm_bonferroni": 0.00753134,
+          "simultaneous_95_boot_diff_ci": [
+            -0.168056,
+            -0.0625
+          ],
+          "simultaneous_95_t_diff_ci": [
+            -0.199584,
+            -0.030971
+          ],
+          "wdl": [
+            128,
+            21,
+            211
+          ],
+          "win_rate_half_draw": 0.384722
+        }
+      },
+      "cpu_fixed_sims32_diagnostic": {
+        "heuristic_ab": {
+          "simultaneous_95_boot_diff_ci": [
+            -0.205556,
+            -0.119444
+          ],
+          "wdl": [
+            106,
+            31,
+            223
+          ],
+          "win_rate_half_draw": 0.3375
+        },
+        "uniform_puct": {
+          "simultaneous_95_boot_diff_ci": [
+            0.172222,
+            0.276389
+          ],
+          "wdl": [
+            256,
+            12,
+            92
+          ],
+          "win_rate_half_draw": 0.727778
+        }
+      },
+      "cuda_slice_completed": false,
+      "cuda_slice_status": "deferred_external_gpu_occupied",
+      "default_promotion_allowed": false,
+      "diagnostic_3x3_games_excluded": 216,
+      "selfplay_games_replayed": 960,
+      "train_ledger_gap_ms_range": [
+        169.972,
+        341.1
+      ]
+    },
+    "B1": {
+      "all_checks_including_exclusive_cuda_passed": false,
+      "all_cpu_and_fault_checks_passed": true,
+      "cpu_long_gate": {
+        "arm_medians_ms": {
+          "direct": 656.91082,
+          "quadratic": 656.757795,
+          "roles": 656.822715
+        },
+        "arm_p90s_ms": {
+          "direct": 656.93018,
+          "quadratic": 656.905118,
+          "roles": 656.868605
+        },
+        "hard_misses": 0,
+        "median_ratio": 1.000233,
+        "n_rows": 6,
+        "p90_ratio": 1.000094,
+        "passed": true
+      },
+      "cpu_probe_checks_all_true": true,
+      "cpu_probe_checks_count": 11,
+      "cpu_short_gate": {
+        "arm_medians_ms": {
+          "direct": 327.865185,
+          "quadratic": 327.708597,
+          "roles": 327.819746
+        },
+        "arm_p90s_ms": {
+          "direct": 327.991049,
+          "quadratic": 327.898549,
+          "roles": 328.021954
+        },
+        "hard_misses": 0,
+        "median_ratio": 1.000478,
+        "n_rows": 24,
+        "p90_ratio": 1.000376,
+        "passed": true
+      },
+      "cuda_exclusive_ran": false,
+      "cuda_exclusivity_reason": "deferred_external_gpu_occupied",
+      "default_promotion_allowed": false,
+      "probe_checks_all_true": false,
+      "probe_checks_count": 12,
+      "record_count": 43,
+      "status_counts": {
+        "calibration|cpu|valid|True": 30,
+        "calibration|cuda:0|time_unmatched_invalid_for_superiority|False": 1,
+        "probe|cpu|time_unmatched_invalid_for_superiority|False": 8,
+        "probe|cpu|valid|True": 3,
+        "probe|cuda:0|time_unmatched_invalid_for_superiority|False": 1
+      },
+      "union_rows_checked": 30,
+      "valid_cuda_executed": false
+    },
+    "J2": {
+      "acc_deployed_by_world_arm": {
+        "complementary_xor": {
+          "cheap_proxy": 0.799756,
+          "direct_reinvest": 0.767483,
+          "exact_full_enum_small": 0.739436,
+          "joint_no_attention": 0.737534,
+          "joint_no_proposal": 0.730464,
+          "random_bundle_joint": 0.734998,
+          "unary_screen": 0.730184
+        },
+        "disappear_reenter": {
+          "cheap_proxy": 0.65671,
+          "direct_reinvest": 0.636048,
+          "exact_full_enum_small": 0.625629,
+          "joint_no_attention": 0.625243,
+          "joint_no_proposal": 0.621995,
+          "random_bundle_joint": 0.623715,
+          "unary_screen": 0.621934
+        },
+        "null": {
+          "cheap_proxy": 0.523035,
+          "direct_reinvest": 0.520574,
+          "exact_full_enum_small": 0.523035,
+          "joint_no_attention": 0.523035,
+          "joint_no_proposal": 0.523035,
+          "random_bundle_joint": 0.523035,
+          "unary_screen": 0.523035
+        },
+        "sign_reversal": {
+          "cheap_proxy": 0.723225,
+          "direct_reinvest": 0.70017,
+          "exact_full_enum_small": 0.680343,
+          "joint_no_attention": 0.677835,
+          "joint_no_proposal": 0.674308,
+          "random_bundle_joint": 0.676494,
+          "unary_screen": 0.67409
+        }
+      },
+      "clean_room_global_sim_q": 0.005199,
+      "clears_delta_min_1pp_by_world": {
+        "complementary_xor": false,
+        "disappear_reenter": false,
+        "null": false,
+        "sign_reversal": false
+      },
+      "default_promotion_allowed": false,
+      "key_non_null_contrasts": [
+        {
+          "clean_room_ci95_sim_global": [
+            -0.037684,
+            -0.027286
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "direct_reinvest",
+          "diff_mean": -0.032485,
+          "reported_ci95_sim_global": [
+            -0.037717,
+            -0.027253
+          ],
+          "world": "complementary_xor"
+        },
+        {
+          "clean_room_ci95_sim_global": [
+            -0.000385,
+            0.010013
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "unary_screen",
+          "diff_mean": 0.004814,
+          "reported_ci95_sim_global": [
+            -0.000418,
+            0.010046
+          ],
+          "world": "complementary_xor"
+        },
+        {
+          "clean_room_ci95_sim_global": [
+            -0.069957,
+            -0.05956
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "cheap_proxy",
+          "diff_mean": -0.064758,
+          "reported_ci95_sim_global": [
+            -0.06999,
+            -0.059526
+          ],
+          "world": "complementary_xor"
+        },
+        {
+          "clean_room_ci95_sim_global": [
+            -0.007735,
+            0.002663
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "joint_no_attention",
+          "diff_mean": -0.002536,
+          "reported_ci95_sim_global": [
+            -0.007768,
+            0.002696
+          ],
+          "world": "complementary_xor"
+        },
+        {
+          "clean_room_ci95_sim_global": [
+            -0.028875,
+            -0.018477
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "direct_reinvest",
+          "diff_mean": -0.023676,
+          "reported_ci95_sim_global": [
+            -0.028908,
+            -0.018444
+          ],
+          "world": "sign_reversal"
+        },
+        {
+          "clean_room_ci95_sim_global": [
+            -0.002795,
+            0.007603
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "unary_screen",
+          "diff_mean": 0.002404,
+          "reported_ci95_sim_global": [
+            -0.002828,
+            0.007636
+          ],
+          "world": "sign_reversal"
+        },
+        {
+          "clean_room_ci95_sim_global": [
+            -0.05193,
+            -0.041532
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "cheap_proxy",
+          "diff_mean": -0.046731,
+          "reported_ci95_sim_global": [
+            -0.051963,
+            -0.041499
+          ],
+          "world": "sign_reversal"
+        },
+        {
+          "clean_room_ci95_sim_global": [
+            -0.00654,
+            0.003858
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "joint_no_attention",
+          "diff_mean": -0.001341,
+          "reported_ci95_sim_global": [
+            -0.006573,
+            0.003891
+          ],
+          "world": "sign_reversal"
+        },
+        {
+          "clean_room_ci95_sim_global": [
+            -0.017532,
+            -0.007134
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "direct_reinvest",
+          "diff_mean": -0.012333,
+          "reported_ci95_sim_global": [
+            -0.017565,
+            -0.007101
+          ],
+          "world": "disappear_reenter"
+        },
+        {
+          "clean_room_ci95_sim_global": [
+            -0.003417,
+            0.00698
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "unary_screen",
+          "diff_mean": 0.001782,
+          "reported_ci95_sim_global": [
+            -0.003451,
+            0.007013
+          ],
+          "world": "disappear_reenter"
+        },
+        {
+          "clean_room_ci95_sim_global": [
+            -0.038193,
+            -0.027796
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "cheap_proxy",
+          "diff_mean": -0.032994,
+          "reported_ci95_sim_global": [
+            -0.038226,
+            -0.027762
+          ],
+          "world": "disappear_reenter"
+        },
+        {
+          "clean_room_ci95_sim_global": [
+            -0.006726,
+            0.003671
+          ],
+          "clears_delta_min_1pp": false,
+          "comparator": "joint_no_attention",
+          "diff_mean": -0.001528,
+          "reported_ci95_sim_global": [
+            -0.00676,
+            0.003704
+          ],
+          "world": "disappear_reenter"
+        }
+      ],
+      "null_fwer_random_bundle_joint": {
+        "cp95": [
+          0.0,
+          0.108881
+        ],
+        "k": 0,
+        "n": 32
+      },
+      "prefix_match_all_clusters": true,
+      "reported_global_sim_q": 0.005232,
+      "timing_gates": {
+        "all_7_arms_raw_median_ratio": 1.160848,
+        "all_7_arms_raw_p90_ratio": 1.165997,
+        "all_7_arms_raw_passed": false,
+        "direct_vs_random_bundle_median_ratio": 1.011221,
+        "direct_vs_random_bundle_passed": true
+      },
+      "total_runs": 896,
+      "zero_exposure_strata": [
+        {
+          "arm": "direct_reinvest",
+          "world": "null"
+        },
+        {
+          "arm": "unary_screen",
+          "world": "null"
+        },
+        {
+          "arm": "cheap_proxy",
+          "world": "null"
+        },
+        {
+          "arm": "random_bundle_joint",
+          "world": "null"
+        },
+        {
+          "arm": "exact_full_enum_small",
+          "world": "null"
+        },
+        {
+          "arm": "joint_no_proposal",
+          "world": "null"
+        },
+        {
+          "arm": "joint_no_attention",
+          "world": "null"
+        },
+        {
+          "arm": "direct_reinvest",
+          "world": "complementary_xor"
+        },
+        {
+          "arm": "unary_screen",
+          "world": "complementary_xor"
+        },
+        {
+          "arm": "cheap_proxy",
+          "world": "complementary_xor"
+        },
+        {
+          "arm": "direct_reinvest",
+          "world": "sign_reversal"
+        },
+        {
+          "arm": "unary_screen",
+          "world": "sign_reversal"
+        },
+        {
+          "arm": "cheap_proxy",
+          "world": "sign_reversal"
+        },
+        {
+          "arm": "direct_reinvest",
+          "world": "disappear_reenter"
+        },
+        {
+          "arm": "unary_screen",
+          "world": "disappear_reenter"
+        },
+        {
+          "arm": "cheap_proxy",
+          "world": "disappear_reenter"
+        }
+      ],
+      "zero_exposure_strata_count": 16
+    },
+    "L1": {
+      "default_promotion_allowed": false,
+      "pairwise_collisions": 0,
+      "per_node_explicit_counts": {
+        "A1": 27,
+        "B1": 33,
+        "J2": 193,
+        "Q1": 1018,
+        "R3": 73,
+        "R4": 168,
+        "R5": 27
+      },
+      "power_check_roles_minus_direct_rho0": {
+        "delta_min": 0.01,
+        "n_req_t_alpha005_pow090": 34,
+        "n_req_t_holm2_pow090": 40,
+        "n_req_t_holm4_pow090": 47,
+        "pilot_n": 6,
+        "pilot_paired_mean": 0.05761719,
+        "pilot_paired_sd": 0.01734327,
+        "power_at_n24_t": 0.771919
+      },
+      "prior_collision_count": 0
+    },
+    "Q1": {
+      "audits_all_passed": true,
+      "bridge_vcb4_minus_direct": {
+        "block_means": [
+          -0.015625,
+          0.054688,
+          0.015625
+        ],
+        "block_paired_t_p_two_sided": 0.46469662,
+        "mean_diff": 0.018229,
+        "simultaneous_ci95": [
+          -0.015625,
+          0.052083
+        ]
+      },
+      "cleanup_clean": true,
+      "default_promotion_allowed": false,
+      "deferred_gpu_cells": [
+        {
+          "arm": "gpu_pattern",
+          "status": "deferred_external_gpu_occupied"
+        },
+        {
+          "arm": "cpu_plus_gpu_observe",
+          "status": "deferred_external_gpu_occupied"
+        },
+        {
+          "arm": "cpu_plus_gpu_active",
+          "status": "deferred_external_gpu_occupied"
+        },
+        {
+          "arm": "quartz_gen2_ref",
+          "status": "deferred_external_gpu_occupied"
+        }
+      ],
+      "equal_sim_bridge_arms": {
+        "bridge_cpu_act_vcb4_i64": {
+          "score_rate": 0.726562,
+          "wdl": [
+            102,
+            75,
+            15
+          ]
+        },
+        "bridge_cpu_obs_vcb4_i64": {
+          "score_rate": 0.726562,
+          "wdl": [
+            102,
+            75,
+            15
+          ]
+        },
+        "bridge_cpu_vcb4_i64": {
+          "score_rate": 0.726562,
+          "wdl": [
+            102,
+            75,
+            15
+          ]
+        },
+        "bridge_direct_i64": {
+          "score_rate": 0.708333,
+          "wdl": [
+            99,
+            74,
+            19
+          ]
+        }
+      },
+      "equal_sim_bridge_games": 768,
+      "equal_wall_arms": {
+        "cpu_ctrl_active": {
+          "advisory_would_intervene": 192,
+          "cpu_interventions": 192,
+          "overruns": 0,
+          "score_rate": 0.786458,
+          "wdl": [
+            113,
+            76,
+            3
+          ]
+        },
+        "cpu_ctrl_observe": {
+          "advisory_would_intervene": 192,
+          "cpu_interventions": 0,
+          "overruns": 0,
+          "score_rate": 0.786458,
+          "wdl": [
+            113,
+            76,
+            3
+          ]
+        },
+        "timed_base_cpu": {
+          "advisory_would_intervene": 0,
+          "cpu_interventions": 0,
+          "overruns": 0,
+          "score_rate": 0.786458,
+          "wdl": [
+            113,
+            76,
+            3
+          ]
+        }
+      },
+      "equal_wall_contrasts": [
+        {
+          "contrast": "cpu_ctrl_observe - timed_base_cpu",
+          "exact_way_iters_match_rate": 1.0,
+          "mean_diff": 0.0,
+          "move_match_rate": 1.0,
+          "simultaneous_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "contrast": "cpu_ctrl_active - timed_base_cpu",
+          "exact_way_iters_match_rate": 0.726351,
+          "mean_diff": 0.0,
+          "move_match_rate": 1.0,
+          "simultaneous_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "contrast": "cpu_ctrl_active - cpu_ctrl_observe",
+          "exact_way_iters_match_rate": 0.726351,
+          "mean_diff": 0.0,
+          "move_match_rate": 1.0,
+          "simultaneous_ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "equal_wall_games": 576,
+      "equal_wall_timing_gate": {
+        "eligible_for_superiority": false,
+        "median_ratio": 1.91478,
+        "p90_ratio": 1.015242,
+        "passed": false,
+        "status": "time_unmatched_invalid_for_superiority"
+      },
+      "f3_exact_parity_with_pilot": true,
+      "f3_reverification_passed": true,
+      "games_replayed": 1344,
+      "gpu_2x2_complete": false
+    },
+    "R3": {
+      "all_acceptance_gates_passed": true,
+      "by_k_max": {
+        "2": {
+          "mean_active_slots_gt_05": 0.094523,
+          "mean_effective_rank_sum": 0.166067,
+          "mean_eval_accuracy": 0.558838,
+          "n_runs": 48
+        },
+        "4": {
+          "mean_active_slots_gt_05": 0.369832,
+          "mean_effective_rank_sum": 0.637534,
+          "mean_eval_accuracy": 0.569906,
+          "n_runs": 48
+        },
+        "6": {
+          "mean_active_slots_gt_05": 0.397095,
+          "mean_effective_rank_sum": 0.64912,
+          "mean_eval_accuracy": 0.571289,
+          "n_runs": 48
+        },
+        "8": {
+          "mean_active_slots_gt_05": 0.670288,
+          "mean_effective_rank_sum": 1.193995,
+          "mean_eval_accuracy": 0.573161,
+          "n_runs": 48
+        }
+      },
+      "contamination_all_passed": true,
+      "default_promotion_allowed": false,
+      "max_perm_equiv_diff": 1.0658141036401503e-14,
+      "min_arrival_lag": 2,
+      "n_runs": 192,
+      "n_unique_base_seeds": 72,
+      "total_missing_excluded_reads": 39014,
+      "total_valid_reads": 452506
+    },
+    "R4": {
+      "a_gauge_quadratic": {
+        "max_glr_diff": 1.3322676295501878e-15,
+        "max_quad_diff": 8.881784197001252e-16,
+        "threshold_passed": true
+      },
+      "all_thresholds_passed": false,
+      "b1_overlap_sweep": {
+        "rho_0.0": {
+          "effective_rank_mean": 1.993811,
+          "held_out_accuracy_mean": 0.784017,
+          "identification_level": "response_or_subspace_only",
+          "n_seeds": 24,
+          "response_cosine_mean": 0.991965,
+          "subspace_frobenius_mean": 0.058102,
+          "subspace_frobenius_std": 0.019144,
+          "threshold_passed": true
+        },
+        "rho_0.5": {
+          "effective_rank_mean": 1.729608,
+          "held_out_accuracy_mean": 0.784668,
+          "identification_level": "response_or_subspace_only",
+          "n_seeds": 24,
+          "response_cosine_mean": 0.938504,
+          "subspace_frobenius_mean": 0.120804,
+          "subspace_frobenius_std": 0.281143,
+          "threshold_passed": true
+        },
+        "rho_0.7": {
+          "effective_rank_mean": 1.314473,
+          "held_out_accuracy_mean": 0.743978,
+          "identification_level": "none",
+          "n_seeds": 24,
+          "response_cosine_mean": 0.617265,
+          "subspace_frobenius_mean": 0.503704,
+          "subspace_frobenius_std": 0.524365,
+          "threshold_passed": false
+        }
+      },
+      "b2_degenerate_rho1": {
+        "effective_rank_mean": 1.001832,
+        "identification_level": "none",
+        "threshold_passed": true
+      },
+      "c_context": {
+        "hidden_blind_acc_mean": 0.77596,
+        "hidden_blind_frob_mean": 1.229604,
+        "observed_acc_mean": 0.783447,
+        "observed_frob_mean": 0.061111,
+        "threshold_passed": false
+      },
+      "d_role_swap": {
+        "coord_selective_flip_acc_mean": 1.0,
+        "flip_sign_acc_mean": 0.996925,
+        "jacobian_cond_mean": 1.141463,
+        "role_swap_coord_match_mean": 0.999837,
+        "symmetric_control_level": "response_or_subspace_only",
+        "threshold_passed": true
+      },
+      "default_promotion_allowed": false,
+      "e_same_S_counterexample": {
+        "S_a": 1.3333333333333333,
+        "S_abs_diff": 4.440892098500626e-16,
+        "S_b": 1.3333333333333337,
+        "direct_fourth_moment_mean": 1.0,
+        "fourth_power_sum_a": 4.0,
+        "fourth_power_sum_b": 8.000000000000002,
+        "iterative_role_field_mean": 0.786947,
+        "quadratic_S_only_mean": 0.497396,
+        "r3_autonomous_field_net_mean": 0.73291,
+        "threshold_passed": false,
+        "witness_a": [
+          -1.0,
+          -1.0,
+          1.0,
+          1.0
+        ],
+        "witness_b": [
+          -1.4142135623730951,
+          0.0,
+          0.0,
+          1.4142135623730951
+        ]
+      },
+      "f_zero_marginal_product": {
+        "double_flip_invariance_mean": 1.0,
+        "nonlinear_mlp_acc_mean": 1.0,
+        "pairwise_interaction_acc_mean": 1.0,
+        "univariate_linear_acc_mean": 0.501221
+      },
+      "g_cubic_quartic": {
+        "direct_poly34_stat_acc_mean": 0.774333,
+        "nonlinear_mlp_acc_mean": 0.886882,
+        "nonlinear_role_net_acc_mean": 0.890869,
+        "quadratic_S_only_acc_mean": 0.809733
+      },
+      "h_disappear_reverse_reappear": {
+        "frozen_reappearance_pos_mean": 0.930013,
+        "frozen_sign_reversal_mean": 0.072266,
+        "online_reappearance_pos_mean": 0.810221,
+        "online_sign_reversal_mean": 0.874675
+      },
+      "i_null": {
+        "bh_fdr_fp_count": 0,
+        "held_out_acc_mean": 0.503499,
+        "joint_false_id_count": 0,
+        "joint_false_id_cp95": [
+          0.0,
+          0.142474
+        ],
+        "n_seeds": 24,
+        "raw_fp_count": 1,
+        "raw_fp_cp95": [
+          0.001054,
+          0.211202
+        ],
+        "threshold_passed": true
+      },
+      "thresholds": {
+        "intervention_sign_acc_min": 0.9,
+        "jacobian_cond_max": 10.0,
+        "null_fdr_max": 0.05,
+        "quad_equiv_tol_max": 1e-12,
+        "subspace_frobenius_max": 0.25
+      }
+    },
+    "R5": {
+      "alin_long_overlap_07_quadratic_acc": {
+        "ablate_alin_graph": 0.578125,
+        "alin_fixed_ring": 0.573242,
+        "alin_random_graph": 0.578613,
+        "clipr_selective_reentry": 0.568685
+      },
+      "all_timing_gates_passed": true,
+      "attention_skip_vs_dense_mask": {
+        "actual_skip_edge_ratio": 0.3333,
+        "dense_over_skip_latency_ratio": 1.1027,
+        "max_abs_logit_diff": 0.0
+      },
+      "budgets": {
+        "long": {
+          "any_primary_clears_1pp": false,
+          "best_non_null": {
+            "ci95_sim_global": [
+              -0.028809,
+              0.040202
+            ],
+            "comparator": "relational_no_iter",
+            "diff_mean": 0.005697,
+            "regime": "same_S_fourth_moment"
+          },
+          "clean_room_global_sim_q": 0.034505,
+          "max_primary_sim_ci_lo": -0.028809,
+          "n_primary_contrasts": 35,
+          "reduction_verdicts": {
+            "null": {
+              "beats_all_simple_1pp_global": false,
+              "best_simple_baseline": "threshold_fixed_stat",
+              "best_simple_mean_acc": 0.507324,
+              "full_mean_acc": 0.501465,
+              "reduced_to": "direct_quadratic",
+              "verdict_label": "reduce_to_direct_quadratic"
+            },
+            "overlap_0.7_quadratic": {
+              "beats_all_simple_1pp_global": false,
+              "best_simple_baseline": "fixed_role_proj",
+              "best_simple_mean_acc": 0.63737,
+              "full_mean_acc": 0.568685,
+              "reduced_to": "direct_quadratic",
+              "verdict_label": "reduce_to_direct_quadratic"
+            },
+            "role_swap_complementary": {
+              "beats_all_simple_1pp_global": false,
+              "best_simple_baseline": "direct_quadratic",
+              "best_simple_mean_acc": 0.599935,
+              "full_mean_acc": 0.483887,
+              "reduced_to": "direct_quadratic",
+              "verdict_label": "reduce_to_direct_quadratic"
+            },
+            "same_S_fourth_moment": {
+              "beats_all_simple_1pp_global": false,
+              "best_simple_baseline": "threshold_fixed_stat",
+              "best_simple_mean_acc": 0.738444,
+              "full_mean_acc": 0.499349,
+              "reduced_to": "direct_fourth_moment",
+              "verdict_label": "reduce_to_direct_fourth_moment"
+            },
+            "sign_reversal_reentry": {
+              "beats_all_simple_1pp_global": false,
+              "best_simple_baseline": "learned_role_proj",
+              "best_simple_mean_acc": 0.547038,
+              "full_mean_acc": 0.516764,
+              "reduced_to": "direct_quadratic",
+              "verdict_label": "reduce_to_direct_quadratic"
+            }
+          },
+          "reported_global_sim_q": 0.034505,
+          "timing_gate": {
+            "arm_medians_ms": {
+              "ablate_alin_graph": 656.850097,
+              "ablate_attention_skip": 656.481657,
+              "ablate_capsnet_routing": 655.754522,
+              "ablate_cf_binding": 657.695578,
+              "ablate_gnn_msg": 657.263178,
+              "ablate_iterative_reconstruct": 658.077354,
+              "ablate_randwire_gcomp": 655.478631,
+              "alin_fixed_ring": 657.085193,
+              "alin_random_graph": 657.875789,
+              "attn_dense_mask_only": 658.366551,
+              "clipr_selective_reentry": 656.437611,
+              "direct_fourth_moment": 649.222671,
+              "direct_mlp": 648.727689,
+              "direct_quadratic": 648.623681,
+              "exact_full_enum_small": 649.127466,
+              "fixed_role_proj": 648.809792,
+              "learned_role_proj": 648.883303,
+              "random_bundle_search": 648.62998,
+              "relational_no_iter": 656.208822,
+              "threshold_fixed_stat": 648.636432
+            },
+            "arm_p90s_ms": {
+              "ablate_alin_graph": 658.668611,
+              "ablate_attention_skip": 660.263559,
+              "ablate_capsnet_routing": 658.344128,
+              "ablate_cf_binding": 659.645763,
+              "ablate_gnn_msg": 660.354766,
+              "ablate_iterative_reconstruct": 660.380733,
+              "ablate_randwire_gcomp": 658.281179,
+              "alin_fixed_ring": 659.924558,
+              "alin_random_graph": 659.897402,
+              "attn_dense_mask_only": 662.352849,
+              "clipr_selective_reentry": 659.961114,
+              "direct_fourth_moment": 649.579047,
+              "direct_mlp": 648.973429,
+              "direct_quadratic": 648.828616,
+              "exact_full_enum_small": 649.582115,
+              "fixed_role_proj": 649.261829,
+              "learned_role_proj": 649.50789,
+              "random_bundle_search": 648.940224,
+              "relational_no_iter": 658.006175,
+              "threshold_fixed_stat": 649.193034
+            },
+            "hard_misses": 0,
+            "median_ratio": 1.015021,
+            "n_rows": 480,
+            "p90_ratio": 1.020844,
+            "passed": true
+          },
+          "worst_non_null": {
+            "ci95_sim_global": [
+              -0.2736,
+              -0.20459
+            ],
+            "comparator": "threshold_fixed_stat",
+            "diff_mean": -0.239095,
+            "regime": "same_S_fourth_moment"
+          }
+        },
+        "short": {
+          "any_primary_clears_1pp": false,
+          "best_non_null": {
+            "ci95_sim_global": [
+              -0.021159,
+              0.020508
+            ],
+            "comparator": "relational_no_iter",
+            "diff_mean": -0.000326,
+            "regime": "sign_reversal_reentry"
+          },
+          "clean_room_global_sim_q": 0.020833,
+          "max_primary_sim_ci_lo": -0.013672,
+          "n_primary_contrasts": 35,
+          "reduction_verdicts": {
+            "null": {
+              "beats_all_simple_1pp_global": false,
+              "best_simple_baseline": "direct_quadratic",
+              "best_simple_mean_acc": 0.505371,
+              "full_mean_acc": 0.504557,
+              "reduced_to": "direct_quadratic",
+              "verdict_label": "reduce_to_direct_quadratic"
+            },
+            "overlap_0.7_quadratic": {
+              "beats_all_simple_1pp_global": false,
+              "best_simple_baseline": "fixed_role_proj",
+              "best_simple_mean_acc": 0.635091,
+              "full_mean_acc": 0.531087,
+              "reduced_to": "direct_quadratic",
+              "verdict_label": "reduce_to_direct_quadratic"
+            },
+            "role_swap_complementary": {
+              "beats_all_simple_1pp_global": false,
+              "best_simple_baseline": "fixed_role_proj",
+              "best_simple_mean_acc": 0.599772,
+              "full_mean_acc": 0.49235,
+              "reduced_to": "direct_quadratic",
+              "verdict_label": "reduce_to_direct_quadratic"
+            },
+            "same_S_fourth_moment": {
+              "beats_all_simple_1pp_global": false,
+              "best_simple_baseline": "threshold_fixed_stat",
+              "best_simple_mean_acc": 0.738444,
+              "full_mean_acc": 0.492513,
+              "reduced_to": "direct_fourth_moment",
+              "verdict_label": "reduce_to_direct_fourth_moment"
+            },
+            "sign_reversal_reentry": {
+              "beats_all_simple_1pp_global": false,
+              "best_simple_baseline": "fixed_role_proj",
+              "best_simple_mean_acc": 0.546061,
+              "full_mean_acc": 0.509277,
+              "reduced_to": "direct_quadratic",
+              "verdict_label": "reduce_to_direct_quadratic"
+            }
+          },
+          "reported_global_sim_q": 0.020833,
+          "timing_gate": {
+            "arm_medians_ms": {
+              "ablate_alin_graph": 327.861985,
+              "ablate_attention_skip": 328.957739,
+              "ablate_capsnet_routing": 326.415932,
+              "ablate_cf_binding": 328.438478,
+              "ablate_gnn_msg": 328.41361,
+              "ablate_iterative_reconstruct": 328.280416,
+              "ablate_randwire_gcomp": 328.254122,
+              "alin_fixed_ring": 328.267848,
+              "alin_random_graph": 327.585297,
+              "attn_dense_mask_only": 329.199133,
+              "clipr_selective_reentry": 328.336921,
+              "direct_fourth_moment": 319.89186,
+              "direct_mlp": 319.668348,
+              "direct_quadratic": 319.551559,
+              "exact_full_enum_small": 320.012324,
+              "fixed_role_proj": 319.85526,
+              "learned_role_proj": 319.92621,
+              "random_bundle_search": 319.544937,
+              "relational_no_iter": 327.097302,
+              "threshold_fixed_stat": 319.585929
+            },
+            "arm_p90s_ms": {
+              "ablate_alin_graph": 329.880053,
+              "ablate_attention_skip": 331.088339,
+              "ablate_capsnet_routing": 328.31299,
+              "ablate_cf_binding": 330.602358,
+              "ablate_gnn_msg": 331.124598,
+              "ablate_iterative_reconstruct": 331.156911,
+              "ablate_randwire_gcomp": 331.308912,
+              "alin_fixed_ring": 330.721772,
+              "alin_random_graph": 329.45174,
+              "attn_dense_mask_only": 331.292289,
+              "clipr_selective_reentry": 330.478642,
+              "direct_fourth_moment": 320.163402,
+              "direct_mlp": 319.92192,
+              "direct_quadratic": 319.73249,
+              "exact_full_enum_small": 320.422634,
+              "fixed_role_proj": 319.985845,
+              "learned_role_proj": 320.202052,
+              "random_bundle_search": 319.926137,
+              "relational_no_iter": 328.573677,
+              "threshold_fixed_stat": 319.975807
+            },
+            "hard_misses": 0,
+            "median_ratio": 1.030212,
+            "n_rows": 480,
+            "p90_ratio": 1.036207,
+            "passed": true
+          },
+          "worst_non_null": {
+            "ci95_sim_global": [
+              -0.266764,
+              -0.225098
+            ],
+            "comparator": "threshold_fixed_stat",
+            "diff_mean": -0.245931,
+            "regime": "same_S_fourth_moment"
+          }
+        }
+      },
+      "default_promotion_allowed": false,
+      "gauge_equivalence_max_diff": 4.440892098500626e-16,
+      "total_runs": 960,
+      "zero_exposure_strata": [
+        {
+          "arm": "ablate_capsnet_routing",
+          "budget_label": "long"
+        },
+        {
+          "arm": "ablate_iterative_reconstruct",
+          "budget_label": "long"
+        },
+        {
+          "arm": "direct_fourth_moment",
+          "budget_label": "long"
+        },
+        {
+          "arm": "direct_mlp",
+          "budget_label": "long"
+        },
+        {
+          "arm": "direct_quadratic",
+          "budget_label": "long"
+        },
+        {
+          "arm": "exact_full_enum_small",
+          "budget_label": "long"
+        },
+        {
+          "arm": "fixed_role_proj",
+          "budget_label": "long"
+        },
+        {
+          "arm": "learned_role_proj",
+          "budget_label": "long"
+        },
+        {
+          "arm": "random_bundle_search",
+          "budget_label": "long"
+        },
+        {
+          "arm": "relational_no_iter",
+          "budget_label": "long"
+        },
+        {
+          "arm": "threshold_fixed_stat",
+          "budget_label": "long"
+        },
+        {
+          "arm": "ablate_capsnet_routing",
+          "budget_label": "short"
+        },
+        {
+          "arm": "ablate_iterative_reconstruct",
+          "budget_label": "short"
+        },
+        {
+          "arm": "direct_fourth_moment",
+          "budget_label": "short"
+        },
+        {
+          "arm": "direct_mlp",
+          "budget_label": "short"
+        },
+        {
+          "arm": "direct_quadratic",
+          "budget_label": "short"
+        },
+        {
+          "arm": "exact_full_enum_small",
+          "budget_label": "short"
+        },
+        {
+          "arm": "fixed_role_proj",
+          "budget_label": "short"
+        },
+        {
+          "arm": "learned_role_proj",
+          "budget_label": "short"
+        },
+        {
+          "arm": "random_bundle_search",
+          "budget_label": "short"
+        },
+        {
+          "arm": "relational_no_iter",
+          "budget_label": "short"
+        },
+        {
+          "arm": "threshold_fixed_stat",
+          "budget_label": "short"
+        }
+      ],
+      "zero_exposure_strata_count": 22
+    }
+  },
+  "pilot_baselines": {
+    "arena_cpu": {
+      "games": 60,
+      "ratio": 0.991739679930102,
+      "wdl": [
+        19,
+        3,
+        38
+      ]
+    },
+    "arena_cuda": {
+      "games": 40,
+      "ratio": 0.9983822387440312,
+      "wdl": [
+        8,
+        0,
+        32
+      ]
+    },
+    "budget_conditions": [
+      {
+        "matched": false,
+        "misses": 1,
+        "null": false,
+        "overlap": 0.0
+      },
+      {
+        "matched": true,
+        "misses": 0,
+        "null": true,
+        "overlap": 0.0
+      },
+      {
+        "matched": true,
+        "misses": 0,
+        "null": false,
+        "overlap": 0.7
+      },
+      {
+        "matched": true,
+        "misses": 0,
+        "null": false,
+        "overlap": 1.0
+      }
+    ],
+    "budget_unmatched_conditions": [
+      {
+        "misses": 1,
+        "null": false,
+        "overlap": 0.0
+      }
+    ],
+    "check_exit_code": 0,
+    "check_script": "tools/check_rc2_pilots.py",
+    "labels": {
+      "episodes": 32,
+      "label_rows": 210,
+      "used": 114
+    },
+    "promotion_allowed": false,
+    "quartz_factor_wdl": {
+      "cpu_only": [
+        34,
+        28,
+        2
+      ],
+      "cpu_only_diag_active": [
+        34,
+        28,
+        2
+      ],
+      "cpu_plus_gpu": [
+        33,
+        27,
+        4
+      ],
+      "cpu_plus_gpu_diag_active": [
+        35,
+        25,
+        4
+      ],
+      "direct": [
+        34,
+        25,
+        5
+      ],
+      "gpu_only": [
+        34,
+        26,
+        4
+      ],
+      "quartz_gen2_ref": [
+        32,
+        30,
+        2
+      ]
+    },
+    "scope": "pilot_development_only_not_confirmatory"
+  },
+  "publication": "held_before_tag",
+  "recount_method": "independent_clean_room_stdlib_numpy_scipy_only",
+  "recount_mismatch_details": [],
+  "recount_mismatches": 0,
+  "review_bindings": {
+    "A1": {
+      "evidence_path": "production/rc2/validation/A1/arena.jsonl",
+      "evidence_sha256": "869b2015c8a4f69d4b253e463f4ca6df016177d70b425b4bc8053df384bd1674",
+      "plan_status": "blocked",
+      "review_accepted": false,
+      "review_sha256": "869b2015c8a4f69d4b253e463f4ca6df016177d70b425b4bc8053df384bd1674",
+      "sha256_match": true
+    },
+    "B1": {
+      "evidence_path": "production/rc2/validation/B1/timing.jsonl",
+      "evidence_sha256": "7f66f7173fbeef56fe424fbca4a30acf91ebbe42124ea2f53d4c3060b8e17f6c",
+      "plan_status": "blocked",
+      "review_accepted": false,
+      "review_sha256": "7f66f7173fbeef56fe424fbca4a30acf91ebbe42124ea2f53d4c3060b8e17f6c",
+      "sha256_match": true
+    },
+    "J2": {
+      "evidence_path": "production/rc2/validation/J2/joint.jsonl",
+      "evidence_sha256": "54f946e0f4143274636e56c527a9cf7b1e88e9785358790f549497004ebbc413",
+      "plan_status": "blocked",
+      "review_accepted": false,
+      "review_sha256": "54f946e0f4143274636e56c527a9cf7b1e88e9785358790f549497004ebbc413",
+      "sha256_match": true
+    },
+    "L1": {
+      "evidence_path": "production/rc2/validation/L1/lock.json",
+      "evidence_sha256": "5e92affe47fd0813fff394f888b8a92f92d3fd79f78a04ee13346d2bcdd6e96f",
+      "plan_status": "reviewed",
+      "review_accepted": true,
+      "review_sha256": "5e92affe47fd0813fff394f888b8a92f92d3fd79f78a04ee13346d2bcdd6e96f",
+      "sha256_match": true
+    },
+    "Q1": {
+      "evidence_path": "production/rc2/validation/Q1/factorial.jsonl",
+      "evidence_sha256": "e66359fe2386c7130446b0982781d1911474211873fc8acf8df123db7dd1277a",
+      "plan_status": "blocked",
+      "review_accepted": false,
+      "review_sha256": "e66359fe2386c7130446b0982781d1911474211873fc8acf8df123db7dd1277a",
+      "sha256_match": true
+    },
+    "R3": {
+      "evidence_path": "production/rc2/validation/R3/roles_train.jsonl",
+      "evidence_sha256": "e8c2a64b4a38bc25a924a791b9de9685d3a737f1989998fb31d1ca8d947cddde",
+      "plan_status": "reviewed",
+      "review_accepted": true,
+      "review_sha256": "e8c2a64b4a38bc25a924a791b9de9685d3a737f1989998fb31d1ca8d947cddde",
+      "sha256_match": true
+    },
+    "R4": {
+      "evidence_path": "production/rc2/validation/R4/identification.json",
+      "evidence_sha256": "9f1f04f9d4f33420c43b26e92306478f3457cbcef890d29a3df4359494573e20",
+      "plan_status": "blocked",
+      "review_accepted": false,
+      "review_sha256": "9f1f04f9d4f33420c43b26e92306478f3457cbcef890d29a3df4359494573e20",
+      "sha256_match": true
+    },
+    "R5": {
+      "evidence_path": "production/rc2/validation/R5/contrasts.jsonl",
+      "evidence_sha256": "8c4d3474e03bc57adec27105a2f124b0a55756db40478b79478cd07d5c8f38c9",
+      "plan_status": "blocked",
+      "review_accepted": false,
+      "review_sha256": "8c4d3474e03bc57adec27105a2f124b0a55756db40478b79478cd07d5c8f38c9",
+      "sha256_match": true
+    }
+  },
+  "schema": "clipr-rc2-d1-findings/1",
+  "target": "1.3.0rc2"
+}
