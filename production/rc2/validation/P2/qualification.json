@@ -3,13 +3,13 @@
   "node": "P2",
   "version": "1.3.0rc2",
   "publication": "held_before_tag",
-  "frozen_commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
-  "p1_commit_b": "4270740874653cb9484f80ec9324b1ef5fd6ebfe",
-  "head_commit_at_run": "14f7003f9241b646048f6ee5998c0289dd482dde",
+  "frozen_commit_a": "57c5cf95479345f3bedc09e1db4f53dd1164d90e",
+  "p1_commit_b": "eeab6e502be805dbd2df91a81237d5fb02156aea",
+  "head_commit_at_run": "74445188e76c78a0e958bbb6e329585718e5e1f0",
   "branch": "repair/v1.3.0rc2",
-  "started_utc": "2026-12-27T06:20:51Z",
-  "finished_utc": "2026-12-27T06:29:47Z",
-  "elapsed_s": 536.06,
+  "started_utc": "2026-12-27T08:38:16Z",
+  "finished_utc": "2026-12-27T08:46:27Z",
+  "elapsed_s": 490.8,
   "determinism_env_contract": {
     "PYTHONDONTWRITEBYTECODE": "1",
     "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
@@ -29,20 +29,20 @@
   },
   "packages": {
     "dir": "packages/v1.3.0rc2",
-    "build_json_commit": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+    "build_json_commit": "57c5cf95479345f3bedc09e1db4f53dd1164d90e",
     "version": "1.3.0rc2",
     "wheel": {
       "filename": "clipr_net-1.3.0rc2-py3-none-any.whl",
       "path": "packages/v1.3.0rc2/clipr_net-1.3.0rc2-py3-none-any.whl",
-      "sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
-      "bytes": 197006,
+      "sha256": "ddbb5c8af63828f3d930048beae8d9f35e6903e93ad8df27eeb1fe2b68c74c90",
+      "bytes": 197164,
       "matches_build_json": true
     },
     "sdist": {
       "filename": "clipr_net-1.3.0rc2.tar.gz",
       "path": "packages/v1.3.0rc2/clipr_net-1.3.0rc2.tar.gz",
-      "sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
-      "bytes": 449683,
+      "sha256": "9be96554d986161410b35b72a533e4684c5b8257e53ebcd15db41eaa4b46675e",
+      "bytes": 449870,
       "matches_build_json": true
     }
   },
@@ -70,6 +70,7 @@
   },
   "gpu_idle_gate_initial": {
     "gate_passed": true,
+    "attempt": 1,
     "wait_seconds_between_checks": 5.0,
     "thresholds": {
       "compute_apps_empty": true,
@@ -80,7 +81,7 @@
     "checks": [
       {
         "check_index": 1,
-        "timestamp_utc": "2026-12-27T06:20:51Z",
+        "timestamp_utc": "2026-12-27T08:38:16Z",
         "nvidia_smi_ok": true,
         "gpu_index": 0,
         "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
@@ -92,7 +93,7 @@
       },
       {
         "check_index": 2,
-        "timestamp_utc": "2026-12-27T06:20:56Z",
+        "timestamp_utc": "2026-12-27T08:38:21Z",
         "nvidia_smi_ok": true,
         "gpu_index": 0,
         "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
@@ -149,12 +150,12 @@
           {
             "status": "ok",
             "name": "estimator",
-            "detail": "equal policies have zero estimated difference (0.0 s)"
+            "detail": "equal policies have zero estimated difference (0.027 s)"
           },
           {
             "status": "ok",
             "name": "default stream",
-            "detail": "the default stream equals the archived direct trial (5074 hits in 2 blocks) (1.097 s)"
+            "detail": "the default stream equals the archived direct trial (5074 hits in 2 blocks) (1.24 s)"
           },
           {
             "status": "ok",
@@ -164,12 +165,12 @@
           {
             "status": "ok",
             "name": "safe path",
-            "detail": "a failing policy leaves the direct table and is recorded (0.454 s)"
+            "detail": "a failing policy leaves the direct table and is recorded (0.459 s)"
           },
           {
             "status": "ok",
             "name": "information boundary",
-            "detail": "decisions survive 135164 hidden perturbations at 3 checkpoints (0.618 s)"
+            "detail": "decisions survive 135164 hidden perturbations at 3 checkpoints (0.6 s)"
           },
           {
             "status": "ok",
@@ -179,7 +180,7 @@
           {
             "status": "ok",
             "name": "board",
-            "detail": "empty selection skips the branch, full selection equals the dense pass, strict selection agrees on this fixture (0.01 s)"
+            "detail": "empty selection skips the branch, full selection equals the dense pass, strict selection agrees on this fixture (0.051 s)"
           },
           {
             "status": "ok",
@@ -189,12 +190,12 @@
           {
             "status": "ok",
             "name": "search",
-            "detail": "search with an exact evaluator keeps the value of tic-tac-toe (0.102 s)"
+            "detail": "search with an exact evaluator keeps the value of tic-tac-toe (0.094 s)"
           },
           {
             "status": "ok",
             "name": "quartz client",
-            "detail": "server 1.3.0 answers; a request for the GPU way was served as direct (0.028 s)"
+            "detail": "server 1.3.0 answers; a request for the GPU way was served as direct (0.026 s)"
           }
         ],
         "count": 10,
@@ -223,16 +224,16 @@
         },
         "rc": 0,
         "failed_count": 0,
-        "summary_line": "78 passed, 6 subtests passed in 22.49s",
+        "summary_line": "78 passed, 6 subtests passed in 21.24s",
         "counts": {
           "passed": 78,
           "subtests_passed": 6
         },
-        "duration_s": 22.49,
+        "duration_s": 21.24,
         "tail": [
           ".................................................................. [ 84%]",
           "............                                                             [100%]",
-          "78 passed, 6 subtests passed in 22.49s"
+          "78 passed, 6 subtests passed in 21.24s"
         ]
       },
       "ephemeral_venv_removed": true
@@ -252,19 +253,19 @@
       },
       "rc": 0,
       "failed_count": 0,
-      "summary_line": "944 passed, 32 skipped, 1 warning, 32 subtests passed in 396.98s (0:06:36)",
+      "summary_line": "944 passed, 32 skipped, 1 warning, 32 subtests passed in 356.11s (0:05:56)",
       "counts": {
         "passed": 944,
         "skipped": 32,
         "subtests_passed": 32
       },
-      "duration_s": 396.98,
+      "duration_s": 356.11,
       "tail": [
         "tests/test_gate_repair.py::test_state_key_wraps_conversion_and_encoding_errors",
         "./tests/test_gate_repair.py:267: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance overhead. ",
         "torch.sparse_coo_tensor([[0]], [1.0], (2,)),",
         "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
-        "944 passed, 32 skipped, 1 warning, 32 subtests passed in 396.98s (0:06:36)"
+        "944 passed, 32 skipped, 1 warning, 32 subtests passed in 356.11s (0:05:56)"
       ]
     },
     "3_quartz_and_fallback": {
@@ -335,11 +336,11 @@
       "tracemalloc_growth_mib": 0.1186,
       "tracemalloc_current_mib": 0.1129,
       "tracemalloc_peak_mib": 0.1907,
-      "peak_rss_mib": 644.238
+      "peak_rss_mib": 626.258
     },
     "5_sigterm_mid_wal_resume": {
       "passed": true,
-      "sock_path_bytes": 29,
+      "sock_path_bytes": 30,
       "sock_path_under_108": true,
       "sigterm_exit_code": 143,
       "total_steps": 30,
@@ -525,7 +526,7 @@
         {
           "step": "v1.3.0rc2",
           "wheel": "clipr_net-1.3.0rc2-py3-none-any.whl",
-          "wheel_sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+          "wheel_sha256": "ddbb5c8af63828f3d930048beae8d9f35e6903e93ad8df27eeb1fe2b68c74c90",
           "matches_build_json": true,
           "version": "1.3.0rc2",
           "in_ephemeral_venv": true,
@@ -577,6 +578,7 @@
     "7_cuda_qualification": {
       "gpu_idle_gate": {
         "gate_passed": true,
+        "attempt": 1,
         "wait_seconds_between_checks": 5.0,
         "thresholds": {
           "compute_apps_empty": true,
@@ -587,7 +589,7 @@
         "checks": [
           {
             "check_index": 1,
-            "timestamp_utc": "2026-12-27T06:29:31Z",
+            "timestamp_utc": "2026-12-27T08:46:11Z",
             "nvidia_smi_ok": true,
             "gpu_index": 0,
             "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
@@ -599,7 +601,7 @@
           },
           {
             "check_index": 2,
-            "timestamp_utc": "2026-12-27T06:29:36Z",
+            "timestamp_utc": "2026-12-27T08:46:16Z",
             "nvidia_smi_ok": true,
             "gpu_index": 0,
             "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
@@ -613,7 +615,7 @@
       },
       "post_run_gpu_check": {
         "check_index": 3,
-        "timestamp_utc": "2026-12-27T06:29:47Z",
+        "timestamp_utc": "2026-12-27T08:46:27Z",
         "nvidia_smi_ok": true,
         "gpu_index": 0,
         "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
@@ -635,15 +637,15 @@
       "command": "CUDA_VISIBLE_DEVICES=0 python -B -m pytest -q -p no:cacheprovider tests/test_cuda.py tests/test_arch_api.py tests/test_quartz_clipr_gpu.py tests/test_quartz_2x2.py",
       "rc": 0,
       "failed_count": 0,
-      "summary_line": "80 passed in 9.08s",
+      "summary_line": "80 passed in 8.85s",
       "counts": {
         "passed": 80
       },
-      "duration_s": 9.08,
+      "duration_s": 8.85,
       "tail": [
         "........................................................................ [ 90%]",
         "........                                                                 [100%]",
-        "80 passed in 9.08s"
+        "80 passed in 8.85s"
       ]
     }
   }
