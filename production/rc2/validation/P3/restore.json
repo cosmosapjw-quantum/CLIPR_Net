@@ -3,11 +3,11 @@
   "node": "P3",
   "version": "1.3.0rc2",
   "publication": "held_before_tag",
-  "backup_source_commit": "9e75250db26731d65d336aa8e2d9f4ab20569f1d",
-  "backup_source_tree": "6c7c66f321184b1e6f55489b225bb6dde3aba2cc",
+  "backup_source_commit": "09ab17764492b7a0ea4e7f2f806f32fe91f70c6d",
+  "backup_source_tree": "0bd61642f86a24cfcd3f169f493bef23cddffd7c",
   "branch": "repair/v1.3.0rc2",
   "remote_url": "https://github.com/cosmosapjw-quantum/CLIPR_Net.git",
-  "commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+  "commit_a": "57c5cf95479345f3bedc09e1db4f53dd1164d90e",
   "workstation_backup_verified": true,
   "workstation_ephemeral_restore_verified": true,
   "fresh_clone_verified": true,
@@ -26,7 +26,7 @@
       "hdd_ready": true,
       "backup_root_matches_cli": true,
       "managed_backups": true,
-      "available_bytes": 746440925184,
+      "available_bytes": 738867576832,
       "reserve_bytes": 20000000000,
       "leased_bytes": 0,
       "level": "watch"
@@ -39,17 +39,17 @@
   },
   "step2_persistent_backup": {
     "backup_archive_label": "<hdd-backup-root>/research-backups/clipr-net-rc2/latest.zip",
-    "sha256": "c70355a7c740d7231340ac7e96e13088086598dfadce322bd17f86452826e35e",
-    "bytes": 11957653,
-    "total_files": 482,
-    "total_uncompressed_bytes": 28925386,
-    "source_date_epoch": 1798353166,
-    "manifest_sha256": "78dbf7314cdbb61b52f61dc39e50a0797ab642365bd43f3140c8dedefa93b05f",
+    "sha256": "2ef26f8159706dc0547804388684348d5ace304f1c80f0f2b1526b444ae28f2e",
+    "bytes": 12111057,
+    "total_files": 490,
+    "total_uncompressed_bytes": 30739637,
+    "source_date_epoch": 1798361276,
+    "manifest_sha256": "e77595018c0dcd262269a3bc8c155564f377b501507af862e3a89d17e77ea30a",
     "atomic_staged_write_and_os_replace": true,
     "crc_testzip_ok": true,
     "source_root_sha256sums": {
       "rc": 0,
-      "entries_checked": 481,
+      "entries_checked": 489,
       "covers_all_other_tracked_files": true
     },
     "hygiene": {
@@ -62,13 +62,13 @@
       "sdists": 12,
       "npz": 3,
       "rc2_package_files": 4,
-      "production_rc2_files": 45,
+      "production_rc2_files": 50,
       "has_root_sha256sums": true
     },
     "key_file_digests": {
       "SHA256SUMS": {
-        "sha256": "1861c0f41d0834d1e4203bcb407c2c09ab74b63021122c083b3a0dab3bbc392a",
-        "bytes": 46203
+        "sha256": "191157053da625eb8ec64bd2977628399d4a14d879c17ba94287b766b8be7f6e",
+        "bytes": 47033
       },
       "packages/v0.1.0/clipr_net-0.1.0-py3-none-any.whl": {
         "sha256": "225611cedf2160bf634d0d00106e938bc743e304b01b8f23456f3a67b2406243",
@@ -159,20 +159,20 @@
         "bytes": 447263
       },
       "packages/v1.3.0rc2/BUILD.json": {
-        "sha256": "46eccc6eb57a7e324eaf6c2575b1d91a0fdfd9757d53715e9acf263dfcd42c08",
+        "sha256": "a5cb5d544380d58b516a8a4336afbd52d34d763aedb1dde1f6934c5e4e6aca71",
         "bytes": 568
       },
       "packages/v1.3.0rc2/SHA256SUMS": {
-        "sha256": "6aa69c695b17b095aa05330fa78df7aad0142b7f6dbb8e29f27e1742566c2736",
+        "sha256": "ea0e38ce27e0ee3cb72e7dfef4cf5a88259428e525a746afe72f56718e005b1d",
         "bytes": 194
       },
       "packages/v1.3.0rc2/clipr_net-1.3.0rc2-py3-none-any.whl": {
-        "sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
-        "bytes": 197006
+        "sha256": "ddbb5c8af63828f3d930048beae8d9f35e6903e93ad8df27eeb1fe2b68c74c90",
+        "bytes": 197164
       },
       "packages/v1.3.0rc2/clipr_net-1.3.0rc2.tar.gz": {
-        "sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
-        "bytes": 449683
+        "sha256": "9be96554d986161410b35b72a533e4684c5b8257e53ebcd15db41eaa4b46675e",
+        "bytes": 449870
       },
       "studies/azopen/engine/frozen.npz": {
         "sha256": "de040118b4edf95d38220046912e2dce00ad4dd428b346d7a4c7cc2cd1d646b6",
@@ -191,55 +191,55 @@
   "step3_ephemeral_restore": {
     "restore_dir_label": "<hdd-backup-root>/.tmp_rc2_restore_*",
     "persistent_backup_separate_from_ephemeral_restore": true,
-    "extracted_member_count": 482,
-    "expected_file_count": 482,
-    "actual_file_count": 482,
+    "extracted_member_count": 490,
+    "expected_file_count": 490,
+    "actual_file_count": 490,
     "missing_files": [],
     "extra_files": [],
     "mismatched_files": [],
-    "manifest_sha256": "78dbf7314cdbb61b52f61dc39e50a0797ab642365bd43f3140c8dedefa93b05f",
+    "manifest_sha256": "e77595018c0dcd262269a3bc8c155564f377b501507af862e3a89d17e77ea30a",
     "wheels_verified": 12,
     "sdists_verified": 12,
     "npz_verified": 3,
     "rc2_package_files_verified": 4,
-    "production_rc2_files_verified": 45,
+    "production_rc2_files_verified": 50,
     "root_sha256sums": {
       "rc": 0,
-      "entries_checked": 481,
+      "entries_checked": 489,
       "covers_all_other_tracked_files": true
     },
     "ephemeral_dir_deleted": true,
     "persistent_backup_intact_after_cleanup": true,
-    "persistent_backup_sha256_after": "c70355a7c740d7231340ac7e96e13088086598dfadce322bd17f86452826e35e"
+    "persistent_backup_sha256_after": "2ef26f8159706dc0547804388684348d5ace304f1c80f0f2b1526b444ae28f2e"
   },
   "step4_fresh_clone": {
     "remote_url": "https://github.com/cosmosapjw-quantum/CLIPR_Net.git",
     "branch": "repair/v1.3.0rc2",
     "clone_dir_label": "<clone-dir>",
-    "head_commit": "9e75250db26731d65d336aa8e2d9f4ab20569f1d",
-    "tree_sha": "6c7c66f321184b1e6f55489b225bb6dde3aba2cc",
+    "head_commit": "09ab17764492b7a0ea4e7f2f806f32fe91f70c6d",
+    "tree_sha": "0bd61642f86a24cfcd3f169f493bef23cddffd7c",
     "head_matches_source": true,
     "tree_matches_source": true,
     "clean_worktree": true,
-    "expected_file_count": 482,
-    "actual_file_count": 482,
+    "expected_file_count": 490,
+    "actual_file_count": 490,
     "missing_files": [],
     "extra_files": [],
     "mismatched_files": [],
-    "manifest_sha256": "78dbf7314cdbb61b52f61dc39e50a0797ab642365bd43f3140c8dedefa93b05f",
+    "manifest_sha256": "e77595018c0dcd262269a3bc8c155564f377b501507af862e3a89d17e77ea30a",
     "wheels_verified": 12,
     "sdists_verified": 12,
     "npz_verified": 3,
     "rc2_package_files_verified": 4,
-    "production_rc2_files_verified": 45,
+    "production_rc2_files_verified": 50,
     "root_sha256sums": {
       "rc": 0,
-      "entries_checked": 481,
+      "entries_checked": 489,
       "covers_all_other_tracked_files": true
     },
     "build_release_verify": {
       "rc": 0,
-      "commit": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+      "commit": "57c5cf95479345f3bedc09e1db4f53dd1164d90e",
       "version": "1.3.0rc2",
       "python": "3.12.13",
       "setuptools": "84.2.1",
@@ -272,13 +272,13 @@
     "remote_check": null,
     "ready_to_run_resume_commands": [
       "ssh -o BatchMode=yes -o ConnectTimeout=5 <remote-user>@<second-host> 'hostname && uname -a'",
-      "ssh <remote-user>@<second-host> 'set -euo pipefail; tmp=$(mktemp -d /tmp/rc2_p3_debian_XXXXXX); trap \"rm -rf $tmp\" EXIT; git clone --branch repair/v1.3.0rc2 https://github.com/cosmosapjw-quantum/CLIPR_Net.git \"$tmp/repo\"; cd \"$tmp/repo\"; test \"$(git rev-parse HEAD)\" = 9e75250db26731d65d336aa8e2d9f4ab20569f1d; test \"$(git rev-parse HEAD^{tree})\" = 6c7c66f321184b1e6f55489b225bb6dde3aba2cc; sha256sum -c --quiet SHA256SUMS; python3 -B tools/build_release.py --verify packages/v1.3.0rc2'",
+      "ssh <remote-user>@<second-host> 'set -euo pipefail; tmp=$(mktemp -d /tmp/rc2_p3_debian_XXXXXX); trap \"rm -rf $tmp\" EXIT; git clone --branch repair/v1.3.0rc2 https://github.com/cosmosapjw-quantum/CLIPR_Net.git \"$tmp/repo\"; cd \"$tmp/repo\"; test \"$(git rev-parse HEAD)\" = 09ab17764492b7a0ea4e7f2f806f32fe91f70c6d; test \"$(git rev-parse HEAD^{tree})\" = 0bd61642f86a24cfcd3f169f493bef23cddffd7c; sha256sum -c --quiet SHA256SUMS; python3 -B tools/build_release.py --verify packages/v1.3.0rc2'",
       "scp <hdd-backup-root>/research-backups/clipr-net-rc2/latest.zip <remote-user>@<second-host>:<remote-restore-dir>/latest.zip",
       "ssh <remote-user>@<second-host> 'set -euo pipefail; tmp=$(mktemp -d /tmp/rc2_p3_zip_XXXXXX); trap \"rm -rf $tmp\" EXIT; python3 -m zipfile -e <remote-restore-dir>/latest.zip \"$tmp\"; cd \"$tmp\"; sha256sum -c --quiet SHA256SUMS'"
     ]
   },
   "preservation_and_defaults": {
-    "commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+    "commit_a": "57c5cf95479345f3bedc09e1db4f53dd1164d90e",
     "build_release_sources_total": 110,
     "shipped_diff_after_commit_a_overlap": [],
     "shipped_diff_after_commit_a_empty": true,
