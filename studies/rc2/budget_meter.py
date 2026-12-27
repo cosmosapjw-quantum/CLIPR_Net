@@ -526,6 +526,8 @@ class _PhaseSpan:
             self.state_changed = bool(state_changed)
 
     def __enter__(self) -> _PhaseSpan:
+        self.cpu_start_ns = time.process_time_ns()
+        self.start_ns = time.perf_counter_ns()
         if self.use_cuda_event:
             import torch
 
@@ -535,8 +537,6 @@ class _PhaseSpan:
                 self.ev_start.record(self.cuda_stream)
             else:
                 self.ev_start.record()
-        self.cpu_start_ns = time.process_time_ns()
-        self.start_ns = time.perf_counter_ns()
         return self
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> bool:
