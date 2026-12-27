@@ -1,0 +1,441 @@
+{
+  "schema": "clipr-rc2-z1-decision/1",
+  "node": "Z1",
+  "version": "1.3.0rc2",
+  "target": "1.3.0rc2",
+  "branch": "repair/v1.3.0rc2",
+  "publication": "held_before_tag",
+  "evaluated_head_commit": "2993ef599c866a2c44bc6f715857df3fb84b9cae",
+  "evaluated_tree": "f7ed145d902c1969ab9e4c779216f94532148a49",
+  "remote_origin_matches_head": true,
+  "frozen_commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+  "frozen_tree_a": "f96cf4de49b451e4b569796d785ac5e81ac5c25e",
+  "backup_source_commit": "9e75250db26731d65d336aa8e2d9f4ab20569f1d",
+  "backup_source_tree": "6c7c66f321184b1e6f55489b225bb6dde3aba2cc",
+  "scientific_verdict": {
+    "overall": "scoped_negative_and_reduction_findings_with_deferred_gpu_slices",
+    "promotion_of_research_mechanisms_supported": false,
+    "d1_findings_ref": {
+      "path": "production/rc2/validation/D1/findings.json",
+      "sha256": "a2e60cd3f036885990fb8be2a4a183cfdf6e660ae4bafb1a000c3be084e15338",
+      "recount_mismatches": 0,
+      "exaggeration_violations": 0,
+      "claims_total": 22,
+      "classification_counts": {
+        "DEFERRED_EXTERNAL_GPU": 3,
+        "ESTABLISHED_REDUCTION": 2,
+        "IMPLEMENTATION_VERIFIED": 4,
+        "INCONCLUSIVE_UNDERPOWERED": 2,
+        "NEGATIVE_RESULT": 5,
+        "NUMERICALLY_CONFIRMED_SCOPED": 4,
+        "UNESTIMATED_ZERO_EXPOSURE": 2
+      }
+    },
+    "established_reductions": [
+      {
+        "claim_id": "C01_R4a_gauge_glr_quadratic_reduction",
+        "node": "R4",
+        "summary": "tr(Q_ca S) is GL(4) gauge-invariant and reduces numerically to quadratic summary S (basis coordinates are not uniquely identified under GL(r)).",
+        "metrics": {
+          "max_glr_diff": 1.3322676295501878e-15,
+          "max_quad_diff": 8.881784197001252e-16,
+          "r5_gauge_max_diff": 4.440892098500626e-16
+        }
+      },
+      {
+        "claim_id": "C02_R4e_same_S_fourth_moment_counterexample",
+        "node": "R4",
+        "summary": "Second-moment matrix S is provably insufficient for 4th-moment bundle discrimination; direct 4th-moment statistic solves the counterexample at 1.0000 accuracy across 24 seeds.",
+        "metrics": {
+          "S_a": 1.3333333333333333,
+          "S_b": 1.3333333333333337,
+          "S_abs_diff": 4.440892098500626e-16,
+          "fourth_power_sum_a": 4.0,
+          "fourth_power_sum_b": 8.000000000000002,
+          "direct_fourth_moment_acc": 1.0,
+          "iterative_role_field_acc": 0.786947,
+          "r3_autonomous_field_net_acc": 0.73291,
+          "quadratic_S_only_acc": 0.497396
+        }
+      }
+    ],
+    "scoped_outcomes": [
+      {
+        "claim_id": "C06_R4d_asymmetric_signed_permutation",
+        "node": "R4",
+        "classification": "NUMERICALLY_CONFIRMED_SCOPED",
+        "summary": "Asymmetric synthetic roles pass signed-permutation intervention thresholds (24 seeds); symmetric product control remains response_or_subspace_only/none.",
+        "metrics": {
+          "coord_selective_flip_acc_mean": 1.0,
+          "role_swap_coord_match_mean": 0.999837,
+          "flip_sign_acc_mean": 0.996925,
+          "jacobian_cond_mean": 1.141463
+        }
+      },
+      {
+        "claim_id": "C07_R4b1_rotation_overlap_sweep",
+        "node": "R4",
+        "classification": "NUMERICALLY_CONFIRMED_SCOPED",
+        "summary": "Subspace recovery meets 0.25 Frobenius threshold at rho=0.0 and mean rho=0.5, fails at rho=0.7, and collapses to rank ~1 at degenerate rho=1.0.",
+        "metrics": {
+          "rho_0_0_frob": 0.058102,
+          "rho_0_0_eff_rank": 1.993811,
+          "rho_0_5_frob": 0.120804,
+          "rho_0_5_eff_rank": 1.729608,
+          "rho_0_7_frob": 0.503704,
+          "rho_0_7_eff_rank": 1.314473,
+          "rho_1_0_eff_rank": 1.001832
+        }
+      },
+      {
+        "claim_id": "C09_R4f_g_h_scoped_properties",
+        "node": "R4",
+        "classification": "NUMERICALLY_CONFIRMED_SCOPED",
+        "summary": "Scoped synthetic properties (f) pairwise interaction, (g) cubic/quartic role net vs MLP/polynomial controls, and (h) disappear/reverse/reappear tracking.",
+        "metrics": {
+          "f_pairwise_interaction_acc": 1.0,
+          "f_double_flip_invariance": 1.0,
+          "f_univariate_linear_acc": 0.501221,
+          "g_nonlinear_role_net_acc": 0.890869,
+          "g_nonlinear_mlp_acc": 0.886882,
+          "g_quadratic_S_only_acc": 0.809733,
+          "g_direct_poly34_stat_acc": 0.774333,
+          "h_frozen_reappearance_pos": 0.930013,
+          "h_frozen_sign_reversal": 0.072266,
+          "h_online_reappearance_pos": 0.810221,
+          "h_online_sign_reversal": 0.874675
+        }
+      },
+      {
+        "claim_id": "C10_R4i_null_false_id_control",
+        "node": "R4",
+        "classification": "NUMERICALLY_CONFIRMED_SCOPED",
+        "summary": "Null false-identification control achieves 0/24 joint false IDs and 0 BH-FDR false positives (1/24 raw FP).",
+        "simultaneous_ci95": [0.0, 0.142474],
+        "ci_note": "Exact binomial Clopper-Pearson 95% CI for 0/24 joint false IDs; raw FP 1/24 CP95 is [0.001054, 0.211202]."
+      },
+      {
+        "claim_id": "C11_R3_autonomous_no_leak_training",
+        "node": "R3",
+        "classification": "IMPLEMENTATION_VERIFIED",
+        "summary": "192 autonomous no-leak training runs across 72 unique base seeds; permutation equivariance max diff 1.066e-14, min arrival lag 2, 452506 valid reads, 39014 missing excluded reads, contamination checks passed."
+      },
+      {
+        "claim_id": "C16_Q1_f3_integrity_and_cleanup",
+        "node": "Q1",
+        "classification": "IMPLEMENTATION_VERIFIED",
+        "summary": "1344 Quartz games replayed with exact F3 pilot parity, all audits passed, and clean socket/process teardown."
+      },
+      {
+        "claim_id": "C17_L1_pre_eval_lock_and_power",
+        "node": "L1",
+        "classification": "IMPLEMENTATION_VERIFIED",
+        "summary": "0 prior and 0 pairwise seed collisions across locked pools; power check for delta_min=0.01 (pilot_n=6) requires n=34 (alpha=0.05), n=40 (Holm-2), n=47 (Holm-4), giving power=0.771919 at n=24."
+      },
+      {
+        "claim_id": "C18_B1_cpu_meter_and_probes",
+        "node": "B1",
+        "classification": "IMPLEMENTATION_VERIFIED",
+        "summary": "43 B1 records (30 valid CPU calibration, 3 valid CPU probes, 8 expected-invalid CPU probes, 2 deferred CUDA records); short median_ratio=1.000478 (p90=1.000376), long median_ratio=1.000233 (p90=1.000094), 0 hard misses. Post-review commit 260fcd05ee6ee5fb2127dccdd1c5cbecedb6f2ff updated budget_meter.py without modifying bound B1/timing.jsonl."
+      }
+    ],
+    "negative_results": [
+      {
+        "claim_id": "C03_R5_reduction_to_simple_baselines",
+        "node": "R5",
+        "summary": "Across 960 timing-valid CPU runs (short median_ratio=1.030212, p90=1.036207; long median_ratio=1.015021, p90=1.020844; 0 hard misses), 0/70 primary contrasts clear +1.0 pp lower bound; clipr_selective_reentry reduces to direct_quadratic (4 regimes) and direct_fourth_moment (same_S_fourth_moment).",
+        "short_max_primary_sim_ci_lo": -0.013672,
+        "short_best_non_null": {
+          "regime": "sign_reversal_reentry",
+          "comparator": "relational_no_iter",
+          "diff_mean": -0.000326,
+          "ci95_sim_global": [-0.021159, 0.020508]
+        },
+        "short_worst_non_null": {
+          "regime": "same_S_fourth_moment",
+          "comparator": "threshold_fixed_stat",
+          "diff_mean": -0.245931,
+          "ci95_sim_global": [-0.266764, -0.225098]
+        },
+        "long_max_primary_sim_ci_lo": -0.028809,
+        "long_best_non_null": {
+          "regime": "same_S_fourth_moment",
+          "comparator": "relational_no_iter",
+          "diff_mean": 0.005697,
+          "ci95_sim_global": [-0.028809, 0.040202]
+        },
+        "long_worst_non_null": {
+          "regime": "same_S_fourth_moment",
+          "comparator": "threshold_fixed_stat",
+          "diff_mean": -0.239095,
+          "ci95_sim_global": [-0.2736, -0.20459]
+        }
+      },
+      {
+        "claim_id": "C04_R5_alin_and_attention_skip",
+        "node": "R5",
+        "summary": "Equal-edge ALIN fixed ring does not beat graph ablation or random graph on long overlap_0.7_quadratic; attention skip preserves exact logits (max diff 0.0) at 1/3 edges (1.1027x microbenchmark median speedup only).",
+        "metrics": {
+          "alin_fixed_ring": 0.573242,
+          "alin_random_graph": 0.578613,
+          "ablate_alin_graph": 0.578125,
+          "clipr_selective_reentry": 0.568685,
+          "attention_skip_edge_ratio": 0.3333,
+          "attention_skip_max_abs_logit_diff": 0.0,
+          "attention_skip_dense_over_skip_ratio": 1.1027
+        }
+      },
+      {
+        "claim_id": "C08_R4c_hidden_context_identifiability",
+        "node": "R4",
+        "summary": "Hidden-blind context fails subspace recovery threshold (mean Frobenius 1.229604, acc 0.77596) vs observed context (0.061111, acc 0.783447)."
+      },
+      {
+        "claim_id": "C12_J2_joint_proposal_net_utility",
+        "node": "J2",
+        "summary": "0/24 primary contrasts clear +1.0 pp (N=32 seeds/world, global simultaneous 95% cluster-bootstrap CIs); joint proposal underperforms cheap_proxy and direct_reinvest across all three non-null worlds.",
+        "contrasts_global_sim_ci95": {
+          "complementary_xor_vs_cheap_proxy": {
+            "diff_mean": -0.064758,
+            "ci95_sim_global": [-0.06999, -0.059526]
+          },
+          "complementary_xor_vs_direct_reinvest": {
+            "diff_mean": -0.032485,
+            "ci95_sim_global": [-0.037717, -0.027253]
+          },
+          "complementary_xor_vs_unary_screen": {
+            "diff_mean": 0.004814,
+            "ci95_sim_global": [-0.000418, 0.010046]
+          },
+          "complementary_xor_vs_joint_no_attention": {
+            "diff_mean": -0.002536,
+            "ci95_sim_global": [-0.007768, 0.002696]
+          },
+          "sign_reversal_vs_cheap_proxy": {
+            "diff_mean": -0.046731,
+            "ci95_sim_global": [-0.051963, -0.041499]
+          },
+          "sign_reversal_vs_direct_reinvest": {
+            "diff_mean": -0.023676,
+            "ci95_sim_global": [-0.028908, -0.018444]
+          },
+          "disappear_reenter_vs_cheap_proxy": {
+            "diff_mean": -0.032994,
+            "ci95_sim_global": [-0.038226, -0.027762]
+          },
+          "disappear_reenter_vs_direct_reinvest": {
+            "diff_mean": -0.012333,
+            "ci95_sim_global": [-0.017565, -0.007101]
+          }
+        }
+      },
+      {
+        "claim_id": "C14_A1_cpu_equal_wall_transfer",
+        "node": "A1",
+        "summary": "1656 arena games and 960 selfplay games replayed (216 diagnostic 3x3 games excluded); all eval ledgers valid while train ledgers show gap 169.972..341.1 ms. Under timing-eligible CPU equal-wall, CLIPR loses to uniform_puct; heuristic_ab equal-wall failed timing gate (median_ratio=1.409189, p90=1.468365, ineligible).",
+        "cpu_equal_wall_uniform_puct": {
+          "eligible_for_superiority": true,
+          "median_ratio": 1.001614,
+          "p90_ratio": 1.000754,
+          "wdl": [128, 21, 211],
+          "win_rate_half_draw": 0.384722,
+          "diff_vs_half": -0.115278,
+          "simultaneous_95_boot_diff_ci": [-0.168056, -0.0625],
+          "simultaneous_95_t_diff_ci": [-0.199584, -0.030971],
+          "p_holm_bonferroni": 0.00753134
+        },
+        "cpu_equal_wall_heuristic_ab_ineligible": {
+          "eligible_for_superiority": false,
+          "median_ratio": 1.409189,
+          "p90_ratio": 1.468365,
+          "wdl": [82, 17, 261],
+          "win_rate_half_draw": 0.251389,
+          "diff_vs_half": -0.248611,
+          "simultaneous_95_boot_diff_ci": [-0.294444, -0.211111],
+          "simultaneous_95_t_diff_ci": [-0.317157, -0.180066]
+        },
+        "cpu_fixed_sims32_diagnostic_only": {
+          "uniform_puct_wdl": [256, 12, 92],
+          "uniform_puct_win_rate_half_draw": 0.727778,
+          "uniform_puct_boot_diff_ci": [0.172222, 0.276389],
+          "heuristic_ab_wdl": [106, 31, 223],
+          "heuristic_ab_win_rate_half_draw": 0.3375,
+          "heuristic_ab_boot_diff_ci": [-0.205556, -0.119444]
+        }
+      }
+    ],
+    "zero_exposure_unestimated": [
+      {
+        "claim_id": "C05_R5_zero_exposure_reconstruct",
+        "node": "R5",
+        "strata_count": 22,
+        "summary": "Zero reconstruction activations in 22 (budget, arm) strata (11 arms x 2 budgets); own-activation reconstruction effect remains unestimated."
+      },
+      {
+        "claim_id": "C13_J2_zero_exposure_strata",
+        "node": "J2",
+        "strata_count": 16,
+        "null_fwer_k_of_n": "0/32",
+        "null_fwer_cp95": [0.0, 0.108881],
+        "summary": "16 paid==0 strata have no estimable reconstruction effect; CP95 [0.0, 0.108881] applies only to null-world FWER (0/32) on random_bundle_joint."
+      }
+    ],
+    "inconclusive_underpowered": [
+      {
+        "claim_id": "C15_Q1_cpu_observe_vs_active_and_bridge",
+        "node": "Q1",
+        "summary": "CPU equal-wall timing gate failed (median_ratio=1.91478 > 1.05, p90_ratio=1.015242, status=time_unmatched_invalid_for_superiority); all three CPU equal-wall arms produced identical WDL [113, 76, 3] (score 0.786458, diff 0.0, CI95 [0.0, 0.0]). Companion equal-sim bridge vcb4 - direct is +0.018229 (0.726562 [102, 75, 15] vs 0.708333 [99, 74, 19]), CI95 [-0.015625, 0.052083], p=0.46469662 (N=3 blocks, df=2). Upstream Q1 review also records active path-dependence eval flip (quartz_active_eval_flips=1, max_rv_diff=0.096552, active_max_score_diff 0.068097..0.127936) and block-1 withdrawal_lease wrongful withdrawals 39/40 (97.5%, Wilson 95% CI [0.871186, 0.995573]), keeping observe_only mandatory."
+      },
+      {
+        "claim_id": "C22_PILOT_baseline_scope",
+        "node": "PILOTS",
+        "summary": "Historical pilot baselines (F1..R2) stay status='scoped' only (arena_cpu_ratio=0.99174, arena_cuda_ratio=0.998382, budget_unmatched_count=1, promotion_allowed=false)."
+      }
+    ],
+    "deferred_gpu_slices": [
+      {
+        "claim_id": "C19_B1_exclusive_cuda_calibration",
+        "node": "B1",
+        "slice": "exclusive_cuda_event_calibration_and_probe_valid_cuda",
+        "status": "deferred_external_gpu_occupied",
+        "ci95": null
+      },
+      {
+        "claim_id": "C20_A1_cuda_transfer_slice",
+        "node": "A1",
+        "slice": "cuda_equal_wall_and_fixed_sims32_transfer",
+        "status": "deferred_external_gpu_occupied",
+        "ci95": null
+      },
+      {
+        "claim_id": "C21_Q1_gpu_2x2_factorial",
+        "node": "Q1",
+        "slice": "gpu_2x2_factorial_cells",
+        "cells": [
+          "gpu_pattern",
+          "cpu_plus_gpu_observe",
+          "cpu_plus_gpu_active",
+          "quartz_gen2_ref"
+        ],
+        "status": "deferred_external_gpu_occupied",
+        "ci95": null
+      }
+    ],
+    "quartz_binary_drift_disclosure": {
+      "historical_pilot_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+      "earlier_rc2_a1_b1_q1_sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
+      "live_p2_z1_sha256": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
+      "pooling_across_digests_allowed": false
+    }
+  },
+  "technical_release_readiness": {
+    "workstation_status": "verified_pass",
+    "two_host_status": "blocked_second_host_unreachable",
+    "p1_build": {
+      "plan_status": "blocked",
+      "review_accepted": false,
+      "workstation_verified": true,
+      "evidence_sha256": "f5c21026779eb373bd0d580ac22fa29ae4fd85e174a168bb1caf4254f6c629d8",
+      "wheel_filename": "clipr_net-1.3.0rc2-py3-none-any.whl",
+      "wheel_sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+      "wheel_bytes": 197006,
+      "sdist_filename": "clipr_net-1.3.0rc2.tar.gz",
+      "sdist_sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
+      "sdist_bytes": 449683,
+      "umask_002_022_077_reproducible": true,
+      "shipped_sources_count": 110,
+      "shipped_diff_after_commit_a_overlap": [],
+      "debian_reachable": false
+    },
+    "p2_qualification": {
+      "plan_status": "blocked",
+      "review_accepted": false,
+      "workstation_verified": true,
+      "evidence_sha256": "bb3699bbccf402a143c2d42cdd2417a0668a57d6f32f998fda488ee63926483d",
+      "installed_pytest": "78 passed, 6 subtests passed",
+      "full_cpu_pytest": "944 passed, 32 skipped, 0 failed",
+      "cuda_qualification_status_label": "passed",
+      "cuda_qualification_summary": "80 passed in 9.08s (exclusive idle GPU before and after)",
+      "soak_sigterm_rollback_8step_passed": true,
+      "non_blocking_schema_note": "qualification.json records cuda_qualification_status='passed' rather than 'completed' after step 7 passed."
+    },
+    "p3_restore": {
+      "plan_status": "blocked",
+      "review_accepted": false,
+      "workstation_verified": true,
+      "evidence_sha256": "3aed8c88cce55c7ff49c161f805960ee2c651d909d1a3934e415568b783e3362",
+      "hdd_backup_verified": true,
+      "hdd_backup_sha256": "c70355a7c740d7231340ac7e96e13088086598dfadce322bd17f86452826e35e",
+      "hdd_backup_bytes": 11957653,
+      "hdd_backup_files": 482,
+      "ephemeral_restore_verified": true,
+      "fresh_clone_verified": true,
+      "rc1_backup_untouched_sha256": "0b9e64e1603791bd9f41d51500b72899977e0b3a7687e04ef85dcd869f8c5040",
+      "debian_reachable": false,
+      "debian_restore_verified": false,
+      "non_blocking_mode_note": "Persistent backup archive and restore.json on disk use mode 0600 from tempfile.mkstemp (git tracks restore.json as 100644)."
+    },
+    "locked_defaults": {
+      "policies_default": "direct",
+      "default_style": "mlp",
+      "quartz_cpu": "observe_only",
+      "active_controller": false,
+      "cpu_plus_gpu": false
+    },
+    "integrity_checks": {
+      "root_sha256sums_ok": true,
+      "packages_v1_3_0rc2_sha256sums_ok": true,
+      "build_json_matches_disk": true,
+      "check_rc2_pilots_ok": true,
+      "tags": ["v0.1.0", "v0.2.0", "v0.3.0", "v1.0.0"],
+      "unauthorized_tags": [],
+      "leftover_tmp_sockets": 0,
+      "leftover_worker_pids": 0,
+      "preserved_baseline_short": "6faaf9e",
+      "preserved_main_short": "587a884",
+      "nvme_free_bytes": 267053588480,
+      "nvme_free_gb_gte_200": true
+    }
+  },
+  "default_policy_promotion_allowed": false,
+  "public_tag_and_release_allowed": false,
+  "release_gate_label": "held_before_tag",
+  "release_recommendation": "NO-GO",
+  "release_hold_conditions": [
+    "Explicit maintainer approval required before any tag or release action.",
+    "Second-host Debian P1 reproducible rebuild verification and P3 full restore verification remain unexecuted (SSH exit 255 timed out).",
+    "Deferred exclusive-CUDA slices in B1, A1, and Q1 remain unexecuted, cascading upstream blocks through R4, J2, R5, D1, P1, P2, P3, and Z1."
+  ],
+  "remaining_blockers": [
+    "upstream_B1_exclusive_cuda_deferred_external_gpu_occupied",
+    "upstream_R4_blocked_on_B1",
+    "upstream_J2_blocked_on_B1",
+    "upstream_R5_blocked_on_R4_and_J2",
+    "upstream_A1_cuda_slice_deferred_external_gpu_occupied",
+    "upstream_Q1_gpu_2x2_deferred_external_gpu_occupied",
+    "upstream_D1_blocked_on_R5_A1_Q1",
+    "upstream_P1_blocked_on_D1_and_two_host_debian_unverified",
+    "upstream_P2_blocked_on_P1",
+    "upstream_P3_blocked_on_P1_and_debian_restore_unverified",
+    "debian_host_unreachable_two_host_build_unverified",
+    "debian_host_unreachable_restore_unverified",
+    "explicit_maintainer_approval_not_granted"
+  ],
+  "resume_steps": [
+    "1. Under an exclusive idle GPU gate (compute_apps empty, util<=5%, mem<500 MiB across two checks 5 s apart), execute B1 exclusive CUDA event calibration (seeds 44010101..44010108) and probe_valid_cuda (seed 44010203); verify live QUARTZ_BIN digest consistency (do not pool across differing digests); independently review B1.",
+    "2. Execute deferred A1 CUDA equal-wall and fixed-sims32 transfer slice and Q1 GPU 2x2 factorial cells (gpu_pattern, cpu_plus_gpu_observe, cpu_plus_gpu_active, quartz_gen2_ref); independently re-review R4, J2, R5, A1, and Q1.",
+    "3. Re-run clean-room D1 recount across updated upstream evidence and independently re-review D1.",
+    "4. Once the second Debian host is reachable over SSH, verify exact build reproducibility of packages/v1.3.0rc2 from frozen commit 8cf3272495a707581d8a671c3f573e711c1c09e3 and verify full restore of the persistent backup archive pinned to backup_source_commit 9e75250db26731d65d336aa8e2d9f4ab20569f1d (per P3 resume commands).",
+    "5. Independently re-review P1, P2, and P3; only when both P2 and P3 reach status='reviewed', re-run Z1 to update decision.json/review.json.",
+    "6. Even after Z1 reaches status='reviewed', keep policies.DEFAULT='direct', DEFAULT_STYLE='mlp', quartz_cpu='observe_only', active=false, cpu_plus_gpu=false, and hold any tag or GitHub Release until explicit maintainer approval."
+  ],
+  "report_ref": {
+    "document": "REFEREE_VERIFICATION.md",
+    "verdict": "OK",
+    "pdf_sha256": "32d089c41dac88d1a5cb499e9276537372a0ec32eb591b396d8b81ddda140af2",
+    "pages": 194,
+    "present_in_repo": false,
+    "independently_hashed_in_z1": false,
+    "note": "External report verification metadata cited for traceability; not stored inside this git repository and not independently re-hashed during Z1."
+  }
+}
