@@ -1,0 +1,195 @@
+{
+  "node": "P2",
+  "accepted": false,
+  "reviewer": "independent_rc2_reviewer_p2",
+  "source_commit": "855b02d2c3ad4a353cd941427c26ac5428a33f7f",
+  "scope": "Independent review of RC2 DAG node P2 (1.3.0rc2) at 855b02d2c3ad4a353cd941427c26ac5428a33f7f: exact SHA-256 verification of production/rc2/validation/P2/qualification.json and live QUARTZ_BIN; preservation and sources(paths) freeze audit after P1 Commit A 8cf3272495a707581d8a671c3f573e711c1c09e3 (110 shipped paths, 0 overlap); root and packages/v1.3.0rc2 SHA256SUMS checks; tag inventory check (v0.1.0..v1.0.0 only); public-safe hygiene audit over 8cf3272..HEAD; independent ephemeral clean-venv offline install of packages/v1.3.0rc2/clipr_net-1.3.0rc2-py3-none-any.whl (pre-install absent check, version 1.3.0rc2, torch-free bare import, zero research submodules loaded on bare import, locked defaults direct/mlp/observe_only with active and cpu_plus_gpu off by default, clipr check 10/10 with live QUARTZ_BIN, ephemeral venv deleted); /tmp/clipr-* socket and worker PID cleanliness check; internal consistency and disk/BUILD.json wheel-hash audit across qualification.json steps 1-7 (installed pytest 78 passed, full checkout CPU pytest 944 passed / 32 skipped / 0 failed with drift-guard check, Quartz live/unset/invalid fallback checks, long-session soak, SIGTERM mid-WAL resume with exact digest parity, 8-step rollback v1.0.0->v1.0.1->v1.1.0rc1->v1.2.0rc1->v1.3.0rc1->v1.3.0rc2.dev0->v1.3.0rc2->v1.0.0, and CUDA qualification 80 passed); and live decision-gate check of P1 status in production/rc2/plan.json and qualification.json['cuda_qualification_status'].",
+  "limitations": "1) Live production/rc2/plan.json records P1 as status='blocked' (upstream D1 blocked on external GPU occupancy and P1 build.json debian_reachable=false leaving two-host rebuild/restore unverified). Therefore P2 cannot be accepted yet (accepted=false, plan_status='blocked') even though all workstation qualification checks executed and passed (workstation_verified=true). 2) Schema-label note (non-blocking): tools/rc2_qualify_p2.py records cuda_qualification_status='passed' rather than the literal string 'completed' after step 7 executed and passed (CUDA_VISIBLE_DEVICES=0, 80 passed in 9.08s, GPU idle before and after). 3) External QUARTZ_BIN drift disclosure: live mcts_demo SHA-256 (5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5) differs from both the historical pilot digest (09b2386a...) and the earlier RC2 A1/B1/Q1 digest (d7cb9a79...); step 2 verified the default-digest guard fails closed (rc=1) before supplying explicit QUARTZ_SHA256, with no pooling across digests. 4) Hygiene note: tools/rc2_qualify_p2.py line 145 uses an English prose phrase joining checkout and user-dir words in a docstring and lines 147-148 construct redaction prefixes via string concatenation inside _sanitize_text; no actual local path, credential, or host leak exists in 8cf3272..HEAD. 5) Publication remains held_before_tag; no tags or GitHub Releases were created or modified.",
+  "sha256": "bb3699bbccf402a143c2d42cdd2417a0668a57d6f32f998fda488ee63926483d",
+  "workstation_verified": true,
+  "external_blockers": [
+    "upstream_P1_blocked",
+    "upstream_D1_blocked_on_external_gpu",
+    "debian_host_unreachable_two_host_build_unverified"
+  ],
+  "checks": {
+    "git_and_preservation": {
+      "passed": true,
+      "source_commit": "855b02d2c3ad4a353cd941427c26ac5428a33f7f",
+      "frozen_commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+      "p1_commit_b": "4270740874653cb9484f80ec9324b1ef5fd6ebfe",
+      "p1_review_commit": "14f7003f9241b646048f6ee5998c0289dd482dde",
+      "branch": "repair/v1.3.0rc2",
+      "build_release_sources_total": 110,
+      "build_release_sources_overlap_after_commit_a": [],
+      "diff_after_commit_a_count": 10,
+      "diff_p2": [
+        "SHA256SUMS",
+        "production/rc2/validation/P2/qualification.json",
+        "tools/rc2_qualify_p2.py"
+      ],
+      "protected_files_untouched": true,
+      "tags": [
+        "v0.1.0",
+        "v0.2.0",
+        "v0.3.0",
+        "v1.0.0"
+      ],
+      "unauthorized_tags": [],
+      "root_sha256sums_ok_before_review": true,
+      "packages_sha256sums_ok": true,
+      "hygiene_8cf3272_to_head_hits": 0
+    },
+    "qualification_metadata": {
+      "passed": true,
+      "path": "production/rc2/validation/P2/qualification.json",
+      "sha256": "bb3699bbccf402a143c2d42cdd2417a0668a57d6f32f998fda488ee63926483d",
+      "bytes": 22561,
+      "wheel_sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+      "wheel_bytes": 197006,
+      "sdist_sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
+      "sdist_bytes": 449683,
+      "quartz_bin_sha256": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
+      "quartz_bin_matches_qualification": true,
+      "quartz_drift_disclosed": true
+    },
+    "independent_clean_venv_install": {
+      "passed": true,
+      "method": "ephemeral venv without pip, non-clipr site-packages symlinked, uv offline --no-deps --no-index wheel install, PYTHONPATH cleared",
+      "pre_check_clipr_absent": true,
+      "pre_check_rc": 1,
+      "version": "1.3.0rc2",
+      "bare_torch_imported": false,
+      "bare_research_submodules_loaded": [],
+      "cli_script_present": true,
+      "clipr_check_rc": 0,
+      "clipr_check_passed": 10,
+      "clipr_check_failed": [],
+      "clipr_check_skipped": [],
+      "ephemeral_venv_removed": true
+    },
+    "runtime_defaults": {
+      "passed": true,
+      "policies_default": "direct",
+      "default_style": "mlp",
+      "quartz_cpu_default_mode": "observe_only",
+      "quartz_cpu_init_default": "observe_only",
+      "active_controller": false,
+      "cpu_plus_gpu": false
+    },
+    "cleanup": {
+      "passed": true,
+      "leftover_tmp_clipr_entries": 0,
+      "leftover_worker_pids": 0,
+      "qualification_leftover_tmp_sockets": 0,
+      "qualification_sigterm_orphan_pids": 0,
+      "qualification_sigterm_leaked_sockets": 0
+    },
+    "qualification_steps_audit": {
+      "passed": true,
+      "step1_installed_wheel": {
+        "passed": true,
+        "clipr_check_passed": 10,
+        "installed_pytest_summary": "78 passed, 6 subtests passed in 22.49s",
+        "installed_pytest_failed": 0,
+        "ephemeral_venv_removed": true
+      },
+      "step2_full_checkout_cpu_pytest": {
+        "passed": true,
+        "quartz_drift_guard_ok": true,
+        "quartz_drift_guard_rc": 1,
+        "summary": "944 passed, 32 skipped, 1 warning, 32 subtests passed in 396.98s (0:06:36)",
+        "failed": 0
+      },
+      "step3_quartz_and_fallback": {
+        "passed": true,
+        "live_quartz_smoke_passed": true,
+        "cuda_disabled_probe_passed": true,
+        "unset_quartz_check_ok": true,
+        "invalid_quartz_check_ok": true,
+        "leftover_tmp_sockets": 0
+      },
+      "step4_long_session_soak": {
+        "passed": true,
+        "stream_blocks": 6,
+        "stream_hits": 14855,
+        "stream_deterministic_parity": true,
+        "fail_closed_bad_key_rejected": true,
+        "total_steps": 768,
+        "cache_capacity": 64,
+        "max_cache_len": 64,
+        "cache_len_after_drop": 0,
+        "observe_only_interventions": 0,
+        "reset_max_prob_diff": 0.0,
+        "contract_errors": 0,
+        "tracemalloc_growth_mib": 0.1186,
+        "peak_rss_mib": 644.238
+      },
+      "step5_sigterm_mid_wal_resume": {
+        "passed": true,
+        "sock_path_bytes": 29,
+        "sigterm_exit_code": 143,
+        "resumed_exit_code": 0,
+        "partial_records": 12,
+        "resumed_records": 30,
+        "exact_wal_digest_match": true,
+        "exact_peb_snapshot_match": true,
+        "exact_ledger_digest_match": true,
+        "negative_control_tamper_detected": true,
+        "orphan_pids": 0,
+        "leaked_sockets": 0
+      },
+      "step6_eight_step_rollback": {
+        "passed": true,
+        "steps_count": 8,
+        "all_8_wheels_match_disk_and_build_json": true,
+        "rollback_to_v1_0_0_clean": true,
+        "stream_parity_v1_3_0rc2_vs_v1_0_0": true,
+        "reuse_parity_v1_3_0rc2_vs_v1_0_0": true,
+        "ephemeral_venv_removed": true
+      },
+      "step7_cuda_qualification": {
+        "passed": true,
+        "executed": true,
+        "gpu_idle_gate_passed": true,
+        "post_run_gpu_idle": true,
+        "cuda_qualification_status": "passed",
+        "summary": "80 passed in 9.08s",
+        "failed": 0
+      }
+    },
+    "decision_gate": {
+      "p1_status": "blocked",
+      "cuda_qualification_status": "passed",
+      "cuda_qualification_executed_and_passed": true,
+      "cuda_qualification_status_equals_completed": false,
+      "accepted": false,
+      "plan_status": "blocked",
+      "publication": "held_before_tag"
+    }
+  },
+  "findings": {
+    "code_failures": [],
+    "external_blockers": [
+      "upstream_P1_blocked",
+      "upstream_D1_blocked_on_external_gpu",
+      "debian_host_unreachable_two_host_build_unverified"
+    ],
+    "non_blocking_notes": [
+      "All workstation qualification checks (clean-venv offline wheel install, clipr check 10/10 with live QUARTZ_BIN, installed pytest 78 passed, full checkout CPU pytest 944 passed / 0 failed, Quartz live/unset/invalid fallback, long-session soak, SIGTERM mid-WAL resume, 8-step rollback with v1.0.0 parity, CUDA qualification 80 passed, hygiene, preservation, and zero leftover sockets/PIDs) passed with zero code failures.",
+      "tools/rc2_qualify_p2.py emits cuda_qualification_status='passed' rather than 'completed' when step 7 executes and passes; P2 remains blocked regardless because P1 is status='blocked' in production/rc2/plan.json.",
+      "Live QUARTZ_BIN digest (5c1da2fc...) differs from both historical pilot (09b2386a...) and earlier RC2 runs (d7cb9a79...); drift guard failed closed before explicit QUARTZ_SHA256 was passed in step 2, with no pooling across digests."
+    ]
+  },
+  "allowed_claims": [
+    "Independent offline clean-venv install of packages/v1.3.0rc2/clipr_net-1.3.0rc2-py3-none-any.whl (badc1592..., 197006 B) imports version 1.3.0rc2 without torch or research submodules, preserves defaults direct/mlp/observe_only with active and cpu_plus_gpu off, passes clipr check 10/10 with live QUARTZ_BIN (5c1da2fc...), and cleans up its ephemeral venv.",
+    "production/rc2/validation/P2/qualification.json (SHA-256 bb3699bbccf402a143c2d42cdd2417a0668a57d6f32f998fda488ee63926483d) records 0 failures across installed pytest (78 passed), full checkout CPU pytest (944 passed, 32 skipped), soak, SIGTERM mid-WAL resume (exact WAL/PEB/ledger digest matches), 8-step rollback (all 8 wheel digests verified on disk and BUILD.json with v1.0.0 parity), and CUDA qualification (80 passed in 9.08s, idle GPU before and after), with 0 leftover /tmp/clipr-* sockets or worker PIDs.",
+    "Zero overlap exists between 8cf3272495a707581d8a671c3f573e711c1c09e3..855b02d2c3ad4a353cd941427c26ac5428a33f7f and the 110 tools/build_release.py:sources paths, protected files and tags (v0.1.0..v1.0.0) are intact, and strict public-safe hygiene is clean."
+  ],
+  "disallowed_claims": [
+    "Do not mark P2 as accepted or reviewed while P1 remains status='blocked' in production/rc2/plan.json.",
+    "Do not claim two-host Debian reproducible build or restore verification passed.",
+    "Do not pool Quartz results across differing mcts_demo binary digests (5c1da2fc..., d7cb9a79..., 09b2386a...).",
+    "Do not create/move release tags or publish a GitHub Release while publication='held_before_tag', and do not alter locked defaults."
+  ]
+}
