@@ -110,7 +110,7 @@ MODULE_STATUS = (
     ("selfcheck", "stable", "IMPLEMENTATION_VERIFIED", "P9, G06",
      "Installed-package self-check suite (verified 6/6 wheel progression and v1.0.0 rollback in G06)"),
     ("release", "stable", "IMPLEMENTATION_VERIFIED", "P9, R05, J08, A06, G07",
-     "Support table, evidence tags, and environment probe (1.3.0rc2 held before tag; RC2 D1 CPU recount complete, CUDA/GPU slices deferred)"),
+     "Support table, evidence tags, and environment probe (1.3.0rc2 held before tag; RC2 D1 26-claim recount complete with live CUDA B1/A1/Q1)"),
     ("decision", "stable", "PROVED_WITHIN_ASSUMPTIONS", "P0, A01",
      "Original estimator cross-checked against exact Fraction insufficiency/sufficiency witnesses (A01)"),
     ("capsule", "research_only", "NUMERICALLY_CHECKED", "A02, A04, A05, A06",
@@ -151,14 +151,16 @@ NOT_SUPPORTED = (
     "Active CPU controller or cpu_plus_gpu enabled by default (OFF by default: G04 path-contamination gate locks "
     "quartz_cpu to observe_only; historical G05 used mixed budgets and invalid controller targets. Its descriptive CIs include zero and keep unverified paths off; G06 cost "
     "break-even confirms no default promotion over direct/mlp)",
-    "RC2 D1 confirmatory CUDA/GPU slices: B1 exclusive CUDA calibration, A1 CUDA transfer slice, and Q1 GPU 2x2 "
-    "factorial cells (gpu_pattern, cpu_plus_gpu_observe, cpu_plus_gpu_active, quartz_gen2_ref) are deferred while "
-    "external workloads occupy the GPU; Q1 CPU equal-wall comparison is time_unmatched_invalid_for_superiority "
-    "(median ratio 1.915) and underpowered (3 blocks); R5/J2 zero-exposure strata (22 and 16) are unestimated; "
-    "negative results and exact reductions keep policies.DEFAULT='direct' and DEFAULT_STYLE='mlp'",
-    "Pooling live QUARTZ mcts_demo runs with historical pilot binaries: binary drift was detected between the live "
-    "QUARTZ_BIN digest (d7cb9a79...) and the historical pilot digest (09b2386a...); pooling across binary digests "
-    "is not permitted",
+    "RC2 D1 confirmatory and supplemental results: all three CUDA/GPU slices (B1 exclusive CUDA calibration, "
+    "A1 CUDA transfer slice N=4, Q1 full 2x2 CPUxGPU factorial plus external Gen2 reference) executed on idle GPU "
+    "with 0 deferred GPU slices and 26 clean-room claims; A1 equal-wall loses to uniform_puct on both CPU (-14.31 pp) "
+    "and CUDA (-21.56 pp), Q1 7-arm (median ratio 29.248) and 3-arm GPU-conditioned (median ratio 1.078) timing gates "
+    "fail as time_unmatched_invalid_for_superiority with null 2x2 interactions, R5/J2 zero-exposure strata (22 and 16) "
+    "are unestimated, E3 finds no crossover beating convex direct_fourth_moment up to d=14, and all negative results "
+    "keep policies.DEFAULT='direct', DEFAULT_STYLE='mlp', quartz_cpu='observe_only', active=False, and cpu_plus_gpu=False",
+    "Pooling live QUARTZ mcts_demo runs across differing binary digests: three-way binary drift exists among the "
+    "historical pilot digest (09b2386a...), the L1/lock.json digest (d7cb9a79...), and the live rc-v13 Q1 digest "
+    "(5c1da2fc...); pooling across binary digests is not permitted",
     "Any Gen2-as-CLIPR-GPU claim (G03/G05: external QUARTZ checkpoint fit174_gen2_s1941_mean.pt has is_clipr_model=false "
     "and is never loaded by clipr_net.quartz_gpu, which uses its own canonical CLPRW01 weights)",
     "Explicitly invalid QUARTZ_BIN passes silently: clipr check fails closed on 'quartz client' with "

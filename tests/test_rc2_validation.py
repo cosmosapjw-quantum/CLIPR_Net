@@ -36,8 +36,8 @@ def test_rc2_version_and_locked_defaults():
     not_supported_text = "\n".join(info["not_supported"]).lower()
     assert "observe_only" in not_supported_text
     assert "cpu_plus_gpu" in not_supported_text
-    assert "deferred" in not_supported_text
     assert "drift" in not_supported_text
+    assert "5c1da2fc" in not_supported_text
 
 
 def test_rc2_bare_import_torch_and_research_free():
@@ -135,4 +135,5 @@ def test_rc2_d1_findings_summary_if_checkout():
         "active_controller": False,
         "cpu_plus_gpu": False,
     }
-    assert sorted(s["node"] for s in data["deferred_gpu_slices"]) == ["A1", "B1", "Q1"]
+    assert data["deferred_gpu_slices"] == []
+    assert len(data["claims"]) == 26

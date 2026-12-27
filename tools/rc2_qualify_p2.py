@@ -53,8 +53,15 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_VERSION = "1.3.0rc2"
-FROZEN_COMMIT_A = "8cf3272495a707581d8a671c3f573e711c1c09e3"
-P1_COMMIT_B = "4270740874653cb9484f80ec9324b1ef5fd6ebfe"
+def _resolve_frozen_commit_a() -> str:
+    bpath = ROOT / "packages" / f"v{EXPECTED_VERSION}" / "build.json"
+    if bpath.is_file():
+        return str(json.loads(bpath.read_text(encoding="utf-8")).get("commit", ""))
+    return ""
+
+
+def _resolve_p1_commit_b() -> str:
+    return _git_stdout("log", "-n", "1", "--format=%H", "--", f"packages/v{EXPECTED_VERSION}")
 HISTORICAL_PILOT_QUARTZ_SHA256 = (
     "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400"
 )
@@ -283,18 +290,23 @@ def _gpu_idle_check_once(idx: int) -> dict[str, Any]:
     }
 
 
-def run_gpu_idle_gate(wait_seconds: float = 5.0) -> dict[str, Any]:
-    c1 = _gpu_idle_check_once(1)
-    time.sleep(wait_seconds)
-    c2 = _gpu_idle_check_once(2)
-    passed = bool(c1.get("idle") and c2.get("idle"))
-    return {
-        "gate_passed": passed,
-        "wait_seconds_between_checks": wait_seconds,
-        "thresholds": {"compute_apps_empty": True, "util_pct_lte": 5, "mem_used_mib_lt": 500},
-        "external_jobs_interrupted": False,
-        "checks": [c1, c2],
-    }
+def run_gpu_idle_gate(wait_seconds: float = 5.0, *, max_retries: int = 3) -> dict[str, Any]:
+    for attempt in range(max_retries + 1):
+        c1 = _gpu_idle_check_once(1)
+        time.sleep(wait_seconds)
+        c2 = _gpu_idle_check_once(2)
+        passed = bool(c1.get("idle") and c2.get("idle"))
+        if passed or attempt >= max_retries or wait_seconds <= 0.0:
+            return {
+                "gate_passed": passed,
+                "attempt": attempt + 1,
+                "wait_seconds_between_checks": wait_seconds,
+                "thresholds": {"compute_apps_empty": True, "util_pct_lte": 5, "mem_used_mib_lt": 500},
+                "external_jobs_interrupted": False,
+                "checks": [c1, c2],
+            }
+        time.sleep(wait_seconds)
+    raise AssertionError("unreachable")
 
 
 def _describe_quartz_bin(quartz_bin: str | None) -> dict[str, Any]:
@@ -1388,7 +1400,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run RC2 P2 qualification for CLIPR-Net 1.3.0rc2.")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--quartz-bin", default=os.environ.get("QUARTZ_BIN"))
+    parser.add_argument("--commit-a", default=None)
+    parser.add_argument("--commit-b", default=None)
     args = parser.parse_args()
+    frozen_commit_a = args.commit_a or _resolve_frozen_commit_a()
+    p1_commit_b = args.commit_b or _resolve_p1_commit_b()
 
     started_utc = _utc_now()
     t0 = time.monotonic()
@@ -1432,8 +1448,8 @@ def main() -> int:
         "node": "P2",
         "version": EXPECTED_VERSION,
         "publication": "held_before_tag",
-        "frozen_commit_a": FROZEN_COMMIT_A,
-        "p1_commit_b": P1_COMMIT_B,
+        "frozen_commit_a": frozen_commit_a,
+        "p1_commit_b": p1_commit_b,
         "head_commit_at_run": _git_stdout("rev-parse", "HEAD"),
         "branch": _git_stdout("rev-parse", "--abbrev-ref", "HEAD"),
         "started_utc": started_utc,

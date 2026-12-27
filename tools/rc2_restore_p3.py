@@ -346,6 +346,7 @@ def step2_create_backup(
             zip_names = sorted(zf.namelist())
             if zip_names != names:
                 raise RuntimeError("Staged ZIP member list does not match tracked files")
+        os.chmod(stage_path, 0o644)
         os.replace(stage_path, backup_zip)
         _fsync_dir(backup_zip.parent)
     finally:
@@ -809,6 +810,7 @@ def write_json_atomic(path: Path, payload: dict[str, Any]) -> None:
         with tmp_path.open("r+b") as raw:
             raw.flush()
             os.fsync(raw.fileno())
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, path)
     finally:
         if tmp_path.exists():
