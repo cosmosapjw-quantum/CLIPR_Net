@@ -1,6 +1,6 @@
 # CLIPR-Net
 
-**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.3.0rc2.dev0 (development only)
+**Conceptual Latent Interaction Processing and Reconstruction Network** · 1.3.0rc2 (release candidate, held before tag)
 
 [RC2 repair and validation plan](docs/rc2_ko.md) · [Machine-readable DAG](production/rc2/plan.json) · [Earlier roadmap](docs/roadmap_v1.3.0_ko.md)
 

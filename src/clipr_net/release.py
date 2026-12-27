@@ -1,4 +1,4 @@
-"""Scope of release 1.3.0rc2.dev0 (following 1.3.0rc1; held before tag), research features, and non-claims.
+"""Scope of release 1.3.0rc2 (following 1.3.0rc1; held before tag), research features, and non-claims.
 
 Each entry names the node record under ``production/nodes`` of the source
 checkout that holds its evidence. "Supported" means the interface is stable
@@ -110,7 +110,7 @@ MODULE_STATUS = (
     ("selfcheck", "stable", "IMPLEMENTATION_VERIFIED", "P9, G06",
      "Installed-package self-check suite (verified 6/6 wheel progression and v1.0.0 rollback in G06)"),
     ("release", "stable", "IMPLEMENTATION_VERIFIED", "P9, R05, J08, A06, G07",
-     "Support table, evidence tags, and environment probe (1.3.0rc2.dev0 held before tag)"),
+     "Support table, evidence tags, and environment probe (1.3.0rc2 held before tag; RC2 D1 CPU recount complete, CUDA/GPU slices deferred)"),
     ("decision", "stable", "PROVED_WITHIN_ASSUMPTIONS", "P0, A01",
      "Original estimator cross-checked against exact Fraction insufficiency/sufficiency witnesses (A01)"),
     ("capsule", "research_only", "NUMERICALLY_CHECKED", "A02, A04, A05, A06",
@@ -151,6 +151,14 @@ NOT_SUPPORTED = (
     "Active CPU controller or cpu_plus_gpu enabled by default (OFF by default: G04 path-contamination gate locks "
     "quartz_cpu to observe_only; historical G05 used mixed budgets and invalid controller targets. Its descriptive CIs include zero and keep unverified paths off; G06 cost "
     "break-even confirms no default promotion over direct/mlp)",
+    "RC2 D1 confirmatory CUDA/GPU slices: B1 exclusive CUDA calibration, A1 CUDA transfer slice, and Q1 GPU 2x2 "
+    "factorial cells (gpu_pattern, cpu_plus_gpu_observe, cpu_plus_gpu_active, quartz_gen2_ref) are deferred while "
+    "external workloads occupy the GPU; Q1 CPU equal-wall comparison is time_unmatched_invalid_for_superiority "
+    "(median ratio 1.915) and underpowered (3 blocks); R5/J2 zero-exposure strata (22 and 16) are unestimated; "
+    "negative results and exact reductions keep policies.DEFAULT='direct' and DEFAULT_STYLE='mlp'",
+    "Pooling live QUARTZ mcts_demo runs with historical pilot binaries: binary drift was detected between the live "
+    "QUARTZ_BIN digest (d7cb9a79...) and the historical pilot digest (09b2386a...); pooling across binary digests "
+    "is not permitted",
     "Any Gen2-as-CLIPR-GPU claim (G03/G05: external QUARTZ checkpoint fit174_gen2_s1941_mean.pt has is_clipr_model=false "
     "and is never loaded by clipr_net.quartz_gpu, which uses its own canonical CLPRW01 weights)",
     "Explicitly invalid QUARTZ_BIN passes silently: clipr check fails closed on 'quartz client' with "

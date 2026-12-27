@@ -1,4 +1,4 @@
-"""G06 integrated release-candidate audit for CLIPR-Net 1.3.0rc2.dev0.
+"""G06 integrated release-candidate audit for CLIPR-Net 1.3.0rc2.
 
 Performs seven independent checks without importing builder summary getters:
 1. Fresh SHA-256 and raw-evidence numerical recount across P0-P11, R01-R05,
@@ -11,7 +11,7 @@ Performs seven independent checks without importing builder summary getters:
    PersistentErrorBudget + hash-chained checkpoint log, verifying exact final
    digest parity with an uninterrupted run and zero orphan PIDs or sockets).
 5. Backward-compatibility and rollback drill in an ephemeral clean venv across
-   v1.0.0, v1.0.1, v1.1.0rc1, v1.2.0rc1, v1.3.0rc1, current checkout 1.3.0rc2.dev0, and
+   v1.0.0, v1.0.1, v1.1.0rc1, v1.2.0rc1, v1.3.0rc1, current checkout 1.3.0rc2, and
    rollback back to v1.0.0.
 6. Cost break-even synthesis table across R03, J05/J07, A05, G02, and G05.
 7. Unsupported-device / missing-engine graceful fallback and bare-import check.
@@ -56,7 +56,7 @@ RECOUNT_NODES = (
     + [f"G0{i}" for i in range(1, 6)]
 )
 RESEARCH_LAZY_MODS = ("capsule", "alin", "joint", "game_contract", "quartz_gpu", "quartz_cpu")
-EXPECTED_VERSION = "1.3.0rc2.dev0"
+EXPECTED_VERSION = "1.3.0rc2"
 ROLLBACK_SEQUENCE = (
     ("v1.0.0", "1.0.0", "packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl"),
     ("v1.0.1", "1.0.1", "packages/v1.0.1/clipr_net-1.0.1-py3-none-any.whl"),
@@ -1055,7 +1055,7 @@ def _handler(signum, _frame):
 
 signal.signal(signal.SIGTERM, _handler)
 
-spec = {"arm": "g06_sigterm_drill", "version": "1.3.0rc2.dev0"}
+spec = {"arm": "g06_sigterm_drill", "version": "1.3.0rc2"}
 spec_canon = json.dumps({k: spec[k] for k in sorted(spec)}, sort_keys=True, separators=(",", ":")).encode("utf-8")
 kappa = hashlib.sha256(spec_canon).hexdigest()
 

@@ -1,6 +1,6 @@
 # Architecture — CLIPR-Net
 
-Snapshot for release candidate `1.3.0rc1` (held before public `v1.3.0` tag pending publication approval and second-host backup restore verification; built from Commit A on top of `G06` commit `be06c54`).
+Snapshot for release candidate `1.3.0rc2` (held before public tag; RC2 D1 CPU recount complete, CUDA/GPU slices deferred; historical `1.3.0rc1` built from `G06` commit `be06c54`).
 Grounded in the repository tree, module docstrings, AST imports, `src/clipr_net/release.py`, `docs/api.md`, and node records `P0`–`P11`, `R01`–`R06`, `J01`–`J08`, `A01`–`A06`, and `G01`–`G07`.
 
 ## System Architecture
@@ -42,7 +42,7 @@ graph TD
   end
   subgraph L3["Entrypoints & Checks"]
     stream["stream (R02)"]
-    release["release (1.3.0rc1)"]
+    release["release (1.3.0rc2)"]
     selfcheck["selfcheck"]
     cli["cli"]
     init["__init__"]
@@ -195,7 +195,7 @@ Internal deps are relative imports inside `src/clipr_net`. Stability and evidenc
 
 | Module | Stability | Evidence level | Record | Main role & internal deps |
 | --- | --- | --- | --- | --- |
-| `__init__.py` | facade | — | — | NumPy-only package facade; `__version__ = "1.3.0rc1"`. Deps: `decision`. |
+| `__init__.py` | facade | — | — | NumPy-only package facade; `__version__ = "1.3.0rc2"`. Deps: `decision`. |
 | `alin.py` | `research_only` | `NUMERICALLY_CHECKED` | `A03, A04, A05, A06` | Lazy-imported decoupled `G_latent(x)` and `G_comp` with sparse forward hooks. Deps: `contract`. |
 | `board.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P3, R03, A04, A06` | Direct trunk plus skippable relational branch (`BoardConfig`, `RelationalBoard`). Deps: `contract`, `cost`, `model`. |
 | `cache.py` | `stable` | `IMPLEMENTATION_VERIFIED` | `P4, R03, R04` | `ExactMemo` and consent-gated `TransferReuse`. Deps: `contract`. |
@@ -254,7 +254,7 @@ Internal deps are relative imports inside `src/clipr_net`. Stability and evidenc
 | `tools/build_release.py` | Reproducibly exports `COMMIT` via `git archive`, pins `setuptools==84.2.1` and `SOURCE_DATE_EPOCH`, builds wheel + normalized sdist, verifies `bytes` and `members` with `--verify DIR`. |
 | `tools/checksums.sh` | Rewrites repo-root `SHA256SUMS` for every tracked file except `SHA256SUMS`. |
 
-## Negative Results, Limits, and Non-Claims (through `1.3.0rc1`)
+## Negative Results, Limits, and Non-Claims (through `1.3.0rc2`)
 
 Per `src/clipr_net/release.py` and `G06` cost break-even synthesis (`production/evidence/G06/audit.json`):
 - **Default stays `direct`/`mlp`**: no research arm (`R03`, `J05`/`J07`, `A05`, `G02`, `G05`) qualifies to replace `policies.DEFAULT="direct"` and `DEFAULT_STYLE="mlp"`.
@@ -264,4 +264,4 @@ Per `src/clipr_net/release.py` and `G06` cost break-even synthesis (`production/
 - **No Gen2-as-CLIPR-GPU claim (`G03`/`G05`)**: external QUARTZ checkpoint `fit174_gen2_s1941_mean.pt` (`is_clipr_model=false`) is strictly separate from CLIPR `CliprQuartzPatternNet` (`CLPRW01`).
 - **Active CPU controller and `cpu_plus_gpu` OFF by default (`G04`/`G05`/`G06`)**: `G04` path-contamination audit (`3/12` flips) locks `quartz_cpu.DEFAULT_AUTHORITY_MODE="observe_only"`; `G05` matched 2×2 factorial 95% CIs all cross `0` (and `direct` vs `quartz_prod` confound is disclosed explicitly).
 - **Platform & fallback limits (`G06`)**: Linux x86-64 only (`quartz` needs POSIX pipes); QUARTZ API 1.1 / server 1.3.0 / lane `tictactoe` only; unset `QUARTZ_BIN` skips `'quartz client'` cleanly, whereas an invalid explicit `QUARTZ_BIN` fails closed with `QuartzUnavailable: no_binary` while `clipr stream` stays `direct`/`mlp` on CPU.
-- **Release hold (`G07`)**: `packages/v1.3.0rc1` is built reproducibly from Commit A in Commit B; public `v1.3.0rc1` / `v1.3.0` tags and GitHub Release are held pending publication approval and second-host backup restore verification.
+- **Release hold (`G07`, RC2 `D1`)**: historical `packages/v1.3.0rc1` is preserved; `1.3.0rc2` remains held before tag with deferred CUDA/GPU slices (`B1`, `A1`, `Q1`), live `mcts_demo` binary drift vs historical pilot (no cross-binary pooling), and pending independent restore verification and final review.

@@ -1,6 +1,6 @@
 # Interfaces, types and shapes
 
-Development 1.3.0rc2.dev0 (held before public `v1.3.0` tag). Default policy stays
+Development release candidate 1.3.0rc2 (held before public `v1.3.0` tag). Default policy stays
 `direct`/`mlp`; active CPU controller and `cpu_plus_gpu` stay OFF by default.
 Historical G05 used mixed timing regimes and invalid CPU labels. Do not infer device superiority or equivalence. The corrected CPU fit is research-only.
 Every module is
@@ -511,7 +511,7 @@ reads the server's pipe with `select` and needs a POSIX system.
 
 ## release and selfcheck
 
-`release.describe() -> dict`: version (`1.3.0rc2.dev0`), defaults (`direct`/`mlp`),
+`release.describe() -> dict`: version (`1.3.0rc2`), defaults (`direct`/`mlp`),
 `supported`, `research`, `module_status` (all 28 modules under `clipr_net`
 tagged with `stability` in `stable`/`research_only` and honest
 `evidence_level` in `PROVED_WITHIN_ASSUMPTIONS`/`IMPLEMENTATION_VERIFIED`/

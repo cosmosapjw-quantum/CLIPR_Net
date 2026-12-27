@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.3.0rc2 (2026-12-27)
+
+Release candidate `1.3.0rc2` (held before tag; no GitHub Release implied).
+Defaults remain locked to `policies.DEFAULT='direct'`, `DEFAULT_STYLE='mlp'`,
+`quartz_cpu='observe_only'`, active CPU controller `OFF`, and
+`cpu_plus_gpu='OFF'`.
+
+* Bump package version from `1.3.0rc2.dev0` to `1.3.0rc2` in `pyproject.toml`,
+  `src/clipr_net/__init__.py`, `src/clipr_net/release.py`, `tests/test_cli.py`,
+  `studies/games/rc_audit.py` (`EXPECTED_VERSION`), `README.md`, `docs/api.md`,
+  and `ARCHITECTURE.md`.
+* Update `src/clipr_net/release.py` (`NOT_SUPPORTED` and `MODULE_STATUS`) with
+  honest RC2 D1 status: 22 audited claims with `recount_mismatches=0` and
+  `exaggeration_violations=0`; exact reductions (`tr(Q_ca S)` GL(4) gauge
+  reduction and 4th-moment counterexample), negative results keeping
+  `direct`/`mlp` default, unestimated zero-exposure strata (`R5`: 22, `J2`: 16),
+  underpowered/time-unmatched `Q1` CPU equal-wall results, deferred external-GPU
+  slices (`B1`, `A1`, `Q1`), and live `QUARTZ_BIN` (`mcts_demo`) binary drift
+  relative to the historical pilot binary (no cross-binary pooling allowed).
+* Add shipped `CLIPR_TEST_INSTALLED=1`-safe `tests/test_rc2_validation.py`
+  covering version/defaults, torch-free and research-free bare import,
+  `quartz_cpu` `observe_only` default, exact NumPy float64 quadratic/GL(4)
+  reduction and 4th-moment counterexample checks, and checkout-only D1
+  `findings.json` summary assertions.
+* **Tag / GitHub Release hold:** `1.3.0rc2` remains held before tagging pending
+  deferred CUDA/GPU runs, independent restore verification, and final review.
+
 ## 1.3.0rc1 (2026-12-26)
 
 Release candidate consolidating game observation contracts, self-play/equal-wall
