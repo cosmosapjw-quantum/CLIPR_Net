@@ -1,0 +1,309 @@
+{
+  "schema": "clipr-rc2-p3-restore/1",
+  "node": "P3",
+  "version": "1.3.0rc2",
+  "publication": "held_before_tag",
+  "backup_source_commit": "9e75250db26731d65d336aa8e2d9f4ab20569f1d",
+  "backup_source_tree": "6c7c66f321184b1e6f55489b225bb6dde3aba2cc",
+  "branch": "repair/v1.3.0rc2",
+  "remote_url": "https://github.com/cosmosapjw-quantum/CLIPR_Net.git",
+  "commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+  "workstation_backup_verified": true,
+  "workstation_ephemeral_restore_verified": true,
+  "fresh_clone_verified": true,
+  "debian_reachable": false,
+  "debian_restore_verified": false,
+  "second_host_note": "Workstation HDD backup, ephemeral restore, and fresh clone passed; second-host Debian SSH probe failed so debian_restore_verified=false and ready-to-run resume commands are recorded.",
+  "step1_backup_root": {
+    "backup_root_label": "<hdd-backup-root>",
+    "mounted": true,
+    "fstype": "ext4",
+    "read_write_mount": true,
+    "writable_probe_ok": true,
+    "writable_probe_removed": true,
+    "git_research_status": {
+      "rc": 0,
+      "hdd_ready": true,
+      "backup_root_matches_cli": true,
+      "managed_backups": true,
+      "available_bytes": 746440925184,
+      "reserve_bytes": 20000000000,
+      "leased_bytes": 0,
+      "level": "watch"
+    },
+    "rc1_backup_before": {
+      "exists": true,
+      "bytes": 6843315,
+      "sha256": "0b9e64e1603791bd9f41d51500b72899977e0b3a7687e04ef85dcd869f8c5040"
+    }
+  },
+  "step2_persistent_backup": {
+    "backup_archive_label": "<hdd-backup-root>/research-backups/clipr-net-rc2/latest.zip",
+    "sha256": "c70355a7c740d7231340ac7e96e13088086598dfadce322bd17f86452826e35e",
+    "bytes": 11957653,
+    "total_files": 482,
+    "total_uncompressed_bytes": 28925386,
+    "source_date_epoch": 1798353166,
+    "manifest_sha256": "78dbf7314cdbb61b52f61dc39e50a0797ab642365bd43f3140c8dedefa93b05f",
+    "atomic_staged_write_and_os_replace": true,
+    "crc_testzip_ok": true,
+    "source_root_sha256sums": {
+      "rc": 0,
+      "entries_checked": 481,
+      "covers_all_other_tracked_files": true
+    },
+    "hygiene": {
+      "nested_zip_count": 0,
+      "cache_or_venv_entry_count": 0,
+      "symlink_entry_count": 0
+    },
+    "counts": {
+      "wheels": 12,
+      "sdists": 12,
+      "npz": 3,
+      "rc2_package_files": 4,
+      "production_rc2_files": 45,
+      "has_root_sha256sums": true
+    },
+    "key_file_digests": {
+      "SHA256SUMS": {
+        "sha256": "1861c0f41d0834d1e4203bcb407c2c09ab74b63021122c083b3a0dab3bbc392a",
+        "bytes": 46203
+      },
+      "packages/v0.1.0/clipr_net-0.1.0-py3-none-any.whl": {
+        "sha256": "225611cedf2160bf634d0d00106e938bc743e304b01b8f23456f3a67b2406243",
+        "bytes": 11583
+      },
+      "packages/v0.1.0/clipr_net-0.1.0.tar.gz": {
+        "sha256": "e08150189d00f1fb461050eba9af064a57e2e538fe1a5a451c2ba0459bd753a5",
+        "bytes": 17499
+      },
+      "packages/v0.2.0/clipr_net-0.2.0-py3-none-any.whl": {
+        "sha256": "783456f50da53a663b47394d3a10f958e40fbffb8168dda8aac24c09bbb4e169",
+        "bytes": 16865
+      },
+      "packages/v0.2.0/clipr_net-0.2.0.tar.gz": {
+        "sha256": "97ecc05cc54f7bac50da0e3e1c1bfb33b4e7d206f42702f5c907e61a76a05f59",
+        "bytes": 27707
+      },
+      "packages/v0.3.0/clipr_net-0.3.0-py3-none-any.whl": {
+        "sha256": "dd724b64c74eb0c1c24fd2e13151ed01efef093f24144b8f5e30bb3957fe73b9",
+        "bytes": 20777
+      },
+      "packages/v0.3.0/clipr_net-0.3.0.tar.gz": {
+        "sha256": "e751ea0c9f5518d9edf8963c85eefe03866d15c9db7ec1d93d66eeb1f40dd3bd",
+        "bytes": 37375
+      },
+      "packages/v1.0.0/clipr_net-1.0.0-py3-none-any.whl": {
+        "sha256": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+        "bytes": 68316
+      },
+      "packages/v1.0.0/clipr_net-1.0.0.tar.gz": {
+        "sha256": "f7880616f6f5dc80c6bec032f7645379cad2a5f4996b97196f631f221c2e6dc8",
+        "bytes": 128630
+      },
+      "packages/v1.0.1/clipr_net-1.0.1-py3-none-any.whl": {
+        "sha256": "834561b870f239d41882f2680611f7b231a80de5fd80070477fb1bc15364bb05",
+        "bytes": 94448
+      },
+      "packages/v1.0.1/clipr_net-1.0.1.tar.gz": {
+        "sha256": "41937ef0822e872aef24e7ef5614999c4ce15bd539492611c184274443aa7a42",
+        "bytes": 256339
+      },
+      "packages/v1.0.1rc1/clipr_net-1.0.1rc1-py3-none-any.whl": {
+        "sha256": "f1d9f783979daf56f5d37b5ad4a05e5668879449bebb2093984b74f487733272",
+        "bytes": 78358
+      },
+      "packages/v1.0.1rc1/clipr_net-1.0.1rc1.tar.gz": {
+        "sha256": "13ed00b75d5de4d2e21677909adeeea9c0cd354350280391b63130c47239077b",
+        "bytes": 164168
+      },
+      "packages/v1.0.1rc2/clipr_net-1.0.1rc2-py3-none-any.whl": {
+        "sha256": "e1ba73937817fe55431c42a3844aa4245dfb4f772c1fcfd9687173532251177c",
+        "bytes": 94474
+      },
+      "packages/v1.0.1rc2/clipr_net-1.0.1rc2.tar.gz": {
+        "sha256": "7e2c94efc671770fe23dcb22d36250c2ed0221d7b1a27b4bf0517e4479b27c26",
+        "bytes": 256117
+      },
+      "packages/v1.1.0rc1/clipr_net-1.1.0rc1-py3-none-any.whl": {
+        "sha256": "f9a631e3052f96bd11d37bb802d95fd6d2ab24a274f650bee516f16e7305134f",
+        "bytes": 133209
+      },
+      "packages/v1.1.0rc1/clipr_net-1.1.0rc1.tar.gz": {
+        "sha256": "bdf3e8031f8a5d6ae84ead9ec81c172ec5964278f4cae17e73c2c49a32868680",
+        "bytes": 323804
+      },
+      "packages/v1.2.0rc1/clipr_net-1.2.0rc1-py3-none-any.whl": {
+        "sha256": "28a4c47e618449fc719883a40d0fc42d558087a665f9b6c7f668c2025777c23e",
+        "bytes": 150788
+      },
+      "packages/v1.2.0rc1/clipr_net-1.2.0rc1.tar.gz": {
+        "sha256": "e9acab9463cdf589616569d793f87d3e71c48bc42d05aecacfc1458965607f0d",
+        "bytes": 361341
+      },
+      "packages/v1.3.0rc1/clipr_net-1.3.0rc1-py3-none-any.whl": {
+        "sha256": "3b148fb4f1baef7491c6493b15f773949fd45a501aa111300b79b0415818d7b6",
+        "bytes": 195336
+      },
+      "packages/v1.3.0rc1/clipr_net-1.3.0rc1.tar.gz": {
+        "sha256": "4af0d4b3093f43c2ec41b92f2b5bd9d556e3e0f5f5d718e5eba2a7b2ded19c49",
+        "bytes": 428585
+      },
+      "packages/v1.3.0rc2.dev0/clipr_net-1.3.0rc2.dev0-py3-none-any.whl": {
+        "sha256": "be6405f1ae0c498d18388590acc3026bc5fcbc164b6704b481661043b8a64768",
+        "bytes": 196678
+      },
+      "packages/v1.3.0rc2.dev0/clipr_net-1.3.0rc2.dev0.tar.gz": {
+        "sha256": "42321d0194f0db4b9fd26acd4d090c590264309588afc765f6943b87ca57376b",
+        "bytes": 447263
+      },
+      "packages/v1.3.0rc2/BUILD.json": {
+        "sha256": "46eccc6eb57a7e324eaf6c2575b1d91a0fdfd9757d53715e9acf263dfcd42c08",
+        "bytes": 568
+      },
+      "packages/v1.3.0rc2/SHA256SUMS": {
+        "sha256": "6aa69c695b17b095aa05330fa78df7aad0142b7f6dbb8e29f27e1742566c2736",
+        "bytes": 194
+      },
+      "packages/v1.3.0rc2/clipr_net-1.3.0rc2-py3-none-any.whl": {
+        "sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+        "bytes": 197006
+      },
+      "packages/v1.3.0rc2/clipr_net-1.3.0rc2.tar.gz": {
+        "sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
+        "bytes": 449683
+      },
+      "studies/azopen/engine/frozen.npz": {
+        "sha256": "de040118b4edf95d38220046912e2dce00ad4dd428b346d7a4c7cc2cd1d646b6",
+        "bytes": 163857
+      },
+      "studies/azopen/results/records.npz": {
+        "sha256": "badd2c3ec0ffcd117c9651549b5079628b152f3268df078039db0c1738e0e3d1",
+        "bytes": 1973184
+      },
+      "studies/azvalue/after.npz": {
+        "sha256": "daf368be04434218561eeab4ffd78600c712a38892474be19c1dfd488af81ad1",
+        "bytes": 57652
+      }
+    }
+  },
+  "step3_ephemeral_restore": {
+    "restore_dir_label": "<hdd-backup-root>/.tmp_rc2_restore_*",
+    "persistent_backup_separate_from_ephemeral_restore": true,
+    "extracted_member_count": 482,
+    "expected_file_count": 482,
+    "actual_file_count": 482,
+    "missing_files": [],
+    "extra_files": [],
+    "mismatched_files": [],
+    "manifest_sha256": "78dbf7314cdbb61b52f61dc39e50a0797ab642365bd43f3140c8dedefa93b05f",
+    "wheels_verified": 12,
+    "sdists_verified": 12,
+    "npz_verified": 3,
+    "rc2_package_files_verified": 4,
+    "production_rc2_files_verified": 45,
+    "root_sha256sums": {
+      "rc": 0,
+      "entries_checked": 481,
+      "covers_all_other_tracked_files": true
+    },
+    "ephemeral_dir_deleted": true,
+    "persistent_backup_intact_after_cleanup": true,
+    "persistent_backup_sha256_after": "c70355a7c740d7231340ac7e96e13088086598dfadce322bd17f86452826e35e"
+  },
+  "step4_fresh_clone": {
+    "remote_url": "https://github.com/cosmosapjw-quantum/CLIPR_Net.git",
+    "branch": "repair/v1.3.0rc2",
+    "clone_dir_label": "<clone-dir>",
+    "head_commit": "9e75250db26731d65d336aa8e2d9f4ab20569f1d",
+    "tree_sha": "6c7c66f321184b1e6f55489b225bb6dde3aba2cc",
+    "head_matches_source": true,
+    "tree_matches_source": true,
+    "clean_worktree": true,
+    "expected_file_count": 482,
+    "actual_file_count": 482,
+    "missing_files": [],
+    "extra_files": [],
+    "mismatched_files": [],
+    "manifest_sha256": "78dbf7314cdbb61b52f61dc39e50a0797ab642365bd43f3140c8dedefa93b05f",
+    "wheels_verified": 12,
+    "sdists_verified": 12,
+    "npz_verified": 3,
+    "rc2_package_files_verified": 4,
+    "production_rc2_files_verified": 45,
+    "root_sha256sums": {
+      "rc": 0,
+      "entries_checked": 481,
+      "covers_all_other_tracked_files": true
+    },
+    "build_release_verify": {
+      "rc": 0,
+      "commit": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+      "version": "1.3.0rc2",
+      "python": "3.12.13",
+      "setuptools": "84.2.1",
+      "zlib": "1.3.2",
+      "modules": 29,
+      "source_files": 110,
+      "verified": "packages/v1.3.0rc2",
+      "all_bytes_match": true,
+      "all_members_match": true,
+      "compared": {
+        "clipr_net-1.3.0rc2-py3-none-any.whl": {
+          "bytes": true,
+          "members": true
+        },
+        "clipr_net-1.3.0rc2.tar.gz": {
+          "bytes": true,
+          "members": true
+        }
+      }
+    },
+    "clone_dir_deleted": true
+  },
+  "step5_debian_second_host": {
+    "target_label": "<remote-user>@<second-host>",
+    "ssh_timeout_seconds": 5,
+    "debian_reachable": false,
+    "debian_restore_verified": false,
+    "ssh_exit_code": 255,
+    "ssh_error": "ssh: connect to host <second-host> port 22: Connection timed out",
+    "remote_check": null,
+    "ready_to_run_resume_commands": [
+      "ssh -o BatchMode=yes -o ConnectTimeout=5 <remote-user>@<second-host> 'hostname && uname -a'",
+      "ssh <remote-user>@<second-host> 'set -euo pipefail; tmp=$(mktemp -d /tmp/rc2_p3_debian_XXXXXX); trap \"rm -rf $tmp\" EXIT; git clone --branch repair/v1.3.0rc2 https://github.com/cosmosapjw-quantum/CLIPR_Net.git \"$tmp/repo\"; cd \"$tmp/repo\"; test \"$(git rev-parse HEAD)\" = 9e75250db26731d65d336aa8e2d9f4ab20569f1d; test \"$(git rev-parse HEAD^{tree})\" = 6c7c66f321184b1e6f55489b225bb6dde3aba2cc; sha256sum -c --quiet SHA256SUMS; python3 -B tools/build_release.py --verify packages/v1.3.0rc2'",
+      "scp <hdd-backup-root>/research-backups/clipr-net-rc2/latest.zip <remote-user>@<second-host>:<remote-restore-dir>/latest.zip",
+      "ssh <remote-user>@<second-host> 'set -euo pipefail; tmp=$(mktemp -d /tmp/rc2_p3_zip_XXXXXX); trap \"rm -rf $tmp\" EXIT; python3 -m zipfile -e <remote-restore-dir>/latest.zip \"$tmp\"; cd \"$tmp\"; sha256sum -c --quiet SHA256SUMS'"
+    ]
+  },
+  "preservation_and_defaults": {
+    "commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+    "build_release_sources_total": 110,
+    "shipped_diff_after_commit_a_overlap": [],
+    "shipped_diff_after_commit_a_empty": true,
+    "tags": [
+      "v0.1.0",
+      "v0.2.0",
+      "v0.3.0",
+      "v1.0.0"
+    ],
+    "unauthorized_tags": [],
+    "locked_defaults": {
+      "policies_default": "direct",
+      "default_style": "mlp",
+      "quartz_cpu_default_mode": "observe_only",
+      "quartz_cpu_init_default": "observe_only",
+      "active_default_off": true,
+      "cpu_plus_gpu_default_off": true
+    },
+    "rc1_backup_after": {
+      "exists": true,
+      "bytes": 6843315,
+      "sha256": "0b9e64e1603791bd9f41d51500b72899977e0b3a7687e04ef85dcd869f8c5040"
+    },
+    "rc1_backup_unchanged": true,
+    "leftover_tmp_clipr_entries": 0,
+    "leftover_hdd_ephemeral_restore_dirs": 0
+  }
+}
