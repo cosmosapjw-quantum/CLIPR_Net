@@ -261,7 +261,7 @@
       "evidence": "production/rc2/validation/P3/restore.json",
       "accept": "생략된 wheel 및 NPZ 포함 전량, 임시복원과 지속 보존 분리, 원본과 복구본 증거",
       "on_failure": "누락·호스트 미접속은 보류",
-      "status": "planned"
+      "status": "blocked"
     },
     {
       "id": "Z1",

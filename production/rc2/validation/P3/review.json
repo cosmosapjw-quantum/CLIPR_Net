@@ -1,0 +1,173 @@
+{
+  "node": "P3",
+  "accepted": false,
+  "reviewer": "independent_rc2_reviewer_p3",
+  "source_commit": "6ca04d7132ef85ec083ad074bceff5d23d1a0a8c",
+  "scope": "Independent review of RC2 DAG node P3 (1.3.0rc2) at 6ca04d7132ef85ec083ad074bceff5d23d1a0a8c: exact SHA-256 verification of production/rc2/validation/P3/restore.json; verification of persistent HDD backup archive <hdd-backup-root>/research-backups/clipr-net-rc2/latest.zip (existence, size 11957653 B, SHA-256 c70355a7..., CRC testzip clean, 482 files, 0 duplicates, 0 directory entries, 0 nested .zip files, 0 symlinks, 0 cache/venv entries, byte-for-byte match against git tree 6c7c66f321184b1e6f55489b225bb6dde3aba2cc at backup_source_commit 9e75250db26731d65d336aa8e2d9f4ab20569f1d, manifest_sha256 78dbf731..., exact coverage of all 12 wheels, 12 sdists, 3 NPZ files including studies/azopen/results/records.npz, studies/azopen/engine/frozen.npz, and studies/azvalue/after.npz, 4 packages/v1.3.0rc2/* files, 45 production/rc2/* files, and root SHA256SUMS covering all other 481 files); independent ephemeral extraction to a temporary directory verifying root and packages/v1.3.0rc2 SHA256SUMS and required artifacts with cleanup verified; confirmation that no ephemeral HDD restore dir or fresh-clone dir remains; confirmation that the rc1 backup archive <hdd-backup-root>/research-backups/clipr-net/latest.zip is untouched (6843315 B, SHA-256 0b9e64e1...); audit of fresh-clone record and tools/rc2_restore_p3.py against remote origin refs (9e75250db26731d65d336aa8e2d9f4ab20569f1d) and tags (v0.1.0..v1.0.0 only); preservation and tools/build_release.py:sources freeze audit after P1 Commit A 8cf3272495a707581d8a671c3f573e711c1c09e3 (110 shipped paths, 0 overlap); runtime defaults check (direct/mlp/observe_only, active and cpu_plus_gpu OFF by default); strict public-safe hygiene audit over 9e75250..HEAD, tools/rc2_restore_p3.py, restore.json, and commit message (0 hits); and live decision-gate check of P1 status in production/rc2/plan.json and restore.json['debian_restore_verified'].",
+  "limitations": "1) Live production/rc2/plan.json records P1 as status='blocked' (upstream D1 blocked on external GPU occupancy via B1, and P1 build.json debian_reachable=false leaving two-host rebuild unverified). 2) production/rc2/validation/P3/restore.json records debian_reachable=false and debian_restore_verified=false (second-host SSH probe exited 255 with connection timeout; per plan.json on_failure, missing artifacts or unreachable second host require hold). Therefore P3 cannot be accepted yet (accepted=false, plan_status='blocked') even though all workstation backup, ephemeral restore, fresh-clone record, preservation, hygiene, and default-preservation checks passed (workstation_verified=true). 3) Non-blocking note: tools/rc2_restore_p3.py writes the persistent backup ZIP and restore.json via tempfile.mkstemp without widening permissions, leaving disk mode 0600 (git tracks restore.json as 100644); contents, checksums, and atomic replacement are unaffected. 4) Publication remains held_before_tag; no tags or GitHub Releases were created or modified.",
+  "sha256": "3aed8c88cce55c7ff49c161f805960ee2c651d909d1a3934e415568b783e3362",
+  "workstation_verified": true,
+  "external_blockers": [
+    "upstream_P1_blocked",
+    "upstream_D1_blocked_on_external_gpu",
+    "debian_host_unreachable_two_host_build_unverified",
+    "debian_host_unreachable_restore_unverified"
+  ],
+  "checks": {
+    "git_and_preservation": {
+      "passed": true,
+      "source_commit": "6ca04d7132ef85ec083ad074bceff5d23d1a0a8c",
+      "backup_source_commit": "9e75250db26731d65d336aa8e2d9f4ab20569f1d",
+      "backup_source_tree": "6c7c66f321184b1e6f55489b225bb6dde3aba2cc",
+      "frozen_commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+      "branch": "repair/v1.3.0rc2",
+      "origin_repair_head_matches_backup_source": true,
+      "build_release_sources_total": 110,
+      "build_release_sources_overlap_after_commit_a": [],
+      "diff_after_commit_a_count": 13,
+      "diff_p3": [
+        "SHA256SUMS",
+        "production/rc2/validation/P3/restore.json",
+        "tools/rc2_restore_p3.py"
+      ],
+      "protected_files_untouched": true,
+      "tags": [
+        "v0.1.0",
+        "v0.2.0",
+        "v0.3.0",
+        "v1.0.0"
+      ],
+      "unauthorized_tags": [],
+      "root_sha256sums_ok_before_review": true,
+      "packages_sha256sums_ok": true,
+      "hygiene_p3_files_and_diff_hits": 0,
+      "hygiene_commit_msg_hits": 0
+    },
+    "backup_archive_audit": {
+      "passed": true,
+      "restore_json_path": "production/rc2/validation/P3/restore.json",
+      "restore_json_sha256": "3aed8c88cce55c7ff49c161f805960ee2c651d909d1a3934e415568b783e3362",
+      "archive_label": "<hdd-backup-root>/research-backups/clipr-net-rc2/latest.zip",
+      "exists": true,
+      "bytes": 11957653,
+      "sha256": "c70355a7c740d7231340ac7e96e13088086598dfadce322bd17f86452826e35e",
+      "sha256_matches_restore_json": true,
+      "disk_mode": "0600",
+      "crc_testzip_ok": true,
+      "total_files": 482,
+      "total_uncompressed_bytes": 28925386,
+      "duplicate_entries": 0,
+      "directory_entries": 0,
+      "nested_zip_count": 0,
+      "symlink_entry_count": 0,
+      "cache_or_venv_entry_count": 0,
+      "missing_vs_git_source": [],
+      "extra_vs_git_source": [],
+      "mismatched_vs_git_source": [],
+      "key_file_digests_mismatched": [],
+      "manifest_sha256": "78dbf7314cdbb61b52f61dc39e50a0797ab642365bd43f3140c8dedefa93b05f",
+      "manifest_sha256_verified": true,
+      "zip_root_sha256sums_lines": 481,
+      "zip_root_sha256sums_bad": [],
+      "zip_root_sha256sums_uncovered": [],
+      "counts": {
+        "wheels": 12,
+        "sdists": 12,
+        "npz": 3,
+        "rc2_package_files": 4,
+        "production_rc2_files": 45
+      },
+      "required_npz_present": [
+        "studies/azopen/engine/frozen.npz",
+        "studies/azopen/results/records.npz",
+        "studies/azvalue/after.npz"
+      ],
+      "rc2_package_files_present": [
+        "packages/v1.3.0rc2/BUILD.json",
+        "packages/v1.3.0rc2/SHA256SUMS",
+        "packages/v1.3.0rc2/clipr_net-1.3.0rc2-py3-none-any.whl",
+        "packages/v1.3.0rc2/clipr_net-1.3.0rc2.tar.gz"
+      ],
+      "rc1_backup_label": "<hdd-backup-root>/research-backups/clipr-net/latest.zip",
+      "rc1_backup_bytes": 6843315,
+      "rc1_backup_sha256": "0b9e64e1603791bd9f41d51500b72899977e0b3a7687e04ef85dcd869f8c5040",
+      "rc1_backup_untouched": true
+    },
+    "independent_ephemeral_restore": {
+      "passed": true,
+      "extracted_file_count": 482,
+      "root_sha256sums_rc": 0,
+      "packages_rc2_sha256sums_rc": 0,
+      "required_npz_and_rc2_packages_present": true,
+      "ephemeral_dir_deleted": true
+    },
+    "fresh_clone_audit": {
+      "passed": true,
+      "recorded_in_restore_json": true,
+      "fresh_clone_verified": true,
+      "remote_url": "https://github.com/cosmosapjw-quantum/CLIPR_Net.git",
+      "branch": "repair/v1.3.0rc2",
+      "head_commit": "9e75250db26731d65d336aa8e2d9f4ab20569f1d",
+      "tree_sha": "6c7c66f321184b1e6f55489b225bb6dde3aba2cc",
+      "build_release_verify_rc": 0,
+      "build_release_verify_all_bytes_match": true,
+      "build_release_verify_all_members_match": true,
+      "clone_dir_deleted_recorded": true,
+      "leftover_clone_dir_exists": false
+    },
+    "debian_second_host_audit": {
+      "passed": false,
+      "debian_reachable": false,
+      "debian_restore_verified": false,
+      "ssh_exit_code": 255,
+      "resume_commands_recorded": true,
+      "plan_on_failure_rule": "누락·호스트 미접속은 보류"
+    },
+    "runtime_defaults": {
+      "passed": true,
+      "policies_default": "direct",
+      "default_style": "mlp",
+      "quartz_cpu_default_mode": "observe_only",
+      "quartz_cpu_init_default": "observe_only",
+      "active_controller": false,
+      "cpu_plus_gpu": false
+    },
+    "cleanup": {
+      "passed": true,
+      "leftover_hdd_ephemeral_restore_dirs": 0,
+      "leftover_tmp_clipr_entries": 0,
+      "leftover_tmp_clone_dir": false
+    },
+    "decision_gate": {
+      "p1_status": "blocked",
+      "debian_restore_verified": false,
+      "accepted": false,
+      "plan_status": "blocked",
+      "publication": "held_before_tag"
+    }
+  },
+  "findings": {
+    "code_failures": [],
+    "external_blockers": [
+      "upstream_P1_blocked",
+      "upstream_D1_blocked_on_external_gpu",
+      "debian_host_unreachable_two_host_build_unverified",
+      "debian_host_unreachable_restore_unverified"
+    ],
+    "non_blocking_notes": [
+      "All workstation backup, integrity, byte-for-byte Git tree parity (482/482), required wheel/sdist/NPZ/rc2-package inclusion, zero-nested-ZIP hygiene, independent ephemeral extraction, fresh-clone record, rc1-backup preservation, sources(paths) freeze (0 overlap after 8cf3272495a707581d8a671c3f573e711c1c09e3), tag inventory, public-safe hygiene (0 hits), and locked-default checks passed with zero code failures.",
+      "tools/rc2_restore_p3.py creates the persistent backup ZIP and restore.json with tempfile.mkstemp without chmod 0644, leaving mode 0600 on disk (git tracks restore.json as 100644); this does not affect integrity, reproducibility, or atomic writes.",
+      "tools/rc2_restore_p3.py resume commands pin HEAD to backup_source_commit 9e75250db26731d65d336aa8e2d9f4ab20569f1d so second-host replay verifies the exact backed-up snapshot."
+    ]
+  },
+  "allowed_claims": [
+    "Persistent backup archive <hdd-backup-root>/research-backups/clipr-net-rc2/latest.zip (11957653 B, SHA-256 c70355a7c740d7231340ac7e96e13088086598dfadce322bd17f86452826e35e) matches production/rc2/validation/P3/restore.json (SHA-256 3aed8c88cce55c7ff49c161f805960ee2c651d909d1a3934e415568b783e3362), passes CRC testzip, has 0 nested .zip files/symlinks/cache/venv entries, and matches all 482 tracked files at 9e75250db26731d65d336aa8e2d9f4ab20569f1d byte-for-byte including 12 wheels, 12 sdists, 3 NPZ files (studies/azopen/results/records.npz, studies/azopen/engine/frozen.npz, studies/azvalue/after.npz), 4 packages/v1.3.0rc2/* files, 45 production/rc2/* files, and root SHA256SUMS covering all other 481 files.",
+    "Independent ephemeral extraction passed root and packages/v1.3.0rc2 SHA256SUMS and cleaned up; no ephemeral HDD restore directory or temporary fresh-clone directory remains; rc1 backup <hdd-backup-root>/research-backups/clipr-net/latest.zip (6843315 B, SHA-256 0b9e64e1...) is untouched.",
+    "Zero overlap exists between 8cf3272495a707581d8a671c3f573e711c1c09e3..6ca04d7132ef85ec083ad074bceff5d23d1a0a8c and the 110 tools/build_release.py:sources paths; protected files, tags (v0.1.0..v1.0.0), locked defaults, and strict public-safe hygiene (0 hits) are all preserved."
+  ],
+  "disallowed_claims": [
+    "Do not mark P3 as accepted or reviewed while P1 remains status='blocked' or debian_restore_verified is false.",
+    "Do not claim second-host Debian restore or two-host reproducible build verification passed.",
+    "Do not create/move release tags or publish a GitHub Release while publication='held_before_tag', and do not alter locked defaults."
+  ]
+}
