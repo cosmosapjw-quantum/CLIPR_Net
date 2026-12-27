@@ -274,7 +274,7 @@
       "evidence": "production/rc2/validation/Z1/decision.json",
       "accept": "결함 0, 기술 판정·과학 판정·게시 허가 분리, 태그와 정식판은 별개",
       "on_failure": "NO-GO 유지, 자동 게시 금지",
-      "status": "planned"
+      "status": "blocked"
     }
   ]
 }

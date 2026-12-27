@@ -1,0 +1,125 @@
+{
+  "node": "Z1",
+  "accepted": false,
+  "reviewer": "independent_final_rc2_reviewer_z1",
+  "source_commit": "39be7ae7173515a727c8ba44e414ef765f631dc0",
+  "scope": "Final independent re-review of RC2 DAG node Z1 (1.3.0rc2) at source commit 39be7ae7173515a727c8ba44e414ef765f631dc0: live verification of HEAD/tree (2993ef599c866a2c44bc6f715857df3fb84b9cae / f7ed145d902c1969ab9e4c779216f94532148a49) matching origin/repair/v1.3.0rc2; read-only inspection of production/rc2/plan.json, production/rc2/validation/D1/findings.json, and P1/P2/P3 evidence plus review.json files (plus review SHA-256 bindings across L1..P3); packages/v1.3.0rc2/BUILD.json and SHA256SUMS cross-check against wheel/sdist artifacts on disk; tools/build_release.py:sources(paths) freeze audit after P1 Commit A 8cf3272495a707581d8a671c3f573e711c1c09e3 (110 paths, 0 overlap); root sha256sum -c --quiet SHA256SUMS; tools/check_rc2_pilots.py and tools/check_rc2_plan.py; runtime defaults verification (policies.DEFAULT='direct', DEFAULT_STYLE='mlp', quartz_cpu.DEFAULT_AUTHORITY_MODE='observe_only', active=false, cpu_plus_gpu=false); local and remote tag inventory check (v0.1.0..v1.0.0 only); leftover /tmp/clipr-rc2-* socket and worker PID check; preserved baseline (6faaf9e) and main (587a884) HEAD check; NVMe free-space check (>=200 GB); exact SHA-256 verification of production/rc2/validation/Z1/decision.json; strict public-safe hygiene audit; and live P2/P3 decision-gate check.",
+  "limitations": "1) Live production/rc2/plan.json records both P2 and P3 as status='blocked' (and upstream B1, R4, J2, R5, A1, Q1, D1, P1 all remain status='blocked'). Therefore Z1 cannot be accepted yet (accepted=false, plan_status='blocked') even though all workstation packaging, qualification, backup, ephemeral restore, fresh-clone, clean-room recount, checksum, pilot, default-preservation, tag, and hygiene checks verified cleanly (workstation_verified=true). 2) Deferred exclusive-CUDA slices remain unexecuted in B1 (calibration and probe_valid_cuda), A1 (CUDA equal-wall and fixed-sims32 transfer), and Q1 (gpu_pattern, cpu_plus_gpu_observe, cpu_plus_gpu_active, quartz_gen2_ref). 3) Second-host Debian SSH checks remain unexecuted (SSH exit 255 timeout), leaving both two-host reproducible build verification (P1) and second-host full restore verification (P3) unverified. 4) External QUARTZ_BIN digest on disk (5c1da2fc...) differs from both earlier RC2 A1/B1/Q1 runs (d7cb9a79...) and historical pilot (09b2386a...); no pooling across digests is permitted. 5) External report reference REFEREE_VERIFICATION.md (verdict OK, PDF sha256 32d089c41dac88d1a5cb499e9276537372a0ec32eb591b396d8b81ddda140af2, 194 pages) is not stored inside this git repository and was not independently re-hashed during Z1. 6) Public tag and release remain blocked (publication='held_before_tag', public_tag_and_release_allowed=false, recommendation='NO-GO') and default_policy_promotion_allowed remains false; no tags or GitHub Releases were created or modified.",
+  "sha256": "5a8f2782023077c27214cee3f811bf47b7545a18172ce835cc84e43e467d250d",
+  "workstation_verified": true,
+  "external_blockers": [
+    "upstream_B1_exclusive_cuda_deferred_external_gpu_occupied",
+    "upstream_R4_blocked_on_B1",
+    "upstream_J2_blocked_on_B1",
+    "upstream_R5_blocked_on_R4_and_J2",
+    "upstream_A1_cuda_slice_deferred_external_gpu_occupied",
+    "upstream_Q1_gpu_2x2_deferred_external_gpu_occupied",
+    "upstream_D1_blocked_on_R5_A1_Q1",
+    "upstream_P1_blocked_on_D1_and_two_host_debian_unverified",
+    "upstream_P2_blocked_on_P1",
+    "upstream_P3_blocked_on_P1_and_debian_restore_unverified",
+    "debian_host_unreachable_two_host_build_unverified",
+    "debian_host_unreachable_restore_unverified",
+    "explicit_maintainer_approval_not_granted"
+  ],
+  "checks": {
+    "git_and_preservation": {
+      "passed": true,
+      "source_commit": "39be7ae7173515a727c8ba44e414ef765f631dc0",
+      "evaluated_head_before_z1": "2993ef599c866a2c44bc6f715857df3fb84b9cae",
+      "evaluated_tree_before_z1": "f7ed145d902c1969ab9e4c779216f94532148a49",
+      "origin_repair_matches_head_before_z1": true,
+      "frozen_commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+      "build_release_sources_total": 110,
+      "build_release_sources_overlap_after_commit_a": [],
+      "preserved_baseline_short": "6faaf9e",
+      "preserved_main_short": "587a884",
+      "tags": [
+        "v0.1.0",
+        "v0.2.0",
+        "v0.3.0",
+        "v1.0.0"
+      ],
+      "unauthorized_tags": [],
+      "remote_tags_match_local": true,
+      "leftover_tmp_sockets": 0,
+      "leftover_worker_pids": 0,
+      "nvme_free_bytes": 267053588480,
+      "nvme_free_gb_gte_200": true,
+      "hygiene_decision_json_hits": 0
+    },
+    "artifacts_and_bindings": {
+      "passed": true,
+      "decision_json_path": "production/rc2/validation/Z1/decision.json",
+      "decision_json_sha256": "5a8f2782023077c27214cee3f811bf47b7545a18172ce835cc84e43e467d250d",
+      "root_sha256sums_ok": true,
+      "packages_v1_3_0rc2_sha256sums_ok": true,
+      "build_json_commit": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+      "wheel_sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+      "wheel_bytes": 197006,
+      "sdist_sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
+      "sdist_bytes": 449683,
+      "all_l1_to_p3_review_sha256_bindings_match": true,
+      "check_rc2_pilots_ok": true,
+      "quartz_bin_sha256_live": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
+      "quartz_bin_drift_disclosed": true
+    },
+    "runtime_defaults": {
+      "passed": true,
+      "version": "1.3.0rc2",
+      "policies_default": "direct",
+      "default_style": "mlp",
+      "quartz_cpu_default_mode": "observe_only",
+      "active_controller": false,
+      "cpu_plus_gpu": false
+    },
+    "four_part_decision_gate": {
+      "scientific_verdict": "scoped_negative_and_reduction_findings_with_deferred_gpu_slices",
+      "technical_release_readiness_workstation": "verified_pass",
+      "technical_release_readiness_two_host": "blocked_second_host_unreachable",
+      "default_policy_promotion_allowed": false,
+      "public_tag_and_release_allowed": false,
+      "p2_status": "blocked",
+      "p3_status": "blocked",
+      "both_p2_and_p3_reviewed": false,
+      "accepted": false,
+      "plan_status": "blocked",
+      "publication": "held_before_tag",
+      "release_recommendation": "NO-GO"
+    }
+  },
+  "findings": {
+    "code_failures": [],
+    "external_blockers": [
+      "upstream_B1_exclusive_cuda_deferred_external_gpu_occupied",
+      "upstream_R4_blocked_on_B1",
+      "upstream_J2_blocked_on_B1",
+      "upstream_R5_blocked_on_R4_and_J2",
+      "upstream_A1_cuda_slice_deferred_external_gpu_occupied",
+      "upstream_Q1_gpu_2x2_deferred_external_gpu_occupied",
+      "upstream_D1_blocked_on_R5_A1_Q1",
+      "upstream_P1_blocked_on_D1_and_two_host_debian_unverified",
+      "upstream_P2_blocked_on_P1",
+      "upstream_P3_blocked_on_P1_and_debian_restore_unverified",
+      "debian_host_unreachable_two_host_build_unverified",
+      "debian_host_unreachable_restore_unverified",
+      "explicit_maintainer_approval_not_granted"
+    ],
+    "non_blocking_notes": [
+      "All workstation integrity, artifact, build-freeze (0 overlap with 110 sources paths after 8cf3272495a707581d8a671c3f573e711c1c09e3), pilot replay, default-preservation, tag inventory (v0.1.0..v1.0.0), preserved-repo HEAD, NVMe free space (267.05 GB), socket/PID cleanup, and public-safe hygiene checks passed with zero code failures.",
+      "Pre-existing untracked files were observed in the preserved baseline repository (unmodified by Z1); baseline HEAD remains 6faaf9e and main HEAD remains 587a884.",
+      "External report reference REFEREE_VERIFICATION.md (verdict OK, PDF sha256 32d089c41dac88d1a5cb499e9276537372a0ec32eb591b396d8b81ddda140af2, 194p) is cited as provided metadata and was not independently hashed inside this repo."
+    ]
+  },
+  "allowed_claims": [
+    "production/rc2/validation/Z1/decision.json (SHA-256 5a8f2782023077c27214cee3f811bf47b7545a18172ce835cc84e43e467d250d) accurately separates all four verdicts: scientific outcomes (reductions, negative results, zero-exposure strata, underpowered/inconclusive results, and deferred GPU slices with exact CIs from D1/Q1), technical release readiness (workstation verified vs two-host blocked), default_policy_promotion_allowed=false, and public_tag_and_release_allowed=false (held_before_tag / NO-GO).",
+    "Workstation artifact digests for packages/v1.3.0rc2 match BUILD.json and SHA256SUMS, all L1..P3 review SHA-256 bindings match disk, shipped sources (110 paths) remain frozen at 8cf3272495a707581d8a671c3f573e711c1c09e3, root SHA256SUMS and check_rc2_pilots.py pass, locked defaults stay unchanged, and tags remain strictly v0.1.0..v1.0.0.",
+    "Z1 remains status='blocked' (accepted=false) because both P2 and P3 remain status='blocked' in production/rc2/plan.json."
+  ],
+  "disallowed_claims": [
+    "Do not mark Z1 as accepted or reviewed while P2 or P3 remains blocked.",
+    "Do not promote any research mechanism to runtime defaults or change policies.DEFAULT='direct', DEFAULT_STYLE='mlp', quartz_cpu='observe_only', active=false, or cpu_plus_gpu=false.",
+    "Do not claim two-host Debian build/restore verification or deferred exclusive-CUDA slices completed.",
+    "Do not create or move tags or publish a GitHub Release while publication='held_before_tag' and explicit maintainer approval is absent."
+  ]
+}
