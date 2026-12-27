@@ -1,0 +1,650 @@
+{
+  "schema": "clipr-rc2-p2-qualification/1",
+  "node": "P2",
+  "version": "1.3.0rc2",
+  "publication": "held_before_tag",
+  "frozen_commit_a": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+  "p1_commit_b": "4270740874653cb9484f80ec9324b1ef5fd6ebfe",
+  "head_commit_at_run": "14f7003f9241b646048f6ee5998c0289dd482dde",
+  "branch": "repair/v1.3.0rc2",
+  "started_utc": "2026-12-27T06:20:51Z",
+  "finished_utc": "2026-12-27T06:29:47Z",
+  "elapsed_s": 536.06,
+  "determinism_env_contract": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
+  },
+  "runtime_versions": {
+    "python": "3.12.13",
+    "python_impl": "CPython",
+    "numpy": "2.4.4",
+    "scipy": "1.18.0",
+    "torch": "2.11.0+cu128",
+    "cuda_runtime": "12.8",
+    "pytest": "9.1.1"
+  },
+  "packages": {
+    "dir": "packages/v1.3.0rc2",
+    "build_json_commit": "8cf3272495a707581d8a671c3f573e711c1c09e3",
+    "version": "1.3.0rc2",
+    "wheel": {
+      "filename": "clipr_net-1.3.0rc2-py3-none-any.whl",
+      "path": "packages/v1.3.0rc2/clipr_net-1.3.0rc2-py3-none-any.whl",
+      "sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+      "bytes": 197006,
+      "matches_build_json": true
+    },
+    "sdist": {
+      "filename": "clipr_net-1.3.0rc2.tar.gz",
+      "path": "packages/v1.3.0rc2/clipr_net-1.3.0rc2.tar.gz",
+      "sha256": "e698ed091de1e76063354a3cdb07cada0fc43c23874e3a812cd7544195b32874",
+      "bytes": 449683,
+      "matches_build_json": true
+    }
+  },
+  "quartz_bin": {
+    "present": true,
+    "env_var": "QUARTZ_BIN",
+    "basename": "mcts_demo",
+    "resolved_basename": "rc-v13",
+    "size_bytes": 31826720,
+    "mtime_utc": "2026-12-27T05:22:32Z",
+    "sha256": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
+    "historical_pilot_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+    "earlier_rc2_run_sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
+    "matches_historical_pilot": false,
+    "matches_earlier_rc2_run": false,
+    "drift_detected": true,
+    "drift_disclosure": "Live QUARTZ_BIN digest differs from both the historical pilot binary (09b2386a...) and the earlier RC2 A1/B1/Q1 run binary (d7cb9a79...); no pooling across binary digests is permitted."
+  },
+  "locked_defaults": {
+    "policies_default": "direct",
+    "default_style": "mlp",
+    "quartz_cpu": "observe_only",
+    "active_controller": false,
+    "cpu_plus_gpu": false
+  },
+  "gpu_idle_gate_initial": {
+    "gate_passed": true,
+    "wait_seconds_between_checks": 5.0,
+    "thresholds": {
+      "compute_apps_empty": true,
+      "util_pct_lte": 5,
+      "mem_used_mib_lt": 500
+    },
+    "external_jobs_interrupted": false,
+    "checks": [
+      {
+        "check_index": 1,
+        "timestamp_utc": "2026-12-27T06:20:51Z",
+        "nvidia_smi_ok": true,
+        "gpu_index": 0,
+        "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
+        "utilization_gpu_pct": 0,
+        "memory_used_mib": 96,
+        "memory_total_mib": 8192,
+        "compute_apps": [],
+        "idle": true
+      },
+      {
+        "check_index": 2,
+        "timestamp_utc": "2026-12-27T06:20:56Z",
+        "nvidia_smi_ok": true,
+        "gpu_index": 0,
+        "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
+        "utilization_gpu_pct": 0,
+        "memory_used_mib": 96,
+        "memory_total_mib": 8192,
+        "compute_apps": [],
+        "idle": true
+      }
+    ]
+  },
+  "cuda_qualification_status": "passed",
+  "workstation_qualification_passed": true,
+  "leftover_tmp_sockets": 0,
+  "steps": {
+    "1_installed_wheel": {
+      "passed": true,
+      "method": "ephemeral clean venv (non-clipr deps symlinked; offline --no-deps --no-index wheel install)",
+      "pre_check_clipr_absent": true,
+      "pre_check_rc": 1,
+      "cli_script_present": true,
+      "probe": {
+        "in_ephemeral_venv": true,
+        "prefix_matches_venv": true,
+        "version": "1.3.0rc2",
+        "bare_torch_imported": false,
+        "bare_research_submodules_loaded": [],
+        "research_submodules_checked": [
+          "alin",
+          "capsule",
+          "game_contract",
+          "joint",
+          "quartz_cpu",
+          "quartz_gpu",
+          "reentry"
+        ],
+        "defaults": {
+          "policies_default": "direct",
+          "default_style": "mlp",
+          "release_default": {
+            "policy": "direct",
+            "style": "mlp"
+          },
+          "quartz_cpu_default_mode": "observe_only",
+          "quartz_cpu_init_default": "observe_only",
+          "active_default_off": true,
+          "cpu_plus_gpu_default_off": true,
+          "torch_after_meta": true
+        }
+      },
+      "clipr_check_with_quartz_bin": {
+        "rc": 0,
+        "entries": [
+          {
+            "status": "ok",
+            "name": "estimator",
+            "detail": "equal policies have zero estimated difference (0.0 s)"
+          },
+          {
+            "status": "ok",
+            "name": "default stream",
+            "detail": "the default stream equals the archived direct trial (5074 hits in 2 blocks) (1.097 s)"
+          },
+          {
+            "status": "ok",
+            "name": "research gate",
+            "detail": "9 policies besides 'direct' refuse to run without research=True (0.0 s)"
+          },
+          {
+            "status": "ok",
+            "name": "safe path",
+            "detail": "a failing policy leaves the direct table and is recorded (0.454 s)"
+          },
+          {
+            "status": "ok",
+            "name": "information boundary",
+            "detail": "decisions survive 135164 hidden perturbations at 3 checkpoints (0.618 s)"
+          },
+          {
+            "status": "ok",
+            "name": "ledger",
+            "detail": "one application per issue, early and late answers refused, journal recovered to the same state (0.002 s)"
+          },
+          {
+            "status": "ok",
+            "name": "board",
+            "detail": "empty selection skips the branch, full selection equals the dense pass, strict selection agrees on this fixture (0.01 s)"
+          },
+          {
+            "status": "ok",
+            "name": "memo",
+            "detail": "a repeated key is answered from the memo (0.0 s)"
+          },
+          {
+            "status": "ok",
+            "name": "search",
+            "detail": "search with an exact evaluator keeps the value of tic-tac-toe (0.102 s)"
+          },
+          {
+            "status": "ok",
+            "name": "quartz client",
+            "detail": "server 1.3.0 answers; a request for the GPU way was served as direct (0.028 s)"
+          }
+        ],
+        "count": 10,
+        "passed": 10,
+        "failed": [],
+        "skipped": [],
+        "ok": true
+      },
+      "installed_pytest": {
+        "targets": [
+          "tests/test_rc2_budget.py",
+          "tests/test_rc2_core.py",
+          "tests/test_rc2_joint.py",
+          "tests/test_rc2_pilots.py",
+          "tests/test_rc2_plan.py",
+          "tests/test_rc2_quartz.py",
+          "tests/test_rc2_review.py",
+          "tests/test_rc2_roles.py",
+          "tests/test_rc2_validation.py",
+          "tests/test_cost.py",
+          "tests/test_g06_rc_audit.py"
+        ],
+        "env": {
+          "CLIPR_TEST_INSTALLED": "1",
+          "CUDA_VISIBLE_DEVICES": ""
+        },
+        "rc": 0,
+        "failed_count": 0,
+        "summary_line": "78 passed, 6 subtests passed in 22.49s",
+        "counts": {
+          "passed": 78,
+          "subtests_passed": 6
+        },
+        "duration_s": 22.49,
+        "tail": [
+          ".................................................................. [ 84%]",
+          "............                                                             [100%]",
+          "78 passed, 6 subtests passed in 22.49s"
+        ]
+      },
+      "ephemeral_venv_removed": true
+    },
+    "2_full_checkout_cpu_pytest": {
+      "passed": true,
+      "command": "CUDA_VISIBLE_DEVICES='' QUARTZ_SHA256=5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5 python -B -m pytest -q -p no:cacheprovider",
+      "quartz_sha256_override": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
+      "quartz_drift_disclosure": "Explicit QUARTZ_SHA256 supplied for drifted external live binary after confirming default-digest guard fails closed; no pooling across digests.",
+      "quartz_drift_guard_check": {
+        "executed": true,
+        "target": "tests/test_games_repair.py::test_real_engine_c1_c3_c7",
+        "expected_fail_closed": true,
+        "rc": 1,
+        "mismatch_detected": true,
+        "ok": true
+      },
+      "rc": 0,
+      "failed_count": 0,
+      "summary_line": "944 passed, 32 skipped, 1 warning, 32 subtests passed in 396.98s (0:06:36)",
+      "counts": {
+        "passed": 944,
+        "skipped": 32,
+        "subtests_passed": 32
+      },
+      "duration_s": 396.98,
+      "tail": [
+        "tests/test_gate_repair.py::test_state_key_wraps_conversion_and_encoding_errors",
+        "./tests/test_gate_repair.py:267: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance overhead. ",
+        "torch.sparse_coo_tensor([[0]], [1.0], (2,)),",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "944 passed, 32 skipped, 1 warning, 32 subtests passed in 396.98s (0:06:36)"
+      ]
+    },
+    "3_quartz_and_fallback": {
+      "passed": true,
+      "live_quartz_smoke": {
+        "executed": true,
+        "passed": true,
+        "server_version": "1.3.0",
+        "server_api": null,
+        "direct_legal": true,
+        "direct_way": "direct",
+        "cpu_legal": true,
+        "cpu_way": "cpu",
+        "gpu_fallback_legal": true,
+        "gpu_fallback_way": "direct"
+      },
+      "cuda_disabled_probe": {
+        "torch_cuda_available": false,
+        "release_env_cuda": false,
+        "stream_direct_mlp_ok": true,
+        "stream_hits": 2431
+      },
+      "unset_quartz_check": {
+        "rc": 0,
+        "count": 10,
+        "passed": 9,
+        "skipped": [
+          "quartz client"
+        ],
+        "failed": [],
+        "ok": true
+      },
+      "invalid_quartz_check": {
+        "rc": 1,
+        "count": 10,
+        "passed": 9,
+        "failed": [
+          "quartz client"
+        ],
+        "quartz_detail": "QuartzUnavailable: no_binary: /nonexistent/clipr-rc2-missing-mcts-demo is not an executable file (0.001 s)",
+        "quartz_server_missing_binary": {
+          "raised": true,
+          "type": "QuartzUnavailable"
+        },
+        "ok": true
+      },
+      "leftover_tmp_sockets": 0
+    },
+    "4_long_session_soak": {
+      "passed": true,
+      "stream_policy": "direct",
+      "stream_style": "mlp",
+      "stream_blocks": 6,
+      "stream_hits": 14855,
+      "stream_deterministic_parity": true,
+      "fail_closed_bad_key_rejected": true,
+      "episodes": 32,
+      "steps_per_episode": 24,
+      "total_steps": 768,
+      "cache_capacity": 64,
+      "max_cache_len": 64,
+      "cache_len_after_drop": 0,
+      "bounded_cache_ok": true,
+      "compute_calls": 768,
+      "observe_only_interventions": 0,
+      "reset_max_prob_diff": 0.0,
+      "contract_errors": 0,
+      "tracemalloc_growth_mib": 0.1186,
+      "tracemalloc_current_mib": 0.1129,
+      "tracemalloc_peak_mib": 0.1907,
+      "peak_rss_mib": 644.238
+    },
+    "5_sigterm_mid_wal_resume": {
+      "passed": true,
+      "sock_path_bytes": 29,
+      "sock_path_under_108": true,
+      "sigterm_exit_code": 143,
+      "total_steps": 30,
+      "pause_at": 12,
+      "partial_records": 12,
+      "partial_corrupt_wal_records": 0,
+      "partial_duplicate_records": 0,
+      "partial_ledger_applied": 12,
+      "partial_peb_epochs": 1,
+      "resumed_exit_code": 0,
+      "resumed_records": 30,
+      "resumed_corrupt_wal_records": 0,
+      "resumed_duplicate_records": 0,
+      "resumed_ledger_applied": 30,
+      "ref_wal_sha256": "adbc485be97167fdc0390854aeef6e3c7922c38be75a7dfb50ba0d15b7377177",
+      "resumed_wal_sha256": "adbc485be97167fdc0390854aeef6e3c7922c38be75a7dfb50ba0d15b7377177",
+      "exact_wal_digest_match": true,
+      "ref_peb_snapshot_sha256": "6f6192f64dd02dde669d820ac05af8f3ec62ed570170cdac9015a90b15716625",
+      "resumed_peb_snapshot_sha256": "6f6192f64dd02dde669d820ac05af8f3ec62ed570170cdac9015a90b15716625",
+      "exact_peb_snapshot_match": true,
+      "ref_ledger_digest": "70c88f9afaaf86aabf0b943e71a1544ac78e0ccce62be9fc3b0cdc860a275cd4",
+      "resumed_ledger_digest": "70c88f9afaaf86aabf0b943e71a1544ac78e0ccce62be9fc3b0cdc860a275cd4",
+      "exact_ledger_digest_match": true,
+      "negative_control_tamper_detected": true,
+      "orphan_pids": 0,
+      "leaked_sockets": 0,
+      "stderr_p1_tail": ""
+    },
+    "6_eight_step_rollback": {
+      "passed": true,
+      "pre_check_clipr_absent": true,
+      "post_1_0_0_modules": [
+        "alin",
+        "capsule",
+        "game_contract",
+        "joint",
+        "quartz_cpu",
+        "quartz_gpu",
+        "reentry"
+      ],
+      "steps_count": 8,
+      "steps": [
+        {
+          "step": "v1.0.0",
+          "wheel": "clipr_net-1.0.0-py3-none-any.whl",
+          "wheel_sha256": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+          "matches_build_json": true,
+          "version": "1.0.0",
+          "in_ephemeral_venv": true,
+          "bare_torch_imported": false,
+          "bare_post_modules_loaded": [],
+          "present_post_1_0_0_modules": [],
+          "default_policy": "direct",
+          "default_style": "mlp",
+          "clipr_check_passed": 10,
+          "clipr_check_failed": [],
+          "clipr_check_skipped": [],
+          "stream_sha256": null,
+          "reuse_times_stripped_sha256": null,
+          "ok": true
+        },
+        {
+          "step": "v1.0.1",
+          "wheel": "clipr_net-1.0.1-py3-none-any.whl",
+          "wheel_sha256": "834561b870f239d41882f2680611f7b231a80de5fd80070477fb1bc15364bb05",
+          "matches_build_json": true,
+          "version": "1.0.1",
+          "in_ephemeral_venv": true,
+          "bare_torch_imported": false,
+          "bare_post_modules_loaded": [],
+          "present_post_1_0_0_modules": [
+            "reentry"
+          ],
+          "default_policy": "direct",
+          "default_style": "mlp",
+          "clipr_check_passed": 10,
+          "clipr_check_failed": [],
+          "clipr_check_skipped": [],
+          "stream_sha256": null,
+          "reuse_times_stripped_sha256": null,
+          "ok": true
+        },
+        {
+          "step": "v1.1.0rc1",
+          "wheel": "clipr_net-1.1.0rc1-py3-none-any.whl",
+          "wheel_sha256": "f9a631e3052f96bd11d37bb802d95fd6d2ab24a274f650bee516f16e7305134f",
+          "matches_build_json": true,
+          "version": "1.1.0rc1",
+          "in_ephemeral_venv": true,
+          "bare_torch_imported": false,
+          "bare_post_modules_loaded": [],
+          "present_post_1_0_0_modules": [
+            "joint",
+            "reentry"
+          ],
+          "default_policy": "direct",
+          "default_style": "mlp",
+          "clipr_check_passed": 10,
+          "clipr_check_failed": [],
+          "clipr_check_skipped": [],
+          "stream_sha256": null,
+          "reuse_times_stripped_sha256": null,
+          "ok": true
+        },
+        {
+          "step": "v1.2.0rc1",
+          "wheel": "clipr_net-1.2.0rc1-py3-none-any.whl",
+          "wheel_sha256": "28a4c47e618449fc719883a40d0fc42d558087a665f9b6c7f668c2025777c23e",
+          "matches_build_json": true,
+          "version": "1.2.0rc1",
+          "in_ephemeral_venv": true,
+          "bare_torch_imported": false,
+          "bare_post_modules_loaded": [],
+          "present_post_1_0_0_modules": [
+            "alin",
+            "capsule",
+            "joint",
+            "reentry"
+          ],
+          "default_policy": "direct",
+          "default_style": "mlp",
+          "clipr_check_passed": 10,
+          "clipr_check_failed": [],
+          "clipr_check_skipped": [],
+          "stream_sha256": null,
+          "reuse_times_stripped_sha256": null,
+          "ok": true
+        },
+        {
+          "step": "v1.3.0rc1",
+          "wheel": "clipr_net-1.3.0rc1-py3-none-any.whl",
+          "wheel_sha256": "3b148fb4f1baef7491c6493b15f773949fd45a501aa111300b79b0415818d7b6",
+          "matches_build_json": true,
+          "version": "1.3.0rc1",
+          "in_ephemeral_venv": true,
+          "bare_torch_imported": false,
+          "bare_post_modules_loaded": [],
+          "present_post_1_0_0_modules": [
+            "alin",
+            "capsule",
+            "game_contract",
+            "joint",
+            "quartz_cpu",
+            "quartz_gpu",
+            "reentry"
+          ],
+          "default_policy": "direct",
+          "default_style": "mlp",
+          "clipr_check_passed": 10,
+          "clipr_check_failed": [],
+          "clipr_check_skipped": [],
+          "stream_sha256": null,
+          "reuse_times_stripped_sha256": null,
+          "ok": true
+        },
+        {
+          "step": "v1.3.0rc2.dev0",
+          "wheel": "clipr_net-1.3.0rc2.dev0-py3-none-any.whl",
+          "wheel_sha256": "be6405f1ae0c498d18388590acc3026bc5fcbc164b6704b481661043b8a64768",
+          "matches_build_json": true,
+          "version": "1.3.0rc2.dev0",
+          "in_ephemeral_venv": true,
+          "bare_torch_imported": false,
+          "bare_post_modules_loaded": [],
+          "present_post_1_0_0_modules": [
+            "alin",
+            "capsule",
+            "game_contract",
+            "joint",
+            "quartz_cpu",
+            "quartz_gpu",
+            "reentry"
+          ],
+          "default_policy": "direct",
+          "default_style": "mlp",
+          "clipr_check_passed": 10,
+          "clipr_check_failed": [],
+          "clipr_check_skipped": [],
+          "stream_sha256": null,
+          "reuse_times_stripped_sha256": null,
+          "ok": true
+        },
+        {
+          "step": "v1.3.0rc2",
+          "wheel": "clipr_net-1.3.0rc2-py3-none-any.whl",
+          "wheel_sha256": "badc1592069268d2770c5c552d54568dce3ac86dddb5f61b6676b63a93fe0e62",
+          "matches_build_json": true,
+          "version": "1.3.0rc2",
+          "in_ephemeral_venv": true,
+          "bare_torch_imported": false,
+          "bare_post_modules_loaded": [],
+          "present_post_1_0_0_modules": [
+            "alin",
+            "capsule",
+            "game_contract",
+            "joint",
+            "quartz_cpu",
+            "quartz_gpu",
+            "reentry"
+          ],
+          "default_policy": "direct",
+          "default_style": "mlp",
+          "clipr_check_passed": 10,
+          "clipr_check_failed": [],
+          "clipr_check_skipped": [],
+          "stream_sha256": "104457dc2be084e1a8a8249a43af65f07f0524ab041640fa9f5fffa811d4bac5",
+          "reuse_times_stripped_sha256": "3e5a628500dd90f195d9919546fdf1338b3b74552d320b5fc8190ad239e42bb1",
+          "ok": true
+        },
+        {
+          "step": "rollback_v1.0.0",
+          "wheel": "clipr_net-1.0.0-py3-none-any.whl",
+          "wheel_sha256": "077b53174e9a8e9e4d0255e854cf54cfedbda7deb01f1d256c22a7a05339790b",
+          "matches_build_json": true,
+          "version": "1.0.0",
+          "in_ephemeral_venv": true,
+          "bare_torch_imported": false,
+          "bare_post_modules_loaded": [],
+          "present_post_1_0_0_modules": [],
+          "default_policy": "direct",
+          "default_style": "mlp",
+          "clipr_check_passed": 10,
+          "clipr_check_failed": [],
+          "clipr_check_skipped": [],
+          "stream_sha256": "104457dc2be084e1a8a8249a43af65f07f0524ab041640fa9f5fffa811d4bac5",
+          "reuse_times_stripped_sha256": "3e5a628500dd90f195d9919546fdf1338b3b74552d320b5fc8190ad239e42bb1",
+          "ok": true
+        }
+      ],
+      "rollback_to_v1_0_0_clean": true,
+      "stream_parity_v1_3_0rc2_vs_v1_0_0": true,
+      "reuse_parity_v1_3_0rc2_vs_v1_0_0": true,
+      "ephemeral_venv_removed": true
+    },
+    "7_cuda_qualification": {
+      "gpu_idle_gate": {
+        "gate_passed": true,
+        "wait_seconds_between_checks": 5.0,
+        "thresholds": {
+          "compute_apps_empty": true,
+          "util_pct_lte": 5,
+          "mem_used_mib_lt": 500
+        },
+        "external_jobs_interrupted": false,
+        "checks": [
+          {
+            "check_index": 1,
+            "timestamp_utc": "2026-12-27T06:29:31Z",
+            "nvidia_smi_ok": true,
+            "gpu_index": 0,
+            "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
+            "utilization_gpu_pct": 0,
+            "memory_used_mib": 96,
+            "memory_total_mib": 8192,
+            "compute_apps": [],
+            "idle": true
+          },
+          {
+            "check_index": 2,
+            "timestamp_utc": "2026-12-27T06:29:36Z",
+            "nvidia_smi_ok": true,
+            "gpu_index": 0,
+            "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
+            "utilization_gpu_pct": 0,
+            "memory_used_mib": 96,
+            "memory_total_mib": 8192,
+            "compute_apps": [],
+            "idle": true
+          }
+        ]
+      },
+      "post_run_gpu_check": {
+        "check_index": 3,
+        "timestamp_utc": "2026-12-27T06:29:47Z",
+        "nvidia_smi_ok": true,
+        "gpu_index": 0,
+        "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
+        "utilization_gpu_pct": 0,
+        "memory_used_mib": 96,
+        "memory_total_mib": 8192,
+        "compute_apps": [],
+        "idle": true
+      },
+      "cuda_qualification_status": "passed",
+      "executed": true,
+      "passed": true,
+      "targets": [
+        "tests/test_cuda.py",
+        "tests/test_arch_api.py",
+        "tests/test_quartz_clipr_gpu.py",
+        "tests/test_quartz_2x2.py"
+      ],
+      "command": "CUDA_VISIBLE_DEVICES=0 python -B -m pytest -q -p no:cacheprovider tests/test_cuda.py tests/test_arch_api.py tests/test_quartz_clipr_gpu.py tests/test_quartz_2x2.py",
+      "rc": 0,
+      "failed_count": 0,
+      "summary_line": "80 passed in 9.08s",
+      "counts": {
+        "passed": 80
+      },
+      "duration_s": 9.08,
+      "tail": [
+        "........................................................................ [ 90%]",
+        "........                                                                 [100%]",
+        "80 passed in 9.08s"
+      ]
+    }
+  }
+}
