@@ -1,132 +1,38 @@
 {
   "node": "D1",
-  "accepted": false,
-  "reviewer": "independent_rc2_reviewer_d1",
-  "source_commit": "5b8d00a60b7d9f4a52700cb3bb32c6bd795519ea",
-  "scope": "Independent CPU review of RC2 DAG node D1 at builder commit 5b8d00a60b7d9f4a52700cb3bb32c6bd795519ea: git/preservation/packaging invariants (0 overlap with tools/build_release.py:sources across 109 packaged paths; protected files untouched; SHA256SUMS verified), strict public-safe hygiene audit of added lines, AST import audit of tools/rc2_recount_d1.py confirming only stdlib+numpy+scipy with zero imports from studies/rc2/*, clipr_net, or torch, runtime defaults check (policies.DEFAULT='direct', DEFAULT_STYLE='mlp', quartz_cpu.DEFAULT_AUTHORITY_MODE='observe_only', active=false, cpu_plus_gpu=false), exact SHA-256 verification of production/rc2/validation/D1/findings.json and all 8 upstream review bindings (L1..Q1), independent out-of-repo cross-checks from raw L1/B1/R3/R4/J2/R5/A1/Q1 artifacts including pure-rules replay spot checks on A1 (166/1656 arena games) and Q1 (135/1344 games), claim/exaggeration audit across all 22 claims and 7 classification labels (including negative results, reductions, unestimated_zero_exposure, pilot scope restrictions, and deferred GPU slices), live plan.json upstream gate check for R5/A1/Q1, and pytest studies/rc2/tests/test_d1_findings.py.",
-  "limitations": "1) Upstream nodes R5, A1, and Q1 all remain status='blocked' in production/rc2/plan.json (blocked on external GPU occupancy via B1 and deferred CUDA/GPU-arm slices). All executable CPU recount, spot-check, claim-calibration, hygiene, packaging, and pytest checks passed (workstation_cpu_verified=true), so D1 is recorded as blocked with external_blockers=['upstream_R5_A1_Q1_blocked_on_external_gpu']. 2) Non-blocking cross-node detail notes: findings.json does not separately repeat Q1's block-1 withdrawal_lease wrongful withdrawal count (39/40), active path-dependence probe shifts, live mcts_demo binary drift digest vs historical pilot, or post-review B1 commit 260fcd0 (which patched budget_meter.py/test_b1_meter.py without altering bound B1/timing.jsonl); all of these remain documented in upstream review.json files and leave active=false and cpu_plus_gpu=false enforced. 3) Non-blocking code-style notes: recount_a1 asserts (draws, losses) and total==360 (implicitly constraining wins), and recount_q1 reads timing_validity_gate/contrasts/f3/audits/cleanup fields from Q1/summary.json while independently replaying all 1344 games and recomputing arm WDL, score rates, median ratio, and block-paired bridge contrast. 4) Publication remains held_before_tag and default_policy_change_allowed remains false.",
-  "sha256": "a2e60cd3f036885990fb8be2a4a183cfdf6e660ae4bafb1a000c3be084e15338",
-  "workstation_cpu_verified": true,
-  "external_blockers": [
-    "upstream_R5_A1_Q1_blocked_on_external_gpu"
+  "accepted": true,
+  "reviewer": "independent-read-only-reviewer",
+  "source_commit": "5e9900ed96aef966e348989235d5e6d97954f92e",
+  "tree": "8002bb959776adaa27c7600ae1db5a71ffa75c6d",
+  "scope": "Independent read-only verification of RC2 node D1 at commit 5e9900ed96aef966e348989235d5e6d97954f92e (tree 8002bb959776adaa27c7600ae1db5a71ffa75c6d): clean tree, SHA256SUMS, upstream L1/B1/R3/R4/J2/R5/A1/Q1 plan status and review SHA-256 bindings, AST clean-room check and dual deterministic rebuild of tools/rc2_recount_d1.py to /tmp, pytest (14 passed), independent numerical recount of E1-E4 in pub_quality.json and B1/A1/Q1/26-claim synthesis in findings.json, claim calibration, locked defaults, build_release.py:sources exclusion, and public-safe hygiene across all 6 changed code/test/evidence files.",
+  "limitations": "Read-only audit verified byte-identical deterministic rebuild of production/rc2/validation/D1/findings.json from raw upstream evidence and pub_quality.json, plus independent statistical verification of pub_quality.json, without re-executing the compute-heavy E1-E3 PyTorch training runs or upstream L1-Q1 suites from scratch; E3 timing_gate omits stage_misses/valid_meters gating (leaving d=10 marked passed at 76/96 valid meters and d=14 recording stage_misses=0 alongside its failed ratio gates at 72/96 valid meters), and all findings remain scoped to synthetic benchmarks or diagnostic games with publication held before tag and default_policy_change_allowed=false.",
+  "external_blockers": [],
+  "non_blocking_notes": [
+    "studies/rc2/pub_quality.py:952 calls evaluate_timing_ratio_gate(wall_by_arm, median_max=1.05, p90_max=1.10) without forwarding stage_misses (default 0) or checking valid_meters == total_runs. At E3 d=10, direct_fourth_moment wall_median_ms=560.9788 ms slightly exceeds stage_deadline_ms=560.0 ms, yielding valid_meters=76/96 while timing_gate.passed stays true (median_ratio=1.027059, p90_ratio=1.03062); at d=14, valid_meters=72/96 and direct_fourth_moment wall_median_ms=662.3814 ms, with stage_misses=0 though both ratio gates already fail (median_ratio=1.211586, p90_ratio=1.23682). Claim C25 discloses d=14's 72/96 valid meters and failed gate; findings.json stores d=10 valid_meters=76. Does not alter d_star=None or the negative conclusion.",
+    "production/rc2/validation/D1/pub_quality.json retains a harmless leftover metadata field experiments.E2._one_sided_q_unused.",
+    "In E3 at d=14, the overall 4-arm timing gate fails due to direct_fourth_moment (662.38 ms, M=2,380), whereas the paired comparison lowrank_role_fourth (547.50 ms) vs direct_mlp (546.71 ms) has median ratio 1.001458; C25 conservatively disallows equal-wall superiority wording because the overall d=14 gate failed."
   ],
-  "checks": {
-    "git_and_preservation": {
-      "passed": true,
-      "source_commit": "5b8d00a60b7d9f4a52700cb3bb32c6bd795519ea",
-      "branch": "repair/v1.3.0rc2",
-      "changed_files": [
-        "SHA256SUMS",
-        "production/rc2/validation/D1/findings.json",
-        "studies/rc2/tests/test_d1_findings.py",
-        "tools/rc2_recount_d1.py"
-      ],
-      "build_release_sources_overlap": [],
-      "build_release_sources_total": 109,
-      "protected_files_untouched": true,
-      "sha256sums_ok_before_review": true,
-      "hygiene_added_lines_hits": 0
-    },
-    "clean_room_import_audit": {
-      "passed": true,
-      "script": "tools/rc2_recount_d1.py",
-      "imported_roots": [
-        "__future__",
-        "argparse",
-        "ast",
-        "collections",
-        "functools",
-        "hashlib",
-        "json",
-        "math",
-        "numpy",
-        "pathlib",
-        "scipy",
-        "subprocess",
-        "sys",
-        "typing"
-      ],
-      "studies_rc2_imports": 0,
-      "clipr_net_imports": 0,
-      "torch_imports": 0,
-      "subprocess_targets": [
-        "tools/check_rc2_pilots.py"
-      ]
-    },
-    "runtime_defaults": {
-      "passed": true,
-      "policies_default": "direct",
-      "default_style": "mlp",
-      "quartz_cpu_mode": "observe_only",
-      "active_controller": false,
-      "cpu_plus_gpu": false,
-      "default_policy_change_allowed": false
-    },
-    "upstream_plan_gate": {
-      "R5": "blocked",
-      "A1": "blocked",
-      "Q1": "blocked",
-      "all_three_reviewed": false,
-      "resulting_d1_status": "blocked"
-    },
-    "findings_and_raw_spot_checks": {
-      "passed": true,
-      "findings_json_sha256": "a2e60cd3f036885990fb8be2a4a183cfdf6e660ae4bafb1a000c3be084e15338",
-      "findings_json_bytes": 68323,
-      "recount_mismatches": 0,
-      "exaggeration_violations": 0,
-      "review_bindings_verified": 8,
-      "claims_count": 22,
-      "classification_counts": {
-        "DEFERRED_EXTERNAL_GPU": 3,
-        "ESTABLISHED_REDUCTION": 2,
-        "IMPLEMENTATION_VERIFIED": 4,
-        "INCONCLUSIVE_UNDERPOWERED": 2,
-        "NEGATIVE_RESULT": 5,
-        "NUMERICALLY_CONFIRMED_SCOPED": 4,
-        "UNESTIMATED_ZERO_EXPOSURE": 2
-      },
-      "deferred_gpu_slices_nodes": [
-        "B1",
-        "A1",
-        "Q1"
-      ],
-      "independent_raw_checks_verified": "77 direct matches + B1 status_counts composite-key reconciliation (33 valid, 10 time_unmatched_invalid_for_superiority)",
-      "pure_rules_spot_replay_a1_arena": "166/1656",
-      "pure_rules_spot_replay_q1_games": "135/1344",
-      "j2_paid_zero_strata_verified": 16,
-      "j2_non_null_contrasts_verified": 4,
-      "r5_zero_exposure_strata_verified": 22,
-      "r5_alin_long_arms_verified": 4,
-      "r4_witness_and_null_cp95_verified": true,
-      "temp_scripts_removed": true
-    },
-    "pytest": {
-      "passed": true,
-      "command": "pytest -q studies/rc2/tests/test_d1_findings.py",
-      "result": "9 passed in 37.84s"
-    }
-  },
-  "findings": {
-    "code_failures": [],
-    "external_blockers": [
-      "upstream_R5_A1_Q1_blocked_on_external_gpu"
-    ],
-    "non_blocking_notes": [
-      "Upstream R5, A1, and Q1 remain blocked on external GPU occupancy via B1 and deferred CUDA/GPU-arm slices; D1 stays blocked until all three reach status='reviewed'.",
-      "findings.json omits Q1's granular withdrawal_lease wrongful withdrawal count (block 1: 39/40), active path-dependence probe shifts, live mcts_demo binary drift digest vs historical pilot, and post-review B1 commit 260fcd0; those details remain recorded in upstream reviews and do not alter locked defaults.",
-      "recount_a1 checks (draws, losses) plus total==360 rather than explicitly comparing wins; recount_q1 reads summary metadata for timing_validity_gate/audits/f3/cleanup while independently replaying all 1344 games and recomputing arm WDL, score rates, median ratio, and bridge diff.",
-      "test_d1_findings.py contains split string literals for its own banned-term hygiene test (no actual leak)."
-    ]
+  "sha256": "767ea3ce8cbca926ca2b2aeca66eecb13c0d60f673cc85333dc67a5486932ad0",
+  "artifact_sha256": {
+    "production/rc2/validation/D1/findings.json": "767ea3ce8cbca926ca2b2aeca66eecb13c0d60f673cc85333dc67a5486932ad0",
+    "production/rc2/validation/D1/pub_quality.json": "a60c726dba5825f69f0c0a2dd1ccf3ab8d6baeadeccfbf3aedcb1667753bda50",
+    "tools/rc2_recount_d1.py": "746f7ca9b983192e7609ae148a486cc40b3f17e9e0494297c2c51bd255fd3",
+    "studies/rc2/tests/test_d1_findings.py": "b26744279f29d7a9737c12fe688947aa3bf08a52a7c1bbe7056022b013f749a0"
   },
   "allowed_claims": [
-    "Under workstation_cpu_verified=true, tools/rc2_recount_d1.py imports only stdlib, numpy, and scipy (zero imports from studies/rc2/*, clipr_net, or torch) and deterministically reproduces production/rc2/validation/D1/findings.json (SHA-256 a2e60cd3f036885990fb8be2a4a183cfdf6e660ae4bafb1a000c3be084e15338) with recount_mismatches=0 and exaggeration_violations=0.",
-    "All 8 upstream review SHA-256 bindings match disk and production/rc2/plan.json, all 22 claims cover all 7 allowed epistemic labels without exaggeration, negative results, reductions, unestimated_zero_exposure strata (J2: 16, R5: 22), pilot scope limits, and deferred GPU slices (B1, A1, Q1) are reported honestly, and locked defaults remain unchanged.",
-    "studies/rc2/tests/test_d1_findings.py passes (9 passed in 37.84s) with zero overlap with tools/build_release.py:sources and zero public-safe hygiene hits on added lines."
+    "All 8 upstream RC2 nodes (L1, B1, R3, R4, J2, R5, A1, Q1) are reviewed with matching SHA-256 bindings; tools/rc2_recount_d1.py imports only stdlib, numpy, and scipy, rebuilds findings.json byte-identically across two independent /tmp runs, and reports recount_mismatches=0, exaggeration_violations=0, deferred_gpu_slices=[], 26 claims, and 0 DEFERRED_EXTERNAL_GPU claims (pytest 14 passed).",
+    "E1-E4 use reserved disjoint seed block 45010000..45039999 with 0 collisions against L1 (44010000..44089999) or prior 44000000..44999999 archives; E1 achieves 0/72 BH-FDR and 0/72 joint false identifications (exact CP95 [0.0, 0.049944] < 0.05; raw FP 2/72, CP95 [0.003382, 0.096767]).",
+    "E2 (N=64, 384/384 valid meters, timing gate passed with med_ratio=1.023689, p90_ratio=1.034783) finds 0/10 primary contrasts clearing +1.0 pp and rejects +-1.0 pp equivalence between learned_role_proj and direct_quadratic (diff +0.05658, 90% paired t-CI [0.045517, 0.067642], p_tost=1.0, equivalent_within_1pp=false).",
+    "E3 (d in {2, 6, 10, 14}, N=24/d) observes no crossover beating convex direct_fourth_moment (d_star=null), honestly fails the d=14 overall timing gate (med_ratio=1.211586, p90_ratio=1.23682, 72/96 valid meters), and records lowrank_role_fourth (54 params) minus direct_mlp (3,010 params) = +0.213786 (p_holm=0.00075) at d=14.",
+    "E4 partitions all 68 J2+R5 cells without omission into 7 desired-zero null (J2 null), 31 structural non-reconstructing (9 J2 + 22 R5), and 30 active-exposure (12 J2 + 18 R5) cells (28 J2 + 40 R5 = 68).",
+    "B1 (54 union rows checked, cuda_exclusive_ran=true, valid_cuda_executed=true, 12/12 probes true, CUDA short med_ratio=1.007232, p90_ratio=1.006787, gaps 0.159039..0.261523 ms), A1 (1,600 selfplay, 2,600 arena, 360 diag excluded, all train/eval ledgers valid, equal-wall vs uniform_puct CPU -0.143056 p_holm=0.000499 and CUDA -0.215625 p_holm=0.000929), and Q1 (2,112 games, gpu_2x2_complete=true, deferred_gpu_cells=[], 3-way QUARTZ_BIN drift disclosed, both timing gates failed, F3 parity/audits/cleanup passed) are accurately synthesized.",
+    "Locked defaults remain unchanged (policies_default='direct', default_style='mlp', quartz_cpu='observe_only', active_controller=false, cpu_plus_gpu=false), default_policy_change_allowed=false, publication='held_before_tag', build_release.py:sources has zero overlap with all 6 D1 files, and public-safe hygiene passed."
   ],
   "disallowed_claims": [
-    "Do not mark D1 as accepted or reviewed while R5, A1, or Q1 remain blocked on external GPU occupancy.",
-    "Do not treat pilot baselines, deferred GPU slices, unestimated_zero_exposure strata, or time-unmatched Q1 CPU arms as confirmatory superiority evidence.",
-    "Do not change policies.DEFAULT='direct', DEFAULT_STYLE='mlp', quartz_cpu='observe_only', active=false, or cpu_plus_gpu=false, and do not release before tag gate completion."
+    "Claim superiority for clipr_selective_reentry, random_bundle_joint, az_net_puct, or Quartz active/cpu_plus_gpu modes, or change any locked runtime default.",
+    "Claim a dimension crossover beating convex direct_fourth_moment was observed for d <= 14, or treat the timing-unmatched d=14 E3 comparison as equal-wall superiority.",
+    "Conflate algebraic GL(r) expressivity equivalence with finite-budget optimization equivalence.",
+    "Pool Q1 results across distinct QUARTZ_BIN digests or treat failed equal-wall timing gates (Q1, A1 heuristic_ab, J2 all-7-arms) as superiority evidence.",
+    "Promote pilot artifacts (promotion_allowed=false) to confirmatory evidence, or infer positive/negative effects for unestimated zero-exposure strata."
   ]
 }

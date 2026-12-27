@@ -225,7 +225,7 @@
       "evidence": "production/rc2/validation/D1/findings.json",
       "accept": "과장 0, 검증 불충분·음성 결과 포함, 기본값 변경 금지",
       "on_failure": "불일치 시 원자료 봉인, 새 표본 사용",
-      "status": "blocked"
+      "status": "reviewed"
     },
     {
       "id": "P1",
