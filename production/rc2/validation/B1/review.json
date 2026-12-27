@@ -1,252 +1,102 @@
 {
   "node": "B1",
-  "accepted": false,
+  "accepted": true,
   "reviewer": "independent_rc2_reviewer_b1",
-  "source_commit": "3dec53fbc7dd8191406c537426ad07889ad80ef2",
-  "scope": "CPU 14-phase meter, interval-union math, ResidualBudgetRunner, and all fault probes verified; live exclusive CUDA event runs deferred due to external GPU occupancy",
-  "limitations": "1) Live exclusive CUDA calibration (8 L1-locked CUDA seeds) and probe_valid_cuda could not run because the GPU-Idle Gate failed on both checks 5 s apart (2026-12-27T12:43:56+09:00 and 2026-12-27T12:44:01+09:00): NVIDIA GeForce RTX 3070 Ti at 98% GPU utilization, 4917/8192 MiB used, with 4 concurrent external compute processes (quartz_v13_20261220 python PID 174192 212 MiB, PID 174553 2212 MiB, PID 175058 2212 MiB; MOSAIC-ODE python PID 259677 170 MiB). Deferred items: live exclusive torch.cuda.Event calibration on seeds 44010101..44010108, live probe_valid_cuda on seed 44010203, and live peak_cuda_mib measurement. 2) production/rc2/validation/B1/timing.jsonl records aggregated per-phase fields plus monotonic window bounds rather than serialized raw [start_ns, end_ns] interval lists; raw-interval union math was independently verified against live TotalComputeLedger.records in CPU tests. 3) CPU long_700 balance check uses 2 seeds per arm (short_350 uses all 8 locked CPU seeds per arm). 4) Live QUARTZ_BIN mcts_demo SHA-256 (d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345) differs from historical pilot digest (09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400); drift_detected=true is honestly recorded. 5) B1 remains blocked until exclusive idle CUDA event calibration and probes pass; no downstream GPU or superiority claim is granted.",
-  "sha256": "7f66f7173fbeef56fe424fbca4a30acf91ebbe42124ea2f53d4c3060b8e17f6c",
-  "cpu_meter_and_fault_probes_accepted": true,
-  "workstation_cpu_verified": true,
-  "blocker": "external_gpu_occupied_non_exclusive",
+  "source_commit": "dcdb8c997d9cee1e23c6bb5aa9009b2f22bbdc2b",
+  "source_tree": "5e99291a0625f8d5382abd739234df0d40ce46fd",
+  "scope": "Independent read-only audit (stdlib + numpy only; studies.rc2.budget_meter not imported) of commit dcdb8c997d9cee1e23c6bb5aa9009b2f22bbdc2b, diff vs parent 6fe8dc54f120264d2c83058a2a60e552a853f43b, SHA256SUMS, summary.json, and all 66 rows of production/rc2/validation/B1/timing.jsonl including CPU short/long calibration, live exclusive CUDA short calibration, all 12 fault/validity probes, locked defaults, and public-safe hygiene.",
+  "limitations": "1) Read-only audit did not execute pytest or re-run live CUDA calibration; test_cuda_event_teardown_occurs_inside_monotonic_span was verified by diff inspection. 2) production/rc2/validation/B1/timing.jsonl omits serialized per-span raw [start_ns, end_ns] arrays (0/66 rows) and stores aggregated per-phase totals plus monotonic window bounds; raw interval-union merging was verified via probe_overlap_union (24.0 -> 14.0 ms) and code inspection. 3) cpu_long calibration covers 2 seeds per arm (44010001..44010002, n=6) whereas cpu_short and cuda_short cover all 8 locked seeds per arm (n=24 each). 4) QUARTZ_BIN was unset during this run (present=false, sha256=null, drift_detected=true, matches_historical_pilot=false), honestly recorded; B1 does not execute Quartz. 5) B1 validates metering/calibration and fault detection only; it grants no confirmatory empirical performance or superiority claim.",
+  "sha256": "21e40063e979069afef76a5ff19df49e16056e93577bb76310bc9aafbd8ecf78",
+  "code_failures": [],
   "checks": {
-    "gpu_idle_gate": {
-      "passed": false,
-      "exclusive_idle": false,
-      "checks_5s_apart": [
-        {
-          "timestamp": "2026-12-27T12:43:56+09:00",
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "utilization_gpu_pct": 98,
-          "memory_used_mib": 4917,
-          "memory_total_mib": 8192,
-          "concurrent_apps": [
-            {
-              "pid": 174192,
-              "project": "quartz_v13_20261220",
-              "process_basename": "python",
-              "used_memory_mib": 212
-            },
-            {
-              "pid": 174553,
-              "project": "quartz_v13_20261220",
-              "process_basename": "python",
-              "used_memory_mib": 2212
-            },
-            {
-              "pid": 175058,
-              "project": "quartz_v13_20261220",
-              "process_basename": "python",
-              "used_memory_mib": 2212
-            },
-            {
-              "pid": 259677,
-              "project": "MOSAIC-ODE",
-              "process_basename": "python",
-              "used_memory_mib": 170
-            }
-          ]
-        },
-        {
-          "timestamp": "2026-12-27T12:44:01+09:00",
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "utilization_gpu_pct": 98,
-          "memory_used_mib": 4917,
-          "memory_total_mib": 8192,
-          "concurrent_apps": [
-            {
-              "pid": 174192,
-              "project": "quartz_v13_20261220",
-              "process_basename": "python",
-              "used_memory_mib": 212
-            },
-            {
-              "pid": 174553,
-              "project": "quartz_v13_20261220",
-              "process_basename": "python",
-              "used_memory_mib": 2212
-            },
-            {
-              "pid": 175058,
-              "project": "quartz_v13_20261220",
-              "process_basename": "python",
-              "used_memory_mib": 2212
-            },
-            {
-              "pid": 259677,
-              "project": "MOSAIC-ODE",
-              "process_basename": "python",
-              "used_memory_mib": 170
-            }
-          ]
-        }
-      ],
-      "external_jobs_interrupted": false,
-      "cuda_touched_during_review": false,
-      "max_peak_cuda_mib_in_timing_jsonl": 0.0,
-      "deferred_items": [
-        "live_exclusive_cuda_event_calibration_8_seeds",
-        "live_probe_valid_cuda",
-        "live_peak_cuda_mib_verification"
-      ]
+    "commit_and_diff_review": {
+      "passed": true,
+      "source_commit": "dcdb8c997d9cee1e23c6bb5aa9009b2f22bbdc2b",
+      "parent_commit": "6fe8dc54f120264d2c83058a2a60e552a853f43b",
+      "source_tree": "5e99291a0625f8d5382abd739234df0d40ce46fd",
+      "cuda_event_teardown_inside_span": true,
+      "redundant_per_span_peak_cuda_mib_removed": true,
+      "peak_cuda_mib_still_recorded_in_stop_and_summary": true,
+      "reset_peak_memory_stats_called": false,
+      "gap_tolerance_ms_unchanged": 2.0,
+      "passive_nvidia_smi_wait_only": true,
+      "external_pid_signaling_hits": 0,
+      "teardown_regression_test_added": true,
+      "packaged_or_protected_paths_touched": [],
+      "sha256sums_verify_rc": 0
     },
     "independent_timing_jsonl_audit": {
       "passed": true,
-      "imported_builder_summary_getters": false,
-      "timing_jsonl_bytes": 266100,
-      "timing_jsonl_sha256": "7f66f7173fbeef56fe424fbca4a30acf91ebbe42124ea2f53d4c3060b8e17f6c",
-      "record_count": 43,
-      "summary_hash_matches": true,
-      "pinned_code_hashes_match": true,
+      "imported_budget_meter": false,
+      "timing_jsonl_bytes": 425250,
+      "timing_jsonl_sha256": "21e40063e979069afef76a5ff19df49e16056e93577bb76310bc9aafbd8ecf78",
+      "summary_timing_sha256_matches": true,
+      "record_count": 66,
       "accounting_errors": 0,
-      "raw_interval_lists_present_in_jsonl": 0,
-      "section5_phases_mapped": 14,
+      "rows_with_nonzero_failures": 0,
+      "all_seeds_within_l1_b1_pool": true,
+      "section5_phases_covered": 14,
       "lock_phase_keys_covered": 14,
-      "seeds_strictly_within_l1_b1_pool": true,
-      "short_350_cal_cpu_seeds_covered": 8,
-      "cpu_calibration_ratios": {
-        "short_350": {
-          "n_per_arm": 8,
-          "median_ratio": 1.000478,
-          "median_max": 1.05,
-          "p90_ratio": 1.000376,
-          "p90_max": 1.1,
-          "hard_misses": 0,
-          "stage_misses": 0,
-          "passed": true
-        },
-        "long_700": {
-          "n_per_arm": 2,
-          "median_ratio": 1.000233,
-          "median_max": 1.05,
-          "p90_ratio": 1.000094,
-          "p90_max": 1.1,
-          "hard_misses": 0,
-          "stage_misses": 0,
-          "passed": true
-        }
+      "cpu_short_350": {
+        "n_rows": 24,
+        "median_ratio": 1.001146,
+        "p90_ratio": 1.000248,
+        "hard_misses": 0,
+        "stage_misses": 0,
+        "unaccounted_gap_ms_range": [0.144061, 0.20299],
+        "all_eligible_for_superiority": true
       },
-      "overlap_union_probe": {
-        "raw_interval_sum_ms": 24.0,
-        "wall_union_ms": 14.0,
-        "overlap_saved_ms": 10.0,
-        "gpu_event_ms": 10.0,
-        "gpu_union_ms": 10.0,
-        "double_counted": false
+      "cpu_long_700": {
+        "n_rows": 6,
+        "median_ratio": 1.000347,
+        "p90_ratio": 1.000354,
+        "hard_misses": 0,
+        "stage_misses": 0,
+        "unaccounted_gap_ms_range": [0.152225, 0.184688],
+        "all_eligible_for_superiority": true
       },
-      "independent_live_interval_union_check": {
-        "passed": true,
-        "nested_touching_overlapping_multistream": true,
-        "expected_raw_sum_ms": 36.0,
-        "expected_wall_union_ms": 20.0,
-        "expected_overlap_saved_ms": 16.0,
-        "matched_within_1e6_ms": true
+      "cuda_short_350": {
+        "n_rows": 24,
+        "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
+        "exclusive_idle": true,
+        "median_ratio": 1.007232,
+        "p90_ratio": 1.006787,
+        "hard_misses": 0,
+        "stage_misses": 0,
+        "unaccounted_gap_ms_range": [0.159039, 0.261523],
+        "max_single_gap_ms_range": [0.024866, 0.050646],
+        "gpu_event_ms_range": [320.171644, 327.095209],
+        "peak_cuda_mib_all_rows": 65.0708,
+        "all_eligible_for_superiority": true
       }
     },
-    "fault_probes_and_adversarial_checks": {
+    "probes_12": {
       "passed": true,
-      "fault_probes_tested": 8,
-      "fault_probes_detected": 8,
-      "detection_rate": 1.0,
-      "false_passes": 0,
-      "valid_cpu_probes_passed": {
-        "probe_valid_cpu_sgd": true,
-        "probe_valid_cpu_mcts": true
-      },
-      "valid_cuda_probe": "skipped_cuda_non_exclusive",
-      "fault_flags_verified": {
-        "fake_wait_sleep": true,
-        "fake_wait_disguised_sleep": true,
-        "fake_wait_spin": true,
-        "missing_phase_omitted": true,
-        "missing_phase_wall_gap": true,
-        "hard_deadline_overrun": true,
-        "stage_deadline_overrun": true,
-        "timing_ratio_violation": true
-      },
-      "adversarial_sub5ms_repeated_sleep_detected": true,
-      "adversarial_cuda_stream_zero_event_sleep_detected": true
+      "count": 12,
+      "valid_cuda_executed": true,
+      "valid_cuda_unaccounted_gap_ms": 0.160192,
+      "overlap_union_raw_ms": 24.0,
+      "overlap_union_merged_ms": 14.0,
+      "overlap_saved_ms": 10.0
     },
-    "pytest_and_runtime_defaults": {
+    "runtime_defaults_and_hygiene": {
       "passed": true,
-      "command": "CUDA_VISIBLE_DEVICES='' pytest -q -p no:cacheprovider studies/rc2/tests/test_b1_meter.py",
-      "result": "7 passed in 1.30s",
-      "mocked_cuda_event_test_included": true,
-      "runtime_defaults": {
-        "policies_default": "direct",
-        "default_style": "mlp",
-        "quartz_cpu_mode": "observe_only",
-        "quartz_active": false,
-        "quartz_cpu_plus_gpu": false
-      },
-      "quartz_bin_sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
-      "quartz_bin_drift_detected": true
-    },
-    "hygiene_and_packaging_scope": {
-      "passed": true,
-      "diff_files_from_origin": [
-        "SHA256SUMS",
-        "production/rc2/validation/B1/summary.json",
-        "production/rc2/validation/B1/timing.jsonl",
-        "studies/rc2/budget_meter.py",
-        "studies/rc2/tests/test_b1_meter.py",
-        "studies/rc2/tests/test_l1_lock.py",
-        "tools/rc2_b1_bench.py"
-      ],
-      "build_release_sources_touched": [],
-      "protected_paths_touched": [],
-      "hygiene_hits": 0,
-      "review_base_head_before_commit": "0e95391dc9af4cf6a8de3febdcb2b39f417edf6a",
-      "builder_source_commit": "3dec53fbc7dd8191406c537426ad07889ad80ef2"
+      "policies_default": "direct",
+      "default_style": "mlp",
+      "quartz_cpu_mode": "observe_only",
+      "quartz_active": false,
+      "quartz_cpu_plus_gpu": false,
+      "default_promotion_allowed": false,
+      "publication": "held_before_tag",
+      "hygiene_hits": 0
     }
   },
   "findings": [
-    {
-      "severity": "blocker",
-      "id": "B1-B1",
-      "summary": "External GPU occupancy (RTX 3070 Ti at 98% util, 4917/8192 MiB, 4 compute processes from quartz_v13_20261220 and MOSAIC-ODE on both 5 s checks) prevented live exclusive torch.cuda.Event calibration and probe_valid_cuda execution. B1 status is set to blocked with accepted=false until exclusive GPU evidence is collected."
-    },
-    {
-      "severity": "advisory",
-      "id": "B1-F1",
-      "summary": "production/rc2/validation/B1/timing.jsonl omits per-span raw [start_ns, end_ns] arrays (0/43 rows) and stores aggregated per-phase totals plus window bounds. All JSONL accounting identities matched 43/43 rows, and raw interval-union math was independently checked on live TotalComputeLedger.records (nested, touching, overlapping multi-stream)."
-    },
-    {
-      "severity": "advisory",
-      "id": "B1-F2",
-      "summary": "Builder summary.json records versions.cuda_available=true because collect_versions_and_defaults() queries torch.cuda.get_device_name(0) when CUDA is visible, though probe_cuda_exclusivity() blocked CUDA execution and max peak_cuda_mib=0.0 across all 43 rows. Review ran strictly with CUDA_VISIBLE_DEVICES='' and taskset -c 2."
-    },
-    {
-      "severity": "advisory",
-      "id": "B1-F3",
-      "summary": "long_700 CPU calibration checks 2 seeds per arm while short_350 checks all 8 locked B1 CPU seeds per arm; both pass ratio gates tightly (median ratios 1.000478 and 1.000233 <= 1.05; p90 ratios 1.000376 and 1.000094 <= 1.10; 0 hard/stage misses)."
-    },
-    {
-      "severity": "advisory",
-      "id": "B1-F4",
-      "summary": "Live QUARTZ_BIN mcts_demo digest (d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345) differs from historical pilot digest (09b2386a...); drift_detected=true is honestly recorded."
-    },
-    {
-      "severity": "info",
-      "id": "B1-F5",
-      "summary": "ResidualBudgetRunner skips the per-step active-ratio check on cuda streams, relying on span-level _detect_residual_fake_waits(). Independent adversarial tests confirmed both repeated sub-5ms CPU disguised sleeps and stream='cuda:0' disguised sleeps with gpu_event_ms=0 are rejected."
-    },
-    {
-      "severity": "info",
-      "id": "B1-F6",
-      "summary": "HEAD commit 0e95391dc9af4cf6a8de3febdcb2b39f417edf6a sits above source_commit 3dec53fbc7dd8191406c537426ad07889ad80ef2 and touches only studies/rc2/tests/test_l1_lock.py and SHA256SUMS; B1 source and artifacts are unmodified."
-    }
-  ],
-  "allowed_claims": [
-    "All 43 records in production/rc2/validation/B1/timing.jsonl (SHA-256 7f66f7173fbeef56fe424fbca4a30acf91ebbe42124ea2f53d4c3060b8e17f6c) pass independent accounting, 14/14 Section 5 phase coverage, L1 B1 seed-pool membership, and runtime-default checks.",
-    "Single-thread CPU calibration ratios pass locked gates at short_350 (n=8/arm: median 1.000478 <= 1.05, p90 1.000376 <= 1.10, 0 misses) and long_700 (n=2/arm: median 1.000233 <= 1.05, p90 1.000094 <= 1.10, 0 misses).",
-    "8/8 injected fault probes (fake_wait sleep/disguised_sleep/spin, missing_phase omitted/wall_gap, hard_deadline_overrun, stage_deadline_overrun, timing_ratio_violation) are detected with 0 false-passes; probe_overlap_union merges 24.0 ms raw intervals into 14.0 ms wall union (10.0 ms overlap saved); valid CPU SGD and MCTS probes pass.",
-    "studies/rc2/tests/test_b1_meter.py passes (7 passed in 1.30s) with CUDA_VISIBLE_DEVICES='', including mocked torch.cuda.Event span testing.",
-    "Zero packaged files (build_release.py:sources) or protected historical paths were modified, and hygiene checks report 0 hits."
-  ],
-  "disallowed_claims": [
-    "Any claim that live exclusive idle CUDA calibration, probe_valid_cuda, or CUDA peak-memory timing has been verified for B1.",
-    "Any claim that B1 is accepted/reviewed or unblocks downstream RC2 nodes (R4, J2, A1, Q1).",
-    "Any claim of confirmatory empirical performance or superiority from B1 calibration data."
+    "B1-F1 (info): timing.jsonl stores aggregated per-phase totals plus monotonic window bounds; probe_overlap_union verified 24.0 -> 14.0 ms (10.0 ms saved).",
+    "B1-F2 (advisory): CPU probes executed after CUDA calibration report process-global peak_cuda_mib=65.0708 because reset_peak_memory_stats is not called.",
+    "B1-F3 (advisory): cpu_long_700 covers 2 seeds/arm (n=6); cpu_short_350 and cuda_short_350 each cover 8 seeds/arm (n=24 each).",
+    "B1-F4 (advisory): QUARTZ_BIN unset during B1 run, honestly recorded (B1 does not invoke Quartz).",
+    "B1-F5 (info): _PhaseSpan.__exit__ relies on CPython refcounting on normal path (0 failures across 65 metered rows).",
+    "B1-F6 (info): all 65 metered rows passed with 0 accounting errors and max unaccounted gap 0.261523 ms <= 2.0 ms."
   ]
 }

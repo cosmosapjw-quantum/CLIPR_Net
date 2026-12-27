@@ -134,7 +134,7 @@
       "evidence": "production/rc2/validation/B1/timing.jsonl",
       "accept": "전 구간 합산, 유용한 잔여 계산만 허용, 초과·누락·가짜 대기를 모두 검출",
       "on_failure": "비용 비교 무효",
-      "status": "blocked"
+      "status": "reviewed"
     },
     {
       "id": "R3",
