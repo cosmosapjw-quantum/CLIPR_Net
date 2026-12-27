@@ -369,9 +369,9 @@
     },
     {
       "allowed_claims": [
-        "Under matched CPU wall-clock time, az_net_puct significantly underperforms uniform_puct (-0.1153, p_holm=0.00753); fixed-sim evaluations reverse this sign by omitting neural latency."
+        "Under matched CPU wall-clock time, az_net_puct significantly underperforms uniform_puct (-14.31 pp, p_holm=0.000499); fixed-sim evaluations reverse this sign by omitting neural latency."
       ],
-      "ci_note": "Simultaneous 95% cluster-bootstrap diff CI vs 0.50 null across N=6 training seeds (timing-eligible vs uniform_puct only).",
+      "ci_note": "Simultaneous 95% cluster-bootstrap diff CI vs 0.50 null across N=6 CPU training seeds (timing-eligible vs uniform_puct only).",
       "classification": "NEGATIVE_RESULT",
       "disallowed_claims": [
         "az_net_puct demonstrates equal-wall transfer superiority.",
@@ -380,33 +380,32 @@
       "effect_size": {
         "fixed_sims32_vs_heuristic_ab": -0.1625,
         "fixed_sims32_vs_uniform_puct": 0.227778,
-        "vs_heuristic_ab_diff": -0.248611,
-        "vs_uniform_puct_diff": -0.115278
+        "vs_heuristic_ab_diff": -0.245833,
+        "vs_uniform_puct_diff": -0.143056
       },
       "failure_modes": [
-        "All 6 CPU training ledgers exceeded flat 10.0 ms gap tolerance (170.0..341.1 ms).",
-        "heuristic_ab timing ratio 1.4092 > 1.05 invalidates superiority comparison against heuristic_ab.",
-        "CUDA slice deferred."
+        "heuristic_ab timing ratio 1.4306 > 1.05 invalidates superiority comparison against heuristic_ab."
       ],
       "hypothesis": "az_net_puct beats uniform_puct and heuristic_ab by >= +0.05 score rate under equal CPU wall-clock budget.",
       "id": "C14_A1_cpu_equal_wall_transfer",
       "node": "A1",
-      "proof_or_counterexample": "1,440 non-diagnostic arena games + 960 selfplay games replayed cleanly. Timing-eligible uniform_puct matchup yields 0.3847 (p_holm=0.00753, significantly worse); heuristic_ab matchup is timing-ineligible (med_ratio=1.4092) and scores 0.2514. Fixed sims=32 flips uniform_puct to 0.7278 while still losing to heuristic_ab (0.3375).",
+      "proof_or_counterexample": "1,600 selfplay + 2,600 arena games (incl. CUDA) replayed cleanly; all CPU train & eval ledgers valid (gaps 6.086..6.596 ms <= 10.0). Timing-eligible uniform_puct scores 0.3569 (-14.31 pp, p_holm=0.000499); heuristic_ab is cost_curve_only (med_ratio=1.4306) at 0.2542. Fixed sims=32 flips uniform_puct to 0.7278 while losing to heuristic_ab (0.3375).",
       "simultaneous_ci95": [
-        -0.168056,
-        -0.0625
+        -0.180556,
+        -0.108333
       ],
-      "validity_scope": "A1 CPU-only transfer suite (mnk_3x3_3_diagnostic excluded; 6 seeds)."
+      "validity_scope": "A1 CPU transfer suite (mnk_3x3_3_diagnostic excluded; 6 seeds)."
     },
     {
       "allowed_claims": [
         "Q1 CPU equal-wall is time_unmatched_invalid_for_superiority with zero observed score difference across 3 blocks; active mode stays OFF."
       ],
-      "ci_note": "Equal-wall contrasts are [0.0, 0.0] with failed timing gate (median_ratio=1.9148 > 1.05); CI shown is companion equal-sim bridge only.",
+      "ci_note": "7-arm equal-wall timing gate fails (median_ratio=29.2476 > 1.05); CI shown is companion equal-sim bridge only.",
       "classification": "INCONCLUSIVE_UNDERPOWERED",
       "disallowed_claims": [
         "Promote Quartz CPU active mode.",
-        "Treat equal-sim bridge as equal-wall superiority evidence."
+        "Treat equal-sim bridge as equal-wall superiority evidence.",
+        "Pool across QUARTZ_BIN digests."
       ],
       "effect_size": {
         "active_minus_base": 0.0,
@@ -414,14 +413,12 @@
         "bridge_vcb4_minus_direct": 0.018229
       },
       "failure_modes": [
-        "~0.11 ms controller overhead nearly doubles 0.127 ms baseline median latency.",
-        "Zero move divergence prevents observing active benefit.",
-        "GPU 2x2 factorial cells all deferred."
+        "CPU controller latency overhead doubles median CPU latency; zero move divergence prevents observing active benefit; 3-way binary drift prevents pooling."
       ],
       "hypothesis": "CPU active controller improves Quartz score rate by >= +0.05 over timed_base_cpu or cpu_ctrl_observe under equal wall-clock budget.",
       "id": "C15_Q1_cpu_observe_vs_active_and_bridge",
       "node": "Q1",
-      "proof_or_counterexample": "All 1,344 mnk_3x3_3_diagnostic games replayed cleanly. Equal-wall arms all scored 113W/76D/3L (0.7865) with 100% move match, despite 192 active interventions changing way/iters on 27.4% of states (exact_way_iters_match_rate=0.7264). Timing gate fails median_ratio=1.9148 > 1.05.",
+      "proof_or_counterexample": "All 2,112 mnk_3x3_3_diagnostic games (1,344 equal-wall + 768 bridge) replayed cleanly on live rc-v13 5c1da2fc... (3-way drift disclosed, never pooled). All 3 CPU arms scored 113W/76D/3L (0.7865) with zero move divergence.",
       "simultaneous_ci95": [
         -0.015625,
         0.052083
@@ -430,7 +427,7 @@
     },
     {
       "allowed_claims": [
-        "Quartz CPU harness exhibits zero leakage, exact F3 pilot parity, and clean process teardown."
+        "Quartz harness exhibits zero leakage, exact F3 pilot parity, 0 eval_sha_mismatches across all 7 arms, and clean process teardown."
       ],
       "ci_note": "Deterministic integrity/replay audit.",
       "classification": "IMPLEMENTATION_VERIFIED",
@@ -438,7 +435,7 @@
         "Harness integrity establishes active-controller efficacy."
       ],
       "effect_size": {
-        "games_replayed": 1344
+        "games_replayed": 2112
       },
       "failure_modes": [
         "Integrity checks do not prove controller utility."
@@ -446,9 +443,9 @@
       "hypothesis": "Live Quartz F3 reverification, cross-game reset, leakage audits, and child-process cleanup pass cleanly.",
       "id": "C16_Q1_f3_integrity_and_cleanup",
       "node": "Q1",
-      "proof_or_counterexample": "f3_reverification passed with exact pilot dataset parity; audits_all_passed=true; cleanup_clean=true.",
+      "proof_or_counterexample": "f3_reverification passed with exact pilot dataset parity; audits_all_passed=true; cleanup_clean=true; eval_sha_mismatches=0 across all 7 equal-wall arms.",
       "simultaneous_ci95": null,
-      "validity_scope": "Q1 CPU execution harness and F3 binary contract."
+      "validity_scope": "Q1 execution harness and F3 binary contract on rc-v13 5c1da2fc..."
     },
     {
       "allowed_claims": [
@@ -470,7 +467,7 @@
         "power_at_n24_t": 0.771919
       },
       "failure_modes": [
-        "n=24 would be underpowered for a true +1.0 pp effect (though R5 observed negative gaps -4.3 to -24.6 pp)."
+        "n=24 would be underpowered for a true +1.0 pp effect (mitigated by E2 N=64 replication)."
       ],
       "hypothesis": "Pre-evaluation lock guarantees disjoint seed pools and documents pilot-based sample-size adequacy.",
       "id": "C17_L1_pre_eval_lock_and_power",
@@ -483,85 +480,106 @@
       "allowed_claims": [
         "CPU 14-phase meter and fault-injection probes pass locked acceptance criteria."
       ],
-      "ci_note": "Deterministic meter & fault-injection suite (30 valid CPU calibration runs, 11 CPU probes, 2 deferred CUDA records).",
+      "ci_note": "Deterministic meter & fault-injection suite (30 valid CPU + 24 valid CUDA calibration runs, 12/12 probes true).",
       "classification": "IMPLEMENTATION_VERIFIED",
       "disallowed_claims": [
-        "Live exclusive CUDA timing meter is already certified."
+        "Permit shared-GPU timing comparisons for superiority claims."
       ],
       "effect_size": {
-        "cpu_long_median_ratio": 1.000233,
-        "cpu_short_median_ratio": 1.000478,
-        "record_count": 43
+        "cpu_long_median_ratio": 1.000347,
+        "cpu_short_median_ratio": 1.001146,
+        "record_count": 66
       },
       "failure_modes": [
-        "Exclusive CUDA event timing not yet run live."
+        "Non-exclusive shared-GPU runs remain rejected fail-closed."
       ],
       "hypothesis": "14-phase monotonic CPU meter and fault-injection probes detect fake waits, missing phases, overruns, and timing-ratio violations.",
       "id": "C18_B1_cpu_meter_and_probes",
       "node": "B1",
-      "proof_or_counterexample": "Short gate med_ratio=1.0005, long gate med_ratio=1.0002, 0 hard misses; 11/11 CPU and fault probes true (valid_cuda_executed=false pending idle GPU).",
+      "proof_or_counterexample": "CPU short med_ratio=1.0011, long med_ratio=1.0003, 0 hard misses; 12/12 probes true including valid_cuda_executed.",
       "simultaneous_ci95": null,
-      "validity_scope": "CPU single-thread execution path."
+      "validity_scope": "CPU single-thread and exclusive CUDA execution paths."
     },
     {
       "allowed_claims": [
-        "Exclusive CUDA calibration deferred until GPU is idle."
+        "Live exclusive CUDA event calibration and probe_valid_cuda pass locked gates (0 bad CUDA rows)."
       ],
-      "ci_note": "Live state read from B1/summary.json and B1/timing.jsonl.",
-      "classification": "DEFERRED_EXTERNAL_GPU",
+      "ci_note": "Live state recounted from B1/summary.json and B1/timing.jsonl (54 union rows checked).",
+      "classification": "IMPLEMENTATION_VERIFIED",
       "disallowed_claims": [
-        "Treat CPU calibration as live exclusive CUDA certification."
+        "Extrapolate exclusive calibration to occupied shared-GPU runs."
       ],
-      "effect_size": null,
+      "effect_size": {
+        "cuda_short_median_ratio": 1.007232,
+        "cuda_short_p90_ratio": 1.006787,
+        "union_rows_checked": 54
+      },
       "failure_modes": [
-        "Shared-GPU timings are forbidden for superiority claims."
+        "Shared-GPU timings remain forbidden for superiority claims."
       ],
       "hypothesis": "Live exclusive CUDA event calibration and probe_valid_cuda pass locked gates.",
       "id": "C19_B1_exclusive_cuda_calibration",
       "node": "B1",
-      "proof_or_counterexample": "cuda_exclusive_ran=false due to non-exclusive external GPU occupancy.",
+      "proof_or_counterexample": "cuda_exclusive_ran=true; 24 exclusive CUDA short calibration rows pass (med_ratio=1.0072, p90=1.0068, gaps 0.159..0.262 ms, 12/12 probes true).",
       "simultaneous_ci95": null,
       "validity_scope": "Exclusive idle CUDA GPU execution."
     },
     {
       "allowed_claims": [
-        "A1 CUDA slice remains deferred until exclusive GPU access."
+        "Under exclusive CUDA equal wall-clock time, az_net_puct significantly underperforms uniform_puct (-21.56 pp, p_holm=0.000929); fixed-sim sign reversal (0.7604) omits neural latency."
       ],
-      "ci_note": "Live cuda_slice_status=deferred_external_gpu_occupied.",
-      "classification": "DEFERRED_EXTERNAL_GPU",
+      "ci_note": "Live cuda_slice_status=completed (N=4 exclusive CUDA training seeds).",
+      "classification": "NEGATIVE_RESULT",
       "disallowed_claims": [
-        "Claim CUDA transfer superiority prior to exclusive GPU run."
+        "Claim CUDA equal-wall transfer superiority.",
+        "Substitute fixed-sim wins for equal-wall gating."
       ],
-      "effect_size": null,
+      "effect_size": {
+        "cuda_fixed_sims32_vs_uniform_puct": 0.260417,
+        "cuda_vs_heuristic_ab_diff": -0.275,
+        "cuda_vs_uniform_puct_diff": -0.215625
+      },
       "failure_modes": [
-        "Cannot extrapolate CPU equal-wall loss or fixed-sim results to exclusive CUDA."
+        "Small N=4 seeds; heuristic_ab slice is cost_curve_only."
       ],
       "hypothesis": "az_net_puct transfer performance under exclusive CUDA equal-wall budget.",
       "id": "C20_A1_cuda_transfer_slice",
       "node": "A1",
-      "proof_or_counterexample": "A1 CUDA slice deferred (deferred_external_gpu_occupied).",
-      "simultaneous_ci95": null,
-      "validity_scope": "Exclusive idle CUDA transfer slice."
+      "proof_or_counterexample": "Exclusive CUDA slice (N=4, all train/eval ledgers valid, gaps 6.463..7.041 ms): timing-eligible uniform_puct scores 0.2844 (-21.56 pp, p_holm=0.000929, med_ratio=1.0053); cost_curve_only heuristic_ab scores 0.2250 (med_ratio=1.4852); fixed sims=32 flips uniform_puct to 0.7604.",
+      "simultaneous_ci95": [
+        -0.2375,
+        -0.190625
+      ],
+      "validity_scope": "Exclusive idle CUDA transfer slice (N=4, diagnostic 3x3 excluded)."
     },
     {
       "allowed_claims": [
-        "Q1 GPU 2x2 factorial remains deferred; cpu_plus_gpu stays OFF."
+        "Q1 full 2x2 CPUxGPU factorial completed with null interaction estimates and failed timing gates; cpu_plus_gpu and active mode stay OFF."
       ],
-      "ci_note": "deferred_gpu_cells=4.",
-      "classification": "DEFERRED_EXTERNAL_GPU",
+      "ci_note": "deferred_gpu_cells=0; pointwise 95% CI shown for active interaction (both timing gates failed).",
+      "classification": "INCONCLUSIVE_UNDERPOWERED",
       "disallowed_claims": [
-        "Promote cpu_plus_gpu or claim positive CPU x GPU interaction."
+        "Promote cpu_plus_gpu or claim positive CPU x GPU interaction.",
+        "Pool across QUARTZ_BIN digests."
       ],
-      "effect_size": null,
+      "effect_size": {
+        "active_interaction": 0.005208,
+        "gpu_pattern_sr": 0.757812,
+        "observe_only_interaction": 0.0,
+        "quartz_gen2_ref_sr": 0.783854
+      },
       "failure_modes": [
-        "CPU-only track cannot identify CPU x GPU interaction."
+        "Both timing gates failed; 3-way binary drift prohibits pooling; path-dependence persists on active probes."
       ],
       "hypothesis": "CPU x GPU 2x2 factorial interaction in Quartz improves score rate by >= +0.05 without overruns.",
       "id": "C21_Q1_gpu_2x2_factorial",
       "node": "Q1",
-      "proof_or_counterexample": "All 4 GPU cells (gpu_pattern, cpu_plus_gpu_observe, cpu_plus_gpu_active, quartz_gen2_ref) deferred.",
-      "simultaneous_ci95": null,
-      "validity_scope": "Exclusive idle CUDA Quartz 2x2 factorial."
+      "proof_or_counterexample": "All 4 GPU cells executed on live rc-v13 5c1da2fc... (0 eval_sha_mismatches, live_gpu_forwards 715/712/677). Interactions: observe_only 0.0 ([-0.0104, +0.0104]), active +0.0052 ([-0.0078, +0.0208]). Both 7-arm (med_ratio=29.2476) and 3-arm GPU-conditioned (med_ratio=1.0782) timing gates failed (time_unmatched_invalid_for_superiority).",
+      "simultaneous_ci95": [
+        -0.007812,
+        0.020833
+      ],
+      "validity_scope": "Exclusive idle CUDA Quartz 2x2 factorial (N=3 blocks, live rc-v13 5c1da2fc...)."
     },
     {
       "allowed_claims": [
@@ -586,44 +604,125 @@
       "proof_or_counterexample": "budget.json has n=6 seeds with 1 deadline miss at overlap=0.0, null=False; all pilots carry promotion_allowed=false.",
       "simultaneous_ci95": null,
       "validity_scope": "Historical RC2 pilot/development artifacts only (NEVER confirmatory)."
+    },
+    {
+      "allowed_claims": [
+        "Under the fair-coin null, 0/72 joint false identifications establish an exact binomial upper 95% bound of 0.049944 < 0.05."
+      ],
+      "ci_note": "Exact binomial Clopper-Pearson 95% CI on disjoint seeds 45010001..45010072.",
+      "classification": "NUMERICALLY_CONFIRMED_SCOPED",
+      "disallowed_claims": [
+        "Claim null false-ID control generalizes without multiplicity adjustment."
+      ],
+      "effect_size": {
+        "bh_fdr_fp_count": 0,
+        "joint_false_id_count": 0,
+        "raw_fp_count": 2
+      },
+      "failure_modes": [
+        "Raw unadjusted p<0.05 still fires at 2/72 (2.78%), confirming multiplicity control is required."
+      ],
+      "hypothesis": "Expanded N=72 pure fair-coin null calibration bounds true false-identification probability below 0.05 at 95% exact confidence.",
+      "id": "C23_E1_null_calibration_n72",
+      "node": "D1",
+      "proof_or_counterexample": "0/72 BH-FDR rejections and 0/72 joint false identifications yield exact CP95 [0.0, 0.049944] < 0.05 (raw FP 2/72).",
+      "simultaneous_ci95": [
+        0.0,
+        0.049944
+      ],
+      "validity_scope": "Pure fair-coin null synthetic setting (N=72 disjoint seeds)."
+    },
+    {
+      "allowed_claims": [
+        "High-power N=64 replication confirms clipr_selective_reentry fails to beat simple baselines and reveals a +5.66 pp finite-budget optimization gap between learned_role_proj and direct_quadratic inside the same GL(r) equivalence class."
+      ],
+      "ci_note": "90% paired t-CI for TOST equivalence (+-1.0 pp margin) between learned_role_proj and direct_quadratic; timing gate passed (med_ratio=1.0237).",
+      "classification": "NEGATIVE_RESULT",
+      "disallowed_claims": [
+        "Claim clipr_selective_reentry beats simple baselines.",
+        "Conflate algebraic expressivity equivalence with finite-budget optimization equivalence."
+      ],
+      "effect_size": {
+        "overlap_07_full_mean": 0.591522,
+        "overlap_07_quad_mean": 0.833466,
+        "overlap_07_role_mean": 0.890045,
+        "overlap_07_role_minus_quad": 0.05658
+      },
+      "failure_modes": [
+        "Finite-budget Adam dynamics break empirical equivalence between algebraically identical parameterizations."
+      ],
+      "hypothesis": "At high power (N=64, 140 ms equal-budget), clipr_selective_reentry beats simple baselines and learned_role_proj is equivalent to direct_quadratic within +-1.0 pp.",
+      "id": "C24_E2_high_power_n64_equivalence",
+      "node": "D1",
+      "proof_or_counterexample": "0/10 primary contrasts clear +1.0 pp (384/384 valid meters). On overlap_0.7_quadratic, learned_role_proj (0.8900) exceeds algebraically equivalent direct_quadratic (0.8335) by +5.66 pp (90% CI [+4.55, +6.76] pp, p_tost=1.0), showing finite-budget optimization divergence inside the same GL(r) equivalence class.",
+      "simultaneous_ci95": [
+        0.045517,
+        0.067642
+      ],
+      "validity_scope": "N=64 disjoint seeds (45011001..45011064) on CPU equal-budget 140 ms (70 ms/regime)."
+    },
+    {
+      "allowed_claims": [
+        "Up to d=14, convex direct_fourth_moment outperforms nonconvex lowrank_role_fourth (d_star=null), while lowrank_role_fourth beats generic direct_mlp by +21.38 pp at d=14."
+      ],
+      "ci_note": "d in {2,6,10,14} (N=24 seeds/d, 700 ms); d=14 gate failed (med_ratio=1.2116, 72/96 valid) because direct_fourth_moment (M=2,380) ran 662 ms.",
+      "classification": "NEGATIVE_RESULT",
+      "disallowed_claims": [
+        "Claim a crossover beating direct_fourth_moment was observed for d<=14.",
+        "Treat d=14 timing-unmatched comparison as equal-wall superiority."
+      ],
+      "effect_size": {
+        "d14_lowrank_minus_f4": -0.235351,
+        "d14_lowrank_minus_mlp": 0.213786,
+        "empirical_crossover_d_star": null
+      },
+      "failure_modes": [
+        "Nonconvex projection learning exhibits bimodal seed convergence (SD=0.250 at d=14); d=14 timing gate fails due to M=2,380 evaluation latency."
+      ],
+      "hypothesis": "Low-rank O(dr) role projection with 4th-moment readout crosses over and beats convex C(d+3,4) direct_fourth_moment at high ambient dimension d in {2,6,10,14}.",
+      "id": "C25_E3_dimension_crossover",
+      "node": "D1",
+      "proof_or_counterexample": "Convex direct_fourth_moment stayed ahead across all tested dimensions (d=2: 1.000 vs 1.000, d=6: 0.9999 vs 0.8835, d=10: 0.9993 vs 0.6265, d=14: 0.9663 vs 0.7310; d_star=null). However, at d=14 lowrank_role_fourth (54 params) beat generic direct_mlp (3,010 params) by +21.38 pp (0.7310 vs 0.5172, p_holm=0.00075).",
+      "simultaneous_ci95": null,
+      "validity_scope": "Rank-2 matched-S 4th-moment Haar-embedded benchmark, d in {2,6,10,14}, N=24/d, CPU 700 ms."
+    },
+    {
+      "allowed_claims": [
+        "All 68 J2+R5 cells partition cleanly into 7 desired-zero null, 31 structural non-reconstructing, and 30 active-exposure cells."
+      ],
+      "ci_note": "Exhaustive descriptive & paired-CI decomposition of J2 (896 runs, 28 cells) and R5 (960 runs, 40 cells).",
+      "classification": "NUMERICALLY_CONFIRMED_SCOPED",
+      "disallowed_claims": [
+        "Infer positive effect for zero-exposure cells."
+      ],
+      "effect_size": {
+        "active_exposure": 30,
+        "desired_zero_null": 7,
+        "j2_cells": 28,
+        "r5_cells": 40,
+        "structural_non_reconstructing": 31
+      },
+      "failure_modes": [
+        "Descriptive decomposition does not alter negative primary outcomes."
+      ],
+      "hypothesis": "Partitioning all 68 J2+R5 cells exposes compute tax and paired effect across every actively reconstructing arm.",
+      "id": "C26_E4_active_exposure_decomposition",
+      "node": "D1",
+      "proof_or_counterexample": "Exact partition: 7 desired-zero null (J2 null world) + 31 structural non-reconstructing (9 J2 + 22 R5) + 30 active-exposure (12 J2 + 18 R5) = 68 cells, with zero missing cells.",
+      "simultaneous_ci95": null,
+      "validity_scope": "J2 and R5 CPU archived suites only."
     }
   ],
   "classification_counts": {
-    "DEFERRED_EXTERNAL_GPU": 3,
     "ESTABLISHED_REDUCTION": 2,
-    "IMPLEMENTATION_VERIFIED": 4,
-    "INCONCLUSIVE_UNDERPOWERED": 2,
-    "NEGATIVE_RESULT": 5,
-    "NUMERICALLY_CONFIRMED_SCOPED": 4,
+    "IMPLEMENTATION_VERIFIED": 5,
+    "INCONCLUSIVE_UNDERPOWERED": 3,
+    "NEGATIVE_RESULT": 8,
+    "NUMERICALLY_CONFIRMED_SCOPED": 6,
     "UNESTIMATED_ZERO_EXPOSURE": 2
   },
   "default_policy_change_allowed": false,
-  "deferred_gpu_slices": [
-    {
-      "blocking_reason": "Exclusive GPU calibration did not execute; cuda_exclusive_ran is false.",
-      "node": "B1",
-      "slice": "exclusive_cuda_event_calibration_and_probe_valid_cuda",
-      "status": "deferred_external_gpu_occupied"
-    },
-    {
-      "blocking_reason": "A1 CUDA slice has not executed under exclusive GPU idle conditions.",
-      "node": "A1",
-      "slice": "cuda_equal_wall_and_fixed_sims32_transfer",
-      "status": "deferred_external_gpu_occupied"
-    },
-    {
-      "blocking_reason": "Q1 GPU 2x2 factorial cells deferred while external GPU workloads occupied the device.",
-      "cells": [
-        "gpu_pattern",
-        "cpu_plus_gpu_observe",
-        "cpu_plus_gpu_active",
-        "quartz_gen2_ref"
-      ],
-      "node": "Q1",
-      "slice": "gpu_2x2_factorial_cells",
-      "status": "deferred_external_gpu_occupied"
-    }
-  ],
+  "deferred_gpu_slices": [],
   "exaggeration_violation_details": [],
   "exaggeration_violations": 0,
   "locked_defaults": {
@@ -637,50 +736,50 @@
   "nodes": {
     "A1": {
       "all_eval_ledgers_valid": true,
-      "all_train_ledgers_valid": false,
-      "arena_games_replayed": 1656,
+      "all_train_ledgers_valid": true,
+      "arena_games_replayed": 2600,
       "cpu_equal_wall": {
         "heuristic_ab": {
-          "diff_vs_half": -0.248611,
+          "diff_vs_half": -0.245833,
           "eligible_for_superiority": false,
-          "median_ratio": 1.409189,
-          "p90_ratio": 1.468365,
-          "p_holm_bonferroni": 0.00017626,
+          "median_ratio": 1.430564,
+          "p90_ratio": 1.42201,
+          "p_holm_bonferroni": 5.78e-05,
           "simultaneous_95_boot_diff_ci": [
-            -0.294444,
-            -0.211111
+            -0.280556,
+            -0.2125
           ],
           "simultaneous_95_t_diff_ci": [
-            -0.317157,
-            -0.180066
+            -0.299751,
+            -0.191916
           ],
           "wdl": [
-            82,
+            83,
             17,
-            261
+            260
           ],
-          "win_rate_half_draw": 0.251389
+          "win_rate_half_draw": 0.254167
         },
         "uniform_puct": {
-          "diff_vs_half": -0.115278,
+          "diff_vs_half": -0.143056,
           "eligible_for_superiority": true,
-          "median_ratio": 1.001614,
-          "p90_ratio": 1.000754,
-          "p_holm_bonferroni": 0.00753134,
+          "median_ratio": 1.004643,
+          "p90_ratio": 1.001557,
+          "p_holm_bonferroni": 0.00049874,
           "simultaneous_95_boot_diff_ci": [
-            -0.168056,
-            -0.0625
+            -0.180556,
+            -0.108333
           ],
           "simultaneous_95_t_diff_ci": [
-            -0.199584,
-            -0.030971
+            -0.199765,
+            -0.086346
           ],
           "wdl": [
-            128,
-            21,
-            211
+            119,
+            19,
+            222
           ],
-          "win_rate_half_draw": 0.384722
+          "win_rate_half_draw": 0.356944
         }
       },
       "cpu_fixed_sims32_diagnostic": {
@@ -709,70 +808,167 @@
           "win_rate_half_draw": 0.727778
         }
       },
-      "cuda_slice_completed": false,
-      "cuda_slice_status": "deferred_external_gpu_occupied",
+      "cpu_train_ledgers_valid": true,
+      "cuda_equal_wall": {
+        "heuristic_ab": {
+          "diff_vs_half": -0.275,
+          "eligible_for_superiority": false,
+          "median_ratio": 1.485151,
+          "p90_ratio": 1.481058,
+          "p_holm_bonferroni": 0.00114017,
+          "simultaneous_95_boot_diff_ci": [
+            -0.309375,
+            -0.228125
+          ],
+          "simultaneous_95_t_diff_ci": [
+            -0.367902,
+            -0.182098
+          ],
+          "wdl": [
+            33,
+            6,
+            121
+          ],
+          "win_rate_half_draw": 0.225
+        },
+        "uniform_puct": {
+          "diff_vs_half": -0.215625,
+          "eligible_for_superiority": true,
+          "median_ratio": 1.005345,
+          "p90_ratio": 1.005129,
+          "p_holm_bonferroni": 0.00092912,
+          "simultaneous_95_boot_diff_ci": [
+            -0.2375,
+            -0.190625
+          ],
+          "simultaneous_95_t_diff_ci": [
+            -0.269438,
+            -0.161812
+          ],
+          "wdl": [
+            42,
+            7,
+            111
+          ],
+          "win_rate_half_draw": 0.284375
+        }
+      },
+      "cuda_fixed_sims32_diagnostic": {
+        "heuristic_ab": {
+          "simultaneous_95_boot_diff_ci": [
+            -0.177083,
+            -0.077083
+          ],
+          "wdl": [
+            83,
+            16,
+            141
+          ],
+          "win_rate_half_draw": 0.379167
+        },
+        "uniform_puct": {
+          "simultaneous_95_boot_diff_ci": [
+            0.2,
+            0.33125
+          ],
+          "wdl": [
+            178,
+            9,
+            53
+          ],
+          "win_rate_half_draw": 0.760417
+        }
+      },
+      "cuda_slice_completed": true,
+      "cuda_slice_status": "completed",
+      "cuda_train_ledger_gap_ms_range": [
+        6.463,
+        7.041
+      ],
+      "cuda_train_ledgers_valid": true,
       "default_promotion_allowed": false,
-      "diagnostic_3x3_games_excluded": 216,
-      "selfplay_games_replayed": 960,
+      "diagnostic_3x3_games_by_device": {
+        "cpu": 216,
+        "cuda": 144
+      },
+      "diagnostic_3x3_games_excluded": 360,
+      "selfplay_games_replayed": 1600,
       "train_ledger_gap_ms_range": [
-        169.972,
-        341.1
+        6.086,
+        6.596
       ]
     },
     "B1": {
-      "all_checks_including_exclusive_cuda_passed": false,
+      "all_checks_including_exclusive_cuda_passed": true,
       "all_cpu_and_fault_checks_passed": true,
       "cpu_long_gate": {
         "arm_medians_ms": {
-          "direct": 656.91082,
-          "quadratic": 656.757795,
-          "roles": 656.822715
+          "direct": 656.424276,
+          "quadratic": 656.649991,
+          "roles": 656.422021
         },
         "arm_p90s_ms": {
-          "direct": 656.93018,
-          "quadratic": 656.905118,
-          "roles": 656.868605
+          "direct": 656.564219,
+          "quadratic": 656.697143,
+          "roles": 656.465047
         },
         "hard_misses": 0,
-        "median_ratio": 1.000233,
+        "median_ratio": 1.000347,
         "n_rows": 6,
-        "p90_ratio": 1.000094,
+        "p90_ratio": 1.000354,
         "passed": true
       },
       "cpu_probe_checks_all_true": true,
       "cpu_probe_checks_count": 11,
       "cpu_short_gate": {
         "arm_medians_ms": {
-          "direct": 327.865185,
-          "quadratic": 327.708597,
-          "roles": 327.819746
+          "direct": 327.792443,
+          "quadratic": 327.417355,
+          "roles": 327.614564
         },
         "arm_p90s_ms": {
-          "direct": 327.991049,
-          "quadratic": 327.898549,
-          "roles": 328.021954
+          "direct": 327.956422,
+          "quadratic": 327.875181,
+          "roles": 327.89595
         },
         "hard_misses": 0,
-        "median_ratio": 1.000478,
+        "median_ratio": 1.001146,
         "n_rows": 24,
-        "p90_ratio": 1.000376,
+        "p90_ratio": 1.000248,
         "passed": true
       },
-      "cuda_exclusive_ran": false,
-      "cuda_exclusivity_reason": "deferred_external_gpu_occupied",
+      "cuda_exclusive_ran": true,
+      "cuda_exclusivity_reason": null,
+      "cuda_short_gate": {
+        "arm_medians_ms": {
+          "direct": 325.27349,
+          "quadratic": 325.922477,
+          "roles": 323.582209
+        },
+        "arm_p90s_ms": {
+          "direct": 326.473912,
+          "quadratic": 327.065839,
+          "roles": 324.8609
+        },
+        "hard_misses": 0,
+        "median_ratio": 1.007232,
+        "n_rows": 24,
+        "p90_ratio": 1.006787,
+        "passed": true
+      },
       "default_promotion_allowed": false,
-      "probe_checks_all_true": false,
+      "probe_checks_all_true": true,
       "probe_checks_count": 12,
-      "record_count": 43,
+      "record_count": 66,
       "status_counts": {
         "calibration|cpu|valid|True": 30,
-        "calibration|cuda:0|time_unmatched_invalid_for_superiority|False": 1,
+        "calibration|cuda:0|valid|True": 24,
         "probe|cpu|time_unmatched_invalid_for_superiority|False": 8,
         "probe|cpu|valid|True": 3,
-        "probe|cuda:0|time_unmatched_invalid_for_superiority|False": 1
+        "probe|cuda:0|valid|True": 1
       },
-      "union_rows_checked": 30,
-      "valid_cuda_executed": false
+      "union_rows_checked": 54,
+      "valid_cuda_executed": true
     },
     "J2": {
       "acc_deployed_by_world_arm": {
@@ -1103,6 +1299,14 @@
     },
     "Q1": {
       "audits_all_passed": true,
+      "binary_verification": {
+        "drift_from_l1_lock_detected": true,
+        "historical_pilot_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+        "l1_lock_sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
+        "matches_l1_lock": false,
+        "pooling_across_digests_allowed": false,
+        "sha256": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5"
+      },
       "bridge_vcb4_minus_direct": {
         "block_means": [
           -0.015625,
@@ -1118,24 +1322,7 @@
       },
       "cleanup_clean": true,
       "default_promotion_allowed": false,
-      "deferred_gpu_cells": [
-        {
-          "arm": "gpu_pattern",
-          "status": "deferred_external_gpu_occupied"
-        },
-        {
-          "arm": "cpu_plus_gpu_observe",
-          "status": "deferred_external_gpu_occupied"
-        },
-        {
-          "arm": "cpu_plus_gpu_active",
-          "status": "deferred_external_gpu_occupied"
-        },
-        {
-          "arm": "quartz_gen2_ref",
-          "status": "deferred_external_gpu_occupied"
-        }
-      ],
+      "deferred_gpu_cells": [],
       "equal_sim_bridge_arms": {
         "bridge_cpu_act_vcb4_i64": {
           "score_rate": 0.726562,
@@ -1175,35 +1362,100 @@
         "cpu_ctrl_active": {
           "advisory_would_intervene": 192,
           "cpu_interventions": 192,
+          "eval_sha_mismatches": 0,
+          "live_gpu_forwards": 0,
           "overruns": 0,
           "score_rate": 0.786458,
           "wdl": [
             113,
             76,
             3
-          ]
+          ],
+          "withdraw_interventions": 31
         },
         "cpu_ctrl_observe": {
           "advisory_would_intervene": 192,
           "cpu_interventions": 0,
+          "eval_sha_mismatches": 0,
+          "live_gpu_forwards": 0,
           "overruns": 0,
           "score_rate": 0.786458,
           "wdl": [
             113,
             76,
             3
-          ]
+          ],
+          "withdraw_interventions": 0
+        },
+        "cpu_plus_gpu_active": {
+          "advisory_would_intervene": 207,
+          "cpu_interventions": 207,
+          "eval_sha_mismatches": 0,
+          "live_gpu_forwards": 677,
+          "overruns": 21,
+          "score_rate": 0.763021,
+          "wdl": [
+            108,
+            77,
+            7
+          ],
+          "withdraw_interventions": 39
+        },
+        "cpu_plus_gpu_observe": {
+          "advisory_would_intervene": 206,
+          "cpu_interventions": 0,
+          "eval_sha_mismatches": 0,
+          "live_gpu_forwards": 712,
+          "overruns": 22,
+          "score_rate": 0.757812,
+          "wdl": [
+            107,
+            77,
+            8
+          ],
+          "withdraw_interventions": 0
+        },
+        "gpu_pattern": {
+          "advisory_would_intervene": 0,
+          "cpu_interventions": 0,
+          "eval_sha_mismatches": 0,
+          "live_gpu_forwards": 715,
+          "overruns": 22,
+          "score_rate": 0.757812,
+          "wdl": [
+            107,
+            77,
+            8
+          ],
+          "withdraw_interventions": 0
+        },
+        "quartz_gen2_ref": {
+          "advisory_would_intervene": 0,
+          "cpu_interventions": 0,
+          "eval_sha_mismatches": 0,
+          "live_gpu_forwards": 0,
+          "overruns": 1,
+          "score_rate": 0.783854,
+          "wdl": [
+            112,
+            77,
+            3
+          ],
+          "withdraw_interventions": 0
         },
         "timed_base_cpu": {
           "advisory_would_intervene": 0,
           "cpu_interventions": 0,
+          "eval_sha_mismatches": 0,
+          "live_gpu_forwards": 0,
           "overruns": 0,
           "score_rate": 0.786458,
           "wdl": [
             113,
             76,
             3
-          ]
+          ],
+          "withdraw_interventions": 0
         }
       },
       "equal_wall_contrasts": [
@@ -1219,7 +1471,7 @@
         },
         {
           "contrast": "cpu_ctrl_active - timed_base_cpu",
-          "exact_way_iters_match_rate": 0.726351,
+          "exact_way_iters_match_rate": 0.728041,
           "mean_diff": 0.0,
           "move_match_rate": 1.0,
           "simultaneous_ci95": [
@@ -1229,27 +1481,122 @@
         },
         {
           "contrast": "cpu_ctrl_active - cpu_ctrl_observe",
-          "exact_way_iters_match_rate": 0.726351,
+          "exact_way_iters_match_rate": 0.728041,
           "mean_diff": 0.0,
           "move_match_rate": 1.0,
           "simultaneous_ci95": [
             0.0,
             0.0
           ]
+        },
+        {
+          "contrast": "gpu_pattern - timed_base_cpu",
+          "exact_way_iters_match_rate": 0.0,
+          "mean_diff": -0.028646,
+          "move_match_rate": 0.828694,
+          "simultaneous_ci95": [
+            -0.065074,
+            0.007782
+          ]
+        },
+        {
+          "contrast": "cpu_plus_gpu_observe - gpu_pattern",
+          "exact_way_iters_match_rate": 1.0,
+          "mean_diff": 0.0,
+          "move_match_rate": 0.984155,
+          "simultaneous_ci95": [
+            -0.0135,
+            0.0135
+          ]
+        },
+        {
+          "contrast": "cpu_plus_gpu_active - gpu_pattern",
+          "exact_way_iters_match_rate": 0.654991,
+          "mean_diff": 0.005208,
+          "move_match_rate": 0.985989,
+          "simultaneous_ci95": [
+            -0.014432,
+            0.024848
+          ]
+        },
+        {
+          "contrast": "cpu_plus_gpu_observe - timed_base_cpu",
+          "exact_way_iters_match_rate": 0.0,
+          "mean_diff": -0.028646,
+          "move_match_rate": 0.826552,
+          "simultaneous_ci95": [
+            -0.06529,
+            0.007998
+          ]
+        },
+        {
+          "contrast": "cpu_plus_gpu_active - timed_base_cpu",
+          "exact_way_iters_match_rate": 0.057082,
+          "mean_diff": -0.023438,
+          "move_match_rate": 0.832981,
+          "simultaneous_ci95": [
+            -0.057292,
+            0.010416
+          ]
+        },
+        {
+          "contrast": "quartz_gen2_ref - timed_base_cpu",
+          "exact_way_iters_match_rate": 0.002,
+          "mean_diff": -0.002604,
+          "move_match_rate": 0.86,
+          "simultaneous_ci95": [
+            -0.020902,
+            0.015694
+          ]
+        },
+        {
+          "contrast": "quartz_gen2_ref - gpu_pattern",
+          "exact_way_iters_match_rate": 0.99789,
+          "mean_diff": 0.026042,
+          "move_match_rate": 0.843882,
+          "simultaneous_ci95": [
+            -0.011064,
+            0.063148
+          ]
         }
       ],
-      "equal_wall_games": 576,
+      "equal_wall_games": 1344,
       "equal_wall_timing_gate": {
         "eligible_for_superiority": false,
-        "median_ratio": 1.91478,
-        "p90_ratio": 1.015242,
+        "median_ratio": 29.247572,
+        "p90_ratio": 2.2307,
         "passed": false,
         "status": "time_unmatched_invalid_for_superiority"
       },
       "f3_exact_parity_with_pilot": true,
       "f3_reverification_passed": true,
-      "games_replayed": 1344,
-      "gpu_2x2_complete": false
+      "games_replayed": 2112,
+      "gpu_2x2_complete": true,
+      "gpu_conditioned_timing_gate": {
+        "eligible_for_superiority": false,
+        "median_ratio": 1.078246,
+        "p90_ratio": 1.002875,
+        "passed": false,
+        "status": "time_unmatched_invalid_for_superiority"
+      },
+      "interactions": {
+        "active": {
+          "mean_diff": 0.005208,
+          "p_two_sided_vs_null": 0.58860285,
+          "pointwise_ci95": [
+            -0.007812,
+            0.020833
+          ]
+        },
+        "observe_only": {
+          "mean_diff": 0.0,
+          "p_two_sided_vs_null": 1.0,
+          "pointwise_ci95": [
+            -0.010417,
+            0.010417
+          ]
+        }
+      }
     },
     "R3": {
       "all_acceptance_gates_passed": true,
@@ -1860,6 +2207,156 @@
     },
     "scope": "pilot_development_only_not_confirmatory"
   },
+  "pub_quality": {
+    "E1": {
+      "bh_fdr_fp_count": 0,
+      "joint_false_id_count": 0,
+      "joint_false_id_cp95": [
+        0.0,
+        0.049944
+      ],
+      "joint_upper_bound_lt_005": true,
+      "n_seeds": 72,
+      "raw_fp_count": 2
+    },
+    "E2": {
+      "any_primary_clears_1pp": false,
+      "median_ratio": 1.023689,
+      "n_seeds": 64,
+      "overlap_07_full_mean": 0.591522,
+      "overlap_07_quad_mean": 0.833466,
+      "overlap_07_role_mean": 0.890045,
+      "timing_gate_passed": true,
+      "tost_equivalence": {
+        "arm_a": "learned_role_proj",
+        "arm_b": "direct_quadratic",
+        "ci90_boot": [
+          0.045866,
+          0.067171
+        ],
+        "ci90_t": [
+          0.045517,
+          0.067642
+        ],
+        "equivalent_within_1pp": false,
+        "margin": 0.01,
+        "mean_diff": 0.05658,
+        "p_tost": 1.0,
+        "regime": "overlap_0.7_quadratic",
+        "sd_diff": 0.053013
+      }
+    },
+    "E3": {
+      "by_dim": {
+        "10": {
+          "arm_acc_means": {
+            "direct_fourth_moment": 0.999349,
+            "direct_mlp": 0.766195,
+            "lowrank_role_fourth": 0.626465,
+            "quadratic_S_only": 0.493408
+          },
+          "arm_updates_means": {
+            "direct_fourth_moment": 211.12,
+            "direct_mlp": 829.67,
+            "lowrank_role_fourth": 619.33,
+            "quadratic_S_only": 1336.17
+          },
+          "lowrank_minus_f4": -0.372884,
+          "lowrank_minus_mlp": -0.13973,
+          "median_ratio": 1.027059,
+          "n_monomials_degree4": 715,
+          "timing_gate_passed": true,
+          "total_runs": 96,
+          "valid_meters": 76
+        },
+        "14": {
+          "arm_acc_means": {
+            "direct_fourth_moment": 0.966309,
+            "direct_mlp": 0.517171,
+            "lowrank_role_fourth": 0.730957,
+            "quadratic_S_only": 0.502278
+          },
+          "arm_updates_means": {
+            "direct_fourth_moment": 32.17,
+            "direct_mlp": 723.17,
+            "lowrank_role_fourth": 496.17,
+            "quadratic_S_only": 1042.17
+          },
+          "lowrank_minus_f4": -0.235351,
+          "lowrank_minus_mlp": 0.213786,
+          "median_ratio": 1.211586,
+          "n_monomials_degree4": 2380,
+          "timing_gate_passed": false,
+          "total_runs": 96,
+          "valid_meters": 72
+        },
+        "2": {
+          "arm_acc_means": {
+            "direct_fourth_moment": 1.0,
+            "direct_mlp": 0.995524,
+            "lowrank_role_fourth": 1.0,
+            "quadratic_S_only": 0.502441
+          },
+          "arm_updates_means": {
+            "direct_fourth_moment": 1363.0,
+            "direct_mlp": 833.79,
+            "lowrank_role_fourth": 594.46,
+            "quadratic_S_only": 1487.21
+          },
+          "lowrank_minus_f4": 0.0,
+          "lowrank_minus_mlp": 0.004476,
+          "median_ratio": 1.002249,
+          "n_monomials_degree4": 5,
+          "timing_gate_passed": true,
+          "total_runs": 96,
+          "valid_meters": 96
+        },
+        "6": {
+          "arm_acc_means": {
+            "direct_fourth_moment": 0.999919,
+            "direct_mlp": 0.951579,
+            "lowrank_role_fourth": 0.883545,
+            "quadratic_S_only": 0.492757
+          },
+          "arm_updates_means": {
+            "direct_fourth_moment": 667.0,
+            "direct_mlp": 818.71,
+            "lowrank_role_fourth": 588.21,
+            "quadratic_S_only": 1305.21
+          },
+          "lowrank_minus_f4": -0.116374,
+          "lowrank_minus_mlp": -0.068034,
+          "median_ratio": 1.005707,
+          "n_monomials_degree4": 126,
+          "timing_gate_passed": true,
+          "total_runs": 96,
+          "valid_meters": 96
+        }
+      },
+      "dims": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "empirical_crossover_d_star": null
+    },
+    "E4": {
+      "counts": {
+        "active_exposure": 30,
+        "desired_zero_null": 7,
+        "j2_cells": 28,
+        "r5_cells": 40,
+        "structural_non_reconstructing": 31
+      },
+      "total_cells": 68
+    },
+    "pub_quality_sha256": "a60c726dba5825f69f0c0a2dd1ccf3ab8d6baeadeccfbf3aedcb1667753bda50",
+    "seed_block": [
+      45010000,
+      45039999
+    ]
+  },
   "publication": "held_before_tag",
   "recount_method": "independent_clean_room_stdlib_numpy_scipy_only",
   "recount_mismatch_details": [],
@@ -1867,25 +2364,25 @@
   "review_bindings": {
     "A1": {
       "evidence_path": "production/rc2/validation/A1/arena.jsonl",
-      "evidence_sha256": "869b2015c8a4f69d4b253e463f4ca6df016177d70b425b4bc8053df384bd1674",
-      "plan_status": "blocked",
-      "review_accepted": false,
-      "review_sha256": "869b2015c8a4f69d4b253e463f4ca6df016177d70b425b4bc8053df384bd1674",
+      "evidence_sha256": "03a123ea1b71a8d0f35f01bb756bcec8c49c987d902ae1ef843df345d04178eb",
+      "plan_status": "reviewed",
+      "review_accepted": true,
+      "review_sha256": "03a123ea1b71a8d0f35f01bb756bcec8c49c987d902ae1ef843df345d04178eb",
       "sha256_match": true
     },
     "B1": {
       "evidence_path": "production/rc2/validation/B1/timing.jsonl",
-      "evidence_sha256": "7f66f7173fbeef56fe424fbca4a30acf91ebbe42124ea2f53d4c3060b8e17f6c",
-      "plan_status": "blocked",
-      "review_accepted": false,
-      "review_sha256": "7f66f7173fbeef56fe424fbca4a30acf91ebbe42124ea2f53d4c3060b8e17f6c",
+      "evidence_sha256": "21e40063e979069afef76a5ff19df49e16056e93577bb76310bc9aafbd8ecf78",
+      "plan_status": "reviewed",
+      "review_accepted": true,
+      "review_sha256": "21e40063e979069afef76a5ff19df49e16056e93577bb76310bc9aafbd8ecf78",
       "sha256_match": true
     },
     "J2": {
       "evidence_path": "production/rc2/validation/J2/joint.jsonl",
       "evidence_sha256": "54f946e0f4143274636e56c527a9cf7b1e88e9785358790f549497004ebbc413",
-      "plan_status": "blocked",
-      "review_accepted": false,
+      "plan_status": "reviewed",
+      "review_accepted": true,
       "review_sha256": "54f946e0f4143274636e56c527a9cf7b1e88e9785358790f549497004ebbc413",
       "sha256_match": true
     },
@@ -1899,10 +2396,10 @@
     },
     "Q1": {
       "evidence_path": "production/rc2/validation/Q1/factorial.jsonl",
-      "evidence_sha256": "e66359fe2386c7130446b0982781d1911474211873fc8acf8df123db7dd1277a",
-      "plan_status": "blocked",
-      "review_accepted": false,
-      "review_sha256": "e66359fe2386c7130446b0982781d1911474211873fc8acf8df123db7dd1277a",
+      "evidence_sha256": "6019867863483c2f600e5742772c5e11ba376a5ceb604f9d07a13e2693437020",
+      "plan_status": "reviewed",
+      "review_accepted": true,
+      "review_sha256": "6019867863483c2f600e5742772c5e11ba376a5ceb604f9d07a13e2693437020",
       "sha256_match": true
     },
     "R3": {
@@ -1916,16 +2413,16 @@
     "R4": {
       "evidence_path": "production/rc2/validation/R4/identification.json",
       "evidence_sha256": "9f1f04f9d4f33420c43b26e92306478f3457cbcef890d29a3df4359494573e20",
-      "plan_status": "blocked",
-      "review_accepted": false,
+      "plan_status": "reviewed",
+      "review_accepted": true,
       "review_sha256": "9f1f04f9d4f33420c43b26e92306478f3457cbcef890d29a3df4359494573e20",
       "sha256_match": true
     },
     "R5": {
       "evidence_path": "production/rc2/validation/R5/contrasts.jsonl",
       "evidence_sha256": "8c4d3474e03bc57adec27105a2f124b0a55756db40478b79478cd07d5c8f38c9",
-      "plan_status": "blocked",
-      "review_accepted": false,
+      "plan_status": "reviewed",
+      "review_accepted": true,
       "review_sha256": "8c4d3474e03bc57adec27105a2f124b0a55756db40478b79478cd07d5c8f38c9",
       "sha256_match": true
     }

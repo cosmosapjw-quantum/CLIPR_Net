@@ -103,7 +103,7 @@ def test_review_bindings_match_disk_sha256():
 def test_claims_schema_labels_and_non_exaggeration():
     data = _load_findings()
     claims = data["claims"]
-    assert len(claims) >= 20
+    assert len(claims) == 26
     ids = [c["id"] for c in claims]
     assert len(ids) == len(set(ids))
     seen_labels = set()
@@ -115,7 +115,8 @@ def test_claims_schema_labels_and_non_exaggeration():
         assert isinstance(c["allowed_claims"], list) and c["allowed_claims"]
         assert isinstance(c["disallowed_claims"], list) and c["disallowed_claims"]
         seen_labels.add(c["classification"])
-    assert seen_labels == ALLOWED_LABELS
+    expected_labels = ALLOWED_LABELS if data["deferred_gpu_slices"] else (ALLOWED_LABELS - {"DEFERRED_EXTERNAL_GPU"})
+    assert seen_labels == expected_labels
 
 
 def test_scientific_substance_across_nodes():
@@ -150,25 +151,38 @@ def test_scientific_substance_across_nodes():
     b1 = data["nodes"]["B1"]
     assert b1["cpu_probe_checks_all_true"] is True
     assert b1["cpu_probe_checks_count"] == 11
-    assert b1["valid_cuda_executed"] == b1["cuda_exclusive_ran"]
-    assert b1["union_rows_checked"] == 30
+    assert b1["cuda_exclusive_ran"] is True
+    assert b1["valid_cuda_executed"] is True
+    assert b1["union_rows_checked"] == 54
 
     a1 = data["nodes"]["A1"]
-    assert a1["selfplay_games_replayed"] == 960
-    assert a1["arena_games_replayed"] == 1656
-    assert a1["diagnostic_3x3_games_excluded"] == 216
+    assert a1["selfplay_games_replayed"] == 1600
+    assert a1["arena_games_replayed"] == 2600
+    assert a1["diagnostic_3x3_games_excluded"] == 360
     assert a1["cpu_equal_wall"]["uniform_puct"]["eligible_for_superiority"] is True
     assert a1["cpu_equal_wall"]["uniform_puct"]["diff_vs_half"] < -0.10
     assert a1["cpu_equal_wall"]["heuristic_ab"]["eligible_for_superiority"] is False
-    assert a1["all_train_ledgers_valid"] is False
+    assert a1["cuda_slice_completed"] is True
+    assert a1["cuda_equal_wall"]["uniform_puct"]["eligible_for_superiority"] is True
+    assert a1["cuda_equal_wall"]["uniform_puct"]["diff_vs_half"] < -0.15
+    assert a1["all_train_ledgers_valid"] is True
 
     q1 = data["nodes"]["Q1"]
-    assert q1["games_replayed"] == 1344
+    assert q1["games_replayed"] == 2112
+    assert q1["gpu_2x2_complete"] is True
+    assert q1["deferred_gpu_cells"] == []
     assert q1["equal_wall_timing_gate"]["passed"] is False
     assert q1["equal_wall_timing_gate"]["eligible_for_superiority"] is False
+    assert q1["gpu_conditioned_timing_gate"]["passed"] is False
     assert q1["f3_reverification_passed"] is True
     assert q1["audits_all_passed"] is True
     assert q1["cleanup_clean"] is True
+
+    pq = data["pub_quality"]
+    assert pq["E1"]["joint_false_id_count"] == 0
+    assert pq["E1"]["joint_upper_bound_lt_005"] is True
+    assert pq["E2"]["n_seeds"] == 64
+    assert pq["E4"]["total_cells"] == 68
 
 
 def test_deferred_gpu_slices_reflect_live_state():
