@@ -551,6 +551,8 @@ class _PhaseSpan:
                 self.ev_end.record()
                 self.ev_end.synchronize()
             gpu_ms = max(0.0, float(self.ev_start.elapsed_time(self.ev_end)))
+            self.ev_start = None
+            self.ev_end = None
             end_ns = max(end_ns, time.perf_counter_ns())
             cpu_end_ns = max(cpu_end_ns, time.process_time_ns())
         self.gpu_event_ms = gpu_ms
@@ -674,8 +676,6 @@ class TotalComputeLedger:
         if rec.failed:
             self.failures += 1
         self.records.append(rec)
-        if self.device.startswith("cuda") or rec.stream.startswith("cuda"):
-            self._peak_cuda_mib = max(self._peak_cuda_mib, peak_cuda_mib())
 
     def record_interval(
         self,

@@ -1,5 +1,5 @@
 {
-  "all_checks_including_exclusive_cuda_passed": false,
+  "all_checks_including_exclusive_cuda_passed": true,
   "all_cpu_and_fault_checks_passed": true,
   "config": {
     "arms": [
@@ -70,24 +70,24 @@
     "stage_fraction": 0.94,
     "warmup_seed": 44010000
   },
-  "cpu_calibration_ms": 113.012276,
+  "cpu_calibration_ms": 122.151005,
   "cpu_long_budget_gate": {
     "arm_medians_ms": {
-      "direct": 656.91082,
-      "quadratic": 656.757795,
-      "roles": 656.822715
+      "direct": 656.424276,
+      "quadratic": 656.649991,
+      "roles": 656.422021
     },
     "arm_p90s_ms": {
-      "direct": 656.93018,
-      "quadratic": 656.905118,
-      "roles": 656.868605
+      "direct": 656.564219,
+      "quadratic": 656.697143,
+      "roles": 656.465047
     },
     "eligible_for_superiority": true,
     "hard_misses": 0,
     "median_max": 1.05,
-    "median_ratio": 1.000233,
+    "median_ratio": 1.000347,
     "p90_max": 1.1,
-    "p90_ratio": 1.000094,
+    "p90_ratio": 1.000354,
     "passed": true,
     "reasons": [],
     "stage_misses": 0,
@@ -96,80 +96,79 @@
   },
   "cpu_short_budget_gate": {
     "arm_medians_ms": {
-      "direct": 327.865185,
-      "quadratic": 327.708597,
-      "roles": 327.819746
+      "direct": 327.792443,
+      "quadratic": 327.417355,
+      "roles": 327.614564
     },
     "arm_p90s_ms": {
-      "direct": 327.991049,
-      "quadratic": 327.898549,
-      "roles": 328.021954
+      "direct": 327.956422,
+      "quadratic": 327.875181,
+      "roles": 327.89595
     },
     "eligible_for_superiority": true,
     "hard_misses": 0,
     "median_max": 1.05,
-    "median_ratio": 1.000478,
+    "median_ratio": 1.001146,
     "p90_max": 1.1,
-    "p90_ratio": 1.000376,
+    "p90_ratio": 1.000248,
     "passed": true,
     "reasons": [],
     "stage_misses": 0,
     "status": "valid",
     "timing_ratio_violation": false
   },
-  "cuda_calibration_ms": 0.0,
-  "cuda_exclusive_ran": false,
+  "cuda_calibration_ms": 637.667507,
+  "cuda_exclusive_ran": true,
   "cuda_exclusivity": {
     "checked": true,
-    "concurrent_app_count": 4,
-    "concurrent_apps": [
-      {
-        "pid": 174192,
-        "process_basename": "python",
-        "used_memory_mib": 212
-      },
-      {
-        "pid": 174553,
-        "process_basename": "python",
-        "used_memory_mib": 2212
-      },
-      {
-        "pid": 175058,
-        "process_basename": "python",
-        "used_memory_mib": 2212
-      },
-      {
-        "pid": 222709,
-        "process_basename": "mosaic_native_factorial_driver",
-        "used_memory_mib": 170
-      }
-    ],
-    "exclusive_idle": false,
+    "concurrent_app_count": 0,
+    "concurrent_apps": [],
+    "exclusive_idle": true,
     "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
     "max_idle_util_pct": 5,
-    "memory_free_mib": 2939,
+    "memory_free_mib": 7757,
     "memory_total_mib": 8192,
-    "memory_used_mib": 4918,
+    "memory_used_mib": 99,
     "min_free_mib": 512,
     "nvidia_smi_available": true,
-    "reason": "concurrent_compute_apps:4,gpu_util_pct:99>5",
-    "utilization_gpu_pct": 99
+    "reason": "exclusive_idle",
+    "utilization_gpu_pct": 0
   },
-  "cuda_short_budget_gate": null,
+  "cuda_short_budget_gate": {
+    "arm_medians_ms": {
+      "direct": 325.27349,
+      "quadratic": 325.922477,
+      "roles": 323.582209
+    },
+    "arm_p90s_ms": {
+      "direct": 326.473912,
+      "quadratic": 327.065839,
+      "roles": 324.8609
+    },
+    "eligible_for_superiority": true,
+    "hard_misses": 0,
+    "median_max": 1.05,
+    "median_ratio": 1.007232,
+    "p90_max": 1.1,
+    "p90_ratio": 1.006787,
+    "passed": true,
+    "reasons": [],
+    "stage_misses": 0,
+    "status": "valid",
+    "timing_ratio_violation": false
+  },
   "default_promotion_allowed": false,
   "hashes": {
     "config_sha256": "48e5fd54280e61348f68075e51c4c2d85c4279989277473732795734a24e4175",
-    "production/rc2/plan.json": "d5d29ba5819d3818975f44fc84eb9cd0037a75e1cdd73e2c2ac5c0ae6416c3ba",
+    "production/rc2/plan.json": "854710f3dfd70862d68900c3dc3c964111690bac0620aa997c8b9c410277f23a",
     "production/rc2/validation/L1/lock.json": "5e92affe47fd0813fff394f888b8a92f92d3fd79f78a04ee13346d2bcdd6e96f",
     "studies/arch/autonomous_roles.py": "fdd424121ec23fc85db62191cdc0c58473fdf25242c8bd90e887b66b5cc9fd57",
     "studies/arch/role_budget.py": "b5fc0215818df0e73ddf5edcb3a3edf82168b8c37b58fcabd43d5d51791858a3",
-    "studies/rc2/budget_meter.py": "98510d35cc72011eaa3c7681676889cda8569e6f9377990c87e04bf12d02f782",
-    "timing_jsonl_sha256": "7f66f7173fbeef56fe424fbca4a30acf91ebbe42124ea2f53d4c3060b8e17f6c",
-    "tools/rc2_b1_bench.py": "c6e59d4a7ebf1e18efb2d6702e97e72bcb0417bc3d32c212f9b6c5563fcc4cde"
+    "studies/rc2/budget_meter.py": "66e3da6a8a0030867475f704bde451f260e1a87a156337145dc49ab147b523ec",
+    "timing_jsonl_sha256": "21e40063e979069afef76a5ff19df49e16056e93577bb76310bc9aafbd8ecf78",
+    "tools/rc2_b1_bench.py": "051ca4195985c903f64642824ae42013f9f5a7338911f2a442d1e0beb9c5ba0a"
   },
-  "limitations": [
-    "Exclusive idle CUDA RTX 3070 Ti measurement could not run because nvidia-smi reported non-exclusive GPU state (concurrent_compute_apps:4,gpu_util_pct:99>5); no shared-GPU timing was claimed as exclusive CUDA evidence."
-  ],
+  "limitations": [],
   "node": "B1",
   "probe_checks": {
     "fake_wait_disguised_sleep_detected": true,
@@ -183,14 +182,14 @@
     "timing_ratio_violation_detected": true,
     "valid_cpu_mcts": true,
     "valid_cpu_sgd": true,
-    "valid_cuda_executed": false
+    "valid_cuda_executed": true
   },
   "publication": "held_before_tag",
-  "record_count": 43,
+  "record_count": 66,
   "schema": "clipr-rc2-b1-summary/1",
-  "timing_jsonl_bytes": 266100,
+  "timing_jsonl_bytes": 425250,
   "versions": {
-    "clipr_version": "1.3.0rc2.dev0",
+    "clipr_version": "1.3.0rc2",
     "cuda_available": true,
     "cuda_runtime": "12.8",
     "cudnn_version": 91900,
@@ -199,7 +198,7 @@
       "MKL_NUM_THREADS": "1",
       "OMP_NUM_THREADS": "1",
       "OPENBLAS_NUM_THREADS": "1",
-      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": null,
       "PYTHONDONTWRITEBYTECODE": "1"
     },
     "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
@@ -207,14 +206,13 @@
     "python": "3.12.13",
     "python_impl": "CPython",
     "quartz_bin": {
-      "basename": "mcts_demo",
+      "basename": null,
       "drift_detected": true,
       "env_var": "QUARTZ_BIN",
       "historical_pilot_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
       "matches_historical_pilot": false,
-      "present": true,
-      "sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
-      "size_bytes": 31807232
+      "present": false,
+      "sha256": null
     },
     "runtime_defaults": {
       "default_style": "mlp",

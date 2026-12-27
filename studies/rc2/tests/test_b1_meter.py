@@ -311,6 +311,51 @@ def test_cuda_event_creation_occurs_inside_monotonic_span(monkeypatch):
     led.stop()
 
 
+def test_cuda_event_teardown_occurs_inside_monotonic_span(monkeypatch):
+    import sys
+    import time
+    from types import SimpleNamespace
+
+    ev_del_ns: list[int] = []
+
+    class _DeletingEvent:
+        def __init__(self, enable_timing=True):
+            pass
+
+        def record(self, stream=None):
+            return None
+
+        def synchronize(self):
+            return None
+
+        def elapsed_time(self, end):
+            return 0.5
+
+        def __del__(self):
+            time.sleep(0.0005)
+            ev_del_ns.append(time.perf_counter_ns())
+
+    fake_cuda = SimpleNamespace(
+        Event=_DeletingEvent,
+        is_available=lambda: True,
+        is_initialized=lambda: True,
+        reset_peak_memory_stats=lambda dev=None: None,
+        max_memory_allocated=lambda dev=None: 0,
+    )
+    monkeypatch.setattr(sys.modules["torch"], "cuda", fake_cuda)
+
+    idle = {"exclusive_idle": True, "concurrent_apps": [], "concurrent_app_count": 0, "reason": "exclusive_idle"}
+    led = TotalComputeLedger(device="cuda:0", use_cuda_events=True, cuda_exclusivity=idle, budget_ms=50.0)
+    led.start()
+    with led.phase("init_train", stream="cuda:0", work_units=1) as span:
+        pass
+    assert span.ev_start is None
+    assert span.ev_end is None
+    assert len(ev_del_ns) == 2
+    assert led.records[0].end_ns >= max(ev_del_ns)
+    led.stop()
+
+
 def test_b1_validation_artifacts_hygiene_and_packaging_scope():
     timing_path = REPO_ROOT / "production/rc2/validation/B1/timing.jsonl"
     summary_path = REPO_ROOT / "production/rc2/validation/B1/summary.json"

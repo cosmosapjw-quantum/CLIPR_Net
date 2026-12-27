@@ -538,7 +538,13 @@ def run_b1_suite(out_dir: Path = OUT_DIR_DEFAULT) -> dict[str, Any]:
     )
 
     # 3. Check CUDA exclusivity via nvidia-smi BEFORE touching CUDA context.
+    # Passively wait past short transient spikes without touching any external process.
     exclusivity = probe_cuda_exclusivity()
+    for _retry in range(3):
+        if exclusivity.get("exclusive_idle", False):
+            break
+        time.sleep(5.0)
+        exclusivity = probe_cuda_exclusivity()
     cuda_ratio: dict[str, Any] | None = None
     cuda_ran = False
     if versions["cuda_available"] and exclusivity.get("exclusive_idle", False):
