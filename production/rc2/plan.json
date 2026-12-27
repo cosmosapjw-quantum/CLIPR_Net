@@ -211,7 +211,7 @@
       "evidence": "production/rc2/validation/Q1/factorial.jsonl",
       "accept": "모든 수 재생, 같은 판 다른 이력 감사, 누출 0, 비용·경로 의존·상호작용 공개",
       "on_failure": "능동 제어와 조합 비활성",
-      "status": "blocked"
+      "status": "reviewed"
     },
     {
       "id": "D1",

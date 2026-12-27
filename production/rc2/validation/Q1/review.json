@@ -1,250 +1,40 @@
 {
   "node": "Q1",
-  "accepted": false,
+  "accepted": true,
   "reviewer": "independent_rc2_reviewer_q1",
-  "source_commit": "36b02923ef5c497dd3b44f2a1f73c1a4bff95e10",
-  "scope": "Independent CPU review of RC2 node Q1 at builder commit 36b02923ef5c497dd3b44f2a1f73c1a4bff95e10: git/preservation/packaging invariants (including build_release.py:sources overlap and protected files), strict case-sensitive and case-insensitive public-safe hygiene grep on commit diff, runtime defaults, exact SHA-256 verification of production/rc2/validation/Q1/factorial.jsonl and summary.json plus config/input/code hashes and SHA256SUMS, live QUARTZ_BIN digest verification vs L1/lock.json and historical pilot drift disclosure, standalone pure-rules replay (zero repo/builder imports) of 100% of moves and WDL across all 1344 games (4161 arm moves, 9796 total plies) with exact F4 board/opening/seed matching across 384 unique slot keys and zero duplicate slots, L1 seed-pool enforcement, full recount of 21 arm_block_summary rows and 7 pooled arm summaries, independent legality and invariance audit of all 12 transposition pairs across 21 (track, arm, block) records (252 pairs), cross-game reset/delayed-censoring/path-dependence/withdrawal-lease audits (including Wilson 95% CIs), equal-wall timing validity gate and track separation, independent cluster-bootstrap simultaneous 95% CIs and Holm-Bonferroni adjustment (B=4000) across both contrast families (6 contrasts), leftover socket/PID check, and pytest studies/rc2/tests/test_q1_quartz.py.",
-  "limitations": "1) Upstream node B1 remains status='blocked' in production/rc2/plan.json, and Q1 GPU arms did not execute (equal_wall_track.status='cpu_only_completed_gpu_deferred'; gpu_pattern, cpu_plus_gpu_observe, cpu_plus_gpu_active, and quartz_gen2_ref are all 'deferred_external_gpu_occupied'). Both builder and reviewer two-step GPU-Idle Gates were FALSE due to external mosaic-ode PID 610843 (weaveode_device_trajectory_kernels, 100% GPU util, 378 MiB / 8192 MiB total used, 276 MiB app memory). CUDA remained untouched (CUDA_VISIBLE_DEVICES=''). Because gpu_2x2_complete is false, true 2x2 interactions and GPU main effects are deferred (status='deferred_external_gpu_occupied'). All executable CPU, math, pure-rules replay, transposition, leakage, and contract checks passed (workstation_cpu_verified=true), so Q1 is recorded as blocked pending B1 and GPU-arm execution. 2) Live QUARTZ_BIN mcts_demo digest d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345 matches L1/lock.json but differs from the historical pilot binary 09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400 (drift_detected=true, pooling_with_historical_binary_allowed=false). Live binary ignores iters=16/64 under both budget_us=8000 (up to 4096 sims / 256 blocks) and virtual_clock_blocks=4 (64 sims / 4 blocks), rendering early_stop_low_iters a no-op under both clocks. 3) Equal-wall-clock CPU timing validity gate failed: median_ratio=1.91478 > 1.05 (timed_base_cpu 0.127 ms, cpu_ctrl_observe 0.2332 ms, cpu_ctrl_active 0.2431 ms; p90_ratio=1.015242 <= 1.10), so status='time_unmatched_invalid_for_superiority' and eligible_for_superiority=false. All 3 equal-wall arms produced identical moves and scores (113W/76D/3L, 0.786458, diff=0.0, sim 95% CI [0.0, 0.0]). 4) Honest path-dependence and false-withdrawal findings: active history-dependent controller probes show path-dependent shifts (quartz_active_eval_flips=1, max_rv_diff=0.096552, active_max_score_diff 0.068097..0.127936), so the safety gate correctly restricts Quartz CPU to observe_only; in the withdrawal_lease audit, block 1 triggered 39/40 (97.5%, Wilson 95% CI [0.871186, 0.995573], 66 ticks) clean wrongful withdrawal episodes while detecting 40/40 faults with 0 premature returns. 5) Non-blocking observability note: transposition pair rows record realized (way_a, sims_a, way_b, sims_b) without requested (iters_a, iters_b), so way_or_iters_diffs on active arms (2..3 pairs where requested iters differed 16 vs 64 while live binary ran identical sims) is not directly recountable from the pairs array alone. 6) Non-blocking rounding note: independent bootstrap recount agrees within max_abs_diff=1.67e-7 (6-decimal rounding of mean_diff inside _apply_simultaneous_and_holm). 7) Sample size N=3 seed blocks (192 paired games/arm) limits block-level t-test power (df=2); factorial.jsonl omits raw per-move latencies (per-game wall_ms_sum matches summary mean_ms within 0.002 ms).",
-  "sha256": "e66359fe2386c7130446b0982781d1911474211873fc8acf8df123db7dd1277a",
-  "workstation_cpu_verified": true,
-  "external_blockers": [
-    "upstream_B1_blocked",
-    "Q1_gpu_arms_deferred_external_gpu_occupied"
+  "source_commit": "99bcc83a519642d2516d691183e49300110dc4a8",
+  "tree": "d5c66f793e20a879208fae3a1d8de24bb391670d",
+  "scope": "Independent strictly read-only review of RC2 node Q1 at commit 99bcc83a519642d2516d691183e49300110dc4a8 (tree d5c66f793e20a879208fae3a1d8de24bb391670d): clean git state and SHA256SUMS verification, upstream B1 status='reviewed' in plan.json, L1/lock.json preservation, exact SHA-256 verification of factorial.jsonl/summary.json/config/inputs/code, 3-way QUARTZ_BIN digest drift disclosure and no-pooling flags, pytest studies/rc2/tests/test_q1_quartz.py (13 passed), standalone zero-repo-import pure-rules replay of all 2112 games (1344 equal-wall across 7 arms + 768 equal-sim bridge across 4 arms; 15361 total plies, 6522 arm moves) with exact opening prefixes/WDL/scores/192 paired slots/L1 reserved seed range, full recount of 33 arm_block_summary rows, 11 pooled arm summaries, 13 paired contrasts, 2x2 observe_only/active interactions, 33 transposition records, 3 block leakage/reset/censoring/path-dependence/withdrawal-lease audits (including Wilson 95% CIs), both equal-wall timing validity gates (7-arm and 3-arm GPU-conditioned), f3_reverification exact pilot parity, cleanup and /tmp/clipr-rc2-* socket check, git diff audit of studies/rc2/quartz_confirm.py vs ebba2f6 (GPU->CPU withdrawal routing, obs_w=='gpu' SHA check, passive-only check_gpu_idle_gate, case-sensitive/insensitive public-safe hygiene grep, build_release.py non-overlap), and runtime defaults verification.",
+  "limitations": "1) Three-way QUARTZ_BIN binary digest drift: live run used explicit QUARTZ_SHA256 override 5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5 (31826720 B, rc-v13), which differs from BOTH L1/lock.json digest d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345 (31807232 B) and historical pilot digest 09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400 (32090888 B); pooling_across_digests_allowed=false and pooling_with_historical_binary_allowed=false prohibit pooling across any digests. 2) Live QUARTZ_BIN 5c1da2fc... ignores iters=16/64 under both budget_us=8000 (up to 4096 sims / 256 blocks) and virtual_clock_blocks=4 (64 sims / 4 blocks), rendering early_stop_low_iters a no-op under both clocks. 3) Both timing validity gates failed: 7-arm timing_validity_gate has median_ratio=29.247572 > 1.05, p90_ratio=2.2307 > 1.1, server_deadline_misses=66, wall_deadline_overruns=49, combined_overruns=66, fallbacks=1; 3-arm gpu_conditioned_timing_gate has median_ratio=1.078246 > 1.05, p90_ratio=1.002875 <= 1.1, server_deadline_misses=65, wall_deadline_overruns=48, combined_overruns=65, fallbacks=0. Both report status='time_unmatched_invalid_for_superiority' and eligible_for_superiority=false, so superiority claims are prohibited. 4) Path-dependence and false-withdrawal findings persist: active history-dependent controller probes trigger path-dependent shifts (quartz_active_eval_flips=1, max_rv_diff=0.096552, active_max_score_diff 0.068097..0.127936), so the safety gate keeps Quartz CPU restricted to observe_only; block 1 withdrawal_lease audit had 39/40 (97.5%, Wilson 95% CI [0.871186, 0.995573], 66 ticks) clean wrongful withdrawal episodes (block 0: 0/40, block 2: 2/40), with 40/40 faults detected and 0 premature returns. 5) Sample size N=3 seed blocks (64 paired games/block, 192 total/arm) limits block-level t-test power (df=2); stratified opening-pair cluster bootstrap CIs are reported alongside block-level means/SDs, and raw per-move latencies are omitted from factorial.jsonl (only per-game wall_ms_sum is stored, matching pooled mean_ms within 0.005 ms, and reported median/p90 ratios fall strictly within the 4-decimal p50/p90 rounding intervals). 6) GPU transposition probes are non-deterministic/path-sensitive (gpu_pattern: 0..2 move diffs, 7 value diffs, max_rv_diff 0.127422..1.135653; quartz_gen2_ref: 1..2 move diffs, 7 value diffs, max_rv_diff 0.001199..0.002989), whereas CPU base and observe_only transpositions are strictly invariant across all blocks and tracks. 7) External reference arm quartz_gen2_ref runs via external worker_v13.py subprocess (worker=None), so live_gpu_forwards and live_rpc_calls are reported as 0 even though 594/595 moves executed on way='gpu' (1 fallback restart to way='cpu').",
+  "external_blockers": [],
+  "non_blocking_notes": [
+    "gpu_idle_gate succeeded passively on attempt 4 (0% GPU util, 96/8192 MiB used, empty compute_apps, external_jobs_interrupted=false).",
+    "cpu_plus_gpu_active routed all 39 withdrawals to plain CPU opp_server with clear_cache=True and restart_server=None (ways={'gpu': 550, 'cpu': 39}, live_gpu_forwards=677, eval_sha_mismatches=0, fallbacks=0, server_restarts=0), preserving the GPU server handle.",
+    "Independent timing-gate ratio check falls strictly inside the 4-decimal p50/p90 rounding intervals (7-arm median_ratio 29.247572 in [29.239845, 29.263260], p90_ratio 2.2307 in [2.230618, 2.230731]; 3-arm median_ratio 1.078246 in [1.078199, 1.078259], p90_ratio 1.002875 in [1.002846, 1.002878]).",
+    "GPU arms exhibit non-zero transposition differences (gpu_pattern max_rv_diff 0.127422..1.135653 with 2 move diffs in block 0; quartz_gen2_ref max_rv_diff 0.001199..0.002989 with 1..2 move diffs/block); CPU base and observe_only transpositions remain strictly invariant across all blocks and tracks.",
+    "quartz_gen2_ref (is_clipr_model=false) runs through external worker_v13.py (worker=None), so in-process live_gpu_forwards/live_rpc_calls counters stay 0 despite 594/595 moves on way='gpu' and 1 fallback/restart on way='cpu'.",
+    "All 3 equal-wall CPU arms (timed_base_cpu, cpu_ctrl_observe, cpu_ctrl_active) produced identical moves and outcomes across all 192 games (113W/76D/3L, 0.786458). Across the 10 equal-wall and 3 bridge contrasts, zero Holm-adjusted contrasts reject the null at alpha=0.05 (all paired mean diffs match raw game scores identically)."
   ],
-  "checks": {
-    "git_and_preservation": {
-      "passed": true,
-      "source_commit": "36b02923ef5c497dd3b44f2a1f73c1a4bff95e10",
-      "branch": "repair/v1.3.0rc2",
-      "clean_tree_at_start": true,
-      "sha256sums_ok": true,
-      "changed_files": [
-        "SHA256SUMS",
-        "production/rc2/validation/Q1/factorial.jsonl",
-        "production/rc2/validation/Q1/summary.json",
-        "studies/rc2/quartz_confirm.py",
-        "studies/rc2/tests/test_q1_quartz.py"
-      ],
-      "build_release_sources_overlap": [],
-      "build_release_sources_total": 109,
-      "protected_files_untouched": true,
-      "hygiene_grep_hits": 0
-    },
-    "gpu_non_interference": {
-      "builder_gpu_idle_gate": false,
-      "reviewer_gpu_idle_gate": false,
-      "concurrent_load_checks_5s_apart": [
-        {
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "utilization_gpu_pct": 100,
-          "memory_used_mib": 378,
-          "memory_total_mib": 8192,
-          "compute_apps_project": "mosaic-ode",
-          "compute_apps_pids": [
-            610843
-          ],
-          "compute_apps_mem_mib": [
-            276
-          ]
-        },
-        {
-          "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
-          "utilization_gpu_pct": 100,
-          "memory_used_mib": 378,
-          "memory_total_mib": 8192,
-          "compute_apps_project": "mosaic-ode",
-          "compute_apps_pids": [
-            610843
-          ],
-          "compute_apps_mem_mib": [
-            276
-          ]
-        }
-      ],
-      "cuda_visible_devices": "",
-      "external_jobs_interrupted": false,
-      "leftover_tmp_clipr_rc2_socks": 0,
-      "leftover_child_pids": 0
-    },
-    "runtime_defaults": {
-      "passed": true,
-      "policies_default": "direct",
-      "default_style": "mlp",
-      "quartz_cpu_mode": "observe_only",
-      "quartz_active": false,
-      "quartz_cpu_plus_gpu": false
-    },
-    "binary_verification": {
-      "passed": true,
-      "live_sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
-      "l1_lock_sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
-      "historical_pilot_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
-      "matches_l1_lock": true,
-      "drift_detected": true,
-      "pooling_with_historical_binary_allowed": false
-    },
-    "independent_pure_rules_replay_and_audit": {
-      "passed": true,
-      "imported_builder_summary_getters": false,
-      "temp_script_removed": true,
-      "factorial_jsonl_sha256": "e66359fe2386c7130446b0982781d1911474211873fc8acf8df123db7dd1277a",
-      "factorial_jsonl_bytes": 1297870,
-      "summary_json_sha256": "2a5c3384fda9047a636ba15410fad0057f023d793969da285d04cc0063831018",
-      "config_sha256_match": true,
-      "input_sha256_match": true,
-      "code_sha256_match": true,
-      "record_counts_match": true,
-      "games_replayed": 1344,
-      "arm_moves_replayed": 4161,
-      "total_plies_replayed": 9796,
-      "unique_matched_slot_keys": 384,
-      "duplicate_slots": 0,
-      "illegal_moves": 0,
-      "wdl_or_score_mismatches": 0,
-      "opening_or_seed_mismatches": 0,
-      "l1_seed_pool_match": true,
-      "arm_block_summaries_verified": 21,
-      "pooled_arm_summaries_verified": 7,
-      "equal_wall_direct_leak": false,
-      "observe_only_interventions": 0,
-      "ew_obs_games_differing_from_base": 0,
-      "ew_act_games_differing_from_base": 0
-    },
-    "transposition_and_leakage_audits": {
-      "passed": true,
-      "transposition_pairs_verified_legal_distinct": 12,
-      "transposition_records_checked": 21,
-      "total_transposition_pair_rows": 252,
-      "base_and_observe_invariant": true,
-      "bridge_direct_rv_missing_per_block": 24,
-      "bridge_active_b1_withdraw_rv_missing": 1,
-      "audit_blocks_checked": 3,
-      "cross_game_reset_leaks": 0,
-      "delayed_censoring_prefix_invariant": true,
-      "delayed_censoring_forbidden_probes_rejected": "6/6 per block",
-      "delayed_censoring_missing_receipts_leaked": 0,
-      "g01_pathless_aliasing_blocked": true,
-      "g01_path_keyed_separated": true,
-      "observe_only_search_param_diffs": 0,
-      "path_safety_gate_restricts_to_observe_only": true,
-      "withdrawal_fault_detected_per_block": "40/40",
-      "withdrawal_premature_returns": 0,
-      "withdrawal_wilson_ci_verified": true,
-      "withdrawal_clean_wrongful_episodes_by_block": [
-        0,
-        39,
-        2
-      ]
-    },
-    "timing_gate_and_bootstrap": {
-      "passed": true,
-      "track_separation_clean": true,
-      "equal_wall_timing_gate_passed": false,
-      "equal_wall_timing_gate_status": "time_unmatched_invalid_for_superiority",
-      "equal_wall_median_ratio": 1.91478,
-      "equal_wall_p90_ratio": 1.015242,
-      "equal_wall_overruns_or_misses_or_fallbacks": 0,
-      "contrast_families_verified": 2,
-      "contrasts_verified": 6,
-      "bootstrap_resamples": 4000,
-      "bootstrap_max_abs_diff": 1.67e-07,
-      "gpu_2x2_interactions_status": "deferred_external_gpu_occupied",
-      "section5_phases_present": 14
-    },
-    "pytest": {
-      "command": "pytest -q studies/rc2/tests/test_q1_quartz.py",
-      "passed": true,
-      "summary": "13 passed in 2.13s"
-    }
-  },
-  "findings": {
-    "code_failures": [],
-    "external_blockers": [
-      "upstream_B1_blocked",
-      "Q1_gpu_arms_deferred_external_gpu_occupied"
-    ],
-    "non_blocking_notes": [
-      "Transposition pair rows store realized (way_a, sims_a, way_b, sims_b) without requested (iters_a, iters_b); adding requested iters columns in a future revision would make way_or_iters_diffs directly recountable from pairs alone.",
-      "Block 1 withdrawal_lease audit recorded 39/40 (97.5%, 66 ticks) clean wrongful withdrawal episodes (block 0: 0/40, block 2: 2/40), reinforcing that active mode must remain OFF.",
-      "Active history-dependent controller probes exhibit path-dependent shifts (max_rv_diff=0.096552, active_max_score_diff 0.068097..0.127936); safety gate restricts Quartz CPU to observe_only.",
-      "Bootstrap recount differs by at most 1.67e-7 due to 6-decimal rounding of mean_diff inside _apply_simultaneous_and_holm.",
-      "factorial.jsonl stores per-game wall_ms_sum rather than raw per-move latencies; per-block mean_ms matches within 0.002 ms."
-    ],
-    "empirical_summary_cpu": {
-      "equal_wall_timed_base_cpu": {
-        "wdl": [
-          113,
-          76,
-          3
-        ],
-        "score_rate": 0.786458
-      },
-      "equal_wall_cpu_ctrl_observe": {
-        "wdl": [
-          113,
-          76,
-          3
-        ],
-        "score_rate": 0.786458,
-        "diff_vs_base": 0.0,
-        "sim_ci95": [
-          0.0,
-          0.0
-        ]
-      },
-      "equal_wall_cpu_ctrl_active": {
-        "wdl": [
-          113,
-          76,
-          3
-        ],
-        "score_rate": 0.786458,
-        "diff_vs_base": 0.0,
-        "sim_ci95": [
-          0.0,
-          0.0
-        ],
-        "withdraws": 30,
-        "early_stops": 162,
-        "early_stop_noops": 37,
-        "direct_leaks": 0
-      },
-      "equal_sim_bridge_cpu_vs_direct": {
-        "diff": 0.018229,
-        "sim_ci95": [
-          -0.015625,
-          0.052083
-        ],
-        "holm_p": 0.98000499
-      },
-      "equal_sim_bridge_obs_vs_cpu": {
-        "diff": 0.0,
-        "sim_ci95": [
-          0.0,
-          0.0
-        ]
-      },
-      "equal_sim_bridge_act_vs_cpu": {
-        "diff": 0.0,
-        "sim_ci95": [
-          0.0,
-          0.0
-        ],
-        "withdraws_to_direct": 9
-      },
-      "gpu_2x2_interactions": "deferred_external_gpu_occupied"
-    }
+  "sha256": "6019867863483c2f600e5742772c5e11ba376a5ceb604f9d07a13e2693437020",
+  "artifact_sha256": {
+    "production/rc2/validation/Q1/factorial.jsonl": "6019867863483c2f600e5742772c5e11ba376a5ceb604f9d07a13e2693437020",
+    "production/rc2/validation/Q1/summary.json": "d6af1af8dc139636cba3a1077ebec278ca74ff907a0e404ceef1370930853829",
+    "production/rc2/validation/L1/lock.json": "5e92affe47fd0813fff394f888b8a92f92d3fd79f78a04ee13346d2bcdd6e96f",
+    "studies/rc2/quartz_confirm.py": "8649bf1c256ab38a445c4666ceab79c1d51f333d200dc6cdc91268204e23e638",
+    "studies/rc2/tests/test_q1_quartz.py": "740adbaff1487b7b3eae3f9f9ee8b25e6b3fdb1c36abca96f3ec1f1d9f480869"
   },
   "allowed_claims": [
-    "All Q1 CPU-side executable, replay, F4 board-matching, L1 seed-pool, transposition invariance (base/observe), leakage/censoring/reset audit, bootstrap recount, and pytest checks passed at commit 36b02923ef5c497dd3b44f2a1f73c1a4bff95e10 (workstation_cpu_verified=true, factorial.jsonl sha256 e66359fe2386c7130446b0982781d1911474211873fc8acf8df123db7dd1277a).",
-    "Live QUARTZ_BIN digest d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345 matches L1/lock.json and is kept strictly unpooled from historical pilot binary 09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400.",
-    "On the CPU equal-wall-clock slice (N=3 blocks, 192 paired games/arm, budget_us=8000), timed_base_cpu, cpu_ctrl_observe, and cpu_ctrl_active all achieved identical moves and 0.786458 score (113W/76D/3L) with 0 fallbacks/overruns/direct leaks, while failing the median latency matching gate (1.91478 > 1.05).",
-    "Runtime defaults remain policies.DEFAULT=='direct', DEFAULT_STYLE=='mlp', Quartz CPU=='observe_only', active=OFF, and cpu_plus_gpu=OFF."
+    "Q1 full 2x2 CPUxGPU Quartz factorial, external Gen2 reference (is_clipr_model=false), and equal-sim bridge executed cleanly on live rc-v13 QUARTZ_BIN 5c1da2fc... at commit 99bcc83a519642d2516d691183e49300110dc4a8 (tree d5c66f793e20a879208fae3a1d8de24bb391670d) with 2112 replayed games (1344 equal-wall + 768 bridge), 0 illegal moves, exact opening prefixes/WDL/scores, exact F3 pilot parity, all 3 block integrity/leakage audits passed, 0 eval_sha_mismatches, live_gpu_forwards > 0 on all 3 CLIPR GPU arms (715, 712, 677), 13/13 pytest passing, and clean teardown (0 leftover /tmp/clipr-rc2-* sockets).",
+    "Three-way QUARTZ_BIN digest drift (5c1da2fc... live override vs d7cb9a79... L1/lock.json vs 09b2386a... historical pilot) is explicitly recorded with pooling_across_digests_allowed=false and pooling_with_historical_binary_allowed=false, and L1/lock.json remains unmodified.",
+    "Paired 2x2 interaction point estimates from raw game scores are observe_only mean=0.0 (block_means [0.007812, -0.007812, 0.0], SD=0.007812) and active mean=0.005208 (block_means [0.007812, 0.007812, 0.0], SD=0.004511), with no equal-wall or bridge contrast clearing Holm alpha=0.05 or delta_min=0.05.",
+    "Both timing validity gates honestly failed (7-arm median_ratio=29.247572, p90_ratio=2.2307; 3-arm GPU-conditioned median_ratio=1.078246, p90_ratio=1.002875), reporting status='time_unmatched_invalid_for_superiority' and eligible_for_superiority=false.",
+    "Locked defaults remain unchanged: policies.DEFAULT=='direct', DEFAULT_STYLE=='mlp', quartz_cpu_mode=='observe_only', quartz_active=false, quartz_cpu_plus_gpu=false, active_promoted=false, cpu_plus_gpu_promoted=false, superiority_claimed=false, and default_promotion_allowed=false."
   ],
   "disallowed_claims": [
-    "Any claim that Q1 is accepted/reviewed, that B1 is reviewed, or that the 2x2 Quartz CPU x GPU factorial or external Gen2 comparison is complete.",
-    "Any superiority or equal-wall-clock performance claim for cpu_ctrl_observe or cpu_ctrl_active over timed_base_cpu (timing gate failed with median_ratio=1.91478 > 1.05 and score diff is 0.0).",
-    "Any claim that equal_sim_bridge contrasts substitute for equal-wall-clock evidence or that early_stop_low_iters reduces sims under live QUARTZ_BIN d7cb9a79... (ignored under both clocks).",
-    "Any pooling of Q1 results with historical pilot runs produced by binary 09b2386a..., or any promotion of Quartz active or cpu_plus_gpu modes."
+    "Any superiority or equal-wall-clock performance claim across arms (both 7-arm and 3-arm GPU-conditioned timing gates failed with status='time_unmatched_invalid_for_superiority' and eligible_for_superiority=false).",
+    "Any pooling of Q1 results across QUARTZ_BIN digests 5c1da2fc..., d7cb9a79..., or 09b2386a..., or any claim that live QUARTZ_BIN matches L1/lock.json.",
+    "Any promotion of Quartz active mode, cpu_plus_gpu mode, or default changes away from direct/mlp and observe_only.",
+    "Any claim that early_stop_low_iters reduces simulation count under live QUARTZ_BIN 5c1da2fc... (ignored under both budget_us=8000 and virtual_clock_blocks=4).",
+    "Any claim that quartz_gen2_ref is a CLIPR model or that equal_sim_bridge contrasts substitute for equal-wall-clock evidence."
   ]
 }
