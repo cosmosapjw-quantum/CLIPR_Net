@@ -1,0 +1,236 @@
+{
+  "node": "A1",
+  "accepted": false,
+  "reviewer": "independent_rc2_reviewer_a1",
+  "source_commit": "f8e45f84fef0d4a5cab67072ae1e2dca8d642b85",
+  "scope": "Independent CPU review of RC2 node A1 at builder commit f8e45f84fef0d4a5cab67072ae1e2dca8d642b85: git/preservation/packaging invariants (including build_release.py:sources overlap and protected files), strict case-insensitive public-safe hygiene grep on commit diff, runtime defaults, exact SHA-256 verification of production/rc2/validation/A1/arena.jsonl and summary.json plus config/input/code hashes and SHA256SUMS, standalone pure-rules replay (zero repo imports) of 100% of moves across all 960 self-play games (6611 moves) and all 1656 arena games (11451 moves, 828 pairs), opening reachability (0 or 2 legal plies) and exact cross-opponent/color pairing, held-out exclusion from training, strict mnk_3x3_3_diagnostic exclusion from transfer metrics/CIs/calibration/timing gates, exact wall-time accounting and actual_time_ratio with [0.95, 1.05] matched vs cost_curve_only classification, symmetric timing-ratio gate recomputation, independent cluster-bootstrap simultaneous 95% CIs and Holm-Bonferroni adjustment across all 4 populated families (B=4000), Brier/ECE/Brier-skill consistency and contender-move outcome cross-check across all 14 calibration strata, Section 5 phase coverage, and pytest studies/rc2/tests/test_a1_az.py.",
+  "limitations": "1) Upstream node B1 remains status='blocked' in production/rc2/plan.json, and A1's CUDA slice did not execute during the builder run (cuda_slice_status='deferred_external_gpu_occupied'; builder two-step GPU-Idle Gate observed external quartz_v13_20261220 python PIDs 174192, 174553, 175058 at 35%->40% util and 4744 MiB memory 5 s apart). At review time the two-step GPU-Idle Gate passed (0% util, 96 MiB, empty compute apps), but per review scope the reviewer does not modify arena.jsonl or run the deferred CUDA slice. All executable CPU, math, pure-rules replay, and contract checks passed (workstation_cpu_verified=true), so A1 is recorded as blocked pending B1 and the A1 CUDA slice. 2) Honest empirical outcome: under equal total wall time (100% training plus eval charged), az_net_puct scores 0.384722 (128W/21D/211L) vs uniform_puct (6/6 seeds matched in [0.997283, 1.000711]; simultaneous 95% boot diff CI [-0.168056, -0.0625]) and 0.251389 (82W/17D/261L) vs heuristic_ab (0/6 seeds matched, ratios [1.386001, 1.497528], honestly flagged cost_curve_only / time_unmatched_invalid_for_superiority because iterative-deepening heuristic_ab stops early without sleeping on exact-solved subtrees, notably ring_6 100% and ring_8 95.1%). Fixed-sim (sims=32) diagnostic beats uniform_puct at 0.727778 but cannot substitute for equal-wall-time gating. Held-out value calibration degrades sharply (Brier 0.42432, skill -0.971108, ECE 0.458869 vs in-dist Brier 0.127775, skill 0.484253, ECE 0.098359). 3) Non-blocking train-ledger flat-tolerance note: all 6 CPU train ledgers report train_ledger_valid=false due to inter-context-manager gaps of 169.97..341.10 ms (1.21%..1.66% of union wall) exceeding the flat 10.0 ms gap_tolerance_ms; 100% of union+gap is honestly charged inside train_wall_s (|train_wall_s*1000 - (union+gap)| < 5.0 ms) and all 12 eval ledgers pass (gap 0.67..0.95 ms <= 10.0 ms). 4) Non-blocking seed-offset hygiene note: secondary bootstrap RNG seeds bootstrap_seed + 1..4 = 44070000..44070003 sit at the lower edge of Q1.reserved_range [44070000, 44089999] (numpy resampling indices only, no game/data collision); consider shifting into A1's reserved range before final promotion. 5) Non-blocking calibration-probe note: arena.jsonl does not store per-ply raw value predictions, so Brier/ECE bins were cross-checked algebraically and against exact contender-move outcome targets; value_probe_fn(state) also executes immediately before c_fn(state) outside contender_wall_s, warming the root memo entry (<=1 net forward pass per contender move, negligible vs training cost). 6) Non-blocking rounding note: per-game ring_8_vs_uniform_puct p_two_sided_vs_null differs by 4.0e-7 (0.22920457 vs 0.22920497) due to 6-decimal rounding of per-seed win rates inside paired_stats; max diff across all 4 bootstrap families is <= 1.2e-6. 7) QUARTZ_BIN mcts_demo digest differs from historical pilot (drift_detected=true in summary.json), expected as A1 does not invoke mcts_demo.",
+  "sha256": "869b2015c8a4f69d4b253e463f4ca6df016177d70b425b4bc8053df384bd1674",
+  "workstation_cpu_verified": true,
+  "external_blockers": [
+    "upstream_B1_blocked",
+    "A1_cuda_slice_deferred_external_gpu_occupied"
+  ],
+  "checks": {
+    "git_and_preservation": {
+      "passed": true,
+      "source_commit": "f8e45f84fef0d4a5cab67072ae1e2dca8d642b85",
+      "branch": "repair/v1.3.0rc2",
+      "clean_tree_at_start": true,
+      "sha256sums_ok": true,
+      "changed_files": [
+        "SHA256SUMS",
+        "production/rc2/validation/A1/arena.jsonl",
+        "production/rc2/validation/A1/summary.json",
+        "studies/rc2/az_confirm.py",
+        "studies/rc2/tests/test_a1_az.py"
+      ],
+      "build_release_sources_overlap": [],
+      "build_release_sources_total": 109,
+      "protected_files_untouched": true,
+      "hygiene_grep_hits": 0
+    },
+    "gpu_non_interference": {
+      "builder_gpu_idle_gate": false,
+      "builder_concurrent_load": {
+        "check_1_util_pct": 35,
+        "check_2_util_pct": 40,
+        "memory_used_mib": 4744,
+        "compute_apps_project": "quartz_v13_20261220",
+        "compute_apps_pids": [
+          174192,
+          174553,
+          175058
+        ]
+      },
+      "reviewer_gpu_idle_gate": true,
+      "reviewer_checks_5s_apart": [
+        {
+          "utilization_gpu_pct": 0,
+          "memory_used_mib": 96,
+          "compute_apps": []
+        },
+        {
+          "utilization_gpu_pct": 0,
+          "memory_used_mib": 96,
+          "compute_apps": []
+        }
+      ],
+      "external_jobs_interrupted": false
+    },
+    "runtime_defaults": {
+      "passed": true,
+      "policies_default": "direct",
+      "default_style": "mlp",
+      "quartz_cpu_mode": "observe_only",
+      "quartz_active": false,
+      "quartz_cpu_plus_gpu": false
+    },
+    "independent_pure_rules_replay_and_audit": {
+      "passed": true,
+      "imported_builder_or_repo_modules": false,
+      "temp_script_removed": true,
+      "arena_jsonl_sha256": "869b2015c8a4f69d4b253e463f4ca6df016177d70b425b4bc8053df384bd1674",
+      "arena_jsonl_bytes": 928507,
+      "summary_json_sha256": "993d6736bf6b47835a63856ab7a60389d4b5c26c2ddd52f27aaafc186ea43135",
+      "config_sha256_match": true,
+      "input_sha256_match": true,
+      "code_sha256_match": true,
+      "selfplay_games_replayed": 960,
+      "selfplay_moves_replayed": 6611,
+      "selfplay_games_set": [
+        "mnk_4x4_3",
+        "ring_6"
+      ],
+      "held_out_in_training": false,
+      "diag_3x3_in_training": false,
+      "arena_games_replayed": 1656,
+      "arena_moves_replayed": 11451,
+      "arena_pairs_verified": 828,
+      "illegal_moves": 0,
+      "opening_reachability_failures": 0,
+      "pairing_or_color_failures": 0,
+      "cross_opponent_opening_mismatches": 0,
+      "diag_3x3_games_excluded": 216,
+      "diag_3x3_leaked_into_transfer_metrics": false,
+      "l1_seed_pool_match": true,
+      "section5_phases_covered": 14,
+      "eval_ledgers_valid": "12/12",
+      "train_ledgers_gap_pct_range": [
+        1.21,
+        1.66
+      ],
+      "train_wall_matches_union_plus_gap_within_5ms": true,
+      "max_az_eval_setup_overhead_s": 0.00367,
+      "max_base_setup_overhead_s": 2.3e-05,
+      "calibration_strata_verified": 14,
+      "bootstrap_families_verified": 4,
+      "bootstrap_max_abs_diff": 1.2e-06,
+      "timing_gate_mismatches": 0,
+      "actual_time_ratio_and_flag_mismatches": 0
+    },
+    "timing_gates_cpu": {
+      "passed_all_opponents": false,
+      "uniform_puct": {
+        "passed": true,
+        "median_ratio": 1.001614,
+        "p90_ratio": 1.000754,
+        "per_seed_ratios": [
+          0.998037,
+          1.000711,
+          0.997354,
+          0.999493,
+          0.997283,
+          0.997954
+        ],
+        "all_seeds_in_095_105_band": true,
+        "matched_seed_count": 6,
+        "cost_curve_only_seed_count": 0,
+        "slice_reporting_mode": "matched_equal_wall_time"
+      },
+      "heuristic_ab": {
+        "passed": false,
+        "median_ratio": 1.409189,
+        "p90_ratio": 1.468365,
+        "per_seed_ratios": [
+          1.497528,
+          1.465374,
+          1.421705,
+          1.386001,
+          1.40251,
+          1.431482
+        ],
+        "all_seeds_in_095_105_band": false,
+        "matched_seed_count": 0,
+        "cost_curve_only_seed_count": 6,
+        "slice_reporting_mode": "cost_curve_only",
+        "status": "time_unmatched_invalid_for_superiority"
+      }
+    },
+    "pytest": {
+      "command": "pytest -q studies/rc2/tests/test_a1_az.py",
+      "passed": true,
+      "summary": "9 passed in 2.19s"
+    }
+  },
+  "findings": {
+    "code_failures": [],
+    "external_blockers": [
+      "upstream_B1_blocked",
+      "A1_cuda_slice_deferred_external_gpu_occupied"
+    ],
+    "non_blocking_notes": [
+      "train_ledger_valid=false on 6/6 CPU seeds under flat 10.0 ms gap tolerance (gaps 170.0..341.1 ms, 1.21%..1.66% of union wall), with 100% of union+gap charged inside train_wall_s.",
+      "Secondary bootstrap RNG offsets 44070000..44070003 fall at the lower boundary of Q1.reserved_range [44070000, 44089999] (resampling indices only, no game/data collision).",
+      "arena.jsonl omits per-ply raw value predictions; calibration bins were verified algebraically and against exact contender-move targets, and value_probe_fn warms the root memo entry prior to move timing.",
+      "Per-game p_two_sided_vs_null differs by up to 4.0e-7 due to 6-decimal rounding of per-seed win rates in paired_stats."
+    ],
+    "empirical_summary_cpu": {
+      "equal_wall_vs_uniform_puct": {
+        "wdl": [
+          128,
+          21,
+          211
+        ],
+        "win_rate_half_draw": 0.384722,
+        "simultaneous_95_boot_diff_ci": [
+          -0.168056,
+          -0.0625
+        ],
+        "beats_delta_min": false,
+        "reporting_mode": "matched_equal_wall_time"
+      },
+      "equal_wall_vs_heuristic_ab": {
+        "wdl": [
+          82,
+          17,
+          261
+        ],
+        "win_rate_half_draw": 0.251389,
+        "simultaneous_95_boot_diff_ci": [
+          -0.294444,
+          -0.211111
+        ],
+        "beats_delta_min": false,
+        "reporting_mode": "cost_curve_only"
+      },
+      "fixed_sims32_diagnostic_only": {
+        "vs_uniform_puct_wr": 0.727778,
+        "vs_heuristic_ab_wr": 0.3375
+      },
+      "value_calibration_equal_wall": {
+        "in_distribution": {
+          "n": 777,
+          "brier": 0.127775,
+          "brier_skill": 0.484253,
+          "ece": 0.098359
+        },
+        "held_out": {
+          "n": 1778,
+          "brier": 0.42432,
+          "brier_skill": -0.971108,
+          "ece": 0.458869
+        },
+        "non_diag_overall": {
+          "n": 2555,
+          "brier": 0.334138,
+          "brier_skill": -0.48409,
+          "ece": 0.346849
+        }
+      }
+    }
+  },
+  "allowed_claims": [
+    "All 960 self-play games (mnk_4x4_3, ring_6 only) and 1656 arena games (1440 non-diag, 216 excluded mnk_3x3_3_diagnostic) in production/rc2/validation/A1/arena.jsonl replay with 0 illegal moves, valid openings, and exact alternating-color pairing across 6 independent L1 CPU training seeds.",
+    "On CPU with 100% of training and evaluation wall time charged, az_net_puct matched uniform_puct within [0.95, 1.05] on 6/6 seeds (ratios 0.997283..1.000711, median ratio 1.001614, p90 ratio 1.000754) and scored 0.384722 (128W/21D/211L, simultaneous 95% bootstrap diff CI [-0.168056, -0.0625]), failing to clear +0.05 superiority.",
+    "On CPU against iterative-deepening heuristic_ab, all 6 seeds exceeded the [0.95, 1.05] band (ratios 1.386001..1.497528, median ratio 1.409189, p90 ratio 1.468365) because heuristic_ab exits early on exact-solved subtrees (ring_6 100%, ring_8 95.1%); those runs are honestly retained as cost_curve_only / time_unmatched_invalid_for_superiority (0.251389, 82W/17D/261L).",
+    "Held-out value calibration degrades substantially relative to in-distribution (Brier 0.42432, skill -0.971108, ECE 0.458869 vs Brier 0.127775, skill 0.484253, ECE 0.098359)."
+  ],
+  "disallowed_claims": [
+    "Do not claim A1 confirms self-play superiority above +0.05 over uniform_puct or heuristic_ab on CPU.",
+    "Do not substitute fixed-simulation (sims=32) wins over uniform_puct (0.727778) for failed equal-wall-time gating.",
+    "Do not treat cost_curve_only heuristic_ab comparisons (ratios 1.386..1.498) as time-matched superiority evidence.",
+    "Do not include mnk_3x3_3_diagnostic results in transfer metrics, CIs, calibration pools, or timing gates.",
+    "Do not claim CUDA/GPU confirmation or default promotion readiness (policies.DEFAULT remains 'direct', DEFAULT_STYLE remains 'mlp', publication remains 'held_before_tag')."
+  ]
+}

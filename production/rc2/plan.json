@@ -198,7 +198,7 @@
       "evidence": "production/rc2/validation/A1/arena.jsonl",
       "accept": "장치별 비용 통과, 승무패·보정·시간 및 게임별 미학습 분포 공개, 진단판 제외",
       "on_failure": "고정 탐색 수 결과로 대체 금지",
-      "status": "planned"
+      "status": "blocked"
     },
     {
       "id": "Q1",
