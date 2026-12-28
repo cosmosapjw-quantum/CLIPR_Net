@@ -1,0 +1,112 @@
+{
+  "dag_as_archived": {
+    "blocked": [
+      "P1",
+      "P2",
+      "P3",
+      "Z1"
+    ],
+    "publication": "held_before_tag",
+    "ready": [],
+    "remaining": [
+      "P1",
+      "P2",
+      "P3",
+      "Z1"
+    ],
+    "reviewed": 9,
+    "scoped": 9,
+    "total": 22
+  },
+  "host_os": "Debian GNU/Linux 13 (trixie)",
+  "machine": "x86_64",
+  "masks": {
+    "002": {
+      "clipr_net-1.3.0rc2-py3-none-any.whl": {
+        "bytes": true,
+        "members": true
+      },
+      "clipr_net-1.3.0rc2.tar.gz": {
+        "bytes": true,
+        "members": true
+      }
+    },
+    "022": {
+      "clipr_net-1.3.0rc2-py3-none-any.whl": {
+        "bytes": true,
+        "members": true
+      },
+      "clipr_net-1.3.0rc2.tar.gz": {
+        "bytes": true,
+        "members": true
+      }
+    },
+    "077": {
+      "clipr_net-1.3.0rc2-py3-none-any.whl": {
+        "bytes": true,
+        "members": true
+      },
+      "clipr_net-1.3.0rc2.tar.gz": {
+        "bytes": true,
+        "members": true
+      }
+    }
+  },
+  "package": {
+    "commit": "57c5cf95479345f3bedc09e1db4f53dd1164d90e",
+    "files": {
+      "clipr_net-1.3.0rc2-py3-none-any.whl": {
+        "bytes": 197164,
+        "sha256": "ddbb5c8af63828f3d930048beae8d9f35e6903e93ad8df27eeb1fe2b68c74c90"
+      },
+      "clipr_net-1.3.0rc2.tar.gz": {
+        "bytes": 449870,
+        "sha256": "9be96554d986161410b35b72a533e4684c5b8257e53ebcd15db41eaa4b46675e"
+      }
+    },
+    "modules": 29,
+    "python": "3.12.13",
+    "setuptools": "84.2.1",
+    "source_date_epoch": 1798360456,
+    "source_files": 110,
+    "uv": "uv 0.13.14 (x86_64-unknown-linux-gnu)",
+    "version": "1.3.0rc2",
+    "zlib": "1.3.2"
+  },
+  "pilot_replay_matches": true,
+  "pilot_replay_sha256": "e737f883447ffbe2f7945980b18290b9d0d55da7c2be8b9fcbdc98bd2d1c4488",
+  "python": "3.12.13",
+  "restoration": {
+    "all_file_list_sha256": "e77595018c0dcd262269a3bc8c155564f377b501507af862e3a89d17e77ea30a",
+    "archive_sha256": "2ef26f8159706dc0547804388684348d5ace304f1c80f0f2b1526b444ae28f2e",
+    "bytes": 12111057,
+    "commit": "09ab17764492b7a0ea4e7f2f806f32fe91f70c6d",
+    "covered": 489,
+    "crc_ok": true,
+    "direct_git_blob_comparison_mismatches": 0,
+    "durable_copy_created": false,
+    "manifest_hash": "191157053da625eb8ec64bd2977628399d4a14d879c17ba94287b766b8be7f6e",
+    "mode": "Temporary reconstruction from pinned backup-source Git data; digest equals the P3 ZIP record. The physical disk and transfer path were not tested here.",
+    "npz": 3,
+    "original_ssh_path_tested": false,
+    "sdists": 12,
+    "tracked": 490,
+    "tree": "0bd61642f86a24cfcd3f169f493bef23cddffd7c",
+    "wheels": 12,
+    "workstation_digest_matches": true,
+    "workstation_zip_digest_reported_separately": "2ef26f8159706dc0547804388684348d5ace304f1c80f0f2b1526b444ae28f2e"
+  },
+  "snapshot": {
+    "all_file_list_sha256": "ed1fabcc44510a6bf733a401b778c93bea7aa4d9373e18efa7fde713d346c4fe",
+    "commit": "d4a14c1b1947af5613708a7f0bcf86627a2fd847",
+    "covered": 489,
+    "manifest_hash": "c484174ea1e672d604bd49112dd4aaa6c51af00b7353f60d2161acc66d929061",
+    "npz": 3,
+    "sdists": 12,
+    "tracked": 490,
+    "tree": "826495f005ad81edf3a9a4d7f45e4ae1db718273",
+    "wheels": 12
+  },
+  "uv_wheel_digest": "85c4e2d5f0523ada5960ac12795462083e0b5a28a32498637563704d7bff4632",
+  "zlib": "1.3.2"
+}
