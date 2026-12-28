@@ -1,0 +1,1274 @@
+{
+  "source": "de040118b4edf95d38220046912e2dce00ad4dd428b346d7a4c7cc2cd1d646b6",
+  "python": "3.12.13 (main, Aug  7 2026, 02:25:39) [Clang 22.1.3 ]",
+  "numpy": "2.4.4",
+  "torch": "2.11.0+cu128",
+  "clock": [
+    "cpu",
+    "wall"
+  ],
+  "threads": 1,
+  "ntrain": 768,
+  "ntest": 512,
+  "trials": [
+    {
+      "seed": 1250,
+      "setup": [
+        0.08942032999999983,
+        0.16267643601167947
+      ],
+      "train": [
+        0.058092659999999796,
+        0.05809257799410261
+      ],
+      "training_followups": 2877,
+      "order": [
+        "wide",
+        "fixed",
+        "summary",
+        "roles"
+      ],
+      "fits": {
+        "summary": [
+          0.01094165200000008,
+          0.03213606699137017
+        ],
+        "roles": [
+          0.014041279000000184,
+          0.014042491995496675
+        ]
+      },
+      "records": "a2d8918098ebdc51788b5832ba74452e890ff26e105ddd31246a358398edfcb3",
+      "test": "a463276eb210009f0709e5e5c0e698333ef36500991e9304a42afaaf6409547f",
+      "parity": 132,
+      "weights": {
+        "summary": [
+          1.154782634479817,
+          -1.9384475482347003,
+          0.23434482482909355,
+          1.668151470013968,
+          0.1535350792907044,
+          -3.5460822258282723,
+          1.4628096419476564,
+          -1.0820861151890497
+        ],
+        "roles": [
+          1.1930195670103345,
+          -1.923576536654046,
+          0.23963731304814892,
+          1.7941147083428217,
+          0.0738450013202974,
+          -3.679476462287544,
+          1.0281233531736786,
+          0.5270430110921489
+        ]
+      },
+      "paired": {
+        "changed": 0,
+        "different_gate": 1,
+        "helped": 0,
+        "harmed": 0,
+        "attainable": 34
+      },
+      "stats": {
+        "wide": {
+          "service": [
+            0.0910940469999999,
+            0.09109532900038175
+          ],
+          "full": [
+            0.18051437699999973,
+            0.2537717650120612
+          ],
+          "continuation_calls": 3161,
+          "continuation_visits": 37932,
+          "continuation_edges": 63664,
+          "continuation_reads": 26630,
+          "wins": 265,
+          "wide": 512,
+          "edges": 9619,
+          "reads": 6656,
+          "optimal": 331,
+          "digest": "22edf1a1d336f7622137a95dffe4867f94921fa769906294eb602ee3ec8af793"
+        },
+        "fixed": {
+          "service": [
+            0.09521527099999982,
+            0.09521636497811414
+          ],
+          "full": [
+            0.18463560099999965,
+            0.2578928009897936
+          ],
+          "continuation_calls": 3163,
+          "continuation_visits": 37956,
+          "continuation_edges": 63891,
+          "continuation_reads": 26640,
+          "wins": 273,
+          "wide": 0,
+          "edges": 9609,
+          "reads": 6656,
+          "optimal": 338,
+          "digest": "a2368ec7d9da261014ec7e3f7297304de402dbbe1f1566cc8fecfe1f6be62270"
+        },
+        "summary": {
+          "service": [
+            0.08712077199999957,
+            0.08713020698633045
+          ],
+          "full": [
+            0.24557541399999927,
+            0.3400352879834827
+          ],
+          "continuation_calls": 3162,
+          "continuation_visits": 37944,
+          "continuation_edges": 63843,
+          "continuation_reads": 26635,
+          "wins": 274,
+          "wide": 28,
+          "edges": 9604,
+          "reads": 6656,
+          "optimal": 337,
+          "digest": "fe7ed219a5826144ef6d5233e2b7bd7d6f1170a2d4f62259282957c7c2c944f3"
+        },
+        "roles": {
+          "service": [
+            0.077242735,
+            0.07724388799397275
+          ],
+          "full": [
+            0.2387970039999998,
+            0.3120553939952515
+          ],
+          "continuation_calls": 3162,
+          "continuation_visits": 37944,
+          "continuation_edges": 63843,
+          "continuation_reads": 26635,
+          "wins": 274,
+          "wide": 27,
+          "edges": 9603,
+          "reads": 6656,
+          "optimal": 337,
+          "digest": "66f8c39f6ab07149c2644a318100d6af91cf154c5b586a15d8309191649540a2"
+        }
+      }
+    },
+    {
+      "seed": 1251,
+      "setup": [
+        0.04608015799999965,
+        0.04608106499654241
+      ],
+      "train": [
+        0.06401674600000007,
+        0.06401674199150875
+      ],
+      "training_followups": 2952,
+      "order": [
+        "summary",
+        "roles",
+        "fixed",
+        "wide"
+      ],
+      "fits": {
+        "roles": [
+          0.008112292999999937,
+          0.008113547984976321
+        ],
+        "summary": [
+          0.0072080460000001345,
+          0.007209285016870126
+        ]
+      },
+      "records": "420d6e0c8511f80326cfb3b8e22d3ff71e1ab35eda4f1e73ddda9850471fee11",
+      "test": "6a7ca57e34f85733f19d0ce8fa3a2ec514d2875d1a96f7d9450d95c6c202d56a",
+      "parity": 132,
+      "weights": {
+        "roles": [
+          -0.8566095044941888,
+          1.1535953211265486,
+          -0.07266874376010848,
+          1.3744683181866058,
+          -1.258553411627877,
+          0.2538423759620949,
+          1.9918284722098782,
+          -8.35943228850132
+        ],
+        "summary": [
+          -0.7628232530823073,
+          1.3204593573345536,
+          -0.04511532354037616,
+          1.299386261553838,
+          -1.9147059681746599,
+          0.883963741880037,
+          0.863472218705914,
+          2.1929070244765847
+        ]
+      },
+      "paired": {
+        "changed": 4,
+        "different_gate": 17,
+        "helped": 0,
+        "harmed": 0,
+        "attainable": 31
+      },
+      "stats": {
+        "summary": {
+          "service": [
+            0.08183770700000004,
+            0.08183929798542522
+          ],
+          "full": [
+            0.1991426569999999,
+            0.1991463899903465
+          ],
+          "continuation_calls": 3416,
+          "continuation_visits": 40992,
+          "continuation_edges": 71415,
+          "continuation_reads": 29833,
+          "wins": 272,
+          "wide": 489,
+          "edges": 9952,
+          "reads": 6656,
+          "optimal": 323,
+          "digest": "2d9604a61745380a2c73491bf14762b935dffc94f2208134e168b248b8e75e3d"
+        },
+        "roles": {
+          "service": [
+            0.08274384799999979,
+            0.0827546019863803
+          ],
+          "full": [
+            0.20095304499999944,
+            0.20096595695940778
+          ],
+          "continuation_calls": 3416,
+          "continuation_visits": 40992,
+          "continuation_edges": 71414,
+          "continuation_reads": 29834,
+          "wins": 272,
+          "wide": 476,
+          "edges": 9948,
+          "reads": 6656,
+          "optimal": 322,
+          "digest": "ca0edf16b475d274e67d7ecb5e18652872f8a100e5085370839d60b1991549f1"
+        },
+        "fixed": {
+          "service": [
+            0.07705682600000019,
+            0.07705775697831996
+          ],
+          "full": [
+            0.12313698399999984,
+            0.12313882197486237
+          ],
+          "continuation_calls": 3423,
+          "continuation_visits": 41076,
+          "continuation_edges": 71541,
+          "continuation_reads": 29929,
+          "wins": 267,
+          "wide": 0,
+          "edges": 9944,
+          "reads": 6656,
+          "optimal": 317,
+          "digest": "6fd78510b6231e707cb6bab9a21f2ceda1979a43c8e5cb37700e0c502ad655f1"
+        },
+        "wide": {
+          "service": [
+            0.07516845299999986,
+            0.07516983899404295
+          ],
+          "full": [
+            0.1212486109999995,
+            0.12125090399058536
+          ],
+          "continuation_calls": 3418,
+          "continuation_visits": 41016,
+          "continuation_edges": 71462,
+          "continuation_reads": 29857,
+          "wins": 272,
+          "wide": 512,
+          "edges": 9917,
+          "reads": 6656,
+          "optimal": 323,
+          "digest": "378fbf6e881c004d123dc07b8f916fae55d77dea2350f015ec50b8660efbac1c"
+        }
+      }
+    },
+    {
+      "seed": 1252,
+      "setup": [
+        0.05289077800000008,
+        0.05289145899587311
+      ],
+      "train": [
+        0.056880295000000025,
+        0.05688127697794698
+      ],
+      "training_followups": 2950,
+      "order": [
+        "fixed",
+        "summary",
+        "roles",
+        "wide"
+      ],
+      "fits": {
+        "roles": [
+          0.011466076000000047,
+          0.011467248987173662
+        ],
+        "summary": [
+          0.006932708999999981,
+          0.006934156990610063
+        ]
+      },
+      "records": "910ce3c9d3c44babe34795e0be3b1d9d23945e101890039ae99c494afcf03685",
+      "test": "d4896d65357ec71b9c3ead0e4dd0cbd56def0e3d2b687c6894ebe96363aa1d75",
+      "parity": 132,
+      "weights": {
+        "roles": [
+          -0.022271582974818405,
+          0.6173748764265612,
+          0.2765352944057908,
+          -1.944659181077716,
+          0.48899633454071073,
+          0.859278504000351,
+          0.507368791787568,
+          -6.234928489235489
+        ],
+        "summary": [
+          0.029946083865331485,
+          1.019418643511747,
+          0.3621526341621302,
+          -1.7009935543918544,
+          -0.3583863050635385,
+          1.3976396768595727,
+          -1.4923198547019774,
+          3.028220512641903
+        ]
+      },
+      "paired": {
+        "changed": 0,
+        "different_gate": 20,
+        "helped": 0,
+        "harmed": 0,
+        "attainable": 46
+      },
+      "stats": {
+        "fixed": {
+          "service": [
+            0.07198372699999966,
+            0.07198547897860408
+          ],
+          "full": [
+            0.12487450499999975,
+            0.12487693797447719
+          ],
+          "continuation_calls": 3294,
+          "continuation_visits": 39528,
+          "continuation_edges": 75183,
+          "continuation_reads": 25651,
+          "wins": 272,
+          "wide": 0,
+          "edges": 9947,
+          "reads": 6654,
+          "optimal": 355,
+          "digest": "7eebd41660c29fbc133cd36140682d2fa053bfdeccf4dde29ce102ba23c16daa"
+        },
+        "summary": {
+          "service": [
+            0.08577932299999969,
+            0.08579566198750399
+          ],
+          "full": [
+            0.20248310499999977,
+            0.20250255495193414
+          ],
+          "continuation_calls": 3306,
+          "continuation_visits": 39672,
+          "continuation_edges": 76084,
+          "continuation_reads": 25662,
+          "wins": 272,
+          "wide": 506,
+          "edges": 9750,
+          "reads": 6654,
+          "optimal": 375,
+          "digest": "113d072f5aace27395db7f0a632dfe7d74efca0d8033e6a660f7ecece947de7d"
+        },
+        "roles": {
+          "service": [
+            0.0849308820000001,
+            0.08494522998807952
+          ],
+          "full": [
+            0.20616803100000025,
+            0.20618521494907327
+          ],
+          "continuation_calls": 3306,
+          "continuation_visits": 39672,
+          "continuation_edges": 76084,
+          "continuation_reads": 25662,
+          "wins": 272,
+          "wide": 494,
+          "edges": 9776,
+          "reads": 6654,
+          "optimal": 375,
+          "digest": "8873aac42a424115c2cf6d79dc0b8aa3df9a42a8eb806216fdc0f18300561ba8"
+        },
+        "wide": {
+          "service": [
+            0.07271002000000015,
+            0.07271133697940968
+          ],
+          "full": [
+            0.12560079800000024,
+            0.1256027959752828
+          ],
+          "continuation_calls": 3306,
+          "continuation_visits": 39672,
+          "continuation_edges": 76084,
+          "continuation_reads": 25662,
+          "wins": 272,
+          "wide": 512,
+          "edges": 9747,
+          "reads": 6654,
+          "optimal": 375,
+          "digest": "7ecdc01ea39e45ad283811b78e14c052df4297fe5ef0d1f713dccf0db231b92e"
+        }
+      }
+    },
+    {
+      "seed": 1253,
+      "setup": [
+        0.060598431999999924,
+        0.06059821098460816
+      ],
+      "train": [
+        0.056831683999999605,
+        0.0568325349886436
+      ],
+      "training_followups": 2912,
+      "order": [
+        "roles",
+        "summary",
+        "fixed",
+        "wide"
+      ],
+      "fits": {
+        "summary": [
+          0.008668296000000186,
+          0.008669697999721393
+        ],
+        "roles": [
+          0.008023085000000041,
+          0.008024290000321344
+        ]
+      },
+      "records": "a4f4d813c28cc94619ae9025d8326d2a8a1e2b9936a8621101241b21902116b4",
+      "test": "5c53a9a4a6fbdc4184f0db4090bef84009cc1f699e5d27e552db95b91f4c5765",
+      "parity": 132,
+      "weights": {
+        "summary": [
+          0.026070352828022184,
+          -0.30404232571079914,
+          -0.08803495425339461,
+          0.874389523520246,
+          -0.2194514781150789,
+          -0.6762198789241982,
+          0.5271917804041919,
+          -0.9532185829378326
+        ],
+        "roles": [
+          0.10069924539247593,
+          -0.32870833769417956,
+          -0.07556566618541614,
+          0.6804413281655455,
+          -0.2791288482273681,
+          -0.4823881824410235,
+          -0.020669148938182523,
+          1.1965066026930815
+        ]
+      },
+      "paired": {
+        "changed": 14,
+        "different_gate": 21,
+        "helped": 3,
+        "harmed": 1,
+        "attainable": 82
+      },
+      "stats": {
+        "roles": {
+          "service": [
+            0.0797964069999999,
+            0.07979893201263621
+          ],
+          "full": [
+            0.20524960799999947,
+            0.20525396798620932
+          ],
+          "continuation_calls": 3374,
+          "continuation_visits": 40488,
+          "continuation_edges": 77719,
+          "continuation_reads": 26930,
+          "wins": 268,
+          "wide": 11,
+          "edges": 10363,
+          "reads": 6648,
+          "optimal": 357,
+          "digest": "7a04c32f0f5c7ff7a05a8c9b665ef1b3b22b12b221b7737165569846772c46df"
+        },
+        "summary": {
+          "service": [
+            0.07539963600000021,
+            0.07540120600606315
+          ],
+          "full": [
+            0.20149804799999993,
+            0.2015016499790363
+          ],
+          "continuation_calls": 3370,
+          "continuation_visits": 40440,
+          "continuation_edges": 78002,
+          "continuation_reads": 26824,
+          "wins": 266,
+          "wide": 24,
+          "edges": 10399,
+          "reads": 6648,
+          "optimal": 359,
+          "digest": "ceb8ed6e58af1d1076908822fe681f8c068130f4eb4d76e3272d230a00313393"
+        },
+        "fixed": {
+          "service": [
+            0.06741815899999981,
+            0.06741957500344142
+          ],
+          "full": [
+            0.12801659099999974,
+            0.12801778598804958
+          ],
+          "continuation_calls": 3373,
+          "continuation_visits": 40476,
+          "continuation_edges": 77597,
+          "continuation_reads": 26933,
+          "wins": 271,
+          "wide": 0,
+          "edges": 10355,
+          "reads": 6648,
+          "optimal": 360,
+          "digest": "3202cb30f454407d464b252fe82734a2d0f8cfb04ea05692ecea4e52534faec1"
+        },
+        "wide": {
+          "service": [
+            0.07400586099999984,
+            0.07400654800585471
+          ],
+          "full": [
+            0.13460429299999976,
+            0.13460475899046287
+          ],
+          "continuation_calls": 3351,
+          "continuation_visits": 40212,
+          "continuation_edges": 76311,
+          "continuation_reads": 26901,
+          "wins": 261,
+          "wide": 512,
+          "edges": 10338,
+          "reads": 6648,
+          "optimal": 359,
+          "digest": "a2fe68ba4aa6ff56c2f3889f2603a83471595dbf512215f1f8b6385991835c71"
+        }
+      }
+    },
+    {
+      "seed": 1254,
+      "setup": [
+        0.07035934799999932,
+        0.07036048601730727
+      ],
+      "train": [
+        0.08289345900000011,
+        0.08289435500046238
+      ],
+      "training_followups": 3023,
+      "order": [
+        "fixed",
+        "wide",
+        "roles",
+        "summary"
+      ],
+      "fits": {
+        "roles": [
+          0.013176714999999284,
+          0.013177852990338579
+        ],
+        "summary": [
+          0.007299788000000085,
+          0.0073007379833143204
+        ]
+      },
+      "records": "43d56b6083c68d6f453de568d9aa90d86fa5c121bd13cafa8673ab223e013798",
+      "test": "fb622d8982b99afbc88330a8998eb911ab33e8e16a65a44d630ac2f4aeb209b1",
+      "parity": 132,
+      "weights": {
+        "roles": [
+          0.851740446086699,
+          -1.4673863249726542,
+          -0.25053639000262096,
+          0.7892401447977148,
+          1.9028331803448675,
+          -4.0761936324829415,
+          -0.1519958175384551,
+          5.478192311015149
+        ],
+        "summary": [
+          0.8764870142376472,
+          -1.143015087204562,
+          -0.28081015535924764,
+          1.3699554851742677,
+          1.2395443012993321,
+          -4.261071943879635,
+          -1.796582249588597,
+          5.265039550977132
+        ]
+      },
+      "paired": {
+        "changed": 0,
+        "different_gate": 15,
+        "helped": 0,
+        "harmed": 0,
+        "attainable": 16
+      },
+      "stats": {
+        "fixed": {
+          "service": [
+            0.09627769300000022,
+            0.0962783659924753
+          ],
+          "full": [
+            0.16663704099999954,
+            0.16663885200978257
+          ],
+          "continuation_calls": 3450,
+          "continuation_visits": 41400,
+          "continuation_edges": 81737,
+          "continuation_reads": 26642,
+          "wins": 246,
+          "wide": 0,
+          "edges": 9650,
+          "reads": 6656,
+          "optimal": 343,
+          "digest": "0c3f09eacc8120671ce585108de491e6077a47854ac7aa611dfed981ac7b4c21"
+        },
+        "wide": {
+          "service": [
+            0.07900986100000029,
+            0.07900731099653058
+          ],
+          "full": [
+            0.14936920899999961,
+            0.14936779701383784
+          ],
+          "continuation_calls": 3436,
+          "continuation_visits": 41232,
+          "continuation_edges": 81346,
+          "continuation_reads": 26493,
+          "wins": 254,
+          "wide": 512,
+          "edges": 9699,
+          "reads": 6656,
+          "optimal": 338,
+          "digest": "ae716838319bf520e3963ca264475226208c741633a9d271f623ced25f159f68"
+        },
+        "roles": {
+          "service": [
+            0.08439526700000055,
+            0.0843965669919271
+          ],
+          "full": [
+            0.25082478899999927,
+            0.25082926100003533
+          ],
+          "continuation_calls": 3450,
+          "continuation_visits": 41400,
+          "continuation_edges": 81737,
+          "continuation_reads": 26642,
+          "wins": 246,
+          "wide": 14,
+          "edges": 9650,
+          "reads": 6656,
+          "optimal": 343,
+          "digest": "7aab1102da2fabdc5f8e2332be57b96c5754283d1e6b4712582e8d2e09534e99"
+        },
+        "summary": {
+          "service": [
+            0.08432185000000025,
+            0.08433248501387425
+          ],
+          "full": [
+            0.24487444499999977,
+            0.24488806401495822
+          ],
+          "continuation_calls": 3450,
+          "continuation_visits": 41400,
+          "continuation_edges": 81737,
+          "continuation_reads": 26642,
+          "wins": 246,
+          "wide": 19,
+          "edges": 9650,
+          "reads": 6656,
+          "optimal": 343,
+          "digest": "c0f2ed38a497d145ec53055317cbb93f2be935c780c92ae9607f707eb464f019"
+        }
+      }
+    },
+    {
+      "seed": 1255,
+      "setup": [
+        0.06391522599999977,
+        0.06391560198972002
+      ],
+      "train": [
+        0.0641582930000002,
+        0.06415850098710507
+      ],
+      "training_followups": 2824,
+      "order": [
+        "fixed",
+        "wide",
+        "roles",
+        "summary"
+      ],
+      "fits": {
+        "roles": [
+          0.010629355999999923,
+          0.010630751989083365
+        ],
+        "summary": [
+          0.009675695999999512,
+          0.009677446010755375
+        ]
+      },
+      "records": "30634a8c03559ab45466db476425283f4b1da6b0c8f96d852eadc04f3bdca4ee",
+      "test": "4b667a76defa703ed7aae31cdfee6ac13e46a175dfb503344ef95caa6f081660",
+      "parity": 132,
+      "weights": {
+        "roles": [
+          1.6261201315983556,
+          -2.144665692384512,
+          0.30480879640748887,
+          -1.2790057633124052,
+          1.707538193324083,
+          -2.5050287887150917,
+          0.8281492530833248,
+          -2.334887617809684
+        ],
+        "summary": [
+          1.3403810809569339,
+          -2.1781108525115283,
+          0.26578872268705295,
+          -1.3203286366621885,
+          2.184664520303125,
+          -2.3592733956804612,
+          2.358869891550865,
+          -4.077200050115986
+        ]
+      },
+      "paired": {
+        "changed": 0,
+        "different_gate": 2,
+        "helped": 0,
+        "harmed": 0,
+        "attainable": 48
+      },
+      "stats": {
+        "fixed": {
+          "service": [
+            0.080765435,
+            0.08079671300947666
+          ],
+          "full": [
+            0.14468066099999977,
+            0.14471231499919668
+          ],
+          "continuation_calls": 3272,
+          "continuation_visits": 39264,
+          "continuation_edges": 69916,
+          "continuation_reads": 27491,
+          "wins": 254,
+          "wide": 0,
+          "edges": 9503,
+          "reads": 6656,
+          "optimal": 330,
+          "digest": "55f86c8dbd36f88018f6d59beb40dc37d1ef378f8406c4f7b65396fb67db7710"
+        },
+        "wide": {
+          "service": [
+            0.07159630999999944,
+            0.07162469899049029
+          ],
+          "full": [
+            0.1355115359999992,
+            0.1355403009802103
+          ],
+          "continuation_calls": 3252,
+          "continuation_visits": 39024,
+          "continuation_edges": 69143,
+          "continuation_reads": 27223,
+          "wins": 264,
+          "wide": 512,
+          "edges": 9441,
+          "reads": 6656,
+          "optimal": 333,
+          "digest": "081fb49b5f014337b491bcd0b7fa6872d740b5661b515a0cc3658244b6710d8f"
+        },
+        "roles": {
+          "service": [
+            0.0736195559999997,
+            0.0736201100226026
+          ],
+          "full": [
+            0.2123224309999996,
+            0.21232496498851106
+          ],
+          "continuation_calls": 3273,
+          "continuation_visits": 39276,
+          "continuation_edges": 69841,
+          "continuation_reads": 27487,
+          "wins": 263,
+          "wide": 249,
+          "edges": 9488,
+          "reads": 6656,
+          "optimal": 324,
+          "digest": "b305675f3f62a7b6f64c62b816ada4c32b4213a0e6892244a1b9dda4ccd7e337"
+        },
+        "summary": {
+          "service": [
+            0.07337323500000004,
+            0.07338433500262909
+          ],
+          "full": [
+            0.21112244999999952,
+            0.21113588399020955
+          ],
+          "continuation_calls": 3273,
+          "continuation_visits": 39276,
+          "continuation_edges": 69841,
+          "continuation_reads": 27487,
+          "wins": 263,
+          "wide": 247,
+          "edges": 9488,
+          "reads": 6656,
+          "optimal": 324,
+          "digest": "13bc1cb50394737b35c85deca9577c044581db8fae6935cbe15a93fabf53193f"
+        }
+      }
+    },
+    {
+      "seed": 1256,
+      "setup": [
+        0.05325108500000031,
+        0.05386144600925036
+      ],
+      "train": [
+        0.054708450000000575,
+        0.05470843199873343
+      ],
+      "training_followups": 2919,
+      "order": [
+        "summary",
+        "fixed",
+        "wide",
+        "roles"
+      ],
+      "fits": {
+        "summary": [
+          0.007038647999999981,
+          0.007040057011181489
+        ],
+        "roles": [
+          0.00809578199999983,
+          0.008096967008896172
+        ]
+      },
+      "records": "97553399def6e22ff0de19be78f870da26fe6c21c965214da42e60c4df9e03a3",
+      "test": "00236c98459b85ef9a6853d73b14be36c3a4e4f0e6b3d90bda687f5a37e424c0",
+      "parity": 132,
+      "weights": {
+        "summary": [
+          -0.36504076186251194,
+          0.12003495677307718,
+          -0.023567771218805787,
+          0.044030772119155535,
+          -0.940363700942482,
+          1.6664027116556794,
+          -1.5500764489224157,
+          5.533145903388947
+        ],
+        "roles": [
+          -0.6391268370720508,
+          -0.27592683355532793,
+          -0.14335225013588918,
+          0.20318543657230453,
+          -0.07580160522008768,
+          0.955003033698289,
+          1.6577278753812834,
+          -0.9636347131669356
+        ]
+      },
+      "paired": {
+        "changed": 9,
+        "different_gate": 31,
+        "helped": 1,
+        "harmed": 1,
+        "attainable": 60
+      },
+      "stats": {
+        "summary": {
+          "service": [
+            0.074931007,
+            0.07553710098727606
+          ],
+          "full": [
+            0.18992919000000086,
+            0.19114703600644134
+          ],
+          "continuation_calls": 3407,
+          "continuation_visits": 40884,
+          "continuation_edges": 79620,
+          "continuation_reads": 27286,
+          "wins": 261,
+          "wide": 127,
+          "edges": 10248,
+          "reads": 6656,
+          "optimal": 362,
+          "digest": "5100321f0e54732afdd7c9553f9ba3ce5900d1e062570b5af35604c9c1d9d117"
+        },
+        "fixed": {
+          "service": [
+            0.0691173979999995,
+            0.06911849699099548
+          ],
+          "full": [
+            0.1223684829999998,
+            0.12297994300024584
+          ],
+          "continuation_calls": 3398,
+          "continuation_visits": 40776,
+          "continuation_edges": 78555,
+          "continuation_reads": 27359,
+          "wins": 276,
+          "wide": 0,
+          "edges": 10221,
+          "reads": 6656,
+          "optimal": 378,
+          "digest": "9070fdb3aeb08e77fbb96ddf3acb582877f92eb0ed09aba824623129fa502401"
+        },
+        "wide": {
+          "service": [
+            0.07093989799999978,
+            0.07095248202676885
+          ],
+          "full": [
+            0.12419098300000009,
+            0.1248139280360192
+          ],
+          "continuation_calls": 3400,
+          "continuation_visits": 40800,
+          "continuation_edges": 79487,
+          "continuation_reads": 27208,
+          "wins": 260,
+          "wide": 512,
+          "edges": 10215,
+          "reads": 6656,
+          "optimal": 365,
+          "digest": "2b9ac5b662901277aef7dc869856023111e458c691f1309c821bf3a702b9b516"
+        },
+        "roles": {
+          "service": [
+            0.07799993600000033,
+            0.07800173602299765
+          ],
+          "full": [
+            0.19405525300000104,
+            0.1946685810398776
+          ],
+          "continuation_calls": 3407,
+          "continuation_visits": 40884,
+          "continuation_edges": 79617,
+          "continuation_reads": 27289,
+          "wins": 261,
+          "wide": 148,
+          "edges": 10241,
+          "reads": 6656,
+          "optimal": 362,
+          "digest": "25d400e2b40be11ce0db57a0cf2aebfc1b8e94366220619b0211606295b2b6fa"
+        }
+      }
+    },
+    {
+      "seed": 1257,
+      "setup": [
+        0.05342267700000036,
+        0.053423770994413644
+      ],
+      "train": [
+        0.054660860000000255,
+        0.05467004998354241
+      ],
+      "training_followups": 2945,
+      "order": [
+        "fixed",
+        "roles",
+        "wide",
+        "summary"
+      ],
+      "fits": {
+        "summary": [
+          0.007031504999999605,
+          0.007032281981082633
+        ],
+        "roles": [
+          0.00762993699999992,
+          0.007630720007000491
+        ]
+      },
+      "records": "aa4df7de4bc071387cd0489609592f9a3573962e7d7166fb12e0f93817df0300",
+      "test": "c9fdde2ef8b87d303dbb5783e1ba9cb3fb087eb0f516d13f1091ea73583d49c4",
+      "parity": 132,
+      "weights": {
+        "summary": [
+          0.5041408866346802,
+          -0.7915297614323518,
+          -0.6472932648568606,
+          0.3779460257014202,
+          1.6007365705496666,
+          -2.801495197259165,
+          2.463015487108331,
+          -8.200677382166326
+        ],
+        "roles": [
+          0.14638743228364795,
+          0.21614358683945983,
+          -0.6068812054681152,
+          1.2596326846891641,
+          0.7933862962802599,
+          -2.575948629876691,
+          -0.7634481122076106,
+          -0.436801543179723
+        ]
+      },
+      "paired": {
+        "changed": 35,
+        "different_gate": 195,
+        "helped": 4,
+        "harmed": 2,
+        "attainable": 25
+      },
+      "stats": {
+        "fixed": {
+          "service": [
+            0.06945675399999995,
+            0.06945797600201331
+          ],
+          "full": [
+            0.12287943100000032,
+            0.12288174699642695
+          ],
+          "continuation_calls": 3419,
+          "continuation_visits": 41028,
+          "continuation_edges": 93356,
+          "continuation_reads": 23435,
+          "wins": 283,
+          "wide": 0,
+          "edges": 10816,
+          "reads": 6656,
+          "optimal": 363,
+          "digest": "24f1cf98a4159c2991e99eb154f93a33fa55d175dab2575e87f0371af1769199"
+        },
+        "roles": {
+          "service": [
+            0.07515185100000021,
+            0.07515280798543245
+          ],
+          "full": [
+            0.19086532500000075,
+            0.190877348970389
+          ],
+          "continuation_calls": 3414,
+          "continuation_visits": 40968,
+          "continuation_edges": 93052,
+          "continuation_reads": 23392,
+          "wins": 284,
+          "wide": 346,
+          "edges": 10670,
+          "reads": 6656,
+          "optimal": 368,
+          "digest": "0b0507be0892643d9b990535aea1515c85adf1e964e75b7476408072792c75e7"
+        },
+        "wide": {
+          "service": [
+            0.06859349399999992,
+            0.06905348401051015
+          ],
+          "full": [
+            0.12201617100000028,
+            0.12247725500492379
+          ],
+          "continuation_calls": 3400,
+          "continuation_visits": 40800,
+          "continuation_edges": 92311,
+          "continuation_reads": 23318,
+          "wins": 270,
+          "wide": 512,
+          "edges": 10558,
+          "reads": 6656,
+          "optimal": 367,
+          "digest": "fd0d1fd936bc525198b59553c06e8d12fd133885cef0ed51667930153e8e7b10"
+        },
+        "summary": {
+          "service": [
+            0.07476332199999991,
+            0.07476465601939708
+          ],
+          "full": [
+            0.18987836400000013,
+            0.18989075897843577
+          ],
+          "continuation_calls": 3412,
+          "continuation_visits": 40944,
+          "continuation_edges": 93126,
+          "continuation_reads": 23350,
+          "wins": 282,
+          "wide": 213,
+          "edges": 10756,
+          "reads": 6656,
+          "optimal": 367,
+          "digest": "ee86d12a2e5212fc6e6d509dab1902e33057e5ea375a4b67933d9ef5d480bad8"
+        }
+      }
+    }
+  ],
+  "totals": {
+    "fixed": {
+      "service": [
+        0.6272912629999992,
+        0.6273307279334404
+      ],
+      "full": [
+        1.1172292969999984,
+        1.1911392039328348
+      ],
+      "continuation_calls": 26792,
+      "continuation_visits": 321504,
+      "continuation_edges": 611776,
+      "continuation_reads": 214080,
+      "wins": 2142,
+      "wide": 0,
+      "edges": 80045,
+      "reads": 53238,
+      "optimal": 2784
+    },
+    "wide": {
+      "service": [
+        0.6031179439999992,
+        0.603621029003989
+      ],
+      "full": [
+        1.0930559779999984,
+        1.1674295050033834
+      ],
+      "continuation_calls": 26724,
+      "continuation_visits": 320688,
+      "continuation_edges": 609808,
+      "continuation_reads": 213292,
+      "wins": 2118,
+      "wide": 4096,
+      "edges": 79534,
+      "reads": 53238,
+      "optimal": 2791
+    },
+    "summary": {
+      "service": [
+        0.6375268519999997,
+        0.6381849499884993
+      ],
+      "full": [
+        1.6845036729999991,
+        1.7802476258948445
+      ],
+      "continuation_calls": 26796,
+      "continuation_visits": 321552,
+      "continuation_edges": 613668,
+      "continuation_reads": 213719,
+      "wins": 2136,
+      "wide": 1653,
+      "edges": 79847,
+      "reads": 53238,
+      "optimal": 2790
+    },
+    "roles": {
+      "service": [
+        0.6358804820000006,
+        0.6359138730040286
+      ],
+      "full": [
+        1.6992354859999996,
+        1.7731606898887549
+      ],
+      "continuation_calls": 26802,
+      "continuation_visits": 321624,
+      "continuation_edges": 613307,
+      "continuation_reads": 213871,
+      "wins": 2140,
+      "wide": 1765,
+      "edges": 79739,
+      "reads": 53238,
+      "optimal": 2788
+    }
+  },
+  "roles_minus": {
+    "fixed": {
+      "delta": -0.00048828125,
+      "ci": [
+        -0.011893234750158188,
+        0.010916672250158188
+      ],
+      "ratio": [
+        1.5209370990922038,
+        1.48862591713398
+      ],
+      "matched": false
+    },
+    "wide": {
+      "delta": 0.00537109375,
+      "ci": [
+        -0.005865635879397249,
+        0.01660782337939725
+      ],
+      "ratio": [
+        1.5545731602046113,
+        1.5188588966522787
+      ],
+      "matched": false
+    },
+    "summary": {
+      "delta": 0.0009765625,
+      "ci": [
+        -0.000535165963037559,
+        0.002488290963037559
+      ],
+      "ratio": [
+        1.0087454917648022,
+        0.9960191290790081
+      ],
+      "matched": true
+    }
+  },
+  "paired": {
+    "changed": 62,
+    "different_gate": 302,
+    "helped": 8,
+    "harmed": 4,
+    "attainable": 342
+  }
+}

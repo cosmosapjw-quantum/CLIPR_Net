@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "n": 2,
+      "length": 2,
+      "worlds": 16,
+      "checked_masks": 70,
+      "optimal_counts": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "optimal_scores": [
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      "one_fewer_best": "1/2"
+    },
+    {
+      "n": 4,
+      "length": 0,
+      "worlds": 24,
+      "checked_masks": 15,
+      "optimal_counts": [
+        18,
+        24
+      ],
+      "optimal_scores": [
+        "3/4",
+        "1"
+      ],
+      "one_fewer_best": "1/2"
+    },
+    {
+      "n": 4,
+      "length": 1,
+      "worlds": 576,
+      "checked_masks": 120,
+      "optimal_counts": [
+        360,
+        432,
+        576
+      ],
+      "optimal_scores": [
+        "5/8",
+        "3/4",
+        "1"
+      ],
+      "one_fewer_best": "1/2"
+    },
+    {
+      "n": 4,
+      "length": 2,
+      "worlds": 13824,
+      "checked_masks": 1001,
+      "optimal_counts": [
+        7776,
+        10368,
+        10368,
+        13824
+      ],
+      "optimal_scores": [
+        "9/16",
+        "3/4",
+        "3/4",
+        "1"
+      ],
+      "one_fewer_best": "1/2"
+    }
+  ],
+  "examples": {
+    "shared_action": [
+      "7/8",
+      "7/8"
+    ],
+    "conflicting_actions": [
+      "1/2",
+      "3/4"
+    ],
+    "common_tie": [
+      "5/8",
+      "5/8"
+    ]
+  }
+}

@@ -98,13 +98,15 @@ class Router(nn.Module):
                 lifted=self.decode(a@msg)
                 err=z-lifted
                 h=h+self.correct(torch.tanh(err).mean(1))
+        if name is None:  # Representation probe before the policy layer
+            return h
         logits=self.table(h).reshape(-1,D,D)
         return logits[torch.arange(len(x)),name]
 
 def issue(net,world_,g,short):
     x,path,y,_=world_
     a,b,q=x
-    old={k:v.detach().clone().requires_grad_() for k,v in net.named_parameters()}
+    old={k:v.detach().clone().requires_grad_() for k,v in net.named_parameters() if v.requires_grad}
     i,lp=sample(functional_call(net,old,(a,q)),g)
     if short:
         action=read(y,i)

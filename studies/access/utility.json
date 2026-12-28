@@ -1,0 +1,67 @@
+{
+  "binary_cases": 21875,
+  "exact": [
+    2.25,
+    2.5,
+    2.75
+  ],
+  "runs": [
+    {
+      "n": 128,
+      "drawings": 576,
+      "radius": 2.059269945255379,
+      "avg_raw": [
+        2.25,
+        2.4322916666666665,
+        2.25
+      ],
+      "success": [
+        0.725,
+        0.7432291666666666,
+        0.725
+      ],
+      "certified": 0,
+      "max_error": 1.328125,
+      "beats_true_fixed": 35,
+      "losses_to_fitted_fixed": 0
+    },
+    {
+      "n": 8192,
+      "drawings": 36864,
+      "radius": 0.25740874315692236,
+      "avg_raw": [
+        2.25,
+        2.5,
+        2.25
+      ],
+      "success": [
+        0.725,
+        0.75,
+        0.725
+      ],
+      "certified": 0,
+      "max_error": 0.147705078125,
+      "beats_true_fixed": 48,
+      "losses_to_fitted_fixed": 0
+    },
+    {
+      "n": 262144,
+      "drawings": 1179648,
+      "radius": 0.04550386695574153,
+      "avg_raw": [
+        2.25,
+        2.5,
+        2.5
+      ],
+      "success": [
+        0.725,
+        0.75,
+        0.75
+      ],
+      "certified": 48,
+      "max_error": 0.0251007080078125,
+      "beats_true_fixed": 48,
+      "losses_to_fitted_fixed": 0
+    }
+  ]
+}

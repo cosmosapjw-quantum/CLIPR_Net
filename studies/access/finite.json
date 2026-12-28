@@ -1,0 +1,12 @@
+{
+  "choice": {
+    "missed_by_squares": 12,
+    "rejected": 3300,
+    "tables": 19683
+  },
+  "value": {
+    "missed_by_squares": 3528,
+    "rejected": 208578,
+    "tables": 262144
+  }
+}
