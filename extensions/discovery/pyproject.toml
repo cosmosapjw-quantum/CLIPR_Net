@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clipr-net-discovery"
+version = "0.1.0"
+description = "Paid interaction discovery and selective reply inspection for CLIPR-Net"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=1.26,<3", "torch>=2.2,<3"]
+
+[project.urls]
+Repository = "https://github.com/cosmosapjw-quantum/CLIPR_Net"
+
+[project.scripts]
+clipr-discover = "clipr_discovery.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
