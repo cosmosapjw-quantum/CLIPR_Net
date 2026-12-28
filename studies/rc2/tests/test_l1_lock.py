@@ -74,23 +74,30 @@ def test_lock_artifact_exists_compact_and_byte_deterministic(l1_snapshot: Path):
     regen_b = canonical_json_bytes(build_lock(l1_snapshot))
     assert regen_a == regen_b
 
-    expected = copy.deepcopy(lock)
-    rebuilt = json.loads(regen_a.decode("utf-8"))
-    if (
-        os.environ.get("CUDA_VISIBLE_DEVICES") == ""
-        and expected["environment"]["cuda_available"] is True
-        and rebuilt["environment"]["cuda_available"] is False
-    ):
-        assert rebuilt["environment"]["cudnn_version"] is None
-        assert rebuilt["environment"]["gpu_name"] is None
-        for key in ("cuda_available", "cudnn_version", "gpu_name"):
-            expected["environment"][key] = rebuilt["environment"][key]
-    assert canonical_json_bytes(expected) == regen_a
+    # The protocol is a frozen object. Its historical host identity is
+    # immutable; the live binary, CUDA visibility and package can change.
+    # Check the entire historical file against its Git snapshot AND digest.
+    import hashlib
+    assert raw == (l1_snapshot / LOCK_RELPATH).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == (
+        "5e92affe47fd0813fff394f888b8a92f92d3fd79f78a04ee13346d2bcdd6e96f"
+    )
+    rebuilt = json.loads(regen_a)
+    live_env = rebuilt["environment"]
+    assert live_env["runtime_defaults"] == lock["environment"]["runtime_defaults"]
+    assert set(live_env) == set(lock["environment"])
+    if os.environ.get("CUDA_VISIBLE_DEVICES") == "":
+        assert live_env["cuda_available"] is False
+        assert live_env["cudnn_version"] is None and live_env["gpu_name"] is None
+    # Compare every other byte after substituting only the recorded host.
+    # Live host parity is tested separately in the follow-up drift report.
+    rebuilt["environment"] = lock["environment"]
+    assert canonical_json_bytes(rebuilt) == raw
     assert verify_lock(lock, l1_snapshot)["ok"] is True
 
 
-def test_seed_pools_disjoint_from_all_prior_and_v1_confirm():
-    prior_seeds, summary = extract_prior_seeds(REPO_ROOT)
+def test_seed_pools_disjoint_from_all_prior_and_v1_confirm(l1_snapshot: Path):
+    prior_seeds, summary = extract_prior_seeds(l1_snapshot)
     assert summary["total_unique_prior_seeds"] >= 500
     assert summary["prior_seeds_in_main_block_44010000_44089999"] == []
     assert summary["prior_seed_equals_q1_bootstrap_44009999"] is False

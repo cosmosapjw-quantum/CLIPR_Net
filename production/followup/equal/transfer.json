@@ -1,0 +1,47 @@
+{
+  "binary": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
+  "arms": [
+    "imitation",
+    "terminal"
+  ],
+  "n_games": 2560,
+  "mean_scores": [
+    0.50546875,
+    0.5078125
+  ],
+  "delta": 0.00234375,
+  "ci95_paired_t": [
+    -0.007517375207944868,
+    0.012204875207944868
+  ],
+  "seed_deltas": [
+    0.0234375,
+    0.03125,
+    0.015625,
+    0.015625,
+    0.0,
+    0.0078125,
+    0.0078125,
+    -0.0234375,
+    -0.0234375,
+    0.015625,
+    0.046875,
+    -0.0234375,
+    0.0,
+    0.015625,
+    -0.0078125,
+    0.015625,
+    -0.03125,
+    -0.015625,
+    -0.0234375,
+    0.0
+  ],
+  "mean_run_ms": [
+    469.65778235000005,
+    436.31425375
+  ],
+  "graph_hits": 6417,
+  "fallback_forwards": 0,
+  "default_promotion": false,
+  "scope": "exploratory equal virtual cap, not equal wall time"
+}

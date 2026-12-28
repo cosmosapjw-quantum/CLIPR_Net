@@ -1,0 +1,88 @@
+{
+  "terminal": {
+    "eager": {
+      "recovery_ms": 31.715562,
+      "n": 512,
+      "errors": {
+        "budget_exhausted": 1
+      },
+      "miss_or_error": 4,
+      "client_late": 4,
+      "including_clear_late": 4,
+      "mean_sims": 1439.01171875,
+      "mean_ms": 2.865513064453125,
+      "total_with_clear_ms": 1512.17448,
+      "p90_ms": 5.9301878000000015,
+      "preserved": 510,
+      "on_time_preserved": 508,
+      "worker": {
+        "expired_skips": 0,
+        "live_gpu_forwards": 339,
+        "live_items_evaluated": 1965
+      }
+    },
+    "graph": {
+      "recovery_ms": 0.0,
+      "n": 512,
+      "errors": {},
+      "miss_or_error": 0,
+      "client_late": 0,
+      "including_clear_late": 0,
+      "mean_sims": 1538.75,
+      "mean_ms": 1.443460154296875,
+      "total_with_clear_ms": 788.608711,
+      "p90_ms": 3.359462400000001,
+      "preserved": 512,
+      "on_time_preserved": 512,
+      "worker": {
+        "expired_skips": 0,
+        "live_gpu_forwards": 339,
+        "live_items_evaluated": 1965
+      }
+    },
+    "different_move_or_error": 5
+  },
+  "imitation": {
+    "eager": {
+      "recovery_ms": 127.320643,
+      "n": 512,
+      "errors": {
+        "budget_exhausted": 4
+      },
+      "miss_or_error": 4,
+      "client_late": 4,
+      "including_clear_late": 4,
+      "mean_sims": 1368.732421875,
+      "mean_ms": 3.231347216796875,
+      "total_with_clear_ms": 1708.853482,
+      "p90_ms": 6.3339461,
+      "preserved": 508,
+      "on_time_preserved": 508,
+      "worker": {
+        "expired_skips": 0,
+        "live_gpu_forwards": 339,
+        "live_items_evaluated": 1965
+      }
+    },
+    "graph": {
+      "recovery_ms": 0.0,
+      "n": 512,
+      "errors": {},
+      "miss_or_error": 0,
+      "client_late": 0,
+      "including_clear_late": 0,
+      "mean_sims": 1548.5625,
+      "mean_ms": 1.55864280859375,
+      "total_with_clear_ms": 856.754472,
+      "p90_ms": 3.5690031000000007,
+      "preserved": 512,
+      "on_time_preserved": 512,
+      "worker": {
+        "expired_skips": 0,
+        "live_gpu_forwards": 339,
+        "live_items_evaluated": 1965
+      }
+    },
+    "different_move_or_error": 5
+  }
+}

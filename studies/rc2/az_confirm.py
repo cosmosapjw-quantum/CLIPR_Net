@@ -49,6 +49,7 @@ from clipr_net.game_contract import (
 )
 from clipr_net.games import MNK, Ring, solve
 from clipr_net.search import Search
+from studies.followup.root_value import timed_players, attribute
 from studies.games.az_general import (
     C_PUCT,
     EQ_WALL_CPU_PAIRS,
@@ -124,6 +125,7 @@ DEFAULT_SUMMARY_PATH = REPO_ROOT / "production" / "rc2" / "validation" / "A1" / 
 MAX_AB_DEPTH = 30
 _CODE_FILES: tuple[str, ...] = (
     "studies/rc2/az_confirm.py",
+    "studies/followup/root_value.py",
     "studies/games/az_general.py",
     "studies/rc2/budget_meter.py",
     "src/clipr_net/search.py",
@@ -910,14 +912,15 @@ def _play_wall_slice_for_opponent(
             )
             if gpu:
                 torch_mod.cuda.synchronize(device)
-        clock.az_s += time.perf_counter() - t_az_setup
-
         with eval_ledger.phase("memory_cache", rows=1, work_units=1):
             chk = gev.cross_check_with_pure(game.initial())
             pure_tot += 1
             if chk["match"]:
                 pure_ok += 1
 
+            # The integrity probe cannot prime the first decision for free.
+            cache.drop_all()
+        clock.az_s += time.perf_counter() - t_az_setup
         t_base_setup = time.perf_counter()
         unif_fn = uniform_eval_factory(game)
         clock.base_s += time.perf_counter() - t_base_setup
@@ -931,12 +934,15 @@ def _play_wall_slice_for_opponent(
             for i, opening in enumerate(openings):
                 cap = clock.cap()
                 caps.append(cap)
+                t_setup = time.perf_counter()
+                factory, captured = timed_players(game, gev, EQ_WALL_MOVE_CAP_S, C_PUCT)
+                clock.az_s += time.perf_counter() - t_setup
                 result = _play_paired_matchup(
                     game_name=name,
                     game=game,
                     openings=[opening],
                     pair_offset=i,
-                    make_contender=lambda p, c: Search(game, gev, c_puct=C_PUCT).player(seconds=EQ_WALL_MOVE_CAP_S),
+                    make_contender=factory,
                     make_opponent=lambda p, c, _cap=cap: _make_opponent_timed_player(
                         game, opponent_name, _cap, unif_fn, d_sink, ex_sink
                     ),
@@ -947,10 +953,11 @@ def _play_wall_slice_for_opponent(
                     eval_seed=eval_seed,
                     budget_label=f"az={EQ_WALL_MOVE_CAP_S},base={cap:.6f}",
                     record_sink=local_sink,
-                    capture_v_sink=cal_by_game[name]["v"],
-                    capture_z_sink=cal_by_game[name]["z"],
-                    value_probe_fn=gev,
+                    value_probe_fn=None,
                 )
+                t_record = time.perf_counter()
+                attribute(captured, local_sink[-2:], cal_by_game[name])
+                clock.az_s += time.perf_counter() - t_record
                 clock.charge(result)
                 pairs_done.append(result)
 
@@ -1622,8 +1629,8 @@ def run_device_slice(
 
 def run_a1_confirmation(
     *,
-    arena_path: Path = DEFAULT_ARENA_PATH,
-    summary_path: Path = DEFAULT_SUMMARY_PATH,
+    arena_path: Path = REPO_ROOT / "results/followup/arena.jsonl",
+    summary_path: Path = REPO_ROOT / "results/followup/summary.json",
     gpu_wait_s: float = 5.0,
     allow_cuda: bool = True,
 ) -> dict[str, Any]:
@@ -1832,8 +1839,8 @@ def run_a1_confirmation(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="RC2 A1 general-game self-play confirmation")
-    parser.add_argument("--arena-out", type=Path, default=DEFAULT_ARENA_PATH)
-    parser.add_argument("--summary-out", type=Path, default=DEFAULT_SUMMARY_PATH)
+    parser.add_argument("--arena-out", type=Path, default=REPO_ROOT / "results/followup/arena.jsonl")
+    parser.add_argument("--summary-out", type=Path, default=REPO_ROOT / "results/followup/summary.json")
     parser.add_argument("--gpu-wait-s", type=float, default=5.0)
     parser.add_argument("--cpu-only", action="store_true")
     args = parser.parse_args()

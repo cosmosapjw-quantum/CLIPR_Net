@@ -1,0 +1,92 @@
+{
+  "cpu_only_probe": true,
+  "diff_keys": [
+    "clipr_version",
+    "cuda_available",
+    "cudnn_version",
+    "gpu_name",
+    "quartz_bin"
+  ],
+  "historical": {
+    "clipr_version": "1.3.0rc2.dev0",
+    "cuda_available": true,
+    "cuda_runtime": "12.8",
+    "cudnn_version": 91900,
+    "determinism_env_contract": {
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "gpu_name": "NVIDIA GeForce RTX 3070 Ti",
+    "numpy": "2.4.4",
+    "python": "3.12.13",
+    "python_impl": "CPython",
+    "quartz_bin": {
+      "basename": "mcts_demo",
+      "drift_detected": true,
+      "env_var": "QUARTZ_BIN",
+      "historical_pilot_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+      "historical_pilot_size_bytes": 32090888,
+      "matches_historical_pilot": false,
+      "present": true,
+      "q1_binary_gate": "Q1 MUST confirm or re-qualify QUARTZ_BIN sha256 before execution; do not pool runs from different binary digests.",
+      "sha256": "d7cb9a79180a26226e7678002f03eaebee56c8091f0eb9cb497d7929a46bc345",
+      "size_bytes": 31807232
+    },
+    "runtime_defaults": {
+      "default_style": "mlp",
+      "policies_default": "direct",
+      "quartz_active": false,
+      "quartz_cpu_mode": "observe_only",
+      "quartz_cpu_plus_gpu": false
+    },
+    "scipy": "1.18.0",
+    "torch": "2.11.0+cu128"
+  },
+  "observed": {
+    "clipr_version": "1.3.0rc2",
+    "python": "3.12.13",
+    "python_impl": "CPython",
+    "numpy": "2.4.4",
+    "scipy": "1.18.0",
+    "torch": "2.11.0+cu128",
+    "cuda_available": false,
+    "cuda_runtime": "12.8",
+    "cudnn_version": null,
+    "gpu_name": null,
+    "quartz_bin": {
+      "env_var": "QUARTZ_BIN",
+      "present": true,
+      "basename": "mcts_demo",
+      "size_bytes": 31826720,
+      "sha256": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
+      "historical_pilot_sha256": "09b2386a8388a69db069e0b10e6330c91f0c245d798044881b6e0794c8640400",
+      "historical_pilot_size_bytes": 32090888,
+      "matches_historical_pilot": false,
+      "drift_detected": true,
+      "q1_binary_gate": "Q1 MUST confirm or re-qualify QUARTZ_BIN sha256 before execution; do not pool runs from different binary digests."
+    },
+    "runtime_defaults": {
+      "policies_default": "direct",
+      "default_style": "mlp",
+      "quartz_cpu_mode": "observe_only",
+      "quartz_active": false,
+      "quartz_cpu_plus_gpu": false
+    },
+    "determinism_env_contract": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
+    }
+  },
+  "reused_only_as_diagnostic": [
+    44050001
+  ],
+  "pooled": false
+}

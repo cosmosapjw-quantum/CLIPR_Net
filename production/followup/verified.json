@@ -1,0 +1,36 @@
+{
+  "on_time_preserved": {
+    "deadline": [
+      1000,
+      1023
+    ],
+    "reverse": [
+      1016,
+      1024
+    ]
+  },
+  "standalone_games": 10240,
+  "engine_games": 2560,
+  "cpu_decisions": 21120,
+  "gpu": {
+    "imitation": {
+      "replayed": 4520,
+      "speedup": 2.5647876780692247,
+      "median_change_us": 2.1295000000000064,
+      "per_order_mean_speedups": [
+        2.4734442945529675,
+        2.6594636468050283
+      ]
+    },
+    "terminal": {
+      "replayed": 4520,
+      "speedup": 2.709598741266714,
+      "median_change_us": 2.2390000000000185,
+      "per_order_mean_speedups": [
+        2.6297164331791314,
+        2.7926432685594516
+      ]
+    }
+  },
+  "protocol_match": true
+}
