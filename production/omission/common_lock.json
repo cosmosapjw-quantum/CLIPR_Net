@@ -1,0 +1,30 @@
+{
+  "seeds": [
+    8800101,
+    8800102,
+    8800103,
+    8800104,
+    8800105,
+    8800106,
+    8800107,
+    8800108,
+    8800109,
+    8800110,
+    8800111,
+    8800112
+  ],
+  "states": 384,
+  "pairs": 20,
+  "seconds": 3,
+  "reserve": {
+    "9": {
+      "local": 0.27,
+      "product": 0.27,
+      "unrestricted": 0.23
+    }
+  },
+  "median_ratio": 1.05,
+  "p90_ratio": 1.1,
+  "cpu_cap": 4,
+  "notes": "9x9 four-in-a-row. Pilot 6107 service reserve measured .27026 .26555 .22866. Reuse the three signed contrasts and two cost checks of second_lock. Require all lower bounds positive and both clocks. Follow-up, independent seeds, no pooling. Both list arms use frozen incumbent to break tactical ties. Third unrestricted direct arm uses its own learned ties. Product-only key rotation for audit, after paid decisions."
+}
