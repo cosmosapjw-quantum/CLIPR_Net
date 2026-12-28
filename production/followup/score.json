@@ -1,0 +1,215 @@
+{
+  "fit_plus_load_s": 6.671540757,
+  "training_samples": 6144,
+  "finite_test_boards": 1408,
+  "orbits": 196,
+  "paired": 4224,
+  "decision_calls": 21120,
+  "matched_cap_mismatches": 0,
+  "primary_engineering_screen": false,
+  "break_even_calls": null,
+  "one_four_choice_oracle_gain_over_four": 0.0011837121212121212,
+  "better_low": 5,
+  "better_high": 87,
+  "decision_difference": 282,
+  "distinct_learned_advantage": false,
+  "results": {
+    "one": {
+      "preserve": 0.9656723484848485,
+      "errors": 145,
+      "mean_regret": 0.03622159090909091,
+      "score_by_seed": [
+        0.96875,
+        0.9673295454545454,
+        0.9609375
+      ],
+      "mean_us": 197.09937547348486,
+      "p50_p90_p99_us": [
+        112.0215,
+        346.2017000000001,
+        910.6396799999942
+      ],
+      "sims": 7.238636363636363,
+      "caps": {
+        "1": 4224
+      },
+      "actual_blocks": {
+        "1": 1911,
+        "0": 2313
+      },
+      "saved_time_fraction": -0.0007545653210531591,
+      "change_vs_four": -0.019412878787878788,
+      "vs_four_cluster_sensitivity": [
+        -0.030723360959243735,
+        -0.010037310623174003
+      ],
+      "same_action_as_matched_cap": 4224,
+      "wdl": [
+        13,
+        36,
+        15
+      ],
+      "score": 0.484375,
+      "match_total_with_opponent_ms": 133.781514
+    },
+    "four": {
+      "preserve": 0.9850852272727273,
+      "errors": 63,
+      "mean_regret": 0.016335227272727272,
+      "score_by_seed": [
+        0.9872159090909091,
+        0.9872159090909091,
+        0.9808238636363636
+      ],
+      "mean_us": 196.95076325757574,
+      "p50_p90_p99_us": [
+        112.1365,
+        354.884,
+        832.6337799999789
+      ],
+      "sims": 20.90909090909091,
+      "caps": {
+        "4": 4224
+      },
+      "actual_blocks": {
+        "1": 708,
+        "0": 2313,
+        "4": 1203
+      },
+      "saved_time_fraction": 0.0,
+      "change_vs_four": 0.0,
+      "vs_four_cluster_sensitivity": [
+        0.0,
+        0.0
+      ],
+      "same_action_as_matched_cap": 4224,
+      "wdl": [
+        18,
+        34,
+        12
+      ],
+      "score": 0.546875,
+      "match_total_with_opponent_ms": 130.775651
+    },
+    "learned": {
+      "preserve": 0.9732481060606061,
+      "errors": 113,
+      "mean_regret": 0.028645833333333332,
+      "score_by_seed": [
+        0.9751420454545454,
+        0.9730113636363636,
+        0.9715909090909091
+      ],
+      "mean_us": 227.05060795454546,
+      "p50_p90_p99_us": [
+        112.773,
+        348.05770000000007,
+        882.1465899999959
+      ],
+      "sims": 10.784090909090908,
+      "caps": {
+        "4": 1317,
+        "1": 2907
+      },
+      "actual_blocks": {
+        "1": 1599,
+        "0": 2313,
+        "4": 312
+      },
+      "saved_time_fraction": -0.15282928686904645,
+      "change_vs_four": -0.011837121212121212,
+      "vs_four_cluster_sensitivity": [
+        -0.02153561489767746,
+        -0.0039874524554707556
+      ],
+      "same_action_as_matched_cap": 4224,
+      "wdl": [
+        15,
+        36,
+        13
+      ],
+      "score": 0.515625,
+      "match_total_with_opponent_ms": 134.766066
+    },
+    "stage": {
+      "preserve": 0.9756155303030303,
+      "errors": 103,
+      "mean_regret": 0.026515151515151516,
+      "score_by_seed": [
+        0.9794034090909091,
+        0.9779829545454546,
+        0.9694602272727273
+      ],
+      "mean_us": 193.07112760416666,
+      "p50_p90_p99_us": [
+        112.8585,
+        342.8497,
+        841.9931199999984
+      ],
+      "sims": 9.181818181818182,
+      "caps": {
+        "1": 3933,
+        "4": 291
+      },
+      "actual_blocks": {
+        "1": 1740,
+        "0": 2313,
+        "4": 171
+      },
+      "saved_time_fraction": 0.01969850529766788,
+      "change_vs_four": -0.00946969696969697,
+      "vs_four_cluster_sensitivity": [
+        -0.017313332021971398,
+        -0.002906923966830488
+      ],
+      "same_action_as_matched_cap": 4224,
+      "wdl": [
+        16,
+        34,
+        14
+      ],
+      "score": 0.515625,
+      "match_total_with_opponent_ms": 137.556784
+    },
+    "two": {
+      "preserve": 0.9765625,
+      "errors": 99,
+      "mean_regret": 0.024147727272727272,
+      "score_by_seed": [
+        0.9801136363636364,
+        0.9772727272727273,
+        0.9723011363636364
+      ],
+      "mean_us": 192.4334578598485,
+      "p50_p90_p99_us": [
+        111.9915,
+        344.1857000000001,
+        743.2473599999979
+      ],
+      "sims": 11.795454545454545,
+      "caps": {
+        "2": 4224
+      },
+      "actual_blocks": {
+        "1": 708,
+        "0": 2313,
+        "2": 1203
+      },
+      "saved_time_fraction": 0.02293621676306708,
+      "change_vs_four": -0.008522727272727272,
+      "vs_four_cluster_sensitivity": [
+        -0.014799676534261556,
+        -0.003558655583847568
+      ],
+      "same_action_as_matched_cap": null,
+      "wdl": [
+        14,
+        34,
+        16
+      ],
+      "score": 0.484375,
+      "match_total_with_opponent_ms": 131.009396
+    }
+  },
+  "default_change": false
+}

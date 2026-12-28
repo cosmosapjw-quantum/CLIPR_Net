@@ -1,0 +1,40 @@
+{
+  "arms": [
+    "imitation",
+    "terminal"
+  ],
+  "seeds": [
+    51320001,
+    51320002,
+    51320003,
+    51320004,
+    51320005,
+    51320006,
+    51320007,
+    51320008,
+    51320009,
+    51320010,
+    51320011,
+    51320012,
+    51320013,
+    51320014,
+    51320015,
+    51320016,
+    51320017,
+    51320018,
+    51320019,
+    51320020
+  ],
+  "seed_eval_offset": 20000,
+  "training_games": 256,
+  "pairs": 128,
+  "training_target_ms": 1250,
+  "train_stage_limit_ms": 1400,
+  "total_limit_ms": 1700,
+  "median_ratio_max": 1.05,
+  "p90_ratio_max": 1.1,
+  "estimand": "mean paired score (W + 0.5 D)/games against seeded uniform, greedy policy without search",
+  "criterion": "95% two-sided paired Student interval across twenty independent training seeds above +0.01, all deadlines, same data and timing ratios. No claim about engine Elo.",
+  "order": "reverse arms every second seed, common opening empty, matched opponent draws and colors",
+  "accounting": "warm single CPU thread. Generate positions, learn as many complete batches as possible, serialize, load and play. No padding. No test-time model selection. Charge overrun and keep every pair."
+}

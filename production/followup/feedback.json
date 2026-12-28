@@ -1,0 +1,35 @@
+{
+  "nonuniform": {
+    "legacy": "-23/100",
+    "legacy_candidate": "77/200",
+    "paired": "1/20",
+    "paired_candidate": "7/10",
+    "true": "1/20",
+    "true_candidate": "7/10"
+  },
+  "scope": "Estimator control only. No trained-model or deployment claim.",
+  "simulation": {
+    "delay": 3,
+    "issued": 32768,
+    "legacy_difference": -0.23333740234375,
+    "paired_difference": 0.04994913736977692,
+    "received": 32768,
+    "seed": 28122026
+  },
+  "uniform": {
+    "legacy": "1/20",
+    "legacy_candidate": "21/40",
+    "paired": "1/20",
+    "paired_candidate": "7/10",
+    "true": "1/20",
+    "true_candidate": "7/10"
+  },
+  "zero_effect": {
+    "legacy": "-6/25",
+    "legacy_candidate": "19/50",
+    "paired": "0",
+    "paired_candidate": "13/20",
+    "true": "0",
+    "true_candidate": "13/20"
+  }
+}

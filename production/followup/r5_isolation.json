@@ -1,0 +1,17 @@
+{
+  "archived_batch_max_drift": 1.506840406340082e-07,
+  "archived_off_reconstructions": 2,
+  "corrected_batch_max_drift": 0.0,
+  "corrected_off_reconstructions": 0,
+  "k1_key_gradient_norm": 0.0,
+  "k1_query_gradient_norm": 0.0,
+  "k2_key_gradient_norm": 8.318978546411565e-10,
+  "k2_query_gradient_norm": 6.80704580209429e-10,
+  "mixed_max_drift": 0.0,
+  "mixed_reconstructions": 1,
+  "network_seed": 44050001,
+  "off_max_drift": 0.0,
+  "rows": 2,
+  "scene_seed": 41,
+  "scope": "synthetic frozen R5 weights on CPU, no strength inference"
+}

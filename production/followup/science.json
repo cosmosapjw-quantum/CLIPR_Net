@@ -1,0 +1,161 @@
+{
+  "E2": {
+    "metric": "latent optimal action accuracy, not sampled reward",
+    "n": 64,
+    "role_minus_direct": 0.056579609375000006,
+    "sd": 0.05301315922369403
+  },
+  "E3": {
+    "10": {
+      "all_arms_eligible": false,
+      "ratio_ok": true,
+      "total": 96,
+      "valid": 76
+    },
+    "14": {
+      "all_arms_eligible": false,
+      "ratio_ok": false,
+      "total": 96,
+      "valid": 72
+    },
+    "2": {
+      "all_arms_eligible": true,
+      "ratio_ok": true,
+      "total": 96,
+      "valid": 96
+    },
+    "6": {
+      "all_arms_eligible": true,
+      "ratio_ok": true,
+      "total": 96,
+      "valid": 96
+    }
+  },
+  "J2": {
+    "complementary_xor": {
+      "cheap_proxy": {
+        "accuracy": 0.776169670952691,
+        "paid": 0
+      },
+      "direct_reinvest": {
+        "accuracy": 0.7474822998046875,
+        "paid": 0
+      },
+      "random_bundle_joint": {
+        "accuracy": 0.7186067369249132,
+        "paid": 400
+      }
+    },
+    "disappear_reenter": {
+      "cheap_proxy": {
+        "accuracy": 0.6490105523003472,
+        "paid": 0
+      },
+      "direct_reinvest": {
+        "accuracy": 0.6306449042426215,
+        "paid": 0
+      },
+      "random_bundle_joint": {
+        "accuracy": 0.6196823120117188,
+        "paid": 216
+      }
+    },
+    "median_ratio": 1.1608476048013072,
+    "null": {
+      "cheap_proxy": {
+        "accuracy": 0.5302335951063368,
+        "paid": 0
+      },
+      "direct_reinvest": {
+        "accuracy": 0.528045654296875,
+        "paid": 0
+      },
+      "random_bundle_joint": {
+        "accuracy": 0.5302335951063368,
+        "paid": 0
+      }
+    },
+    "p90_ratio": 1.1659966165461815,
+    "sign_reversal": {
+      "cheap_proxy": {
+        "accuracy": 0.7083799574110243,
+        "paid": 0
+      },
+      "direct_reinvest": {
+        "accuracy": 0.6878865559895834,
+        "paid": 0
+      },
+      "random_bundle_joint": {
+        "accuracy": 0.6668412950303819,
+        "paid": 314
+      }
+    }
+  },
+  "R3": {
+    "mean_mse_excess_over_zero": 0.006650906249999999,
+    "mse_below_zero_predictor": 15,
+    "no_gate_over_half": 128,
+    "rows": 192
+  },
+  "R4": {
+    "all_thresholds_passed": false,
+    "same_S_witness_mean": {
+      "direct_fourth_moment_stat": 1.0,
+      "iterative_role_field": 0.7869466145833334,
+      "nonlinear_mlp_direct": 1.0,
+      "quadratic_S_only": 0.4973958333333333,
+      "r3_autonomous_field_net": 0.73291015625
+    }
+  },
+  "R5": {
+    "long": {
+      "clipr_selective_reentry": {
+        "gate_off_at_end": 18,
+        "mean_first_pass_batches": 51.458333333333336,
+        "mean_sampled_reward": 0.5686848958333334,
+        "mean_updates": 100.25,
+        "regime_cells": 120,
+        "zero_executed_throughout": 0
+      },
+      "direct_quadratic": {
+        "mean_first_pass_batches": 60,
+        "mean_sampled_reward": 0.6316731770833334,
+        "mean_updates": 1420.2083333333333
+      },
+      "learned_role_proj": {
+        "mean_first_pass_batches": 60,
+        "mean_sampled_reward": 0.6360677083333334,
+        "mean_updates": 886.125
+      }
+    },
+    "short": {
+      "clipr_selective_reentry": {
+        "gate_off_at_end": 19,
+        "mean_first_pass_batches": 26.541666666666668,
+        "mean_sampled_reward": 0.5310872395833334,
+        "mean_updates": 55.416666666666664,
+        "regime_cells": 120,
+        "zero_executed_throughout": 0
+      },
+      "direct_quadratic": {
+        "mean_first_pass_batches": 60,
+        "mean_sampled_reward": 0.6201171875,
+        "mean_updates": 733.9583333333334
+      },
+      "learned_role_proj": {
+        "mean_first_pass_batches": 60,
+        "mean_sampled_reward": 0.6324869791666666,
+        "mean_updates": 466.625
+      }
+    }
+  },
+  "frozen_head": "d4a14c1b1947af5613708a7f0bcf86627a2fd847",
+  "scope": "descriptive recount, no new sampling",
+  "source_sha256": {
+    "D1/pub_quality.json": "a60c726dba5825f69f0c0a2dd1ccf3ab8d6baeadeccfbf3aedcb1667753bda50",
+    "J2/joint.jsonl": "54f946e0f4143274636e56c527a9cf7b1e88e9785358790f549497004ebbc413",
+    "R3/roles_train.jsonl": "e8c2a64b4a38bc25a924a791b9de9685d3a737f1989998fb31d1ca8d947cddde",
+    "R4/identification.json": "9f1f04f9d4f33420c43b26e92306478f3457cbcef890d29a3df4359494573e20",
+    "R5/contrasts.jsonl": "8c4d3474e03bc57adec27105a2f124b0a55756db40478b79478cd07d5c8f38c9"
+  }
+}

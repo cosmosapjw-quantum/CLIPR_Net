@@ -1,0 +1,467 @@
+{
+  "Q1": {
+    "games": 2112,
+    "arms": {
+      "timed_base_cpu": {
+        "wdl": [
+          113,
+          76,
+          3
+        ],
+        "score": 0.7864583333333334,
+        "measured_game_move_ms": 622.3827,
+        "aggregate_route_changes_consistent_with_withdrawal": 0,
+        "arm_moves": 592,
+        "srv_misses": 0,
+        "wall_overruns": 0,
+        "fallbacks": 0,
+        "overruns": 0,
+        "withdraw_interventions": 0,
+        "early_stop_interventions": 0,
+        "early_stop_noop": 0,
+        "consequential": 450,
+        "mistakes": 1,
+        "minimax_loss_halfpoints": 1
+      },
+      "cpu_ctrl_active": {
+        "wdl": [
+          113,
+          76,
+          3
+        ],
+        "score": 0.7864583333333334,
+        "measured_game_move_ms": 703.8833,
+        "aggregate_route_changes_consistent_with_withdrawal": 0,
+        "arm_moves": 592,
+        "srv_misses": 0,
+        "wall_overruns": 0,
+        "fallbacks": 0,
+        "overruns": 0,
+        "withdraw_interventions": 31,
+        "early_stop_interventions": 161,
+        "early_stop_noop": 37,
+        "consequential": 450,
+        "mistakes": 1,
+        "minimax_loss_halfpoints": 1
+      },
+      "cpu_ctrl_observe": {
+        "wdl": [
+          113,
+          76,
+          3
+        ],
+        "score": 0.7864583333333334,
+        "measured_game_move_ms": 709.4656,
+        "aggregate_route_changes_consistent_with_withdrawal": 0,
+        "arm_moves": 592,
+        "srv_misses": 0,
+        "wall_overruns": 0,
+        "fallbacks": 0,
+        "overruns": 0,
+        "withdraw_interventions": 0,
+        "early_stop_interventions": 0,
+        "early_stop_noop": 0,
+        "consequential": 450,
+        "mistakes": 1,
+        "minimax_loss_halfpoints": 1
+      },
+      "gpu_pattern": {
+        "wdl": [
+          107,
+          77,
+          8
+        ],
+        "score": 0.7578125,
+        "measured_game_move_ms": 2141.6394,
+        "aggregate_route_changes_consistent_with_withdrawal": 0,
+        "arm_moves": 590,
+        "srv_misses": 22,
+        "wall_overruns": 13,
+        "fallbacks": 0,
+        "overruns": 22,
+        "withdraw_interventions": 0,
+        "early_stop_interventions": 0,
+        "early_stop_noop": 0,
+        "consequential": 449,
+        "mistakes": 13,
+        "minimax_loss_halfpoints": 15
+      },
+      "cpu_plus_gpu_active": {
+        "wdl": [
+          108,
+          77,
+          7
+        ],
+        "score": 0.7630208333333334,
+        "measured_game_move_ms": 2087.3748,
+        "aggregate_route_changes_consistent_with_withdrawal": 39,
+        "arm_moves": 589,
+        "srv_misses": 21,
+        "wall_overruns": 20,
+        "fallbacks": 0,
+        "overruns": 21,
+        "withdraw_interventions": 39,
+        "early_stop_interventions": 168,
+        "early_stop_noop": 33,
+        "consequential": 452,
+        "mistakes": 11,
+        "minimax_loss_halfpoints": 13
+      },
+      "cpu_plus_gpu_observe": {
+        "wdl": [
+          107,
+          77,
+          8
+        ],
+        "score": 0.7578125,
+        "measured_game_move_ms": 2202.0393,
+        "aggregate_route_changes_consistent_with_withdrawal": 0,
+        "arm_moves": 587,
+        "srv_misses": 22,
+        "wall_overruns": 15,
+        "fallbacks": 0,
+        "overruns": 22,
+        "withdraw_interventions": 0,
+        "early_stop_interventions": 0,
+        "early_stop_noop": 0,
+        "consequential": 446,
+        "mistakes": 13,
+        "minimax_loss_halfpoints": 15
+      },
+      "quartz_gen2_ref": {
+        "wdl": [
+          112,
+          77,
+          3
+        ],
+        "score": 0.7838541666666666,
+        "measured_game_move_ms": 1232.6746,
+        "aggregate_route_changes_consistent_with_withdrawal": 0,
+        "arm_moves": 595,
+        "srv_misses": 1,
+        "wall_overruns": 1,
+        "fallbacks": 1,
+        "overruns": 1,
+        "withdraw_interventions": 0,
+        "early_stop_interventions": 0,
+        "early_stop_noop": 0,
+        "consequential": 454,
+        "mistakes": 0,
+        "minimax_loss_halfpoints": 0
+      },
+      "bridge_direct_i64": {
+        "wdl": [
+          99,
+          74,
+          19
+        ],
+        "score": 0.7083333333333334,
+        "measured_game_move_ms": 73.7024,
+        "aggregate_route_changes_consistent_with_withdrawal": 0,
+        "arm_moves": 576,
+        "srv_misses": 0,
+        "wall_overruns": 0,
+        "fallbacks": 0,
+        "overruns": 0,
+        "withdraw_interventions": 0,
+        "early_stop_interventions": 0,
+        "early_stop_noop": 0,
+        "consequential": 407,
+        "mistakes": 39,
+        "minimax_loss_halfpoints": 41
+      },
+      "bridge_cpu_vcb4_i64": {
+        "wdl": [
+          102,
+          75,
+          15
+        ],
+        "score": 0.7265625,
+        "measured_game_move_ms": 75.1125,
+        "aggregate_route_changes_consistent_with_withdrawal": 0,
+        "arm_moves": 603,
+        "srv_misses": 0,
+        "wall_overruns": 0,
+        "fallbacks": 0,
+        "overruns": 0,
+        "withdraw_interventions": 0,
+        "early_stop_interventions": 0,
+        "early_stop_noop": 0,
+        "consequential": 447,
+        "mistakes": 45,
+        "minimax_loss_halfpoints": 51
+      },
+      "bridge_cpu_obs_vcb4_i64": {
+        "wdl": [
+          102,
+          75,
+          15
+        ],
+        "score": 0.7265625,
+        "measured_game_move_ms": 122.4153,
+        "aggregate_route_changes_consistent_with_withdrawal": 0,
+        "arm_moves": 603,
+        "srv_misses": 0,
+        "wall_overruns": 0,
+        "fallbacks": 0,
+        "overruns": 0,
+        "withdraw_interventions": 0,
+        "early_stop_interventions": 0,
+        "early_stop_noop": 0,
+        "consequential": 447,
+        "mistakes": 45,
+        "minimax_loss_halfpoints": 51
+      },
+      "bridge_cpu_act_vcb4_i64": {
+        "wdl": [
+          102,
+          75,
+          15
+        ],
+        "score": 0.7265625,
+        "measured_game_move_ms": 129.5539,
+        "aggregate_route_changes_consistent_with_withdrawal": 9,
+        "arm_moves": 603,
+        "srv_misses": 0,
+        "wall_overruns": 0,
+        "fallbacks": 0,
+        "overruns": 0,
+        "withdraw_interventions": 9,
+        "early_stop_interventions": 205,
+        "early_stop_noop": 39,
+        "consequential": 447,
+        "mistakes": 45,
+        "minimax_loss_halfpoints": 51
+      }
+    },
+    "contrasts": {
+      "cpu_ctrl_active minus timed_base_cpu": {
+        "blocks": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "block_bootstrap_p025_p975": [
+          0.0,
+          0.0
+        ],
+        "two_sided_sign_flip_if_exchangeable": 1.0,
+        "different_games": 0,
+        "first_divergence_minimax": {}
+      },
+      "cpu_ctrl_observe minus timed_base_cpu": {
+        "blocks": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "block_bootstrap_p025_p975": [
+          0.0,
+          0.0
+        ],
+        "two_sided_sign_flip_if_exchangeable": 1.0,
+        "different_games": 0,
+        "first_divergence_minimax": {}
+      },
+      "gpu_pattern minus timed_base_cpu": {
+        "blocks": [
+          -0.0234375,
+          -0.046875,
+          -0.015625
+        ],
+        "mean": -0.028645833333333332,
+        "block_bootstrap_p025_p975": [
+          -0.046875,
+          -0.015625
+        ],
+        "two_sided_sign_flip_if_exchangeable": 0.25,
+        "different_games": 80,
+        "first_divergence_minimax": {
+          "tied": 75,
+          "worse": 5
+        }
+      },
+      "cpu_plus_gpu_active minus gpu_pattern": {
+        "blocks": [
+          0.0078125,
+          0.0078125,
+          0.0
+        ],
+        "mean": 0.005208333333333333,
+        "block_bootstrap_p025_p975": [
+          0.0,
+          0.0078125
+        ],
+        "two_sided_sign_flip_if_exchangeable": 0.5,
+        "different_games": 8,
+        "first_divergence_minimax": {
+          "tied": 8
+        }
+      },
+      "cpu_plus_gpu_observe minus gpu_pattern": {
+        "blocks": [
+          0.0078125,
+          -0.0078125,
+          0.0
+        ],
+        "mean": 0.0,
+        "block_bootstrap_p025_p975": [
+          -0.0078125,
+          0.0078125
+        ],
+        "two_sided_sign_flip_if_exchangeable": 1.0,
+        "different_games": 9,
+        "first_divergence_minimax": {
+          "tied": 8,
+          "worse": 1
+        }
+      },
+      "bridge_cpu_act_vcb4_i64 minus bridge_cpu_vcb4_i64": {
+        "blocks": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "block_bootstrap_p025_p975": [
+          0.0,
+          0.0
+        ],
+        "two_sided_sign_flip_if_exchangeable": 1.0,
+        "different_games": 1,
+        "first_divergence_minimax": {
+          "tied": 1
+        }
+      }
+    },
+    "limitation": "Per-move timing and routing absent from the archive. Route changes are aggregate checks only. Minimax diagnostics are conditional on visited states."
+  },
+  "A1": {
+    "selfplay": 1600,
+    "arena": 2600,
+    "equal_wall": {
+      "cpu vs heuristic_ab": {
+        "wdl": [
+          83,
+          17,
+          260
+        ],
+        "score": 0.25416666666666665,
+        "per_training_seed_score_minus_half": {
+          "blocks": [
+            -0.21666666666666667,
+            -0.30833333333333335,
+            -0.23333333333333334,
+            -0.19166666666666668,
+            -0.25,
+            -0.275
+          ],
+          "mean": -0.24583333333333335,
+          "block_bootstrap_p025_p975": [
+            -0.2777777777777778,
+            -0.21666666666666667
+          ],
+          "two_sided_sign_flip_if_exchangeable": 0.03125
+        },
+        "all_union_residual_charged_to_az_ratios": [
+          1.4656538899137022,
+          1.4697995371124977,
+          1.4024920054963197,
+          1.3894827308410682,
+          1.4191515697563242,
+          1.445575354317907
+        ]
+      },
+      "cpu vs uniform_puct": {
+        "wdl": [
+          119,
+          19,
+          222
+        ],
+        "score": 0.35694444444444445,
+        "per_training_seed_score_minus_half": {
+          "blocks": [
+            -0.125,
+            -0.14166666666666666,
+            -0.1,
+            -0.1,
+            -0.2,
+            -0.19166666666666668
+          ],
+          "mean": -0.14305555555555555,
+          "block_bootstrap_p025_p975": [
+            -0.1763888888888889,
+            -0.11111111111111112
+          ],
+          "two_sided_sign_flip_if_exchangeable": 0.03125
+        },
+        "all_union_residual_charged_to_az_ratios": [
+          1.0033074130072297,
+          1.004979676977151,
+          0.995505170231471,
+          1.0042581590435469,
+          1.0043043080638296,
+          1.0042854371193446
+        ]
+      },
+      "cuda vs heuristic_ab": {
+        "wdl": [
+          33,
+          6,
+          121
+        ],
+        "score": 0.22499999999999998,
+        "per_training_seed_score_minus_half": {
+          "blocks": [
+            -0.3125,
+            -0.3,
+            -0.2125,
+            -0.275
+          ],
+          "mean": -0.275,
+          "block_bootstrap_p025_p975": [
+            -0.30625,
+            -0.234375
+          ],
+          "two_sided_sign_flip_if_exchangeable": 0.125
+        },
+        "all_union_residual_charged_to_az_ratios": [
+          1.5590992158427395,
+          1.4543045498703098,
+          1.408115387668933,
+          1.5168998607026347
+        ]
+      },
+      "cuda vs uniform_puct": {
+        "wdl": [
+          42,
+          7,
+          111
+        ],
+        "score": 0.284375,
+        "per_training_seed_score_minus_half": {
+          "blocks": [
+            -0.2375,
+            -0.2375,
+            -0.2,
+            -0.1875
+          ],
+          "mean": -0.215625,
+          "block_bootstrap_p025_p975": [
+            -0.2375,
+            -0.19375
+          ],
+          "two_sided_sign_flip_if_exchangeable": 0.125
+        },
+        "all_union_residual_charged_to_az_ratios": [
+          1.0026826853444513,
+          0.9955912096055647,
+          0.9972439195024784,
+          1.005668449753555
+        ]
+      }
+    }
+  }
+}
