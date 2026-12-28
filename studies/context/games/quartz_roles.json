@@ -1,0 +1,2919 @@
+{
+ "folds": {
+  "g15_to_g15": [
+   {
+    "alive_test": 6,
+    "alive_train": 16,
+    "conditional": {
+     "both": 1,
+     "gain": -0.033007118850946426,
+     "helped": 4,
+     "hurt": 6,
+     "new": 11
+    },
+    "direct": {
+     "both": 0,
+     "gain": -0.02645215019583702,
+     "helped": 4,
+     "hurt": 6,
+     "new": 10
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     9.261998497412664,
+     2.9494809631560974
+    ],
+    "gap": {
+     "both": 3,
+     "gain": -0.03128921240568161,
+     "helped": 5,
+     "hurt": 5,
+     "new": 12
+    },
+    "gap_then_logit": {
+     "both": 3,
+     "gain": -0.03128921240568161,
+     "helped": 5,
+     "hurt": 5,
+     "new": 12
+    },
+    "logit_then_geometry": {
+     "both": 1,
+     "gain": -0.033007118850946426,
+     "helped": 4,
+     "hurt": 6,
+     "new": 11
+    },
+    "n": 126,
+    "oracle": 13,
+    "profiles": {
+     "both": 0,
+     "gain": -0.02645215019583702,
+     "helped": 4,
+     "hurt": 6,
+     "new": 10
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     9.255516829845048,
+     2.953122287958358
+    ],
+    "seed": 291201,
+    "signatures": {
+     "00": 116,
+     "11": 7,
+     "12": 3
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.02645215019583702,
+     "helped": 4,
+     "hurt": 6,
+     "new": 10
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 7,
+    "alive_train": 17,
+    "conditional": {
+     "both": 4,
+     "gain": -0.016947505995631218,
+     "helped": 1,
+     "hurt": 6,
+     "new": 10
+    },
+    "direct": {
+     "both": 0,
+     "gain": -0.015247954055666924,
+     "helped": 2,
+     "hurt": 6,
+     "new": 8
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     7.515971512481172,
+     3.9224776621210116
+    ],
+    "gap": {
+     "both": 3,
+     "gain": -0.020400889217853546,
+     "helped": 1,
+     "hurt": 6,
+     "new": 9
+    },
+    "gap_then_logit": {
+     "both": 3,
+     "gain": -0.020400889217853546,
+     "helped": 1,
+     "hurt": 6,
+     "new": 9
+    },
+    "logit_then_geometry": {
+     "both": 4,
+     "gain": -0.016947505995631218,
+     "helped": 1,
+     "hurt": 6,
+     "new": 10
+    },
+    "n": 128,
+    "oracle": 11,
+    "profiles": {
+     "both": 0,
+     "gain": -0.015247954055666924,
+     "helped": 2,
+     "hurt": 6,
+     "new": 8
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     7.550981675428001,
+     3.9199634437242317
+    ],
+    "seed": 291202,
+    "signatures": {
+     "00": 120,
+     "11": 4,
+     "12": 4
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.015247954055666924,
+     "helped": 2,
+     "hurt": 6,
+     "new": 8
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 5,
+    "alive_train": 18,
+    "conditional": {
+     "both": 3,
+     "gain": 0.0015433207154273987,
+     "helped": 5,
+     "hurt": 5,
+     "new": 11
+    },
+    "direct": {
+     "both": 0,
+     "gain": -0.01037256233394146,
+     "helped": 5,
+     "hurt": 5,
+     "new": 10
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     8.963658093576866,
+     1.965617498458195
+    ],
+    "gap": {
+     "both": 1,
+     "gain": -0.01037256233394146,
+     "helped": 5,
+     "hurt": 5,
+     "new": 10
+    },
+    "gap_then_logit": {
+     "both": 1,
+     "gain": -0.01037256233394146,
+     "helped": 5,
+     "hurt": 5,
+     "new": 10
+    },
+    "logit_then_geometry": {
+     "both": 3,
+     "gain": 0.0015433207154273987,
+     "helped": 5,
+     "hurt": 5,
+     "new": 11
+    },
+    "n": 128,
+    "oracle": 12,
+    "profiles": {
+     "both": 0,
+     "gain": -0.01037256233394146,
+     "helped": 5,
+     "hurt": 5,
+     "new": 10
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     9.007878359155136,
+     1.9718964534650254
+    ],
+    "seed": 291203,
+    "signatures": {
+     "00": 118,
+     "10": 2,
+     "11": 6,
+     "12": 2
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.01037256233394146,
+     "helped": 5,
+     "hurt": 5,
+     "new": 10
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 7,
+    "alive_train": 14,
+    "conditional": {
+     "both": 3,
+     "gain": -0.010550996288657188,
+     "helped": 4,
+     "hurt": 8,
+     "new": 13
+    },
+    "direct": {
+     "both": 1,
+     "gain": -0.00880843959748745,
+     "helped": 4,
+     "hurt": 8,
+     "new": 12
+    },
+    "direct_incoherent": 2,
+    "direct_loss": [
+     10.703262849304926,
+     3.947190398855886
+    ],
+    "gap": {
+     "both": 4,
+     "gain": -0.006876526400446892,
+     "helped": 5,
+     "hurt": 7,
+     "new": 14
+    },
+    "gap_then_logit": {
+     "both": 4,
+     "gain": -0.006876526400446892,
+     "helped": 5,
+     "hurt": 7,
+     "new": 14
+    },
+    "logit_then_geometry": {
+     "both": 3,
+     "gain": -0.010550996288657188,
+     "helped": 4,
+     "hurt": 8,
+     "new": 13
+    },
+    "n": 128,
+    "oracle": 16,
+    "profiles": {
+     "both": 1,
+     "gain": -0.00880843959748745,
+     "helped": 4,
+     "hurt": 8,
+     "new": 12
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     10.737568313914286,
+     3.9482187340481163
+    ],
+    "seed": 291204,
+    "signatures": {
+     "00": 116,
+     "10": 2,
+     "11": 6,
+     "12": 4
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.00880843959748745,
+     "helped": 4,
+     "hurt": 8,
+     "new": 12
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 6,
+    "alive_train": 17,
+    "conditional": {
+     "both": 2,
+     "gain": 0.02742912992835045,
+     "helped": 5,
+     "hurt": 3,
+     "new": 12
+    },
+    "direct": {
+     "both": 0,
+     "gain": 0.021672599017620087,
+     "helped": 5,
+     "hurt": 4,
+     "new": 10
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     9.195757873986254,
+     2.9400256663666613
+    ],
+    "gap": {
+     "both": 1,
+     "gain": 0.024405084550380707,
+     "helped": 5,
+     "hurt": 4,
+     "new": 11
+    },
+    "gap_then_logit": {
+     "both": 1,
+     "gain": 0.024405084550380707,
+     "helped": 5,
+     "hurt": 4,
+     "new": 11
+    },
+    "logit_then_geometry": {
+     "both": 2,
+     "gain": 0.02742912992835045,
+     "helped": 5,
+     "hurt": 3,
+     "new": 12
+    },
+    "n": 128,
+    "oracle": 13,
+    "profiles": {
+     "both": 0,
+     "gain": 0.021672599017620087,
+     "helped": 5,
+     "hurt": 4,
+     "new": 10
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     9.204324854265735,
+     2.9370427142292663
+    ],
+    "seed": 291205,
+    "signatures": {
+     "00": 118,
+     "10": 2,
+     "11": 5,
+     "12": 3
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.021672599017620087,
+     "helped": 5,
+     "hurt": 4,
+     "new": 10
+    },
+    "train": 447
+   },
+   {
+    "alive_test": 4,
+    "alive_train": 15,
+    "conditional": {
+     "both": 3,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "direct": {
+     "both": 0,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     6.643838077794839,
+     0.023989687897116186
+    ],
+    "gap": {
+     "both": 3,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "gap_then_logit": {
+     "both": 3,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "logit_then_geometry": {
+     "both": 3,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "n": 126,
+    "oracle": 7,
+    "profiles": {
+     "both": 0,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     6.658556690680438,
+     0.020219209426619013
+    ],
+    "seed": 291206,
+    "signatures": {
+     "00": 119,
+     "11": 7
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 2,
+    "alive_train": 15,
+    "conditional": {
+     "both": 1,
+     "gain": -0.004998322576284409,
+     "helped": 4,
+     "hurt": 3,
+     "new": 7
+    },
+    "direct": {
+     "both": 0,
+     "gain": -0.004998322576284409,
+     "helped": 4,
+     "hurt": 3,
+     "new": 7
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     6.496756284978143,
+     0.9881073620003745
+    ],
+    "gap": {
+     "both": 2,
+     "gain": -0.015124421566724777,
+     "helped": 3,
+     "hurt": 4,
+     "new": 8
+    },
+    "gap_then_logit": {
+     "both": 2,
+     "gain": -0.015124421566724777,
+     "helped": 3,
+     "hurt": 4,
+     "new": 8
+    },
+    "logit_then_geometry": {
+     "both": 1,
+     "gain": -0.004998322576284409,
+     "helped": 4,
+     "hurt": 3,
+     "new": 7
+    },
+    "n": 126,
+    "oracle": 8,
+    "profiles": {
+     "both": 0,
+     "gain": -0.004998322576284409,
+     "helped": 4,
+     "hurt": 3,
+     "new": 7
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     6.521291760586683,
+     0.9964293536970149
+    ],
+    "seed": 291207,
+    "signatures": {
+     "00": 119,
+     "10": 2,
+     "11": 4,
+     "12": 1
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.004998322576284409,
+     "helped": 4,
+     "hurt": 3,
+     "new": 7
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 6,
+    "alive_train": 14,
+    "conditional": {
+     "both": 3,
+     "gain": -0.015950247645378113,
+     "helped": 6,
+     "hurt": 12,
+     "new": 19
+    },
+    "direct": {
+     "both": 0,
+     "gain": -0.018091265112161636,
+     "helped": 5,
+     "hurt": 13,
+     "new": 19
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     16.942433918508573,
+     1.999650268056936
+    ],
+    "gap": {
+     "both": 1,
+     "gain": -0.018091265112161636,
+     "helped": 5,
+     "hurt": 13,
+     "new": 18
+    },
+    "gap_then_logit": {
+     "both": 1,
+     "gain": -0.018091265112161636,
+     "helped": 5,
+     "hurt": 13,
+     "new": 18
+    },
+    "logit_then_geometry": {
+     "both": 3,
+     "gain": -0.015950247645378113,
+     "helped": 6,
+     "hurt": 12,
+     "new": 19
+    },
+    "n": 126,
+    "oracle": 20,
+    "profiles": {
+     "both": 0,
+     "gain": -0.018091265112161636,
+     "helped": 5,
+     "hurt": 13,
+     "new": 19
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     16.829268334445082,
+     1.9953679074457809
+    ],
+    "seed": 291208,
+    "signatures": {
+     "00": 107,
+     "10": 4,
+     "11": 13,
+     "12": 2
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.018091265112161636,
+     "helped": 5,
+     "hurt": 13,
+     "new": 19
+    },
+    "train": 447
+   }
+  ],
+  "g15_to_o8": [
+   {
+    "alive_test": 13,
+    "alive_train": 16,
+    "conditional": {
+     "both": 8,
+     "gain": 0.13973468542099,
+     "helped": 16,
+     "hurt": 5,
+     "new": 24
+    },
+    "direct": {
+     "both": 0,
+     "gain": 0.06906032934784889,
+     "helped": 13,
+     "hurt": 6,
+     "new": 21
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     18.328602900589672,
+     4.914956481799471
+    ],
+    "gap": {
+     "both": 9,
+     "gain": 0.16081193834543228,
+     "helped": 16,
+     "hurt": 4,
+     "new": 24
+    },
+    "gap_then_logit": {
+     "both": 9,
+     "gain": 0.16081193834543228,
+     "helped": 16,
+     "hurt": 4,
+     "new": 24
+    },
+    "logit_then_geometry": {
+     "both": 8,
+     "gain": 0.13973468542099,
+     "helped": 16,
+     "hurt": 5,
+     "new": 24
+    },
+    "n": 122,
+    "oracle": 26,
+    "profiles": {
+     "both": 0,
+     "gain": 0.06906032934784889,
+     "helped": 13,
+     "hurt": 6,
+     "new": 21
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     18.26739802977591,
+     4.932218509954281
+    ],
+    "seed": 291201,
+    "signatures": {
+     "00": 101,
+     "10": 2,
+     "11": 14,
+     "12": 5
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.06906032934784889,
+     "helped": 13,
+     "hurt": 6,
+     "new": 21
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 11,
+    "alive_train": 17,
+    "conditional": {
+     "both": 7,
+     "gain": 0.1350831352174282,
+     "helped": 12,
+     "hurt": 5,
+     "new": 18
+    },
+    "direct": {
+     "both": 0,
+     "gain": 0.08833299204707146,
+     "helped": 12,
+     "hurt": 6,
+     "new": 18
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     16.042371624668522,
+     2.9048714926147374
+    ],
+    "gap": {
+     "both": 4,
+     "gain": 0.12435448542237282,
+     "helped": 12,
+     "hurt": 6,
+     "new": 20
+    },
+    "gap_then_logit": {
+     "both": 4,
+     "gain": 0.12435448542237282,
+     "helped": 12,
+     "hurt": 6,
+     "new": 20
+    },
+    "logit_then_geometry": {
+     "both": 7,
+     "gain": 0.1350831352174282,
+     "helped": 12,
+     "hurt": 5,
+     "new": 18
+    },
+    "n": 124,
+    "oracle": 21,
+    "profiles": {
+     "both": 0,
+     "gain": 0.08833299204707146,
+     "helped": 12,
+     "hurt": 6,
+     "new": 18
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     15.93097428561007,
+     2.940169026219297
+    ],
+    "seed": 291202,
+    "signatures": {
+     "00": 106,
+     "10": 3,
+     "11": 12,
+     "12": 3
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.08833299204707146,
+     "helped": 12,
+     "hurt": 6,
+     "new": 18
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 9,
+    "alive_train": 18,
+    "conditional": {
+     "both": 4,
+     "gain": 0.19019819935783744,
+     "helped": 13,
+     "hurt": 2,
+     "new": 15
+    },
+    "direct": {
+     "both": 0,
+     "gain": 0.19608527375385165,
+     "helped": 14,
+     "hurt": 2,
+     "new": 16
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     14.39271715762452,
+     0.03338226141208851
+    ],
+    "gap": {
+     "both": 7,
+     "gain": 0.18385462975129485,
+     "helped": 12,
+     "hurt": 2,
+     "new": 14
+    },
+    "gap_then_logit": {
+     "both": 7,
+     "gain": 0.18385462975129485,
+     "helped": 12,
+     "hurt": 2,
+     "new": 14
+    },
+    "logit_then_geometry": {
+     "both": 4,
+     "gain": 0.19019819935783744,
+     "helped": 13,
+     "hurt": 2,
+     "new": 15
+    },
+    "n": 124,
+    "oracle": 16,
+    "profiles": {
+     "both": 0,
+     "gain": 0.19608527375385165,
+     "helped": 14,
+     "hurt": 2,
+     "new": 16
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     14.258578740336416,
+     0.02102722921774597
+    ],
+    "seed": 291203,
+    "signatures": {
+     "00": 108,
+     "10": 1,
+     "11": 15
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.19608527375385165,
+     "helped": 14,
+     "hurt": 2,
+     "new": 16
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 9,
+    "alive_train": 14,
+    "conditional": {
+     "both": 4,
+     "gain": 0.13285008119419217,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "direct": {
+     "both": 2,
+     "gain": 0.11750414129346609,
+     "helped": 7,
+     "hurt": 6,
+     "new": 13
+    },
+    "direct_incoherent": 2,
+    "direct_loss": [
+     11.881823259860324,
+     3.9405633581917483
+    ],
+    "gap": {
+     "both": 5,
+     "gain": 0.10347623657435179,
+     "helped": 6,
+     "hurt": 7,
+     "new": 15
+    },
+    "gap_then_logit": {
+     "both": 5,
+     "gain": 0.10347623657435179,
+     "helped": 6,
+     "hurt": 7,
+     "new": 15
+    },
+    "logit_then_geometry": {
+     "both": 4,
+     "gain": 0.13285008119419217,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "n": 122,
+    "oracle": 17,
+    "profiles": {
+     "both": 1,
+     "gain": 0.11750414129346609,
+     "helped": 7,
+     "hurt": 6,
+     "new": 13
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     11.794106049554053,
+     3.939259872799751
+    ],
+    "seed": 291204,
+    "signatures": {
+     "00": 109,
+     "10": 1,
+     "11": 8,
+     "12": 4
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.11750414129346609,
+     "helped": 7,
+     "hurt": 6,
+     "new": 13
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 13,
+    "alive_train": 17,
+    "conditional": {
+     "both": 6,
+     "gain": 0.11528174096019939,
+     "helped": 13,
+     "hurt": 8,
+     "new": 22
+    },
+    "direct": {
+     "both": 0,
+     "gain": 0.08959491905989125,
+     "helped": 12,
+     "hurt": 9,
+     "new": 21
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     18.437862332539744,
+     1.0133918727025444
+    ],
+    "gap": {
+     "both": 7,
+     "gain": 0.11528174096019939,
+     "helped": 13,
+     "hurt": 8,
+     "new": 22
+    },
+    "gap_then_logit": {
+     "both": 7,
+     "gain": 0.11528174096019939,
+     "helped": 13,
+     "hurt": 8,
+     "new": 22
+    },
+    "logit_then_geometry": {
+     "both": 6,
+     "gain": 0.11528174096019939,
+     "helped": 13,
+     "hurt": 8,
+     "new": 22
+    },
+    "n": 120,
+    "oracle": 22,
+    "profiles": {
+     "both": 0,
+     "gain": 0.08959491905989125,
+     "helped": 12,
+     "hurt": 9,
+     "new": 21
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     18.295881065281254,
+     1.0027366305231413
+    ],
+    "seed": 291205,
+    "signatures": {
+     "00": 99,
+     "10": 2,
+     "11": 18,
+     "12": 1
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.08959491905989125,
+     "helped": 12,
+     "hurt": 9,
+     "new": 21
+    },
+    "train": 447
+   },
+   {
+    "alive_test": 8,
+    "alive_train": 15,
+    "conditional": {
+     "both": 1,
+     "gain": 0.06647172756493092,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "direct": {
+     "both": 0,
+     "gain": 0.06647172756493092,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     13.44210307556096,
+     1.9926624146401335
+    ],
+    "gap": {
+     "both": 6,
+     "gain": 0.11189447529613972,
+     "helped": 9,
+     "hurt": 4,
+     "new": 15
+    },
+    "gap_then_logit": {
+     "both": 6,
+     "gain": 0.11189447529613972,
+     "helped": 9,
+     "hurt": 4,
+     "new": 15
+    },
+    "logit_then_geometry": {
+     "both": 1,
+     "gain": 0.06647172756493092,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "n": 124,
+    "oracle": 17,
+    "profiles": {
+     "both": 0,
+     "gain": 0.06647172756493092,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     13.404708104832665,
+     1.9880535310792722
+    ],
+    "seed": 291206,
+    "signatures": {
+     "00": 109,
+     "10": 2,
+     "11": 11,
+     "12": 2
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.06647172756493092,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 6,
+    "alive_train": 15,
+    "conditional": {
+     "both": 4,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "direct": {
+     "both": 1,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     12.598627439947823,
+     0.04070433849532064
+    ],
+    "gap": {
+     "both": 1,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "gap_then_logit": {
+     "both": 1,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "logit_then_geometry": {
+     "both": 4,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "n": 128,
+    "oracle": 14,
+    "profiles": {
+     "both": 0,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     12.53937519015355,
+     0.028955174539415977
+    ],
+    "seed": 291207,
+    "signatures": {
+     "00": 114,
+     "10": 1,
+     "11": 13
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "train": 446
+   },
+   {
+    "alive_test": 8,
+    "alive_train": 14,
+    "conditional": {
+     "both": 4,
+     "gain": -0.014777227537706494,
+     "helped": 12,
+     "hurt": 7,
+     "new": 22
+    },
+    "direct": {
+     "both": 0,
+     "gain": -0.031569740967825055,
+     "helped": 11,
+     "hurt": 8,
+     "new": 20
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     18.080961332869595,
+     3.927065229250688
+    ],
+    "gap": {
+     "both": 5,
+     "gain": 0.017090382054448128,
+     "helped": 13,
+     "hurt": 7,
+     "new": 22
+    },
+    "gap_then_logit": {
+     "both": 5,
+     "gain": 0.017090382054448128,
+     "helped": 13,
+     "hurt": 7,
+     "new": 22
+    },
+    "logit_then_geometry": {
+     "both": 4,
+     "gain": -0.014777227537706494,
+     "helped": 12,
+     "hurt": 7,
+     "new": 22
+    },
+    "n": 124,
+    "oracle": 23,
+    "profiles": {
+     "both": 0,
+     "gain": -0.031569740967825055,
+     "helped": 11,
+     "hurt": 8,
+     "new": 20
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     17.919802666564497,
+     3.944065024508777
+    ],
+    "seed": 291208,
+    "signatures": {
+     "00": 104,
+     "10": 2,
+     "11": 14,
+     "12": 4
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.031569740967825055,
+     "helped": 11,
+     "hurt": 8,
+     "new": 20
+    },
+    "train": 447
+   }
+  ],
+  "o8_to_g15": [
+   {
+    "alive_test": 6,
+    "alive_train": 33,
+    "conditional": {
+     "both": 2,
+     "gain": -0.03183487430214882,
+     "helped": 4,
+     "hurt": 6,
+     "new": 12
+    },
+    "direct": {
+     "both": 7,
+     "gain": -0.019321758300065994,
+     "helped": 4,
+     "hurt": 5,
+     "new": 10
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     11.192234474419022,
+     2.855553997937264
+    ],
+    "gap": {
+     "both": 3,
+     "gain": -0.03128921240568161,
+     "helped": 5,
+     "hurt": 5,
+     "new": 12
+    },
+    "gap_then_logit": {
+     "both": 3,
+     "gain": -0.03128921240568161,
+     "helped": 5,
+     "hurt": 5,
+     "new": 12
+    },
+    "logit_then_geometry": {
+     "both": 2,
+     "gain": -0.03183487430214882,
+     "helped": 4,
+     "hurt": 6,
+     "new": 12
+    },
+    "n": 126,
+    "oracle": 13,
+    "profiles": {
+     "both": 4,
+     "gain": -0.033007118850946426,
+     "helped": 4,
+     "hurt": 6,
+     "new": 11
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     11.067930609631029,
+     2.8337359250713687
+    ],
+    "seed": 291201,
+    "signatures": {
+     "00": 116,
+     "11": 7,
+     "12": 3
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.02645215019583702,
+     "helped": 4,
+     "hurt": 6,
+     "new": 10
+    },
+    "train": 435
+   },
+   {
+    "alive_test": 7,
+    "alive_train": 31,
+    "conditional": {
+     "both": 3,
+     "gain": -0.020400889217853546,
+     "helped": 1,
+     "hurt": 6,
+     "new": 9
+    },
+    "direct": {
+     "both": 4,
+     "gain": -0.015247954055666924,
+     "helped": 2,
+     "hurt": 6,
+     "new": 8
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     8.890799310704846,
+     3.860077494059205
+    ],
+    "gap": {
+     "both": 3,
+     "gain": -0.020400889217853546,
+     "helped": 1,
+     "hurt": 6,
+     "new": 9
+    },
+    "gap_then_logit": {
+     "both": 3,
+     "gain": -0.020400889217853546,
+     "helped": 1,
+     "hurt": 6,
+     "new": 9
+    },
+    "logit_then_geometry": {
+     "both": 3,
+     "gain": -0.020400889217853546,
+     "helped": 1,
+     "hurt": 6,
+     "new": 9
+    },
+    "n": 128,
+    "oracle": 11,
+    "profiles": {
+     "both": 0,
+     "gain": -0.015247954055666924,
+     "helped": 2,
+     "hurt": 6,
+     "new": 8
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     8.996387533659691,
+     3.8744190184799456
+    ],
+    "seed": 291202,
+    "signatures": {
+     "00": 120,
+     "11": 4,
+     "12": 4
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.015247954055666924,
+     "helped": 2,
+     "hurt": 6,
+     "new": 8
+    },
+    "train": 435
+   },
+   {
+    "alive_test": 5,
+    "alive_train": 35,
+    "conditional": {
+     "both": 2,
+     "gain": 0.0015433207154273987,
+     "helped": 5,
+     "hurt": 5,
+     "new": 11
+    },
+    "direct": {
+     "both": 12,
+     "gain": -0.008380109444260597,
+     "helped": 5,
+     "hurt": 4,
+     "new": 9
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     10.963516485555184,
+     2.14724629108434
+    ],
+    "gap": {
+     "both": 1,
+     "gain": -0.01037256233394146,
+     "helped": 5,
+     "hurt": 5,
+     "new": 10
+    },
+    "gap_then_logit": {
+     "both": 1,
+     "gain": -0.01037256233394146,
+     "helped": 5,
+     "hurt": 5,
+     "new": 10
+    },
+    "logit_then_geometry": {
+     "both": 2,
+     "gain": 0.0015433207154273987,
+     "helped": 5,
+     "hurt": 5,
+     "new": 11
+    },
+    "n": 128,
+    "oracle": 12,
+    "profiles": {
+     "both": 4,
+     "gain": -0.008380109444260597,
+     "helped": 5,
+     "hurt": 4,
+     "new": 9
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     10.88318180768884,
+     2.09916271384858
+    ],
+    "seed": 291203,
+    "signatures": {
+     "00": 118,
+     "10": 2,
+     "11": 6,
+     "12": 2
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.01037256233394146,
+     "helped": 5,
+     "hurt": 5,
+     "new": 10
+    },
+    "train": 435
+   },
+   {
+    "alive_test": 7,
+    "alive_train": 37,
+    "conditional": {
+     "both": 4,
+     "gain": -0.006876526400446892,
+     "helped": 5,
+     "hurt": 7,
+     "new": 14
+    },
+    "direct": {
+     "both": 12,
+     "gain": -0.010550996288657188,
+     "helped": 4,
+     "hurt": 8,
+     "new": 13
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     14.467350528876045,
+     4.028393809507847
+    ],
+    "gap": {
+     "both": 4,
+     "gain": -0.006876526400446892,
+     "helped": 5,
+     "hurt": 7,
+     "new": 14
+    },
+    "gap_then_logit": {
+     "both": 4,
+     "gain": -0.006876526400446892,
+     "helped": 5,
+     "hurt": 7,
+     "new": 14
+    },
+    "logit_then_geometry": {
+     "both": 4,
+     "gain": -0.006876526400446892,
+     "helped": 5,
+     "hurt": 7,
+     "new": 14
+    },
+    "n": 128,
+    "oracle": 16,
+    "profiles": {
+     "both": 8,
+     "gain": -0.00880843959748745,
+     "helped": 4,
+     "hurt": 8,
+     "new": 12
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     14.210203546086065,
+     4.009947780136638
+    ],
+    "seed": 291204,
+    "signatures": {
+     "00": 116,
+     "10": 2,
+     "11": 6,
+     "12": 4
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.00880843959748745,
+     "helped": 4,
+     "hurt": 8,
+     "new": 12
+    },
+    "train": 435
+   },
+   {
+    "alive_test": 6,
+    "alive_train": 36,
+    "conditional": {
+     "both": 1,
+     "gain": 0.024405084550380707,
+     "helped": 5,
+     "hurt": 4,
+     "new": 11
+    },
+    "direct": {
+     "both": 3,
+     "gain": 0.021672599017620087,
+     "helped": 5,
+     "hurt": 4,
+     "new": 10
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     12.692136360798134,
+     3.0326628383388052
+    ],
+    "gap": {
+     "both": 1,
+     "gain": 0.024405084550380707,
+     "helped": 5,
+     "hurt": 4,
+     "new": 11
+    },
+    "gap_then_logit": {
+     "both": 1,
+     "gain": 0.024405084550380707,
+     "helped": 5,
+     "hurt": 4,
+     "new": 11
+    },
+    "logit_then_geometry": {
+     "both": 1,
+     "gain": 0.024405084550380707,
+     "helped": 5,
+     "hurt": 4,
+     "new": 11
+    },
+    "n": 128,
+    "oracle": 13,
+    "profiles": {
+     "both": 0,
+     "gain": 0.021672599017620087,
+     "helped": 5,
+     "hurt": 4,
+     "new": 10
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     12.540306350680707,
+     3.0051337317933875
+    ],
+    "seed": 291205,
+    "signatures": {
+     "00": 118,
+     "10": 2,
+     "11": 5,
+     "12": 3
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.021672599017620087,
+     "helped": 5,
+     "hurt": 4,
+     "new": 10
+    },
+    "train": 434
+   },
+   {
+    "alive_test": 4,
+    "alive_train": 35,
+    "conditional": {
+     "both": 3,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "direct": {
+     "both": 12,
+     "gain": -0.022498607635498047,
+     "helped": 1,
+     "hurt": 5,
+     "new": 6
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     8.689814003234687,
+     0.36745061988337097
+    ],
+    "gap": {
+     "both": 3,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "gap_then_logit": {
+     "both": 3,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "logit_then_geometry": {
+     "both": 3,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "n": 126,
+    "oracle": 7,
+    "profiles": {
+     "both": 7,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     8.692961524669713,
+     0.2763179873074227
+    ],
+    "seed": 291206,
+    "signatures": {
+     "00": 119,
+     "11": 7
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.03241128474473953,
+     "helped": 1,
+     "hurt": 6,
+     "new": 7
+    },
+    "train": 436
+   },
+   {
+    "alive_test": 2,
+    "alive_train": 35,
+    "conditional": {
+     "both": 1,
+     "gain": -0.004998322576284409,
+     "helped": 4,
+     "hurt": 3,
+     "new": 7
+    },
+    "direct": {
+     "both": 11,
+     "gain": -0.005525458604097366,
+     "helped": 3,
+     "hurt": 3,
+     "new": 7
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     7.663467348983154,
+     1.27244677096805
+    ],
+    "gap": {
+     "both": 2,
+     "gain": -0.015124421566724777,
+     "helped": 3,
+     "hurt": 4,
+     "new": 8
+    },
+    "gap_then_logit": {
+     "both": 2,
+     "gain": -0.015124421566724777,
+     "helped": 3,
+     "hurt": 4,
+     "new": 8
+    },
+    "logit_then_geometry": {
+     "both": 1,
+     "gain": -0.004998322576284409,
+     "helped": 4,
+     "hurt": 3,
+     "new": 7
+    },
+    "n": 126,
+    "oracle": 8,
+    "profiles": {
+     "both": 5,
+     "gain": -0.005525458604097366,
+     "helped": 3,
+     "hurt": 3,
+     "new": 7
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     7.70323036602906,
+     1.20120529052487
+    ],
+    "seed": 291207,
+    "signatures": {
+     "00": 119,
+     "10": 2,
+     "11": 4,
+     "12": 1
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.004998322576284409,
+     "helped": 4,
+     "hurt": 3,
+     "new": 7
+    },
+    "train": 435
+   },
+   {
+    "alive_test": 6,
+    "alive_train": 38,
+    "conditional": {
+     "both": 2,
+     "gain": -0.015950247645378113,
+     "helped": 6,
+     "hurt": 12,
+     "new": 19
+    },
+    "direct": {
+     "both": 4,
+     "gain": -0.017759792506694794,
+     "helped": 4,
+     "hurt": 12,
+     "new": 18
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     16.05156003381749,
+     1.9525261806888672
+    ],
+    "gap": {
+     "both": 1,
+     "gain": -0.018091265112161636,
+     "helped": 5,
+     "hurt": 13,
+     "new": 18
+    },
+    "gap_then_logit": {
+     "both": 1,
+     "gain": -0.018091265112161636,
+     "helped": 5,
+     "hurt": 13,
+     "new": 18
+    },
+    "logit_then_geometry": {
+     "both": 2,
+     "gain": -0.015950247645378113,
+     "helped": 6,
+     "hurt": 12,
+     "new": 19
+    },
+    "n": 126,
+    "oracle": 20,
+    "profiles": {
+     "both": 1,
+     "gain": -0.018091265112161636,
+     "helped": 5,
+     "hurt": 13,
+     "new": 19
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     16.07898494838804,
+     1.9360759759710204
+    ],
+    "seed": 291208,
+    "signatures": {
+     "00": 107,
+     "10": 4,
+     "11": 13,
+     "12": 2
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.018091265112161636,
+     "helped": 5,
+     "hurt": 13,
+     "new": 19
+    },
+    "train": 434
+   }
+  ],
+  "o8_to_o8": [
+   {
+    "alive_test": 13,
+    "alive_train": 33,
+    "conditional": {
+     "both": 9,
+     "gain": 0.10922862216830254,
+     "helped": 15,
+     "hurt": 6,
+     "new": 24
+    },
+    "direct": {
+     "both": 1,
+     "gain": 0.06906032934784889,
+     "helped": 13,
+     "hurt": 6,
+     "new": 21
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     17.416886200585417,
+     4.862297982723253
+    ],
+    "gap": {
+     "both": 9,
+     "gain": 0.16081193834543228,
+     "helped": 16,
+     "hurt": 4,
+     "new": 24
+    },
+    "gap_then_logit": {
+     "both": 9,
+     "gain": 0.16081193834543228,
+     "helped": 16,
+     "hurt": 4,
+     "new": 24
+    },
+    "logit_then_geometry": {
+     "both": 9,
+     "gain": 0.10922862216830254,
+     "helped": 15,
+     "hurt": 6,
+     "new": 24
+    },
+    "n": 122,
+    "oracle": 26,
+    "profiles": {
+     "both": 0,
+     "gain": 0.06906032934784889,
+     "helped": 13,
+     "hurt": 6,
+     "new": 21
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     17.427464435611327,
+     4.868003354324818
+    ],
+    "seed": 291201,
+    "signatures": {
+     "00": 101,
+     "10": 2,
+     "11": 14,
+     "12": 5
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.06906032934784889,
+     "helped": 13,
+     "hurt": 6,
+     "new": 21
+    },
+    "train": 435
+   },
+   {
+    "alive_test": 11,
+    "alive_train": 31,
+    "conditional": {
+     "both": 7,
+     "gain": 0.1350831352174282,
+     "helped": 12,
+     "hurt": 5,
+     "new": 18
+    },
+    "direct": {
+     "both": 0,
+     "gain": 0.08833299204707146,
+     "helped": 12,
+     "hurt": 6,
+     "new": 18
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     15.728658706547582,
+     2.9711369720768506
+    ],
+    "gap": {
+     "both": 4,
+     "gain": 0.12435448542237282,
+     "helped": 12,
+     "hurt": 6,
+     "new": 20
+    },
+    "gap_then_logit": {
+     "both": 4,
+     "gain": 0.12435448542237282,
+     "helped": 12,
+     "hurt": 6,
+     "new": 20
+    },
+    "logit_then_geometry": {
+     "both": 7,
+     "gain": 0.1350831352174282,
+     "helped": 12,
+     "hurt": 5,
+     "new": 18
+    },
+    "n": 124,
+    "oracle": 21,
+    "profiles": {
+     "both": 0,
+     "gain": 0.08833299204707146,
+     "helped": 12,
+     "hurt": 6,
+     "new": 18
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     15.61041013704981,
+     2.976271544232772
+    ],
+    "seed": 291202,
+    "signatures": {
+     "00": 106,
+     "10": 3,
+     "11": 12,
+     "12": 3
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.08833299204707146,
+     "helped": 12,
+     "hurt": 6,
+     "new": 18
+    },
+    "train": 435
+   },
+   {
+    "alive_test": 9,
+    "alive_train": 35,
+    "conditional": {
+     "both": 5,
+     "gain": 0.19019819935783744,
+     "helped": 13,
+     "hurt": 2,
+     "new": 15
+    },
+    "direct": {
+     "both": 1,
+     "gain": 0.19608527375385165,
+     "helped": 14,
+     "hurt": 2,
+     "new": 16
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     13.857059649459583,
+     0.046248040186107
+    ],
+    "gap": {
+     "both": 7,
+     "gain": 0.18385462975129485,
+     "helped": 12,
+     "hurt": 2,
+     "new": 14
+    },
+    "gap_then_logit": {
+     "both": 6,
+     "gain": 0.18385462975129485,
+     "helped": 12,
+     "hurt": 2,
+     "new": 14
+    },
+    "logit_then_geometry": {
+     "both": 5,
+     "gain": 0.19019819935783744,
+     "helped": 13,
+     "hurt": 2,
+     "new": 15
+    },
+    "n": 124,
+    "oracle": 16,
+    "profiles": {
+     "both": 1,
+     "gain": 0.19608527375385165,
+     "helped": 14,
+     "hurt": 2,
+     "new": 16
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     13.842143969335263,
+     0.04310293187192924
+    ],
+    "seed": 291203,
+    "signatures": {
+     "00": 108,
+     "10": 1,
+     "11": 15
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.19608527375385165,
+     "helped": 14,
+     "hurt": 2,
+     "new": 16
+    },
+    "train": 435
+   },
+   {
+    "alive_test": 9,
+    "alive_train": 37,
+    "conditional": {
+     "both": 3,
+     "gain": 0.11893613915890455,
+     "helped": 7,
+     "hurt": 6,
+     "new": 14
+    },
+    "direct": {
+     "both": 7,
+     "gain": 0.11750414129346609,
+     "helped": 7,
+     "hurt": 6,
+     "new": 13
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     11.786810798178786,
+     3.949820159869851
+    ],
+    "gap": {
+     "both": 5,
+     "gain": 0.10347623657435179,
+     "helped": 6,
+     "hurt": 7,
+     "new": 15
+    },
+    "gap_then_logit": {
+     "both": 5,
+     "gain": 0.10347623657435179,
+     "helped": 6,
+     "hurt": 7,
+     "new": 15
+    },
+    "logit_then_geometry": {
+     "both": 3,
+     "gain": 0.11893613915890455,
+     "helped": 7,
+     "hurt": 6,
+     "new": 14
+    },
+    "n": 122,
+    "oracle": 17,
+    "profiles": {
+     "both": 3,
+     "gain": 0.11750414129346609,
+     "helped": 7,
+     "hurt": 6,
+     "new": 13
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     11.79511487640587,
+     3.953558280322529
+    ],
+    "seed": 291204,
+    "signatures": {
+     "00": 109,
+     "10": 1,
+     "11": 8,
+     "12": 4
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.11750414129346609,
+     "helped": 7,
+     "hurt": 6,
+     "new": 13
+    },
+    "train": 435
+   },
+   {
+    "alive_test": 13,
+    "alive_train": 36,
+    "conditional": {
+     "both": 6,
+     "gain": 0.11528174096019939,
+     "helped": 13,
+     "hurt": 8,
+     "new": 22
+    },
+    "direct": {
+     "both": 0,
+     "gain": 0.08959491905989125,
+     "helped": 12,
+     "hurt": 9,
+     "new": 21
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     16.71474236935927,
+     1.007987561966911
+    ],
+    "gap": {
+     "both": 7,
+     "gain": 0.11528174096019939,
+     "helped": 13,
+     "hurt": 8,
+     "new": 22
+    },
+    "gap_then_logit": {
+     "both": 5,
+     "gain": 0.11528174096019939,
+     "helped": 13,
+     "hurt": 8,
+     "new": 22
+    },
+    "logit_then_geometry": {
+     "both": 7,
+     "gain": 0.11528174096019939,
+     "helped": 13,
+     "hurt": 8,
+     "new": 22
+    },
+    "n": 120,
+    "oracle": 22,
+    "profiles": {
+     "both": 0,
+     "gain": 0.08959491905989125,
+     "helped": 12,
+     "hurt": 9,
+     "new": 21
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     16.676498791100677,
+     1.0004036400221437
+    ],
+    "seed": 291205,
+    "signatures": {
+     "00": 99,
+     "10": 2,
+     "11": 18,
+     "12": 1
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.08959491905989125,
+     "helped": 12,
+     "hurt": 9,
+     "new": 21
+    },
+    "train": 434
+   },
+   {
+    "alive_test": 8,
+    "alive_train": 35,
+    "conditional": {
+     "both": 1,
+     "gain": 0.06647172756493092,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "direct": {
+     "both": 0,
+     "gain": 0.06647172756493092,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     13.71871899246824,
+     1.9943147608282186
+    ],
+    "gap": {
+     "both": 6,
+     "gain": 0.11189447529613972,
+     "helped": 9,
+     "hurt": 4,
+     "new": 15
+    },
+    "gap_then_logit": {
+     "both": 4,
+     "gain": 0.11189447529613972,
+     "helped": 9,
+     "hurt": 4,
+     "new": 15
+    },
+    "logit_then_geometry": {
+     "both": 1,
+     "gain": 0.06647172756493092,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "n": 124,
+    "oracle": 17,
+    "profiles": {
+     "both": 0,
+     "gain": 0.06647172756493092,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     13.669070231353,
+     1.9930326723002534
+    ],
+    "seed": 291206,
+    "signatures": {
+     "00": 109,
+     "10": 2,
+     "11": 11,
+     "12": 2
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.06647172756493092,
+     "helped": 8,
+     "hurt": 5,
+     "new": 15
+    },
+    "train": 436
+   },
+   {
+    "alive_test": 6,
+    "alive_train": 35,
+    "conditional": {
+     "both": 3,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "direct": {
+     "both": 0,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     12.089338368277867,
+     0.05417013974914863
+    ],
+    "gap": {
+     "both": 1,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "gap_then_logit": {
+     "both": 1,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "logit_then_geometry": {
+     "both": 3,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "n": 128,
+    "oracle": 14,
+    "profiles": {
+     "both": 0,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     12.134319139560228,
+     0.04840873411422986
+    ],
+    "seed": 291207,
+    "signatures": {
+     "00": 114,
+     "10": 1,
+     "11": 13
+    },
+    "split": {
+     "both": 0,
+     "gain": 0.1326227739918977,
+     "helped": 8,
+     "hurt": 6,
+     "new": 14
+    },
+    "train": 435
+   },
+   {
+    "alive_test": 8,
+    "alive_train": 38,
+    "conditional": {
+     "both": 4,
+     "gain": -0.014777227537706494,
+     "helped": 12,
+     "hurt": 7,
+     "new": 22
+    },
+    "direct": {
+     "both": 1,
+     "gain": -0.031569740967825055,
+     "helped": 11,
+     "hurt": 8,
+     "new": 20
+    },
+    "direct_incoherent": 0,
+    "direct_loss": [
+     17.047990549715497,
+     3.945107391344622
+    ],
+    "gap": {
+     "both": 5,
+     "gain": 0.017090382054448128,
+     "helped": 13,
+     "hurt": 7,
+     "new": 22
+    },
+    "gap_then_logit": {
+     "both": 4,
+     "gain": 0.017090382054448128,
+     "helped": 13,
+     "hurt": 7,
+     "new": 22
+    },
+    "logit_then_geometry": {
+     "both": 4,
+     "gain": -0.014777227537706494,
+     "helped": 12,
+     "hurt": 7,
+     "new": 22
+    },
+    "n": 124,
+    "oracle": 23,
+    "profiles": {
+     "both": 1,
+     "gain": -0.031569740967825055,
+     "helped": 11,
+     "hurt": 8,
+     "new": 20
+    },
+    "profiles_incoherent": 0,
+    "profiles_loss": [
+     16.951541674700085,
+     3.9562058815487102
+    ],
+    "seed": 291208,
+    "signatures": {
+     "00": 104,
+     "10": 2,
+     "11": 14,
+     "12": 4
+    },
+    "split": {
+     "both": 0,
+     "gain": -0.031569740967825055,
+     "helped": 11,
+     "hurt": 8,
+     "new": 20
+    },
+    "train": 434
+   }
+  ]
+ },
+ "manifests": {
+  "access": "f0b089f28822de2af42a6154d04841a3b9ff9a8e6a95f854617faf67f9870002",
+  "reply": "16fcb847ccce273aee8323fef63f01c0f75b66826b09b3259403b699bfa4f1f8"
+ },
+ "openings": {
+  "g15": {
+   "excluded_ineligible": 6,
+   "excluded_odd": 2,
+   "test_retained": 1016,
+   "training_retained": 510,
+   "training_unique": 512
+  },
+  "o8": {
+   "excluded_ineligible": 33,
+   "excluded_odd": 3,
+   "test_retained": 988,
+   "training_retained": 497,
+   "training_unique": 512
+  }
+ },
+ "pin": "362a7d2b6ce46e55cade003a487def94212961b7",
+ "summary": {
+  "g15_to_g15": {
+   "alive_test": 43,
+   "conditional": {
+    "both": 20,
+    "gain": -0.08489302545785904,
+    "helped": 30,
+    "hurt": 49,
+    "new": 90,
+    "vs_split": [
+     1,
+     2,
+     1,
+     1,
+     2,
+     0,
+     0,
+     0
+    ]
+   },
+   "direct": {
+    "both": 1,
+    "gain": -0.09470937959849834,
+    "helped": 30,
+    "hurt": 51,
+    "new": 83,
+    "vs_split": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "direct_brier": [
+    0.07453117825594827,
+    0.018441475892630198
+   ],
+   "direct_incoherent": 2,
+   "gap": {
+    "both": 18,
+    "gain": -0.11016107723116875,
+    "helped": 30,
+    "hurt": 50,
+    "new": 89,
+    "vs_split": [
+     2,
+     1,
+     0,
+     2,
+     1,
+     0,
+     1,
+     -1
+    ]
+   },
+   "gap_then_logit": {
+    "both": 18,
+    "gain": -0.11016107723116875,
+    "helped": 30,
+    "hurt": 50,
+    "new": 89,
+    "vs_split": [
+     2,
+     1,
+     0,
+     2,
+     1,
+     0,
+     1,
+     -1
+    ]
+   },
+   "logit_then_geometry": {
+    "both": 20,
+    "gain": -0.08489302545785904,
+    "helped": 30,
+    "hurt": 49,
+    "new": 90,
+    "vs_split": [
+     1,
+     2,
+     1,
+     1,
+     2,
+     0,
+     0,
+     0
+    ]
+   },
+   "n": 1016,
+   "oracle": 100,
+   "profiles": {
+    "both": 1,
+    "gain": -0.09470937959849834,
+    "helped": 30,
+    "hurt": 51,
+    "new": 83,
+    "vs_split": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "profiles_brier": [
+    0.0745722311203941,
+    0.018447106401569303
+   ],
+   "profiles_incoherent": 0,
+   "signatures": {
+    "00": 933,
+    "10": 12,
+    "11": 52,
+    "12": 19
+   },
+   "split": {
+    "both": 0,
+    "gain": -0.09470937959849834,
+    "helped": 30,
+    "hurt": 51,
+    "new": 83,
+    "vs_split": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "g15_to_o8": {
+   "alive_test": 77,
+   "conditional": {
+    "both": 38,
+    "gain": 0.8974651161697693,
+    "helped": 90,
+    "hurt": 43,
+    "new": 145,
+    "vs_split": [
+     3,
+     0,
+     -1,
+     2,
+     1,
+     0,
+     0,
+     2
+    ]
+   },
+   "direct": {
+    "both": 3,
+    "gain": 0.7281024160911329,
+    "helped": 85,
+    "hurt": 48,
+    "new": 138,
+    "vs_split": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "direct_brier": [
+    0.12470148696726836,
+    0.018995543976828674
+   ],
+   "direct_incoherent": 2,
+   "gap": {
+    "both": 44,
+    "gain": 0.9493866623961367,
+    "helped": 89,
+    "hurt": 44,
+    "new": 146,
+    "vs_split": [
+     3,
+     2,
+     -2,
+     2,
+     1,
+     0,
+     0,
+     2
+    ]
+   },
+   "gap_then_logit": {
+    "both": 44,
+    "gain": 0.9493866623961367,
+    "helped": 89,
+    "hurt": 44,
+    "new": 146,
+    "vs_split": [
+     3,
+     2,
+     -2,
+     2,
+     1,
+     0,
+     0,
+     2
+    ]
+   },
+   "logit_then_geometry": {
+    "both": 38,
+    "gain": 0.8974651161697693,
+    "helped": 90,
+    "hurt": 43,
+    "new": 145,
+    "vs_split": [
+     3,
+     0,
+     -1,
+     2,
+     1,
+     0,
+     0,
+     2
+    ]
+   },
+   "n": 988,
+   "oracle": 156,
+   "profiles": {
+    "both": 1,
+    "gain": 0.7281024160911329,
+    "helped": 85,
+    "hurt": 48,
+    "new": 138,
+    "vs_split": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "profiles_brier": [
+    0.12389759527541337,
+    0.01902478238749158
+   ],
+   "profiles_incoherent": 0,
+   "signatures": {
+    "00": 850,
+    "10": 14,
+    "11": 105,
+    "12": 19
+   },
+   "split": {
+    "both": 0,
+    "gain": 0.7281024160911329,
+    "helped": 85,
+    "hurt": 48,
+    "new": 138,
+    "vs_split": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "o8_to_g15": {
+   "alive_test": 43,
+   "conditional": {
+    "both": 18,
+    "gain": -0.0865237396210432,
+    "helped": 31,
+    "hurt": 49,
+    "new": 90,
+    "vs_split": [
+     2,
+     1,
+     1,
+     2,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   "direct": {
+    "both": 65,
+    "gain": -0.07761207781732082,
+    "helped": 28,
+    "hurt": 47,
+    "new": 81,
+    "vs_split": [
+     0,
+     0,
+     -1,
+     1,
+     0,
+     -1,
+     0,
+     -1
+    ]
+   },
+   "direct_brier": [
+    0.08918393557715411,
+    0.019209013781956445
+   ],
+   "direct_incoherent": 0,
+   "gap": {
+    "both": 18,
+    "gain": -0.11016107723116875,
+    "helped": 30,
+    "hurt": 50,
+    "new": 89,
+    "vs_split": [
+     2,
+     1,
+     0,
+     2,
+     1,
+     0,
+     1,
+     -1
+    ]
+   },
+   "gap_then_logit": {
+    "both": 18,
+    "gain": -0.11016107723116875,
+    "helped": 30,
+    "hurt": 50,
+    "new": 89,
+    "vs_split": [
+     2,
+     1,
+     0,
+     2,
+     1,
+     0,
+     1,
+     -1
+    ]
+   },
+   "logit_then_geometry": {
+    "both": 18,
+    "gain": -0.0865237396210432,
+    "helped": 31,
+    "hurt": 49,
+    "new": 90,
+    "vs_split": [
+     2,
+     1,
+     1,
+     2,
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   "n": 1016,
+   "oracle": 100,
+   "profiles": {
+    "both": 29,
+    "gain": -0.09979903139173985,
+    "helped": 29,
+    "hurt": 50,
+    "new": 83,
+    "vs_split": [
+     1,
+     0,
+     -1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "profiles_brier": [
+    0.08875313650278853,
+    0.018933069314107515
+   ],
+   "profiles_incoherent": 0,
+   "signatures": {
+    "00": 933,
+    "10": 12,
+    "11": 52,
+    "12": 19
+   },
+   "split": {
+    "both": 0,
+    "gain": -0.09470937959849834,
+    "helped": 30,
+    "hurt": 51,
+    "new": 83,
+    "vs_split": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "o8_to_o8": {
+   "alive_test": 77,
+   "conditional": {
+    "both": 38,
+    "gain": 0.8530451108817942,
+    "helped": 88,
+    "hurt": 45,
+    "new": 144,
+    "vs_split": [
+     3,
+     0,
+     -1,
+     1,
+     1,
+     0,
+     0,
+     2
+    ]
+   },
+   "direct": {
+    "both": 10,
+    "gain": 0.7281024160911329,
+    "helped": 85,
+    "hurt": 48,
+    "new": 138,
+    "vs_split": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "direct_brier": [
+    0.11979777898238081,
+    0.019059800616138625
+   ],
+   "direct_incoherent": 0,
+   "gap": {
+    "both": 44,
+    "gain": 0.9493866623961367,
+    "helped": 89,
+    "hurt": 44,
+    "new": 146,
+    "vs_split": [
+     3,
+     2,
+     -2,
+     2,
+     1,
+     0,
+     0,
+     2
+    ]
+   },
+   "gap_then_logit": {
+    "both": 38,
+    "gain": 0.9493866623961367,
+    "helped": 89,
+    "hurt": 44,
+    "new": 146,
+    "vs_split": [
+     3,
+     2,
+     -2,
+     2,
+     1,
+     0,
+     0,
+     2
+    ]
+   },
+   "logit_then_geometry": {
+    "both": 39,
+    "gain": 0.8530451108817942,
+    "helped": 88,
+    "hurt": 45,
+    "new": 144,
+    "vs_split": [
+     3,
+     0,
+     -1,
+     1,
+     1,
+     0,
+     0,
+     2
+    ]
+   },
+   "n": 988,
+   "oracle": 156,
+   "profiles": {
+    "both": 5,
+    "gain": 0.7281024160911329,
+    "helped": 85,
+    "hurt": 48,
+    "new": 138,
+    "vs_split": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "profiles_brier": [
+    0.11954105592623104,
+    0.01906780064649533
+   ],
+   "profiles_incoherent": 0,
+   "signatures": {
+    "00": 850,
+    "10": 14,
+    "11": 105,
+    "12": 19
+   },
+   "split": {
+    "both": 0,
+    "gain": 0.7281024160911329,
+    "helped": 85,
+    "hurt": 48,
+    "new": 138,
+    "vs_split": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ }
+}
