@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "date": "2026-12-28",
+  "source_base": "d4a14c1b1947af5613708a7f0bcf86627a2fd847",
+  "target": "Quartz rc-v13 CPU tic-tac-toe only, research adapter, closed-loop policy disabled by default",
+  "binary": "5c1da2fcd75a913df0d5530deafc77d1de83ccef30b7791546bd4b0cea9fbad5",
+  "design": "Held-out decision audit. Uniform over reachable nonterminal boards in the held-out D4 orbits; lexicographically first history per board. Three independent seed passes, randomized arm order, cache cleared before every move. One binary choice and one server action per model per position. Independent game-theoretic valuation only after all calls; no minimax in training or routing.",
+  "split": "sha256(b'crq28'+bytes(canonical_board))[0] % 3 == 0 test, rest train; 0 empty, 1 first, 2 second",
+  "train": "6144 uniform training boards with replacement. 1 or 4 virtual blocks with probability 1/2, uniform chance draw resolution. Frozen direct 16 iterations for continuation both sides. Terminal 1-bit first action reward from acting side. 8-episode feedback lag. No other arm. D4 invariant learned advantage by regression of 2(2a-1)(Y-.5), network 9-24-1 tanh with group average. Adam 0.01, 10 epochs, batch 128. Hard cutoff upper third on training boards. Frozen after fit. No retraining or tuning on held-out states.",
+  "seeds": {
+    "training": 81228001,
+    "eval": [
+      81228101,
+      81228102,
+      81228103
+    ],
+    "games": 81228201
+  },
+  "policies": [
+    "one",
+    "two",
+    "four",
+    "stage",
+    "learned"
+  ],
+  "stage": "four if less than four marks, else one",
+  "estimand": "Paired change in value-preserving move rate vs four, and actual mean all-inclusive warm call latency (policy + clear + RPC) per board. Secondary paired comparisons vs two, one and stage. Per seed and aggregated, weight boards equally. All rows retained. Prospective development only, single fit; report empirical D4-cluster resampling, no population guarantee.",
+  "decision": "For engineering shortlist only require <=1 pp point loss vs four, >=10% mean time saved, zero illegal returns or exceptions, actual reduced work, and report cost crossover with training included. Additionally compare against stage and fixed two; no distinct neural gain unless beats both in score and time. Exact minimax diagnostics are secondary. No equal-budget superiority or default promotion.",
+  "games": "Independent engineering smoke, two-ply uniform openings, 32 seeds x both colors per policy vs direct 64. Report WDL and full cost. No independence from training positions claimed.",
+  "exclusions": "Earlier single-state timing probes used only to establish functioning cap range. No selected outcomes observed for these new runs. No extension to large boards, GPU strength or hard deadlines."
+}
