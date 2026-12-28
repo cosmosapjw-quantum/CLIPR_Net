@@ -1,0 +1,132 @@
+{
+  "direct_k2": {
+    "0": "1/4",
+    "1": "3/8",
+    "2": "1/2",
+    "3": "5/8",
+    "4": "47/64",
+    "5": "105/128",
+    "6": "113/128",
+    "7": "237/256",
+    "8": "977/1024"
+  },
+  "direct_k2_two_delayed": "7/16",
+  "unknown_direct_k2": {
+    "0": "1/4",
+    "1": "1/4",
+    "2": "3/8",
+    "3": "7/16",
+    "4": "17/32",
+    "5": "39/64",
+    "6": "89/128",
+    "7": "199/256",
+    "8": "433/512"
+  },
+  "checks": [
+    {
+      "h": 1,
+      "r": 2,
+      "unknown": false,
+      "full_law_cases": 16,
+      "full_law_accuracy": "1",
+      "four_block_accuracy": "175/256"
+    },
+    {
+      "h": 1,
+      "r": 2,
+      "unknown": true,
+      "full_law_cases": 32,
+      "full_law_accuracy": "1",
+      "four_block_accuracy": "15/32"
+    },
+    {
+      "h": 2,
+      "r": 1,
+      "unknown": false,
+      "full_law_cases": 64,
+      "full_law_accuracy": "7/16",
+      "four_block_accuracy": "4095/32768"
+    },
+    {
+      "h": 2,
+      "r": 1,
+      "unknown": true,
+      "full_law_cases": 128,
+      "full_law_accuracy": "1/4",
+      "four_block_accuracy": "1/16"
+    },
+    {
+      "h": 2,
+      "r": 2,
+      "unknown": false,
+      "full_law_cases": 1024,
+      "full_law_accuracy": "43/64",
+      "four_block_accuracy": "16582735/67108864"
+    },
+    {
+      "h": 2,
+      "r": 2,
+      "unknown": true,
+      "full_law_cases": 2048,
+      "full_law_accuracy": "7/16",
+      "four_block_accuracy": "4095/32768"
+    },
+    {
+      "h": 2,
+      "r": 3,
+      "unknown": false,
+      "full_law_cases": 16384,
+      "full_law_accuracy": "211/256",
+      "four_block_accuracy": "60510935535/137438953472"
+    },
+    {
+      "h": 2,
+      "r": 3,
+      "unknown": true,
+      "full_law_cases": 32768,
+      "full_law_accuracy": "43/64",
+      "four_block_accuracy": "16582735/67108864"
+    },
+    {
+      "h": 3,
+      "r": 2,
+      "unknown": false,
+      "full_law_cases": 36864,
+      "full_law_accuracy": "919/2304",
+      "four_block_accuracy": "1099390077151/9895604649984"
+    },
+    {
+      "h": 3,
+      "r": 2,
+      "unknown": true,
+      "full_law_cases": 73728,
+      "full_law_accuracy": "31/144",
+      "four_block_accuracy": "349525/6291456"
+    }
+  ],
+  "total_true_worlds": 163056,
+  "examples": [
+    {
+      "k": 64,
+      "h": 32,
+      "r": 18,
+      "trials": 72,
+      "paid_reads": 4608,
+      "known_sign": 0.9922299059943451,
+      "unknown_sign": 0.9845401805504312,
+      "direct_upper_bound": "1153/4096",
+      "unknown_direct_bound": "769/4096"
+    },
+    {
+      "k": 64,
+      "h": 32,
+      "r": 19,
+      "trials": 76,
+      "paid_reads": 4864,
+      "known_sign": 0.9961048480755335,
+      "unknown_sign": 0.9922299059943451,
+      "direct_upper_bound": "1217/4096",
+      "unknown_direct_bound": "2435/12288"
+    }
+  ]
+}
