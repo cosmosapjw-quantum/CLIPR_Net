@@ -21,13 +21,13 @@ class SignedInteraction(nn.Module):
         return np.where(out.numpy() >= 0, 1, -1).astype(np.int8)
 
 
-def fit(left, right, outcomes, *, errors=0, method="bands"):
+def fit(left, right, outcomes, *, errors=0, method="bands", check=None):
     """Profile squared loss and train the selected response in one step.
 
     Return (screen result, model or None). The selected binary product has
     square one, so half mean squared error has unit Hessian.
     """
-    result = screen(left, right, outcomes, errors=errors, method=method)
+    result = screen(left, right, outcomes, errors=errors, method=method, check=check)
     c = result.candidate
     if c is None:
         return result, None

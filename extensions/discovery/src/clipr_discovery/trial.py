@@ -71,7 +71,7 @@ def decide(rng, n, c, net, actual, orient, noise, lag):
 
 
 def run(seed, *, K=512, h=128, rows=60, errors=2, noise=0.01,
-        method="bands", condition="stable", lag=2):
+        method="bands", condition="stable", lag=2, check=None):
     """Train, confirm once, then serve. Return the audit after all choices close."""
     start = clock()
     if not (type(K) is type(h) is type(rows) is int and 1 <= h <= K
@@ -87,7 +87,7 @@ def run(seed, *, K=512, h=128, rows=60, errors=2, noise=0.01,
     released = release(answers, secret, lag)
     observed = elapsed(start)
     stamp = clock()
-    screen, net = fit(x, z, released, errors=errors, method=method)
+    screen, net = fit(x, z, released, errors=errors, method=method, check=check)
     fitted = elapsed(stamp)
     pair = screen.candidate
     active = truth if condition != "absent" else None

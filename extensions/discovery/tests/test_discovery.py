@@ -36,7 +36,7 @@ class Check(unittest.TestCase):
                 y[3]=-x[3,:,1]*z[3,:,2]
                 y[3,:d]*=-1
                 expect=oracle(x,z,y,d)
-                for method in ('dense','bands'):
+                for method in ('dense','bands','tiled'):
                     for cap in (1,262144):
                         a=screen(x,z,y,errors=d,method=method,max_hits=cap)
                         self.assertEqual(a.candidate,expect)

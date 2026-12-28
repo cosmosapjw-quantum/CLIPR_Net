@@ -75,18 +75,36 @@ def _dense(x, z):
             return int(i), int(high)
         return int(j), int(low)
 
-def screen(left, right, labels, *, errors=0, method="bands", max_hits=262144):
+def _tiled(x, z, check):
+    """Exhaustive float32 products with bounded output workspace and row-major ties."""
+    a, b = np.ascontiguousarray(x.T, np.float32), np.ascontiguousarray(z, np.float32)
+    h = x.shape[1]
+    best = -1
+    for start in range(0, h, 128):
+        if check is not None:
+            check()
+        part = a[start:start+128] @ b
+        k = int(np.abs(part).argmax())
+        score = int(part.flat[k])
+        if abs(score) > best:
+            best = abs(score)
+            record = (start*h+k, score)
+    return record
+
+
+def screen(left, right, labels, *, errors=0, method="bands", max_hits=262144, check=None):
     """Best signed product with <=errors disagreements.
 
     Inputs are acquired signs [rectangles, rows, width] and reconstructed
     binary outcomes [rectangles, rows]. Rectangles tile the square grid in row
     major group order. Each trial uses a fresh world. Each bank has
     sqrt(rectangles) * width entries. Ties prefer smaller global addresses.
-    The dense fallback uses O(width**2) memory.
+    The tiled fallback uses O(128*width) score memory. The optional check
+    callback may raise TimeoutError between rectangles or tiles.
     """
     if type(errors) is not int or type(max_hits) is not int or max_hits < 1:
         raise ValueError("errors and max_hits must be integers, max_hits positive")
-    if method not in ("bands", "dense"):
+    if method not in ("bands", "dense", "tiled"):
         raise ValueError("unknown method")
     a, b, y = _signs(left, 3), _signs(right, 3), _signs(labels, 2)
     blocks, rows, width = a.shape
@@ -98,12 +116,14 @@ def screen(left, right, labels, *, errors=0, method="bands", max_hits=262144):
     best = None
     verified = fallback = 0
     for k in range(blocks):
+        if check is not None:
+            check()
         x, z = a[k], b[k] * y[k, :, None]
-        keys = None if method == "dense" else _pairs(x, z, errors, max_hits)
+        keys = None if method != "bands" else _pairs(x, z, errors, max_hits)
         if keys is None:
             fallback += int(method == "bands")
             verified += width**2
-            idx, val = _dense(x, z)
+            idx, val = _dense(x, z) if method == "dense" else _tiled(x, z, check)
         elif not keys.size:
             continue
         else:
