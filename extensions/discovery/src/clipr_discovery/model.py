@@ -17,7 +17,8 @@ class SignedInteraction(nn.Module):
 
     @torch.no_grad()
     def predict(self, left, right):
-        out = self(torch.as_tensor(left), torch.as_tensor(right))
+        out = self(torch.as_tensor(np.ascontiguousarray(left)),
+                   torch.as_tensor(np.ascontiguousarray(right)))
         return np.where(out.numpy() >= 0, 1, -1).astype(np.int8)
 
 
@@ -35,7 +36,7 @@ def fit(left, right, outcomes, *, errors=0, method="bands", check=None):
     a, u = divmod(c.left, h)
     b, v = divmod(c.right, h)
     k = isqrt(blocks)*a+b
-    x, z, y = (torch.tensor(t, dtype=torch.float32) for t in
+    x, z, y = (torch.tensor(np.ascontiguousarray(t, dtype=np.float32)) for t in
                (np.asarray(left)[k, :, u], np.asarray(right)[k, :, v], np.asarray(outcomes)[k]))
     model = SignedInteraction()
     loss = (model(x, z)-y).square().mean() * 0.5

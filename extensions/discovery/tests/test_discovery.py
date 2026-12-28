@@ -91,6 +91,19 @@ class Check(unittest.TestCase):
         self.assertAlmostEqual(float(net.scale.detach()),-.6,places=6)
         self.assertEqual(net.predict([1,-1],[1,1]).tolist(),[-1,1])
 
+    def test_reversed_and_stop(self):
+        from clipr_discovery.model import fit
+        x = np.ones((1, 7, 2), dtype=float)
+        y = -x[...,0]
+        r, model = fit(x[:,::-1], x[:,::-1], y[:,::-1])
+        self.assertEqual(r.candidate, Candidate(0, 0, -1, 0))
+        self.assertEqual(model.predict(np.array([1.,-1.])[::-1], [1,1]).tolist(), [1,-1])
+        def stop():
+            raise TimeoutError
+        for mode in ('tiled','bands','dense'):
+            with self.assertRaises(TimeoutError):
+                screen(x, x, y, method=mode, check=stop)
+
     def test_delayed_controls(self):
         from clipr_discovery.trial import run
         for name in ('stable','absent','reverse'):

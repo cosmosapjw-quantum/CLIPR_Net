@@ -1,0 +1,303 @@
+{
+ "clean": {
+  "n": 1024,
+  "found": 1006,
+  "single": 0,
+  "wilson95": [
+   0.9723852456774662,
+   0.9888524933932982
+  ]
+ },
+ "initial": {
+  "512": {
+   "bands": {
+    "median_ms": [
+     9.28175,
+     9.41505
+    ],
+    "compared": 35,
+    "wins": 7852,
+    "accepted": 15,
+    "throughput": {
+     "done": 608,
+     "correct": 602,
+     "wins": 305737,
+     "accepted": 598
+    },
+    "clock": [
+     4.975231679,
+     5.006351843000001
+    ],
+    "overrun": 0.00521234500000034
+   },
+   "dense": {
+    "median_ms": [
+     6.8538,
+     6.8656
+    ],
+    "compared": 4194304,
+    "wins": 7852,
+    "accepted": 15,
+    "throughput": {
+     "done": 838,
+     "correct": 830,
+     "wins": 421816,
+     "accepted": 826
+    },
+    "clock": [
+     4.9298805340000005,
+     5.012472544
+    ],
+    "overrun": 0.007769591000000187
+   },
+   "matched_ratios": [
+    1.0091992381330999,
+    1.0012225870637832
+   ],
+   "both_within_5pct": true,
+   "faster_pairs": 2
+  },
+  "4096": {
+   "bands": {
+    "median_ms": [
+     33.51554,
+     33.89271
+    ],
+    "compared": 1544,
+    "wins": 8112,
+    "accepted": 16,
+    "throughput": {
+     "done": 164,
+     "correct": 161,
+     "wins": 82107,
+     "accepted": 160
+    },
+    "clock": [
+     5.029228417000001,
+     5.047678983000001
+    ],
+    "overrun": 0.026298176000000062
+   },
+   "dense": {
+    "median_ms": [
+     87.58192,
+     88.6638
+    ],
+    "compared": 268435456,
+    "wins": 8112,
+    "accepted": 16,
+    "throughput": {
+     "done": 58,
+     "correct": 56,
+     "wins": 28895,
+     "accepted": 56
+    },
+    "clock": [
+     5.027716977000001,
+     5.0695640420000005
+    ],
+    "overrun": 0.04216039000000027
+   },
+   "matched_ratios": [
+    1.0003006215359604,
+    1.004335667754171
+   ],
+   "both_within_5pct": true,
+   "faster_pairs": 16
+  },
+  "16384": {
+   "bands": {
+    "median_ms": [
+     123.42284,
+     123.44458
+    ],
+    "compared": 24731,
+    "wins": 8112,
+    "accepted": 16,
+    "throughput": {
+     "done": 38,
+     "correct": 35,
+     "wins": 18493,
+     "accepted": 35
+    },
+    "clock": [
+     4.986188068000001,
+     5.1193021750000005
+    ],
+    "overrun": 0.08144322200000031
+   },
+   "dense": {
+    "median_ms": [
+     2159.94595,
+     2167.55936
+    ],
+    "compared": 4294967296,
+    "wins": 8112,
+    "accepted": 16,
+    "throughput": {
+     "done": 2,
+     "correct": 2,
+     "wins": 1014,
+     "accepted": 2
+    },
+    "clock": [
+     8.951777479,
+     8.973134235
+    ],
+    "overrun": 2.076138094
+   },
+   "matched_ratios": [
+    1.7953148491229352,
+    1.752804176870063
+   ],
+   "both_within_5pct": false,
+   "faster_pairs": 16
+  }
+ },
+ "revised": {
+  "512": {
+   "bands": {
+    "median_ms": [
+     7.5475,
+     7.54792
+    ],
+    "compared": 43,
+    "wins": 8116,
+    "accepted": 16,
+    "throughput": {
+     "done": 1234,
+     "correct": 1203,
+     "wins": 617111,
+     "accepted": 1201
+    },
+    "clock": [
+     9.899950852,
+     10.002015104000002
+    ],
+    "overrun": 0.001944796000000082
+   },
+   "tiled": {
+    "median_ms": [
+     4.2405,
+     4.24079
+    ],
+    "compared": 4194304,
+    "wins": 8116,
+    "accepted": 16,
+    "throughput": {
+     "done": 2242,
+     "correct": 2186,
+     "wins": 1120170,
+     "accepted": 2178
+    },
+    "clock": [
+     9.801856621,
+     10.00044453
+    ],
+    "overrun": 0.00042731200000023506
+   },
+   "matched_ratios": [
+    1.0100077194344832,
+    1.000157050418638
+   ],
+   "both_within_5pct": true,
+   "faster_pairs": 0
+  },
+  "4096": {
+   "bands": {
+    "median_ms": [
+     37.88803,
+     37.88815
+    ],
+    "compared": 1617,
+    "wins": 7844,
+    "accepted": 15,
+    "throughput": {
+     "done": 264,
+     "correct": 251,
+     "wins": 130543,
+     "accepted": 251
+    },
+    "clock": [
+     9.960825713,
+     10.003198978
+    ],
+    "overrun": 0.0028562260000004613
+   },
+   "tiled": {
+    "median_ms": [
+     52.50604,
+     52.50693
+    ],
+    "compared": 268435456,
+    "wins": 7844,
+    "accepted": 15,
+    "throughput": {
+     "done": 218,
+     "correct": 210,
+     "wins": 108488,
+     "accepted": 210
+    },
+    "clock": [
+     9.960369298,
+     10.005844301
+    ],
+    "overrun": 0.0057038300000007425
+   },
+   "matched_ratios": [
+    1.0000458231001628,
+    1.0002644477037612
+   ],
+   "both_within_5pct": true,
+   "faster_pairs": 16
+  },
+  "16384": {
+   "bands": {
+    "median_ms": [
+     144.24653,
+     144.24965
+    ],
+    "compared": 24653,
+    "wins": 8116,
+    "accepted": 16,
+    "throughput": {
+     "done": 67,
+     "correct": 64,
+     "wins": 33218,
+     "accepted": 64
+    },
+    "clock": [
+     10.008010451,
+     10.017935888
+    ],
+    "overrun": 0.011411009000000583
+   },
+   "tiled": {
+    "median_ms": [
+     723.66793,
+     724.11817
+    ],
+    "compared": 4294967296,
+    "wins": 8116,
+    "accepted": 16,
+    "throughput": {
+     "done": 13,
+     "correct": 13,
+     "wins": 6589,
+     "accepted": 13
+    },
+    "clock": [
+     9.942192921,
+     10.001986069
+    ],
+    "overrun": 0.0018645340000000843
+   },
+   "matched_ratios": [
+    1.0066200214100633,
+    1.0015946651884904
+   ],
+   "both_within_5pct": true,
+   "faster_pairs": 16
+  }
+ }
+}
