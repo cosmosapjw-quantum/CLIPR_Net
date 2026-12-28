@@ -1,0 +1,37 @@
+{
+  "seeds": [
+    8200101,
+    8200102,
+    8200103,
+    8200104,
+    8200105,
+    8200106,
+    8200107,
+    8200108,
+    8200109,
+    8200110,
+    8200111,
+    8200112
+  ],
+  "seconds": 2.5,
+  "states": 768,
+  "pairs": 20,
+  "reserve": {
+    "5": {
+      "direct": 0.0824,
+      "attention": 0.1176,
+      "revise": 0.0952
+    },
+    "7": {
+      "direct": 0.1522,
+      "attention": 0.1995,
+      "revise": 0.2087
+    }
+  },
+  "cpu_cap": 3.4,
+  "median_ratio": 1.05,
+  "p90_ratio": 1.1,
+  "unit": "CPU service seconds per model including all paid play and evaluation; reserves from timing pilot seed 5610, no outcome inspection. Test two-sided elapsed parity separately.",
+  "independent_unit": "one paired seed, averaging two board sizes",
+  "effect": "revise minus direct, seed-paired Student 95% intervals for BOTH 2-ply best-menu gain per board and mean game score against three opponents. Attention secondary. 12 seed pairs fixed. Lower bounds > 0 for joint success. Never drop a seed. Every size must pass median and p90 ratios (max/min) across three arms, and every CPU bill under cap."
+}
