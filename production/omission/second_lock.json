@@ -1,0 +1,35 @@
+{
+  "seeds": [
+    8500101,
+    8500102,
+    8500103,
+    8500104,
+    8500105,
+    8500106,
+    8500107,
+    8500108,
+    8500109,
+    8500110,
+    8500111,
+    8500112
+  ],
+  "seconds": 2,
+  "states": 768,
+  "pairs": 20,
+  "reserve": {
+    "5": {
+      "local": 0.068,
+      "product": 0.089,
+      "unrestricted": 0.046
+    },
+    "7": {
+      "local": 0.139,
+      "product": 0.172,
+      "unrestricted": 0.134
+    }
+  },
+  "cpu_cap": 2.8,
+  "median_ratio": 1.05,
+  "p90_ratio": 1.1,
+  "interpretation": "New secondary challenge inspired by first negative model. Same accounting and paired estimands. No pooling. Timing-only seed 6001. Product minus local on score and gain, plus product minus unrestricted on score. Require positive lower bounds and cost match on all three for superiority. Scope restricted to supplied 2-ply verifier. The unrestricted version saves old evaluator entirely. Score cannot exceed unrestricted two-ply value, yet could perform better on longer games. Varying budgets and models are not cross-comparable across the two trials."
+}
