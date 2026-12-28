@@ -1,0 +1,67 @@
+{
+ "group": 24,
+ "distinct_tests": 18,
+ "denominator": 864,
+ "scores": [
+  {
+   "b": 0,
+   "static": 432,
+   "adaptive": 432,
+   "lag2": 432
+  },
+  {
+   "b": 1,
+   "static": 624,
+   "adaptive": 624,
+   "lag2": 624
+  },
+  {
+   "b": 2,
+   "static": 736,
+   "adaptive": 736,
+   "lag2": 736
+  },
+  {
+   "b": 3,
+   "static": 768,
+   "adaptive": 784,
+   "lag2": 768
+  },
+  {
+   "b": 4,
+   "static": 784,
+   "adaptive": 832,
+   "lag2": 800
+  },
+  {
+   "b": 5,
+   "static": 800,
+   "adaptive": 864,
+   "lag2": 840
+  },
+  {
+   "b": 6,
+   "static": 816,
+   "adaptive": 864,
+   "lag2": 864
+  },
+  {
+   "b": 7,
+   "static": 832,
+   "adaptive": 864,
+   "lag2": null
+  },
+  {
+   "b": 8,
+   "static": 848,
+   "adaptive": 864,
+   "lag2": null
+  },
+  {
+   "b": 9,
+   "static": 864,
+   "adaptive": 864,
+   "lag2": null
+  }
+ ]
+}
