@@ -1,0 +1,160 @@
+{
+  "independent": [
+    {
+      "theta": "0",
+      "base": "3/4",
+      "positive": "15/128",
+      "negative": "45/128",
+      "expired_utility": "3/64",
+      "weight": "15/32",
+      "prior_guess": "3/4",
+      "posterior_guess": "1",
+      "premium": "15/128",
+      "gain": "9/128",
+      "score": "105/128"
+    },
+    {
+      "theta": "3/8",
+      "base": "27/32",
+      "positive": "15/512",
+      "negative": "45/128",
+      "expired_utility": "27/512",
+      "weight": "195/512",
+      "prior_guess": "12/13",
+      "posterior_guess": "1",
+      "premium": "15/512",
+      "gain": "-3/128",
+      "score": "105/128"
+    }
+  ],
+  "correlated": [
+    {
+      "theta": "5/16",
+      "expired_bad": "0",
+      "base": "53/64",
+      "positive": "3/64",
+      "negative": "11/32",
+      "expired_utility": "1/16",
+      "weight": "25/64",
+      "prior_guess": "22/25",
+      "posterior_guess": "1",
+      "premium": "3/64",
+      "gain": "-1/64",
+      "score": "13/16"
+    },
+    {
+      "theta": "5/16",
+      "expired_bad": "1/64",
+      "base": "53/64",
+      "positive": "45/1024",
+      "negative": "45/128",
+      "expired_utility": "53/1024",
+      "weight": "405/1024",
+      "prior_guess": "8/9",
+      "posterior_guess": "1",
+      "premium": "45/1024",
+      "gain": "-1/128",
+      "score": "105/128"
+    },
+    {
+      "theta": "5/16",
+      "expired_bad": "1/16",
+      "base": "53/64",
+      "positive": "9/256",
+      "negative": "3/8",
+      "expired_utility": "5/256",
+      "weight": "105/256",
+      "prior_guess": "32/35",
+      "posterior_guess": "1",
+      "premium": "9/256",
+      "gain": "1/64",
+      "score": "27/32"
+    }
+  ],
+  "signals": [
+    {
+      "accuracy": "2/3",
+      "count": 0,
+      "base": "3/4",
+      "positive": "1/8",
+      "negative": "3/8",
+      "expired_utility": "0",
+      "weight": "1/2",
+      "prior_guess": "3/4",
+      "posterior_guess": "3/4",
+      "premium": "0",
+      "gain": "0",
+      "score": "3/4"
+    },
+    {
+      "accuracy": "2/3",
+      "count": 1,
+      "base": "3/4",
+      "positive": "1/8",
+      "negative": "3/8",
+      "expired_utility": "0",
+      "weight": "1/2",
+      "prior_guess": "3/4",
+      "posterior_guess": "3/4",
+      "premium": "0",
+      "gain": "0",
+      "score": "3/4"
+    },
+    {
+      "accuracy": "2/3",
+      "count": 2,
+      "base": "3/4",
+      "positive": "1/8",
+      "negative": "3/8",
+      "expired_utility": "0",
+      "weight": "1/2",
+      "prior_guess": "3/4",
+      "posterior_guess": "7/9",
+      "premium": "1/72",
+      "gain": "1/72",
+      "score": "55/72"
+    },
+    {
+      "accuracy": "1",
+      "count": 0,
+      "base": "3/4",
+      "positive": "1/8",
+      "negative": "3/8",
+      "expired_utility": "0",
+      "weight": "1/2",
+      "prior_guess": "3/4",
+      "posterior_guess": "3/4",
+      "premium": "0",
+      "gain": "0",
+      "score": "3/4"
+    },
+    {
+      "accuracy": "1",
+      "count": 1,
+      "base": "3/4",
+      "positive": "1/8",
+      "negative": "3/8",
+      "expired_utility": "0",
+      "weight": "1/2",
+      "prior_guess": "3/4",
+      "posterior_guess": "1",
+      "premium": "1/8",
+      "gain": "1/8",
+      "score": "7/8"
+    },
+    {
+      "accuracy": "1",
+      "count": 2,
+      "base": "3/4",
+      "positive": "1/8",
+      "negative": "3/8",
+      "expired_utility": "0",
+      "weight": "1/2",
+      "prior_guess": "3/4",
+      "posterior_guess": "1",
+      "premium": "1/8",
+      "gain": "1/8",
+      "score": "7/8"
+    }
+  ]
+}

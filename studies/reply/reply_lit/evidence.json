@@ -1,0 +1,27 @@
+{
+  "boxes": {
+    "forced": 322,
+    "inconsistent": 525,
+    "safe": 1190,
+    "unresolved": 1338
+  },
+  "paired": {
+    "forced": 16298,
+    "inconsistent": 62575,
+    "safe": 46242,
+    "unresolved": 26760
+  },
+  "tests": 155250,
+  "transitions": {
+    "forced to forced": 7901,
+    "forced to inconsistent": 6589,
+    "inconsistent to inconsistent": 23625,
+    "safe to inconsistent": 20882,
+    "safe to safe": 32668,
+    "unresolved to forced": 8397,
+    "unresolved to inconsistent": 11479,
+    "unresolved to safe": 13574,
+    "unresolved to unresolved": 26760
+  },
+  "units": "quarter points"
+}
