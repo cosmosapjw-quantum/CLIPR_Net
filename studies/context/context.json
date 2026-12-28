@@ -1,0 +1,149 @@
+{
+  "ambiguity": {
+    "agreement": 128,
+    "masks_a": [
+      7,
+      11,
+      21,
+      42,
+      52,
+      56
+    ],
+    "masks_b": [
+      14,
+      11,
+      21,
+      35,
+      52,
+      56
+    ],
+    "opposite": 16
+  },
+  "bank_width": 8,
+  "bounds": [
+    {
+      "cut": null,
+      "joint_error": 1.0,
+      "n": 96,
+      "new_raw": 0.5122245098,
+      "new_role": 0.06691017781,
+      "new_role_given_new_raw": 0.1306266618,
+      "partitions_error": 1.0,
+      "screen_error": 1.0,
+      "vote_error": 1.0
+    },
+    {
+      "cut": null,
+      "joint_error": 1.0,
+      "n": 192,
+      "new_raw": 0.2623739484,
+      "new_role": 0.004476971894,
+      "new_role_given_new_raw": 0.01706332477,
+      "partitions_error": 1.0,
+      "screen_error": 1.0,
+      "vote_error": 1.0
+    },
+    {
+      "cut": 245,
+      "joint_error": 0.3696036809,
+      "n": 384,
+      "new_raw": 0.06884008882,
+      "new_role": 2.004327734e-05,
+      "new_role_given_new_raw": 0.0002911570523,
+      "partitions_error": 0.2812817305,
+      "screen_error": 0.0006063508832,
+      "vote_error": 0.08771559952
+    },
+    {
+      "cut": 391,
+      "joint_error": 0.0002142861044,
+      "n": 768,
+      "new_raw": 0.004738957829,
+      "new_role": 4.017329665e-10,
+      "new_role_given_new_raw": 8.477242909e-08,
+      "partitions_error": 5.631488648e-07,
+      "screen_error": 4.228651963e-21,
+      "vote_error": 0.0002137229555
+    },
+    {
+      "cut": 668,
+      "joint_error": 1.268819511e-09,
+      "n": 1536,
+      "new_raw": 2.24577213e-05,
+      "new_role": 1.613893764e-19,
+      "new_role_given_new_raw": 7.186364734e-15,
+      "partitions_error": 1.908214325e-17,
+      "screen_error": 1.545667726e-64,
+      "vote_error": 1.268819492e-09
+    }
+  ],
+  "four": [
+    {
+      "complementary_row_pairs": 2,
+      "count": 72,
+      "masks": [
+        3,
+        5,
+        10,
+        12
+      ],
+      "real_rank": 2
+    }
+  ],
+  "noise": 0.05,
+  "profiles": {
+    "changed_pairs": [
+      1,
+      0,
+      30,
+      160,
+      900,
+      3264,
+      6040
+    ],
+    "exhaustive_comparisons": 12,
+    "matchings": 10395
+  },
+  "score_checks": 256,
+  "six": [
+    {
+      "complementary_row_pairs": 3,
+      "count": 43200,
+      "masks": [
+        7,
+        11,
+        21,
+        42,
+        52,
+        56
+      ],
+      "real_rank": 3
+    },
+    {
+      "complementary_row_pairs": 1,
+      "count": 129600,
+      "masks": [
+        7,
+        11,
+        21,
+        44,
+        50,
+        56
+      ],
+      "real_rank": 4
+    },
+    {
+      "complementary_row_pairs": 0,
+      "count": 21600,
+      "masks": [
+        7,
+        11,
+        28,
+        44,
+        49,
+        50
+      ],
+      "real_rank": 5
+    }
+  ]
+}
