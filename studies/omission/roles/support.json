@@ -1,0 +1,42 @@
+{
+  "optima": [
+    21,
+    51
+  ],
+  "rows": [
+    {
+      "train": 17,
+      "complete": 113,
+      "inferred_rank": 18,
+      "reference_rank": 18,
+      "operator_error": 3.996100623664211e-15,
+      "raw_rank": 19,
+      "raw_mse": 0.0016,
+      "sign_mse": 9.528727157476142e-32,
+      "heldout_pairs": 2048,
+      "m": 21,
+      "draws": 86016,
+      "both": 1059,
+      "crossings": 0,
+      "crossing_fraction_upper": 0.0028192872559791343,
+      "actual": 0.0
+    },
+    {
+      "train": 1,
+      "complete": 1,
+      "inferred_rank": 1,
+      "reference_rank": 18,
+      "operator_error": 1.0000000000000007,
+      "raw_rank": 12,
+      "raw_mse": 0.011621052631578949,
+      "sign_mse": 0.0272,
+      "heldout_pairs": 2048,
+      "m": 21,
+      "draws": 86016,
+      "both": 1059,
+      "crossings": 1047,
+      "crossing_fraction_upper": null,
+      "actual": 0.9922480620155039
+    }
+  ]
+}

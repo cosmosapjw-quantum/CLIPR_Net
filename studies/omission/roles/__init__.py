@@ -1,0 +1,1 @@
+"""Finite response-space diagnostic."""
