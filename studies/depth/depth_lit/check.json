@@ -1,0 +1,33 @@
+{
+  "count": 22621,
+  "broad": {
+    "n": 8,
+    "breadth": 8,
+    "effective": 8.0,
+    "survival": [
+      8,
+      0,
+      0
+    ]
+  },
+  "deep": {
+    "n": 2,
+    "breadth": 2,
+    "effective": 2.0,
+    "survival": [
+      2,
+      2,
+      2
+    ]
+  },
+  "empty": {
+    "n": 0,
+    "breadth": 0,
+    "effective": null,
+    "survival": [
+      0,
+      0,
+      0
+    ]
+  }
+}

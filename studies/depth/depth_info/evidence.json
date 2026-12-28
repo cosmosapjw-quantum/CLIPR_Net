@@ -1,0 +1,213 @@
+{
+  "scope": "Exact repeated binary measurements, no engine data",
+  "observed_width": [
+    8,
+    2
+  ],
+  "setup": [
+    0,
+    2
+  ],
+  "probes_per_move": [
+    1,
+    3
+  ],
+  "work": [
+    8,
+    8
+  ],
+  "mean_delivery": {
+    "exact": "163/20",
+    "value": 8.15
+  },
+  "availability": {
+    "exact": "17/20",
+    "value": 0.85
+  },
+  "nominal_pair_coverage": {
+    "exact": "1/2",
+    "value": 0.5
+  },
+  "conditional_success": [
+    {
+      "exact": "65837/156250",
+      "value": 0.4213568
+    },
+    {
+      "exact": "2944/3125",
+      "value": 0.94208
+    }
+  ],
+  "min_entropy_nats": [
+    0.8642752982918883,
+    0.05966508232173499
+  ],
+  "timely_conditional_coverage_threshold": {
+    "exact": "65837/147200",
+    "value": 0.4472622282608696
+  },
+  "joint_threshold": {
+    "exact": "1119229/2944000",
+    "value": 0.38017289402173915
+  },
+  "broad_to_selective_ratio_if_independent": {
+    "exact": "65837/73600",
+    "value": 0.8945244565217392
+  },
+  "joint_order": [
+    "timely covered",
+    "timely missed",
+    "late covered",
+    "late missed"
+  ],
+  "late_all_missed": {
+    "joint_probabilities": [
+      {
+        "exact": "1/2",
+        "value": 0.5
+      },
+      {
+        "exact": "7/20",
+        "value": 0.35
+      },
+      {
+        "exact": "0",
+        "value": 0.0
+      },
+      {
+        "exact": "3/20",
+        "value": 0.15
+      }
+    ],
+    "broad": {
+      "exact": "1119229/3125000",
+      "value": 0.35815328
+    },
+    "selective": {
+      "exact": "1472/3125",
+      "value": 0.47104
+    },
+    "difference": {
+      "exact": "352771/3125000",
+      "value": 0.11288672
+    }
+  },
+  "independent": {
+    "joint_probabilities": [
+      {
+        "exact": "17/40",
+        "value": 0.425
+      },
+      {
+        "exact": "17/40",
+        "value": 0.425
+      },
+      {
+        "exact": "3/40",
+        "value": 0.075
+      },
+      {
+        "exact": "3/40",
+        "value": 0.075
+      }
+    ],
+    "broad": {
+      "exact": "1119229/3125000",
+      "value": 0.35815328
+    },
+    "selective": {
+      "exact": "6256/15625",
+      "value": 0.400384
+    },
+    "difference": {
+      "exact": "131971/3125000",
+      "value": 0.04223072
+    }
+  },
+  "late_all_covered": {
+    "joint_probabilities": [
+      {
+        "exact": "7/20",
+        "value": 0.35
+      },
+      {
+        "exact": "1/2",
+        "value": 0.5
+      },
+      {
+        "exact": "3/20",
+        "value": 0.15
+      },
+      {
+        "exact": "0",
+        "value": 0.0
+      }
+    ],
+    "broad": {
+      "exact": "1119229/3125000",
+      "value": 0.35815328
+    },
+    "selective": {
+      "exact": "5152/15625",
+      "value": 0.329728
+    },
+    "difference": {
+      "exact": "-88829/3125000",
+      "value": -0.02842528
+    }
+  },
+  "under_equal_prior": [
+    {
+      "actions_tested": 8,
+      "probes_each": 1,
+      "setup": 0,
+      "conditional": {
+        "exact": "65837/156250",
+        "value": 0.4213568
+      },
+      "unconditional": {
+        "exact": "65837/156250",
+        "value": 0.4213568
+      }
+    },
+    {
+      "actions_tested": 4,
+      "probes_each": 2,
+      "setup": 0,
+      "conditional": {
+        "exact": "60596/78125",
+        "value": 0.7756288
+      },
+      "unconditional": {
+        "exact": "30298/78125",
+        "value": 0.3878144
+      }
+    },
+    {
+      "actions_tested": 2,
+      "probes_each": 4,
+      "setup": 0,
+      "conditional": {
+        "exact": "15104/15625",
+        "value": 0.966656
+      },
+      "unconditional": {
+        "exact": "3776/15625",
+        "value": 0.241664
+      }
+    },
+    {
+      "actions_tested": 1,
+      "probes_each": 8,
+      "setup": 0,
+      "conditional": {
+        "exact": "1",
+        "value": 1.0
+      },
+      "unconditional": {
+        "exact": "1/8",
+        "value": 0.125
+      }
+    }
+  ]
+}

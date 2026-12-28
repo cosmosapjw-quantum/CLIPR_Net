@@ -1,0 +1,44 @@
+{
+  "scope": "independent synthetic oracle only",
+  "games": {
+    "counts": {
+      "trees": 5832,
+      "transported_runs": 244944
+    },
+    "by_size": {
+      "1": {
+        "decisions": 17496,
+        "strict_losses": 8424,
+        "total_loss": 11664,
+        "saved_transitions": 104976
+      },
+      "2": {
+        "decisions": 17496,
+        "strict_losses": 3240,
+        "total_loss": 3888,
+        "saved_transitions": 52488
+      },
+      "3": {
+        "decisions": 5832,
+        "strict_losses": 0,
+        "total_loss": 0,
+        "saved_transitions": 0
+      }
+    }
+  },
+  "intervals": {
+    "boxes": 216,
+    "decisions": 648,
+    "guaranteed": 171
+  },
+  "controls": {
+    "indistinguishable_pair_success_limit": 0.5,
+    "retained_observations": 6,
+    "extra_turn_choice_changed": true,
+    "chance_choice_changed": true,
+    "hidden_valid_value": 0.0,
+    "hidden_leaking_value": 1.0,
+    "simultaneous_value": 0.0,
+    "sequentialized_value": -1
+  }
+}

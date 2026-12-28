@@ -1,0 +1,29 @@
+# A finite decision with an expiry time
+
+The theory below precedes the numerical enumeration. Its units are specified abstractly. A probe of the toy channel is not a node of any physical engine.
+
+## Theory
+
+1. R1. Fix a player, an opponent and the latter's memory rule. Collapse all intervening play until that player's next decision into one transition. Normalize terminal utility to [0,1]. The baseline defines the continuation value. Start with positions where each move has a fresh, common deadline and a common affordable work budget.
+2. R2. Compare two decision mechanisms at the same reachable state law. Condition on a shared, possibly compressed pre-decision record. The state can contain unobserved information. A deterministic function of a fully revealed state cannot add Shannon information about that state. Use the information of a specified observation or the actual ranking error, as appropriate.
+3. R3. Model each mechanism by a predeclared envelope, its record Y before commitment, an eligible set M recoverable from Y, and an on-time event E. An eligible move that times out scores zero, with no retry. A legal fallback on time belongs in M and is scored in its own right.
+4. R4. Let the conditional success of action a against the fixed continuation be Q(a) in [0,1]. Lift this to membership in the random set T of actions with Q(a) at least U, for an independent uniform U. This construction covers non-unique winners. No threshold is revealed to the search.
+5. R5. Define C as T intersecting M. Joint timely coverage J=P(E and C) equals the expected timely best attainable Q. It accounts for correlation between hard decisions and latency. Unconditional coverage times mean timeliness can be wrong.
+6. R6. Compute posterior maximum membership on the conditional law given E and C. Average it over the conditional record, then take minus its logarithm H. For a unique objective with 0/1 utility this is conditional min entropy in the average guessing convention. If the record is continuous, use conditional expectations instead of sums.
+7. R7. A selected eligible action has expected score J exp(-H) minus its posterior selection regret r. Maximizing membership requires no access to E and C because their conditional factor is common to every eligible action. Equivalently maximize conditional expected timely Q. Keep the additive criterion for zeros. This is a decision-specific calculation, not an estimator from one observed payoff.
+8. R8. Common cost is enforced by an admissible set of mechanisms, including data generation, training amortization, proposal costs, branch-specific work, and request overhead. For an optional shadow price in utility per unit of resource, subtract cost differences only after the raw utility comparison. A log ratio of positive, unpenalized optimal scores is an information threshold. Omitting a high-value continuation must be paid back through better selection.
+9. R9. Under finite play with a fixed opponent, evaluate local policy differences with the baseline continuation on the state law visited by the alternative. Their reach-weighted sum gives the policy advantage by telescoping. History or cumulative resource differences must be part of the state if they affect future play. A one-turn benefit on exogenous boards need not be a game benefit.
+10. R10. Predefine a symmetric finite challenge. Uniform unique target among eight actions, independent hit probability 4/5 on target and 1/5 otherwise. Broad observes one bit per action. Deep pays two work units to nominate a pair containing the target half the time and then takes three bits per retained action. Pair identities are uniform conditional on target inclusion/exclusion. Ties use uniform draws. Both consume eight units. The same reply gate for both plans opens in time with probability 17/20. If late, delivery is one clock unit after the deadline with zero score. Put all late mass first in the omitted-target class, then in the retained-target class. Fix the full mixture of costs, positions, features and gate times. Study whether changing only this association reverses the ordering. Enumerate count laws with exact fractions, independently cross-check via exhaustive bit strings, and test zero information, missed targets, collisions, timing correlations and a finite game tree.
+
+## Implementation and verification
+
+1. C1. Implemented the finite count law with exact rational binomial probabilities.
+2. C2. Implemented the timely posterior calculation for arbitrary finite action vectors and nonunique targets.
+3. C3. Checked every retained probe design against a second calculation enumerating ordered binary strings rather than counts.
+4. C4. Tested uninformative and noiseless probes and infeasible channel parameters.
+5. C5. Enumerated favorable, independent and adverse scheduling laws at fixed marginals. Direct score 0.35815328, selective 0.47104, 0.400384 and 0.329728 respectively.
+6. C6. Computed the exact joint boundary 1119229/2944000 and tested it and nearby points on both sides.
+7. C7. Reconstructed a multiple-success example by integrating a four-point threshold grid exactly, including a late record.
+8. C8. Rejected impossible probabilities, nonmeasurable eligible sets and hidden or illegal action choice. Checked zero attainable utility.
+9. C9. Verified performance telescoping on a two-turn example with opposite local and game-level signs. Incorrect baseline reach weighting fails this example.
+10. C10. Saved the full finite sums in evidence.json and checked regeneration, including a uniform-screening control with the same eight units. Run python -B -m depth_info.threshold and python -B -m unittest depth_info.test_threshold -v from the directory containing the package. Nine tests passed in the initial environment. Floating-point logarithms in the descriptive fields can vary by a final digit across systems. The exact results are independent of floating-point arithmetic.
