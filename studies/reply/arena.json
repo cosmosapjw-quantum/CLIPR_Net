@@ -1,0 +1,338 @@
+[
+  {
+    "experiment": "joint",
+    "game": "g15",
+    "clock": 7000,
+    "pair": "Risk_Direct",
+    "wdl": [
+      49,
+      0,
+      47
+    ],
+    "score": 0.5104166666666666,
+    "sign_p": 1.0,
+    "largest_ratio": 1.0137242045059143
+  },
+  {
+    "experiment": "joint",
+    "game": "g15",
+    "clock": 7000,
+    "pair": "Risk_Fifth",
+    "wdl": [
+      48,
+      0,
+      48
+    ],
+    "score": 0.5,
+    "sign_p": 1.0,
+    "largest_ratio": 1.0133354508239825
+  },
+  {
+    "experiment": "joint",
+    "game": "g15",
+    "clock": 7000,
+    "pair": "Risk_Sham",
+    "wdl": [
+      49,
+      0,
+      47
+    ],
+    "score": 0.5104166666666666,
+    "sign_p": 1.0,
+    "largest_ratio": 1.0005937068556614
+  },
+  {
+    "experiment": "evidence",
+    "game": "g15",
+    "clock": 7000,
+    "pair": "Risk_Direct",
+    "wdl": [
+      48,
+      0,
+      48
+    ],
+    "score": 0.5,
+    "sign_p": 1.0,
+    "largest_ratio": 1.0119324564291603
+  },
+  {
+    "experiment": "evidence",
+    "game": "g15",
+    "clock": 7000,
+    "pair": "Risk_Fifth",
+    "wdl": [
+      48,
+      0,
+      48
+    ],
+    "score": 0.5,
+    "sign_p": 1.0,
+    "largest_ratio": 1.012240739505348
+  },
+  {
+    "experiment": "evidence",
+    "game": "g15",
+    "clock": 7000,
+    "pair": "Risk_Sham",
+    "wdl": [
+      51,
+      0,
+      45
+    ],
+    "score": 0.53125,
+    "sign_p": 0.375,
+    "largest_ratio": 1.0018451992910582
+  },
+  {
+    "experiment": "evidence",
+    "game": "g15",
+    "clock": 3500,
+    "pair": "Risk_Direct",
+    "wdl": [
+      54,
+      0,
+      42
+    ],
+    "score": 0.5625,
+    "sign_p": 0.109375,
+    "largest_ratio": 1.0158387688151573
+  },
+  {
+    "experiment": "evidence",
+    "game": "g15",
+    "clock": 3500,
+    "pair": "Risk_Fifth",
+    "wdl": [
+      49,
+      0,
+      47
+    ],
+    "score": 0.5104166666666666,
+    "sign_p": 1.0,
+    "largest_ratio": 1.0136935814148516
+  },
+  {
+    "experiment": "evidence",
+    "game": "g15",
+    "clock": 3500,
+    "pair": "Risk_Sham",
+    "wdl": [
+      52,
+      0,
+      44
+    ],
+    "score": 0.5416666666666666,
+    "sign_p": 0.3125,
+    "largest_ratio": 1.0010382908431124
+  },
+  {
+    "experiment": "guard",
+    "game": "g15",
+    "clock": 7000,
+    "pair": "GuardRisk_GuardDirect",
+    "wdl": [
+      44,
+      0,
+      52
+    ],
+    "score": 0.4583333333333333,
+    "sign_p": 0.3125,
+    "largest_ratio": 1.010722987071988
+  },
+  {
+    "experiment": "guard",
+    "game": "g15",
+    "clock": 7000,
+    "pair": "GuardRisk_OwnOnly",
+    "wdl": [
+      48,
+      0,
+      48
+    ],
+    "score": 0.5,
+    "sign_p": 1.0,
+    "largest_ratio": 1.0136876560887162
+  },
+  {
+    "experiment": "guard",
+    "game": "g15",
+    "clock": 7000,
+    "pair": "GuardDirect_OwnOnly",
+    "wdl": [
+      48,
+      0,
+      48
+    ],
+    "score": 0.5,
+    "sign_p": 1.0,
+    "largest_ratio": 1.0005269805566186
+  },
+  {
+    "experiment": "joint",
+    "game": "o8",
+    "clock": 7000,
+    "pair": "Risk_Direct",
+    "wdl": [
+      44,
+      1,
+      51
+    ],
+    "score": 0.4635416666666667,
+    "sign_p": 0.53125,
+    "largest_ratio": 1.0009042729611024
+  },
+  {
+    "experiment": "joint",
+    "game": "o8",
+    "clock": 7000,
+    "pair": "Risk_Fifth",
+    "wdl": [
+      45,
+      3,
+      48
+    ],
+    "score": 0.484375,
+    "sign_p": 0.875,
+    "largest_ratio": 1.002212912236066
+  },
+  {
+    "experiment": "joint",
+    "game": "o8",
+    "clock": 7000,
+    "pair": "Risk_Sham",
+    "wdl": [
+      51,
+      1,
+      44
+    ],
+    "score": 0.5364583333333334,
+    "sign_p": 0.515625,
+    "largest_ratio": 1.0004756372121517
+  },
+  {
+    "experiment": "evidence",
+    "game": "o8",
+    "clock": 7000,
+    "pair": "Risk_Direct",
+    "wdl": [
+      47,
+      2,
+      47
+    ],
+    "score": 0.5,
+    "sign_p": 1.0,
+    "largest_ratio": 1.0024023833361422
+  },
+  {
+    "experiment": "evidence",
+    "game": "o8",
+    "clock": 7000,
+    "pair": "Risk_Fifth",
+    "wdl": [
+      40,
+      5,
+      51
+    ],
+    "score": 0.4427083333333333,
+    "sign_p": 0.34375,
+    "largest_ratio": 1.0011589943540167
+  },
+  {
+    "experiment": "evidence",
+    "game": "o8",
+    "clock": 7000,
+    "pair": "Risk_Sham",
+    "wdl": [
+      40,
+      4,
+      52
+    ],
+    "score": 0.4375,
+    "sign_p": 0.34375,
+    "largest_ratio": 1.0024584551668239
+  },
+  {
+    "experiment": "evidence",
+    "game": "o8",
+    "clock": 3500,
+    "pair": "Risk_Direct",
+    "wdl": [
+      51,
+      1,
+      44
+    ],
+    "score": 0.5364583333333334,
+    "sign_p": 0.53125,
+    "largest_ratio": 1.0015100343897927
+  },
+  {
+    "experiment": "evidence",
+    "game": "o8",
+    "clock": 3500,
+    "pair": "Risk_Fifth",
+    "wdl": [
+      53,
+      0,
+      43
+    ],
+    "score": 0.5520833333333334,
+    "sign_p": 0.5,
+    "largest_ratio": 1.0034202147266866
+  },
+  {
+    "experiment": "evidence",
+    "game": "o8",
+    "clock": 3500,
+    "pair": "Risk_Sham",
+    "wdl": [
+      43,
+      4,
+      49
+    ],
+    "score": 0.46875,
+    "sign_p": 0.71875,
+    "largest_ratio": 1.0021352083290884
+  },
+  {
+    "experiment": "guard",
+    "game": "o8",
+    "clock": 7000,
+    "pair": "GuardRisk_GuardDirect",
+    "wdl": [
+      42,
+      4,
+      50
+    ],
+    "score": 0.4583333333333333,
+    "sign_p": 0.578125,
+    "largest_ratio": 1.00106804362692
+  },
+  {
+    "experiment": "guard",
+    "game": "o8",
+    "clock": 7000,
+    "pair": "GuardRisk_OwnOnly",
+    "wdl": [
+      43,
+      1,
+      52
+    ],
+    "score": 0.453125,
+    "sign_p": 0.625,
+    "largest_ratio": 1.001065687894024
+  },
+  {
+    "experiment": "guard",
+    "game": "o8",
+    "clock": 7000,
+    "pair": "GuardDirect_OwnOnly",
+    "wdl": [
+      52,
+      0,
+      44
+    ],
+    "score": 0.5416666666666666,
+    "sign_p": 0.46875,
+    "largest_ratio": 1.0004897299258737
+  }
+]
