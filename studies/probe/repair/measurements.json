@@ -1,0 +1,477 @@
+{
+ "anchors_correct": 3936,
+ "old_exact": 4096,
+ "rows": [
+  {
+   "approved": 2149,
+   "approved_exact": 2114,
+   "budget": 64,
+   "exact": 2224,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "dense",
+   "products": 7340032
+  },
+  {
+   "approved": 2584,
+   "approved_exact": 2555,
+   "budget": 64,
+   "exact": 2681,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "six",
+   "new_only": 1073,
+   "products": 918050,
+   "ref_only": 632
+  },
+  {
+   "approved": 840,
+   "approved_exact": 782,
+   "budget": 64,
+   "exact": 821,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "cycle",
+   "products": 753755
+  },
+  {
+   "approved": 1129,
+   "approved_exact": 1072,
+   "budget": 64,
+   "exact": 1127,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "info",
+   "new_only": 598,
+   "products": 753755,
+   "ref_only": 308
+  },
+  {
+   "approved": 3606,
+   "approved_exact": 3596,
+   "budget": 128,
+   "exact": 3779,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "dense",
+   "products": 14680064
+  },
+  {
+   "approved": 3742,
+   "approved_exact": 3739,
+   "budget": 128,
+   "exact": 3929,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "six",
+   "new_only": 275,
+   "products": 2231392,
+   "ref_only": 132
+  },
+  {
+   "approved": 2460,
+   "approved_exact": 2425,
+   "budget": 128,
+   "exact": 2535,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "cycle",
+   "products": 1409552
+  },
+  {
+   "approved": 2915,
+   "approved_exact": 2898,
+   "budget": 128,
+   "exact": 3050,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "info",
+   "new_only": 928,
+   "products": 1409552,
+   "ref_only": 455
+  },
+  {
+   "approved": 3889,
+   "approved_exact": 3889,
+   "budget": 256,
+   "exact": 4090,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "dense",
+   "products": 29360128
+  },
+  {
+   "approved": 3749,
+   "approved_exact": 3746,
+   "budget": 256,
+   "exact": 3936,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "six",
+   "new_only": 5,
+   "products": 4852160,
+   "ref_only": 148
+  },
+  {
+   "approved": 3519,
+   "approved_exact": 3514,
+   "budget": 256,
+   "exact": 3688,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "cycle",
+   "products": 2720160
+  },
+  {
+   "approved": 3680,
+   "approved_exact": 3678,
+   "budget": 256,
+   "exact": 3866,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "info",
+   "new_only": 225,
+   "products": 2720160,
+   "ref_only": 61
+  },
+  {
+   "approved": 3895,
+   "approved_exact": 3895,
+   "budget": 512,
+   "exact": 4096,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "dense",
+   "products": 58720256
+  },
+  {
+   "approved": 3749,
+   "approved_exact": 3746,
+   "budget": 512,
+   "exact": 3936,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "six",
+   "new_only": 0,
+   "products": 10097158,
+   "ref_only": 149
+  },
+  {
+   "approved": 3742,
+   "approved_exact": 3740,
+   "budget": 512,
+   "exact": 3929,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "cycle",
+   "products": 5341953
+  },
+  {
+   "approved": 3748,
+   "approved_exact": 3746,
+   "budget": 512,
+   "exact": 3936,
+   "fallback": 0,
+   "law": "replacement",
+   "mode": "info",
+   "new_only": 6,
+   "products": 5341953,
+   "ref_only": 0
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 64,
+   "exact": 2197,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "dense",
+   "products": 7340032
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 64,
+   "exact": 2827,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "six",
+   "products": 916820
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 64,
+   "exact": 812,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "cycle",
+   "products": 753550
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 64,
+   "exact": 1162,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "info",
+   "products": 753550
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 128,
+   "exact": 3751,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "dense",
+   "products": 14680064
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 128,
+   "exact": 4092,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "six",
+   "products": 2229304
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 128,
+   "exact": 2692,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "cycle",
+   "products": 1409204
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 128,
+   "exact": 3222,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "info",
+   "products": 1409204
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 256,
+   "exact": 4089,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "dense",
+   "products": 29360128
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 256,
+   "exact": 4096,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "six",
+   "products": 4852754
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 256,
+   "exact": 3856,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "cycle",
+   "products": 2720259
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 256,
+   "exact": 4013,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "info",
+   "products": 2720259
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 512,
+   "exact": 4096,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "dense",
+   "products": 58720256
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 512,
+   "exact": 4096,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "six",
+   "products": 10092688
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 512,
+   "exact": 4092,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "cycle",
+   "products": 5341208
+  },
+  {
+   "approved": 0,
+   "approved_exact": 0,
+   "budget": 512,
+   "exact": 4095,
+   "fallback": 0,
+   "law": "stable",
+   "mode": "info",
+   "products": 5341208
+  },
+  {
+   "approved": 86,
+   "budget": 64,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "dense",
+   "products": 7340032,
+   "reused": 1264
+  },
+  {
+   "approved": 73,
+   "budget": 64,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "six",
+   "products": 917846
+  },
+  {
+   "approved": 83,
+   "budget": 64,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "cycle",
+   "products": 753721
+  },
+  {
+   "approved": 75,
+   "budget": 64,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "info",
+   "products": 753721
+  },
+  {
+   "approved": 76,
+   "budget": 128,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "dense",
+   "products": 14680064,
+   "reused": 735
+  },
+  {
+   "approved": 84,
+   "budget": 128,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "six",
+   "products": 2227930
+  },
+  {
+   "approved": 89,
+   "budget": 128,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "cycle",
+   "products": 1408975
+  },
+  {
+   "approved": 74,
+   "budget": 128,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "info",
+   "products": 1408975
+  },
+  {
+   "approved": 84,
+   "budget": 256,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "dense",
+   "products": 29360128,
+   "reused": 431
+  },
+  {
+   "approved": 68,
+   "budget": 256,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "six",
+   "products": 4849046
+  },
+  {
+   "approved": 85,
+   "budget": 256,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "cycle",
+   "products": 2719641
+  },
+  {
+   "approved": 71,
+   "budget": 256,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "info",
+   "products": 2719641
+  },
+  {
+   "approved": 92,
+   "budget": 512,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "dense",
+   "products": 58720256,
+   "reused": 286
+  },
+  {
+   "approved": 62,
+   "budget": 512,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "six",
+   "products": 10094290
+  },
+  {
+   "approved": 91,
+   "budget": 512,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "cycle",
+   "products": 5341475
+  },
+  {
+   "approved": 81,
+   "budget": 512,
+   "fallback": 0,
+   "law": "noise",
+   "mode": "info",
+   "products": 5341475
+  }
+ ],
+ "seed": 294610,
+ "trials": 4096,
+ "validation_products": 768
+}
