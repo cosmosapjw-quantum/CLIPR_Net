@@ -1,0 +1,99 @@
+{
+  "delayed_paths": 296,
+  "max_abs": 0.0034458469197597708,
+  "paths": 32768,
+  "seed": 404219,
+  "short_checks": 72,
+  "tests": [
+    {
+      "analytic": 0.024319149178789773,
+      "difference": -0.00011870972566477289,
+      "observed": 0.024200439453125,
+      "rate": "1",
+      "reader": "full",
+      "ticks": 256,
+      "upward_shift": false
+    },
+    {
+      "analytic": 0.9860124138869976,
+      "difference": -0.00041671076199756296,
+      "observed": 0.985595703125,
+      "rate": "1",
+      "reader": "full",
+      "ticks": 16,
+      "upward_shift": true
+    },
+    {
+      "analytic": 0.13183800573213875,
+      "difference": -0.0031453787790137466,
+      "observed": 0.128692626953125,
+      "rate": "1/4",
+      "reader": "full",
+      "ticks": 16,
+      "upward_shift": true
+    },
+    {
+      "analytic": 0.9999999997889897,
+      "difference": 2.110103203278868e-10,
+      "observed": 1.0,
+      "rate": "1/4",
+      "reader": "full",
+      "ticks": 256,
+      "upward_shift": true
+    },
+    {
+      "analytic": 0.0,
+      "difference": 0.0,
+      "observed": 0.0,
+      "rate": "0",
+      "reader": "full",
+      "ticks": 256,
+      "upward_shift": true
+    },
+    {
+      "analytic": 0.028455320795542277,
+      "difference": -0.0001350082955422771,
+      "observed": 0.0283203125,
+      "rate": "1",
+      "reader": "one_edge",
+      "ticks": 256,
+      "upward_shift": false
+    },
+    {
+      "analytic": 0.13683818090413477,
+      "difference": -0.0034458469197597708,
+      "observed": 0.133392333984375,
+      "rate": "1",
+      "reader": "one_edge",
+      "ticks": 16,
+      "upward_shift": true
+    },
+    {
+      "analytic": 7.100632225111062e-06,
+      "difference": 2.3416945899888937e-05,
+      "observed": 3.0517578125e-05,
+      "rate": "1/4",
+      "reader": "one_edge",
+      "ticks": 16,
+      "upward_shift": true
+    },
+    {
+      "analytic": 0.9851334733211549,
+      "difference": -0.0003617448055298622,
+      "observed": 0.984771728515625,
+      "rate": "1/4",
+      "reader": "one_edge",
+      "ticks": 256,
+      "upward_shift": true
+    },
+    {
+      "analytic": 0.0,
+      "difference": 0.0,
+      "observed": 0.0,
+      "rate": "0",
+      "reader": "one_edge",
+      "ticks": 256,
+      "upward_shift": true
+    }
+  ]
+}
