@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "clipr-net-discovery"
-version = "0.5.0"
+version = "0.6.0"
 description = "Paid interaction discovery and selective reply inspection for CLIPR-Net"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -20,3 +20,6 @@ clipr-discover = "clipr_discovery.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+clipr_discovery = ["diagnostic.cpp"]

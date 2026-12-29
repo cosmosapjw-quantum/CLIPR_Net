@@ -166,3 +166,7 @@ board_field.BoardField compares convolutional, graph, Transformer and
 convolutional capsule models on [batch,4,side,side] arrays. See
 studies/blind/boards for splits and response definitions. Neither the
 game engine nor the production defaults use this research extension.
+
+## Monitor one delayed report
+
+The optional diagnostic module tabulates the log likelihood ratios of a majority decision and a retained comparison under a three-vote replacement model. It also compiles signed disjoint votes from an ordered response field. The installed package includes diagnostic.cpp as C++17 source for the study harness. Compilation is explicit and the default import requires no compiler. See studies/probe/trial for an executable comparison with a rolling estimator. The harness assumes trusted contiguous arrays from its own simulator. It is a research benchmark for action-independent binary targets.

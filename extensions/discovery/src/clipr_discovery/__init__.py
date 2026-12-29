@@ -2,5 +2,5 @@
 from .screen import Candidate, Result, screen
 from .menu import reachable
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 __all__ = ["Candidate", "Result", "screen", "reachable"]
