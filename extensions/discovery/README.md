@@ -69,3 +69,35 @@ opt.step()
 ```
 
 Use Field(0) for direct balance and path features, Field(1) for affinity-weighted reconstruction, and Field(2) for a revision. The zero-based address columns are the elected left and right ports. The two channels of counts are signed sums and occupancies. The returned scores have shape (contexts, symbols, symbols). The exchange option is for interventions on adjacent contexts only. Costs of locating the address are quadratic in the number of ports. No deployment threshold, board-game logic or role identifiers are built in. The neural path in studies/context/run.py uses only counts and queried values, keeping the audit information separate. Fit logs include parameter snapshots.
+
+## Resolving previously unmeasured pairs (0.3.0)
+
+The optional module clipr_discovery.bridge requires PyTorch. A batch has shape
+(number of worlds, cycle length). Row i denotes a world. Column j is an edge
+between vertices j and j+1 in cyclic order. The public summary at vertex j is
+the mean of the two incident signs. Reports are zero for absence or ±1 for an
+independent noisy reading. The exact rule requires compatible summaries, fair
+alternating orientations and a common binary symmetric channel for Bayes claims.
+The reader returns scores, with zero indicating a tie.
+
+```python
+import torch
+from clipr_discovery.bridge import allocate, exact_rates, solve
+z = torch.zeros(1,8)
+reports = z.clone()
+reports[0,0] = 1.
+assert solve(z,reports).tolist() == [[1.,-1.,1.,-1.,1.,-1.,1.,-1.]]
+state = torch.tensor([[0,3,1]])  # twice pin presence plus old report presence
+assert allocate(state,[4,8,12],exact_rates(.25)).tolist() == [[0,0,2]]
+```
+
+Direct and Transport are untrained modules. The global map takes a window
+in each direction up to its configured length limit. The transport rule
+ties a signed link across steps. Both require the cyclic incidence order.
+The analytic solve uses a linear prefix scan. The recurrent implementation
+performs quadratic work per active cycle. The one_path controller returns the
+index of at most one selected cycle, a probe count and an estimated gross
+benefit. Pass only the selected rows to the expensive solver as illustrated
+in studies/bridge/gate.py. See studies/bridge for training and exact checks.
+This is a controlled task with public aggregate information. No default
+engine option or policy is changed.

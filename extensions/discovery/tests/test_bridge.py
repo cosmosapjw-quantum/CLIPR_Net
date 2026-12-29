@@ -66,3 +66,13 @@ def test_skip_and_gradient():
     b[:,1]=1
     net(b,b).sum().backward()
     assert net.link.grad.abs()>0
+
+
+def test_one_route():
+    from clipr_discovery.bridge import one_path
+    h=torch.tensor([[0,2,1],[2,2,2],[0,0,0]])
+    pinned=torch.tensor([[0,3,0],[4,8,12],[0,0,0]])
+    c,k,g=one_path(h,[4,8,12],pinned,exact_rates())
+    assert c.tolist()==[2,-1,2] and k.tolist()==[2,0,1]
+    assert g.tolist()==[4.125,0,3.]
+    assert one_path(h,[4,8,12],pinned,exact_rates(),activation=6)[0].max()==-1

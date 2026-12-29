@@ -130,3 +130,35 @@ class Transport(nn.Module):
             msg = source + weight * msg.roll(1, 1)
         a, c = msg.chunk(2)
         return b.new_zeros(b.shape).index_copy(0, keep, .5*(a+c.flip(1)))
+
+
+def one_path(state, weights, touched, rates, price=0., activation=0., largest=False):
+    """Choose at most one nonlocal completion and up to two probes on it.
+
+    Only unsigned evidence is used here. touched counts targets adjacent to
+    an exact pin. Other targets use a fixed tie guess when a path stays off.
+    Returns component index (-1 means skip), number of probes and gross gain.
+    """
+    if (state.ndim != 2 or state.size(1) != 3 or state.dtype != torch.long
+            or ((state < 0) | (state > 3)).any() or touched.shape != state.shape
+            or rates.shape != (4,3) or not 0 <= price < float('inf')
+            or not 0 <= activation < float('inf')):
+        raise ValueError("invalid mask, rates or prices")
+    w = torch.as_tensor(weights, dtype=torch.float64, device=state.device)
+    if (w.shape != (3,) or not torch.isfinite(w).all() or (w<=0).any()
+            or not torch.isfinite(touched).all() or not torch.isfinite(rates).all()
+            or ((touched < 0) | (touched > w)).any()
+            or ((state<2) & (touched>0)).any()):
+        raise ValueError("invalid counts")
+    gain = w[None,:,None] * (rates.to(w)[state]-.5) - .5*touched[...,None]
+    # Sort by read count before argmax and let zero utility choose no work.
+    net = gain - price*torch.arange(3,device=w.device,dtype=w.dtype) - activation
+    if largest:
+        only = torch.arange(3,device=w.device) == w.argmax()
+        net = net.masked_fill(~only[None,:,None],-torch.inf)
+    flat = net.transpose(1,2).reshape(len(state),9)
+    value, which = flat.max(1)
+    k, c = which//3, which%3
+    keep = value > 0
+    delta = gain[torch.arange(len(which),device=w.device),c,k]
+    return torch.where(keep,c,-1), torch.where(keep,k,0), torch.where(keep,delta,0)
