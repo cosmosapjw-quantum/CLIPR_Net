@@ -1,0 +1,626 @@
+{
+ "absent": {
+  "adaptive": {
+   "accuracy": 0.7503972734723773,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.5492362976074219,
+    0.8182729085286459
+   ],
+   "calls": 1482123,
+   "correct": 1376985,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 83.15380859375,
+    "eligible": 2048,
+    "failures_in_eligible": 3,
+    "unconditional": 83.15380859375
+   },
+   "on": {
+    "capped_conditional": 70.21344717182497,
+    "eligible": 1874,
+    "failures_in_eligible": 2,
+    "unconditional": 64.33154296875
+   },
+   "rate": 0.8076929364885602
+  },
+  "always": {
+   "accuracy": 0.7499493190220424,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.5010814666748047,
+    0.8493309020996094
+   ],
+   "calls": 1835008,
+   "correct": 1376163,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 256.0,
+    "eligible": 2048,
+    "failures_in_eligible": 2048,
+    "unconditional": 256.0
+   },
+   "on": {
+    "capped_conditional": null,
+    "eligible": 0,
+    "failures_in_eligible": 0,
+    "unconditional": 0.0
+   },
+   "rate": 1.0
+  },
+  "blind": {
+   "accuracy": 0.7499493190220424,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.5010814666748047,
+    0.8493309020996094
+   ],
+   "calls": 1835008,
+   "correct": 1376163,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 256.0,
+    "eligible": 2048,
+    "failures_in_eligible": 2048,
+    "unconditional": 256.0
+   },
+   "on": {
+    "capped_conditional": null,
+    "eligible": 0,
+    "failures_in_eligible": 0,
+    "unconditional": 0.0
+   },
+   "rate": 1.0
+  },
+  "half_probe": {
+   "accuracy": 0.7542980739048549,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.5313529968261719,
+    0.8392969767252604
+   ],
+   "calls": 1644012,
+   "correct": 1384143,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 83.15380859375,
+    "eligible": 2048,
+    "failures_in_eligible": 3,
+    "unconditional": 83.15380859375
+   },
+   "on": {
+    "capped_conditional": 36.10917537746806,
+    "eligible": 1722,
+    "failures_in_eligible": 0,
+    "unconditional": 30.48046875
+   },
+   "rate": 0.8959154401506696
+  },
+  "never": {
+   "accuracy": 0.5999129159109933,
+   "block_accuracies": [
+    0.5995826721191406,
+    0.6001167297363281,
+    0.5999972025553385
+   ],
+   "calls": 0,
+   "correct": 1100845,
+   "decisions": 1835008,
+   "false_off_256": 2048,
+   "off": {
+    "capped_conditional": null,
+    "eligible": 0,
+    "failures_in_eligible": 0,
+    "unconditional": 0.0
+   },
+   "on": {
+    "capped_conditional": 384.0,
+    "eligible": 2048,
+    "failures_in_eligible": 2048,
+    "unconditional": 384.0
+   },
+   "rate": 0.0
+  },
+  "no_probe": {
+   "accuracy": 0.6623611450195312,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.5679588317871094,
+    0.6003735860188802
+   ],
+   "calls": 695739,
+   "correct": 1215438,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 83.15380859375,
+    "eligible": 2048,
+    "failures_in_eligible": 3,
+    "unconditional": 83.15380859375
+   },
+   "on": {
+    "capped_conditional": 384.0,
+    "eligible": 2045,
+    "failures_in_eligible": 2045,
+    "unconditional": 383.4375
+   },
+   "rate": 0.3791476658412388
+  },
+  "recent": {
+   "accuracy": 0.7342136928013393,
+   "block_accuracies": [
+    0.8120498657226562,
+    0.5652961730957031,
+    0.7949345906575521
+   ],
+   "calls": 1244919,
+   "correct": 1347288,
+   "decisions": 1835008,
+   "false_off_256": 1406,
+   "off": {
+    "capped_conditional": 17.994140625,
+    "eligible": 1536,
+    "failures_in_eligible": 0,
+    "unconditional": 13.58251953125
+   },
+   "on": {
+    "capped_conditional": 41.426565874730024,
+    "eligible": 1852,
+    "failures_in_eligible": 0,
+    "unconditional": 37.70703125
+   },
+   "rate": 0.678427015032087
+  }
+ },
+ "brief": {
+  "adaptive": {
+   "accuracy": 0.8311633598513719,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.150848388671875,
+    0.8471221923828125
+   ],
+   "calls": 1332665,
+   "correct": 1116658,
+   "decisions": 1343488,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 15.96630859375,
+    "eligible": 2048,
+    "failures_in_eligible": 2017,
+    "unconditional": 15.96630859375
+   },
+   "on": {
+    "capped_conditional": 79.12903225806451,
+    "eligible": 31,
+    "failures_in_eligible": 0,
+    "unconditional": 2.013671875
+   },
+   "rate": 0.9919441037061738
+  },
+  "always": {
+   "accuracy": 0.8331321158060213,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.15008544921875,
+    0.8505172729492188
+   ],
+   "calls": 1343488,
+   "correct": 1119303,
+   "decisions": 1343488,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 16.0,
+    "eligible": 2048,
+    "failures_in_eligible": 2048,
+    "unconditional": 16.0
+   },
+   "on": {
+    "capped_conditional": null,
+    "eligible": 0,
+    "failures_in_eligible": 0,
+    "unconditional": 0.0
+   },
+   "rate": 1.0
+  },
+  "blind": {
+   "accuracy": 0.8331321158060213,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.15008544921875,
+    0.8505172729492188
+   ],
+   "calls": 1343488,
+   "correct": 1119303,
+   "decisions": 1343488,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 16.0,
+    "eligible": 2048,
+    "failures_in_eligible": 2048,
+    "unconditional": 16.0
+   },
+   "on": {
+    "capped_conditional": null,
+    "eligible": 0,
+    "failures_in_eligible": 0,
+    "unconditional": 0.0
+   },
+   "rate": 1.0
+  },
+  "half_probe": {
+   "accuracy": 0.8324532857755336,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.150665283203125,
+    0.8493334452311198
+   ],
+   "calls": 1339768,
+   "correct": 1118391,
+   "decisions": 1343488,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 15.96630859375,
+    "eligible": 2048,
+    "failures_in_eligible": 2017,
+    "unconditional": 15.96630859375
+   },
+   "on": {
+    "capped_conditional": 36.806451612903224,
+    "eligible": 31,
+    "failures_in_eligible": 0,
+    "unconditional": 0.9580078125
+   },
+   "rate": 0.9972310880335366
+  },
+  "never": {
+   "accuracy": 0.6000686273342226,
+   "block_accuracies": [
+    0.5995826721191406,
+    0.600433349609375,
+    0.6003774007161459
+   ],
+   "calls": 0,
+   "correct": 806185,
+   "decisions": 1343488,
+   "false_off_256": 2048,
+   "off": {
+    "capped_conditional": null,
+    "eligible": 0,
+    "failures_in_eligible": 0,
+    "unconditional": 0.0
+   },
+   "on": {
+    "capped_conditional": 384.0,
+    "eligible": 2048,
+    "failures_in_eligible": 2048,
+    "unconditional": 384.0
+   },
+   "rate": 0.0
+  },
+  "no_probe": {
+   "accuracy": 0.8216895126714939,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.151092529296875,
+    0.8309275309244791
+   ],
+   "calls": 1280939,
+   "correct": 1103930,
+   "decisions": 1343488,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 15.96630859375,
+    "eligible": 2048,
+    "failures_in_eligible": 2017,
+    "unconditional": 15.96630859375
+   },
+   "on": {
+    "capped_conditional": 384.0,
+    "eligible": 31,
+    "failures_in_eligible": 31,
+    "unconditional": 9.375
+   },
+   "rate": 0.9534428294112043
+  },
+  "recent": {
+   "accuracy": 0.788004805402058,
+   "block_accuracies": [
+    0.8120498657226562,
+    0.3363037109375,
+    0.790795644124349
+   ],
+   "calls": 1062097,
+   "correct": 1058675,
+   "decisions": 1343488,
+   "false_off_256": 1406,
+   "off": {
+    "capped_conditional": 9.137369791666666,
+    "eligible": 1536,
+    "failures_in_eligible": 120,
+    "unconditional": 6.91015625
+   },
+   "on": {
+    "capped_conditional": 57.754564983888294,
+    "eligible": 1862,
+    "failures_in_eligible": 0,
+    "unconditional": 54.05029296875
+   },
+   "rate": 0.7905519066787348
+  }
+ },
+ "reverse": {
+  "adaptive": {
+   "accuracy": 0.7188764299665179,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.4511280059814453,
+    0.8101298014322916
+   ],
+   "calls": 1360110,
+   "correct": 1319144,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 28.05712890625,
+    "eligible": 2048,
+    "failures_in_eligible": 0,
+    "unconditional": 28.05712890625
+   },
+   "on": {
+    "capped_conditional": 81.041015625,
+    "eligible": 2048,
+    "failures_in_eligible": 2,
+    "unconditional": 81.041015625
+   },
+   "rate": 0.7412011282784599
+  },
+  "always": {
+   "accuracy": 0.6497519356863839,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.150390625,
+    0.8493309020996094
+   ],
+   "calls": 1835008,
+   "correct": 1192300,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 256.0,
+    "eligible": 2048,
+    "failures_in_eligible": 2048,
+    "unconditional": 256.0
+   },
+   "on": {
+    "capped_conditional": null,
+    "eligible": 0,
+    "failures_in_eligible": 0,
+    "unconditional": 0.0
+   },
+   "rate": 1.0
+  },
+  "blind": {
+   "accuracy": 0.6497519356863839,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.150390625,
+    0.8493309020996094
+   ],
+   "calls": 1835008,
+   "correct": 1192300,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 256.0,
+    "eligible": 2048,
+    "failures_in_eligible": 2048,
+    "unconditional": 256.0
+   },
+   "on": {
+    "capped_conditional": null,
+    "eligible": 0,
+    "failures_in_eligible": 0,
+    "unconditional": 0.0
+   },
+   "rate": 1.0
+  },
+  "half_probe": {
+   "accuracy": 0.7011664254324776,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.3508014678955078,
+    0.8356908162434896
+   ],
+   "calls": 1558375,
+   "correct": 1286646,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 28.05712890625,
+    "eligible": 2048,
+    "failures_in_eligible": 0,
+    "unconditional": 28.05712890625
+   },
+   "on": {
+    "capped_conditional": 41.7109375,
+    "eligible": 2048,
+    "failures_in_eligible": 0,
+    "unconditional": 41.7109375
+   },
+   "rate": 0.8492469787597656
+  },
+  "never": {
+   "accuracy": 0.5998437064034599,
+   "block_accuracies": [
+    0.5995826721191406,
+    0.5998744964599609,
+    0.5999972025553385
+   ],
+   "calls": 0,
+   "correct": 1100718,
+   "decisions": 1835008,
+   "false_off_256": 2048,
+   "off": {
+    "capped_conditional": null,
+    "eligible": 0,
+    "failures_in_eligible": 0,
+    "unconditional": 0.0
+   },
+   "on": {
+    "capped_conditional": 384.0,
+    "eligible": 2048,
+    "failures_in_eligible": 2048,
+    "unconditional": 384.0
+   },
+   "rate": 0.0
+  },
+  "no_probe": {
+   "accuracy": 0.6572707039969308,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.5507068634033203,
+    0.5999972025553385
+   ],
+   "calls": 581749,
+   "correct": 1206097,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "off": {
+    "capped_conditional": 28.05712890625,
+    "eligible": 2048,
+    "failures_in_eligible": 0,
+    "unconditional": 28.05712890625
+   },
+   "on": {
+    "capped_conditional": 384.0,
+    "eligible": 2048,
+    "failures_in_eligible": 2048,
+    "unconditional": 384.0
+   },
+   "rate": 0.3170280456542969
+  },
+  "recent": {
+   "accuracy": 0.7069353376116071,
+   "block_accuracies": [
+    0.8120498657226562,
+    0.47762107849121094,
+    0.7897351582845052
+   ],
+   "calls": 1186400,
+   "correct": 1297232,
+   "decisions": 1835008,
+   "false_off_256": 1406,
+   "off": {
+    "capped_conditional": 9.293619791666666,
+    "eligible": 1536,
+    "failures_in_eligible": 0,
+    "unconditional": 7.03369140625
+   },
+   "on": {
+    "capped_conditional": 53.53076171875,
+    "eligible": 2048,
+    "failures_in_eligible": 0,
+    "unconditional": 53.53076171875
+   },
+   "rate": 0.6465366908482143
+  }
+ },
+ "steady": {
+  "adaptive": {
+   "accuracy": 0.849884033203125,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.8508529663085938,
+    0.8493309020996094
+   ],
+   "calls": 1835008,
+   "correct": 1559544,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "rate": 1.0
+  },
+  "always": {
+   "accuracy": 0.849884033203125,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.8508529663085938,
+    0.8493309020996094
+   ],
+   "calls": 1835008,
+   "correct": 1559544,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "rate": 1.0
+  },
+  "blind": {
+   "accuracy": 0.849884033203125,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.8508529663085938,
+    0.8493309020996094
+   ],
+   "calls": 1835008,
+   "correct": 1559544,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "rate": 1.0
+  },
+  "half_probe": {
+   "accuracy": 0.849884033203125,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.8508529663085938,
+    0.8493309020996094
+   ],
+   "calls": 1835008,
+   "correct": 1559544,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "rate": 1.0
+  },
+  "never": {
+   "accuracy": 0.6000093732561383,
+   "block_accuracies": [
+    0.5995826721191406,
+    0.6004543304443359,
+    0.5999972025553385
+   ],
+   "calls": 0,
+   "correct": 1101022,
+   "decisions": 1835008,
+   "false_off_256": 2048,
+   "rate": 0.0
+  },
+  "no_probe": {
+   "accuracy": 0.849884033203125,
+   "block_accuracies": [
+    0.8497447967529297,
+    0.8508529663085938,
+    0.8493309020996094
+   ],
+   "calls": 1835008,
+   "correct": 1559544,
+   "decisions": 1835008,
+   "false_off_256": 0,
+   "rate": 1.0
+  },
+  "recent": {
+   "accuracy": 0.8082526070731026,
+   "block_accuracies": [
+    0.8120498657226562,
+    0.8084163665771484,
+    0.8056119283040365
+   ],
+   "calls": 1528724,
+   "correct": 1483150,
+   "decisions": 1835008,
+   "false_off_256": 1406,
+   "rate": 0.8330884660993304
+  }
+ }
+}
