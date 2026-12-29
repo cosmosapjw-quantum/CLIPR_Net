@@ -132,3 +132,37 @@ def tick(pairs, queries, cheap, delayed):
     gate.commit(out, cheap)
     return out
 ```
+
+## Inferring unidentified partners and areas of validity
+
+For a controlled binary experiment, unpaired.Reader maps eight named signs
+in any order plus one scalar context to a score. Jointly learn pair weights
+and infer segments from the fitted response matrix. With kind="both" the
+pair reader uses contextual self-attention and channel excitation. Use
+studies/blind/readers to fit from one lagged answer. Keep trained models
+frozen while testing new observations.
+
+```python
+from clipr_discovery.unpaired import regions
+from clipr_discovery.monitor import Monitor
+
+def prepare(trained_reader, n, seed):
+    # The raw MLP has only a diagnostic quadratic projection.
+    if trained_reader.kind == "raw":
+        raise ValueError("choose a reader scored directly in pair products")
+    table = trained_reader.eval().field().detach().cpu().numpy()
+    return Monitor(table, regions(table), n, "passive", seed)
+```
+
+For each tick call monitor.step(names, signs, z, r, feedback) with two
+[n,8] NumPy arrays, two [n] vectors and a Boolean [n] vector of correctness
+at t-2 (None for the first two calls). Outputs are the one answer, full-read
+mask, single-edge mask and suspended-mode flag. Input names must be a
+permutation of 0..7 per row. A passive witness continues to cost one
+interaction. Use this delayed comparison only for action-independent
+binary outcomes. It cannot identify arbitrary changes to latent structure.
+
+board_field.BoardField compares convolutional, graph, Transformer and
+convolutional capsule models on [batch,4,side,side] arrays. See
+studies/blind/boards for splits and response definitions. Neither the
+game engine nor the production defaults use this research extension.
