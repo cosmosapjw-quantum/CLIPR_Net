@@ -43,3 +43,29 @@ The callback supplies the value of one additional opponent reply. A move's corre
 ## Audit
 
 Run `python -m unittest discover -s extensions/discovery/tests` after installation. Reproduction scripts in studies/discovery explain how to train with delayed feedback and compare equal budgets. The command above performs one illustrative simulation. The demo is CPU based. Its clock excludes import and warm-up. All acquisitions in a phase are precommitted. Selection changes between phases only. A model sees one product once chosen, and learns one scalar by torch differentiation. No latent role labels are used.
+
+## Discovering a categorical response (0.2.0)
+
+The optional context module uses NumPy and CPU PyTorch. Each batch element is an independent public context. Supply observations as integer symbols with shape (contexts, trials, 2, ports) and the released binary outcomes as a matrix of signs. The example constructs a score field and shows a single optimization step. It is a shape check. Fit on independent worlds before using predictions.
+
+```python
+import numpy as np
+import torch
+from clipr_discovery.context import Field, locate
+
+g = np.random.default_rng(0)
+x = g.integers(12, size=(4, 192, 2, 8))
+y = g.choice([-1, 1], size=(4, 192))
+address, counts = locate(x, y, symbols=12)
+model = Field(rounds=1)
+opt = torch.optim.Adam(model.parameters(), lr=0.012)
+logits = model(counts)
+# Toy query of the selected pair at symbol values (0, 1) in each context.
+# Replace this placeholder sign vector by feedback on committed answers.
+labels = torch.tensor([1., -1., 1., -1.])
+opt.zero_grad()
+torch.nn.functional.softplus(-labels * logits[:, 0, 1]).mean().backward()
+opt.step()
+```
+
+Use Field(0) for direct balance and path features, Field(1) for affinity-weighted reconstruction, and Field(2) for a revision. The zero-based address columns are the elected left and right ports. The two channels of counts are signed sums and occupancies. The returned scores have shape (contexts, symbols, symbols). The exchange option is for interventions on adjacent contexts only. Costs of locating the address are quadratic in the number of ports. No deployment threshold, board-game logic or role identifiers are built in. The neural path in studies/context/run.py uses only counts and queried values, keeping the audit information separate. Fit logs include parameter snapshots.

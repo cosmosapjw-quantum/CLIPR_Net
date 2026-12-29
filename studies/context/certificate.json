@@ -1,0 +1,55 @@
+{
+  "disjoint_pairs": 9,
+  "distinct_tests": 18,
+  "flips_per_shift": 3,
+  "lag2_five_bound": {
+    "fifth_distinct": 20,
+    "fifth_repeated": 24,
+    "first_two_test_pairs": 324,
+    "fourth": 16,
+    "max_score": 840,
+    "max_total_flip_exposures": 60
+  },
+  "max_score": 864,
+  "minimum_reads": {
+    "immediate": 5,
+    "lag2": 6,
+    "static": 9
+  },
+  "orientations": 24,
+  "row_masks": [
+    7,
+    11,
+    28,
+    44,
+    49,
+    50
+  ],
+  "shifts": 3,
+  "witnesses": {
+    "immediate": {
+      "accuracy": "1",
+      "correct": 864,
+      "histories": 24,
+      "steps": 5
+    },
+    "lag2": {
+      "accuracy": "1",
+      "correct": 864,
+      "histories": 24,
+      "steps": 6
+    },
+    "lag2_at_five": {
+      "accuracy": "35/36",
+      "correct": 840,
+      "histories": 18,
+      "steps": 5
+    },
+    "static": {
+      "accuracy": "1",
+      "correct": 864,
+      "histories": 24,
+      "steps": 9
+    }
+  }
+}
