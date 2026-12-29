@@ -1,0 +1,5 @@
+# Additional implementation check for Q
+
+During the timed sweep, the first 15×15 Transformer used 1.20 CPU seconds for evaluation alone. Its first total was 2.44 rather than the planned 1.4. A small fraction of the remaining budget might be insufficient to eliminate the excess. Retain all original runs and keep the 5% gate.
+
+Before the remaining results are summarized add a separate secondary implementation of the two dense attention readers using PyTorch's scaled_dot_product_attention CPU kernel. Preserve the same parameters, dimensions, scaling, coordinate channels, data, warm-up, 40-step control, timing protocol and schedule. Do not change the other models or choose an implementation by accuracy. Check scores within single-precision tolerance on random boards. If an original arm exceeds the timing gate report that explicitly. Present secondary results separately regardless of gate outcome. A fused kernel changes time, intermediate storage and rounding. It still attends to all cells.

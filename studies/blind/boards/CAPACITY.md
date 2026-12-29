@@ -1,0 +1,3 @@
+# Secondary capacity diagnostic
+
+The main residual CNN has 3,228 parameters, while the convolutional capsule has 855. Also the extra convolution layers have a larger receptive field. Before measuring this diagnostic, hold the initial 3 by 3 layer and final head intact. Replace the residual block by pointwise 12 to 9 to 12 projections with the same intermediate activation. This gives 849 parameters and one spatial convolution as in the capsule reader. Compare the resulting control using identical examples, seeds and timing. Record whether the original ordering survives. This check was introduced after inspecting the main results and tests robustness to the combination of size and depth, not a new winner claim.
