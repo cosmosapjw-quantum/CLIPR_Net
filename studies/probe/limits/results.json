@@ -1,0 +1,182 @@
+{
+  "paths": 16384,
+  "ticks": 258,
+  "lag": 2,
+  "alpha": 0.05,
+  "exact_success": {
+    "null": [
+      0.77,
+      0.68,
+      0.68,
+      0.455
+    ],
+    "b": [
+      0.77,
+      0.5,
+      0.68,
+      0.455
+    ],
+    "c": [
+      0.77,
+      0.68,
+      0.5,
+      0.455
+    ],
+    "flip": [
+      0.77,
+      0.32,
+      0.68,
+      0.455
+    ]
+  },
+  "experiment": {
+    "null": {
+      "seed": 43511,
+      "policies": {
+        "strong": {
+          "alarms": 0,
+          "rate": 0.0,
+          "mean_issued": 258.0
+        },
+        "b": {
+          "alarms": 690,
+          "rate": 0.0421142578125,
+          "mean_issued": 249.23919677734375,
+          "exact_cross": 0.04152455308252033
+        },
+        "alternate": {
+          "alarms": 610,
+          "rate": 0.0372314453125,
+          "mean_issued": 252.13494873046875
+        },
+        "adaptive": {
+          "alarms": 653,
+          "rate": 0.03985595703125,
+          "mean_issued": 250.67962646484375
+        },
+        "misuse": {
+          "alarms": 16384,
+          "rate": 1.0,
+          "mean_issued": 31.86468505859375,
+          "exact_cross": 0.9999892376054964
+        },
+        "adjusted": {
+          "alarms": 0,
+          "rate": 0.0,
+          "mean_issued": 258.0
+        }
+      }
+    },
+    "b": {
+      "seed": 43512,
+      "policies": {
+        "strong": {
+          "alarms": 0,
+          "rate": 0.0,
+          "mean_issued": 258.0
+        },
+        "b": {
+          "alarms": 16358,
+          "rate": 0.9984130859375,
+          "mean_issued": 46.13397216796875,
+          "exact_cross": 0.9979998178461427
+        },
+        "alternate": {
+          "alarms": 15455,
+          "rate": 0.94329833984375,
+          "mean_issued": 104.7032470703125
+        },
+        "adaptive": {
+          "alarms": 16158,
+          "rate": 0.9862060546875,
+          "mean_issued": 73.6026611328125
+        },
+        "misuse": {
+          "alarms": 16384,
+          "rate": 1.0,
+          "mean_issued": 31.74603271484375,
+          "exact_cross": 0.9999892376054964
+        },
+        "adjusted": {
+          "alarms": 0,
+          "rate": 0.0,
+          "mean_issued": 258.0
+        }
+      }
+    },
+    "c": {
+      "seed": 43513,
+      "policies": {
+        "strong": {
+          "alarms": 0,
+          "rate": 0.0,
+          "mean_issued": 258.0
+        },
+        "b": {
+          "alarms": 645,
+          "rate": 0.03936767578125,
+          "mean_issued": 249.5718994140625,
+          "exact_cross": 0.04152455308252033
+        },
+        "alternate": {
+          "alarms": 15483,
+          "rate": 0.94500732421875,
+          "mean_issued": 105.49871826171875
+        },
+        "adaptive": {
+          "alarms": 16138,
+          "rate": 0.9849853515625,
+          "mean_issued": 75.87158203125
+        },
+        "misuse": {
+          "alarms": 16384,
+          "rate": 1.0,
+          "mean_issued": 31.87030029296875,
+          "exact_cross": 0.9999892376054964
+        },
+        "adjusted": {
+          "alarms": 0,
+          "rate": 0.0,
+          "mean_issued": 258.0
+        }
+      }
+    },
+    "flip": {
+      "seed": 43514,
+      "policies": {
+        "strong": {
+          "alarms": 0,
+          "rate": 0.0,
+          "mean_issued": 258.0
+        },
+        "b": {
+          "alarms": 16384,
+          "rate": 1.0,
+          "mean_issued": 16.67926025390625,
+          "exact_cross": 0.9999999999999997
+        },
+        "alternate": {
+          "alarms": 16384,
+          "rate": 1.0,
+          "mean_issued": 37.7154541015625
+        },
+        "adaptive": {
+          "alarms": 16384,
+          "rate": 1.0,
+          "mean_issued": 24.5965576171875
+        },
+        "misuse": {
+          "alarms": 16384,
+          "rate": 1.0,
+          "mean_issued": 31.65252685546875,
+          "exact_cross": 0.9999892376054964
+        },
+        "adjusted": {
+          "alarms": 0,
+          "rate": 0.0,
+          "mean_issued": 258.0
+        }
+      }
+    }
+  }
+}
