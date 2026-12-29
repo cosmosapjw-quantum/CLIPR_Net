@@ -1,0 +1,2 @@
+initial bank sizes 11/35, first rolling update at tick 33, all ties verified
+records 29568 future perturbations 528 modes 6 overrides 62 sources [0, 1, 2, 3, 4]

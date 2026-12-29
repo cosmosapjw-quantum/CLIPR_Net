@@ -1,0 +1,30 @@
+# Single-answer experiment with unknown retained edges
+
+C1. The primary contrast is on previously unseen worlds, one weak 64-tick substitution. Measured process budgets include initial graph fit, response calibration, compilation of response probabilities into a table and all online work. Target 7.2 process seconds per policy across eight worlds. Require less than 3% spread and fixed-sample sensitivity. The separate second series investigates the false departures observed in the first series. It is not a replacement for the first series.
+
+C2. The environment provides 8 named signs, z, and the extra r for new likelihood methods. Neither the old segmentation nor the learner receives true cuts, roles, changed slots, event times or the true mean. Simulator-only variables generate the outcome. The earlier full-dissent monitor marginalizes r and retains less information. For the strictly matched comparison use neural vs direct within a series. Environment labels cannot be used as outcomes of unplayed moves.
+
+C3. Initial relation estimates are the 28 PyTorch moments or the attention/SE reader in unpaired.py. Segment 96 cells by penalized least squares and greedily take three disjoint votes, descending in absolute value. A fresh delayed stream fits the conditional response (neural 3-16-1 with antisymmetry, or Laplace-smoothed frequencies). First-stage and response batches have size 128. Scores have a probability floor of 1e-5 and log rounding to 1e-6. State updates only upon release. Native activation tests use signed votes, two role exchanges and all one-slot edits. For unrestricted proposals, a 32-visit window is recomputed every fourth local arrival using incremental moments. A new proposal may compete only on future releases. Source 1 is a return home, 2 an edit, 3 a role swap, 4 a global proposal. Mode 5 stores an additional provisional override bit. The scalar reader masks the three source bits separately.
+
+C4. CPU only, one torch thread, Linux x86-64, Python 3.12.13, PyTorch 2.11.0, NumPy 2.4.4, g++ with C++17 and -O3. Seeds 38171 through 38178 and 49670 through 49677. Each world has 24 paths with nine paired scenarios and 1280 ticks. The middle region changes from tick 320 counted from zero. Weak substitutions last 16, 32, 64, 128 or 640 ticks. Dominant substitution lasts 64, and full redraw with no old unsigned edge lasts 64 or 640. The steady scenario completes the nine. The whole graph is restored after each change. The evaluator alone sees the true interval. A session always starts at the learned graph.
+
+C5. Run from the repository root with an environment containing NumPy, CPU PyTorch, pytest and g++. The reference trials print timing counters. The replay commands below train again at the recorded batch counts. For a new timed and fixed trial, copy the tree and move the four JSONL files out of the copy before using timed fixed in place of replay-timed replay-fixed. Raw records use exclusive creation.
+
+    export PYTHONPATH="$PWD/extensions/discovery/src"
+    export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+    python -m pytest -q extensions/discovery/tests
+    cd studies/reopen/stream
+    python validate.py
+    python experiment.py replay-timed replay-fixed
+    python second.py replay-timed replay-fixed
+    python summarize.py > /tmp/reopen-summary.json
+
+C6. An initial launcher typo was fixed before running any trial. The separate provisional bit is masked in source counts. Replaying all 256 fits at their stored batch counts reproduced model, table, trace and all integer outcomes. Timing is not deterministic. The trained response is compiled into a table, the latent graph changes online and weights remain fixed during testing.
+
+C7. Steady, locked, role-changing, redraw and reversion controls are included. The strongest direct control has the identical proposed graph set at the same history and identical score rule. In both fixed-data comparisons at threshold 11, summing the individual changes in correctness equals the increase in local and overall hits. The fixed-data hard and provisional policies agree on every graph statistic tested. A structural hit is an exact signed-set visit, with role scored separately. A departure is any deviation from the initial signed set at an affected visit, including pre-existing mistakes, or suspension in the older monitor. The false_paths and false_ticks fields have a false-departure interpretation only in steady trials. The return metric uses only paths with a hit and the next 128 ticks. Delays count zero for the first tick, with failures censored at duration.
+
+C8. Raw records, per-world process and wall time, fixed-count repeat timings and descriptive 20000-resample paired percentile intervals are included. Sample worlds, not individual ticks. The first timed totals span 7.2004 to 7.2031 seconds. Second totals span 7.1980 to 7.2015 seconds. No sleeps, synthetic padding, or sharing of training between arms. The allowance is rebalanced from measured costs and the previous online time. Work outside the estimand includes common world fabrication, offline diagnostics, one-time native build, interpreter and warm-up. A fixed-count trial uses 384 graph and 256 response batches except that the legacy monitor has no learned response stage. In a fixed trial only the first measured online pass enters total. The online summary separately sums within-world medians over three repeats.
+
+C9. Independent Python replay in validate.py compares 29568 traces, including actual release order, changes, ties and override flags on generated streams. 528 future outcome perturbations did not change a prediction before its allowed release. This check covers the six new modes. The old monitor retains its earlier validation. Finite statistical controls in the adjacent folders do not confer an error guarantee on a learned score.
+
+C10. Research only. Matched direct and neural tests do not support a neural advantage. At 64 ticks provisional voting can improve decisions without improving the stored graph. A 64-tick full redraw still rarely yields an exact match. No change to engine defaults or release status.

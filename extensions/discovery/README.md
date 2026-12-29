@@ -170,3 +170,16 @@ game engine nor the production defaults use this research extension.
 ## Monitor one delayed report
 
 The optional diagnostic module tabulates the log likelihood ratios of a majority decision and a retained comparison under a three-vote replacement model. It also compiles signed disjoint votes from an ordered response field. The installed package includes diagnostic.cpp as C++17 source for the study harness. Compilation is explicit and the default import requires no compiler. See studies/probe/trial for an executable comparison with a rolling estimator. The harness assumes trusted contiguous arrays from its own simulator. It is a research benchmark for action-independent binary targets.
+
+## Revisiting retained relations
+
+The optional 0.7.0 study adds a shared sign-equivariant neural response,
+a symmetry-pooled direct predictor, and two-tick single-answer replay.
+See studies/reopen/stream for the checked experiment, assumptions and
+test commands. The native source reopen.cpp is reference code for that
+harness, not a checked foreign-function interface. It assumes signed
+permutations of eight names, disjoint nonzero signed edge indices from
+1 to 28 in magnitude, cell numbers from 0 to 95 and valid region
+indices. Use only the fixed test design. Stored likelihoods have a
+floor and are rounded to micro-nats. Online resets and provisional
+mixtures carry no nominal false-alarm guarantee. No engine defaults change.
