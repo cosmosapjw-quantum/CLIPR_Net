@@ -89,7 +89,7 @@ def panel(model, seed, rates, size=SIZE, p=.25, n=PANEL, price=0., strategy='tab
     return out.tolist()
 
 
-def run(seed, kind, seconds, steps=None, small=False, reserve=0.):
+def run(seed, kind, seconds, steps=None, small=False, reserve=0., project=False):
     # Stop at the first update after the training CPU target and checkpoint.
     # The primary clock also charges construction, calibration and evaluation.
     t = clock()
@@ -118,12 +118,20 @@ def run(seed, kind, seconds, steps=None, small=False, reserve=0.):
             break
     train = elapsed(t)
     rates, cal_reads = calibrate(net, seed, n=768 if small else CAL)
+    unrestricted = rates
+    if project:
+        # Estimate effective single-report error on the two one-report strata.
+        phat = min(.5, max(0., 1.-float((rates[0,1]+rates[1,0])/2)))
+        rates = exact_rates(phat)
     through = elapsed(t)
     result = panel(net, seed, rates, n=size)
     total = elapsed(t)
     row = dict(seed=seed, model=kind, updates=i, train_reads=access, calibration_reads=cal_reads,
                times=[train, through, total], reserve=reserve, digest=params(net), primary=result,
                rates=rates.tolist())
+    if project:
+        row['error']=phat
+        row['unrestricted']=panel(net,seed,unrestricted)
     if kind == 'transport':
         row['coefficients']=[net.link.item(), *net.gains.exp().tolist()]
     # The following are separate offline diagnostics, never used to tune a fit.
@@ -174,9 +182,10 @@ def main():
                 ref=json.loads(line)
                 k=ref['model']
                 s=ref['seed']
-                z=baseline(s) if k=='analytic' else run(s,k,0,steps=ref['updates'])
+                z=baseline(s) if k=='analytic' else run(s,k,0,steps=ref['updates'],project='error' in ref)
                 del z['times'],ref['times']
                 z.pop('reserve',None)
+                ref.pop('budget',None)
                 ref.pop('reserve',None)
                 if z!=ref:
                     raise RuntimeError((s,k,[x for x in z if z[x]!=ref[x]]))

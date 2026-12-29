@@ -38,19 +38,19 @@ def diff(a,b):
     return [round(v,6) for v in (d,d-h,d+h)]
 
 
-def summary(rows):
+def summary(rows, start=64100):
     group={k:sorted([r for r in rows if r['model']==k],key=lambda r:r['seed'])
            for k in ('direct','transport','analytic')}
     results={'theory':theory()}
     by={}
     for k,g in group.items():
-        assert [r['seed'] for r in g]==list(range(64100,64106))
+        assert [r['seed'] for r in g]==list(range(start,start+6))
         costs=[r['times'][-1] for r in g]
         entry={'cpu_wall':[round(sum(t),5) for t in zip(*costs)]}
         for col in ('updates','calibration_reads','train_reads'):
             if col in g[0]:
                 entry[col]=sum(r[col] for r in g) if col=='updates' else [sum(z) for z in zip(*(r[col] for r in g))]
-        for test in ('primary','none','split','greedy','same','checkpoint','long','noise',0,1,2):
+        for test in ('primary','none','split','greedy','unrestricted','same','checkpoint','long','noise',0,1,2):
             if isinstance(test,str) and test not in g[0]:
                 continue
             a=[r[test] if isinstance(test,str) else r['prices'][test] for r in g]
