@@ -1,0 +1,21 @@
+# B. What do attention and excitation select?
+
+R1. Learn which previously unpaired names should interact and how the response changes with continuous z. Compare feature concentration, intervention and utility separately. Do not supervise an edge, its sign, a cut, a count or a target at an alternative context.
+
+R2. A gives the observable coefficient identity under independent fair signs. Vaswani et al. (arXiv 1706.03762) give scaled dot products. Hu et al. (1709.01507) squeeze spatial descriptors and reweight channels. Kipf et al. (1802.04687) treat latent interactions. We use contextual relations without a supplied adjacency. A complete candidate set remains a prior.
+
+R3. Canonically scatter each shuffled sign by public identity. Consider all 28 products, independent scalar z coarsened into 96 equal cells. The choice of grid assumes a continuous ordered context. It does not determine the number or location of cuts. Use an independent cheap sign only for the fallback and retain one correctness bit, delayed by two. Each batch is sealed and drained before its next update. Exclude hidden s, edge set and regime from the fit interface.
+
+R4. Factorial comparison of a direct neural coefficient decoder with self-attention on or off and SE on or off. Separate unstructured direct MLP on x,z and an empirical pair moment by cell. The latter can buy more observations at equal cost. The reference in A is independent. The time study concerns this experiment, not production hardware.
+
+R5. Use context to produce eight width-12 descriptors via a 1 to 48 to 96 SiLU network. These are tokens for the eight persistent identities. SE averages over identities, then 12 to 4 to 12 excitation with SiLU and sigmoid. Self-attention uses independent learned linear query, key and value maps of width 12, scaled by sqrt(12), with a residual output. Map each token to eight directed coefficients. Average opposing off-diagonal entries to obtain w. Decode sum w_ij x_i x_j. This linear decoder in products can absorb attention into a contextual matrix, so an attention advantage must be empirical. Fit with logistic loss. The unconstrained optimum obeys tanh(logit/2)=.7s after averaging r. A pure quadratic cannot reproduce every optimal logit, but the moment recovers its sign.
+
+R6. Similar score maps may yield different raw attention and arbitrary rotations of internal features. Concentration need not imply utility. Measure mass on true edges and task change on equalizing gates versus deleting the largest decoded term. No claim of actual sparsity from soft weighting. A cheap direct moment has access to the same product family.
+
+R7. Uniform absolute weights put 3/28 of their mass on true edges. Removing a true edge from an exact three-term sign majority causes a tie with probability 1/2, yielding 75 percent noise-free agreement with positive tie handling. 0.15+.7 q gives task accuracy when sign agreement is q. A constant or singleton feature has expected accuracy 50 percent when independent of r.
+
+R8. Detect validity intervals by partitioning the 96 normalized row vectors minimizing sum of within-segment squared deviation plus two per additional segment, units of squared chordal distance. Two is the squared separation of orthogonal unit directions, a fixed design choice. Report counts, symmetric distance to true boundaries and support recovery. Segment candidates are learned from outputs only. For the unstructured reader audit degree-two coefficients by complete enumeration. Top-three recall uses privileged count only in a diagnostic, never for dispatch. No attention preference by default.
+
+R9. Six paired laws 15100 through 15105. Equal samples 256 updates of 128 and separate target of 1.5 process seconds per seed, cumulative correction with previous reserve, including generation, training, reading and evaluating 8192 held-out examples plus segmentation. Timing tolerance 2% aggregated. Interventions after measurement. One thread. Seed pairing is the unit for descriptive t intervals.
+
+R10. Freeze all six readers, train on the same distribution, use separate RNGs for worlds, input, initialization, and tests. Rerun by recorded update counts. Send the moment, direct neural and joint variants to D without ranking-based selection.
