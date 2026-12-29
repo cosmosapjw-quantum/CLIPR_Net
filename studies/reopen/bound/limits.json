@@ -1,0 +1,88 @@
+{
+  "delta": 0.002,
+  "lag": 2,
+  "region_probability": 0.3333333333333333,
+  "bits_per_full_redraw_report": 0.5999598803662072,
+  "ceiling": {
+    "16": {
+      "last": {
+        "graph": 0.012497199,
+        "state": 0.004369708,
+        "dominant": 0.331728522,
+        "role_given_graph": 0.497876809,
+        "survival_sign_only": 0.825331507,
+        "weak_swap": 0.76763889,
+        "rounding_max_gap": 0.001057702
+      },
+      "pooled": {
+        "graph": 0.003421936,
+        "state": 0.001171714,
+        "dominant": 0.130570335,
+        "role_given_graph": 0.419788942,
+        "survival_sign_only": 0.482090494,
+        "weak_swap": 0.53653855,
+        "rounding_max_gap": 0.000613847
+      }
+    },
+    "32": {
+      "last": {
+        "graph": 0.195747303,
+        "state": 0.100572879,
+        "dominant": 0.596665863,
+        "role_given_graph": 0.602602219,
+        "survival_sign_only": 0.982267536,
+        "weak_swap": 0.931751847,
+        "rounding_max_gap": 0.001567277
+      },
+      "pooled": {
+        "graph": 0.044097582,
+        "state": 0.019844639,
+        "dominant": 0.318672981,
+        "role_given_graph": 0.488461803,
+        "survival_sign_only": 0.709066894,
+        "weak_swap": 0.704314373,
+        "rounding_max_gap": 0.000979501
+      }
+    },
+    "64": {
+      "last": {
+        "graph": 0.813959213,
+        "state": 0.659679391,
+        "dominant": 0.732551205,
+        "role_given_graph": 0.732551605,
+        "survival_sign_only": 0.999855654,
+        "weak_swap": 0.993738415,
+        "rounding_max_gap": 0.002263661
+      },
+      "pooled": {
+        "graph": 0.294788784,
+        "state": 0.209888865,
+        "dominant": 0.496763866,
+        "role_given_graph": 0.581958108,
+        "survival_sign_only": 0.852801462,
+        "weak_swap": 0.839652925,
+        "rounding_max_gap": 0.001463483
+      }
+    },
+    "128": {
+      "last": {
+        "graph": 0.999023113,
+        "state": 0.866736733,
+        "dominant": 0.86673717,
+        "role_given_graph": 0.86673717,
+        "survival_sign_only": 0.999999995,
+        "weak_swap": 0.99995099,
+        "rounding_max_gap": 0.003233903
+      },
+      "pooled": {
+        "graph": 0.627736169,
+        "state": 0.505638045,
+        "dominant": 0.653195314,
+        "role_given_graph": 0.695792443,
+        "survival_sign_only": 0.926394065,
+        "weak_swap": 0.919205712,
+        "rounding_max_gap": 0.002124193
+      }
+    }
+  }
+}

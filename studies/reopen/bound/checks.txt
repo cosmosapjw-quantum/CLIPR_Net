@@ -1,0 +1,5 @@
+signed overlap counts {0: 2855, 1: 471, 2: 33, 3: 1}
+fair 3360 n=0..3 exact rational comparison passed
+role 3 n=0..3 exact rational comparison passed
+weak 4 n=0..3 exact rational comparison passed
+largest absolute change on refining 0.004 to 0.002 3.8632999999982376e-05
