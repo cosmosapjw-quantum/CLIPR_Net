@@ -101,3 +101,34 @@ benefit. Pass only the selected rows to the expensive solver as illustrated
 in studies/bridge/gate.py. See studies/bridge for training and exact checks.
 This is a controlled task with public aggregate information. No default
 engine option or policy is changed.
+
+## Recovering responses and suspending their use
+
+The latent module fits response fields from matched pairs, and retire.Gate
+selects the rows to evaluate before seeing each current example. These are
+research APIs. An outcome must be binary and unaffected by the answer.
+It is unsafe to treat a game's unplayed move as a labelled alternative.
+See studies/latent for assumptions, fitting, reproducible weights and costs.
+
+```python
+import numpy as np
+import torch
+from clipr_discovery.latent import ResponseField
+from clipr_discovery.retire import Gate
+
+gate = Gate(64, seed=123)
+net = ResponseField("generic").eval()  # initialize, then load a fitted state
+
+@torch.inference_mode()
+def tick(pairs, queries, cheap, delayed):
+    # CPU pairs [64,n,2,8], integer queries [64], cheap numpy signs [64].
+    # delayed is None for t<2 and a bool vector for t-2 thereafter.
+    use = gate.choose(delayed)
+    ix = torch.from_numpy(np.flatnonzero(use))
+    out = cheap.copy()
+    if len(ix):
+        logits = net(pairs[ix]).gather(1, queries[ix,None]).squeeze(1)
+        out[use] = torch.where(logits >= 0, 1., -1.).numpy()
+    gate.commit(out, cheap)
+    return out
+```

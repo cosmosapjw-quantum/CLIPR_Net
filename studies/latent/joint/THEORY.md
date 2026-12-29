@@ -1,0 +1,21 @@
+# D. Is a discovered response safe to use?
+
+R1. Use the fixed response predictors on fresh bags. Test whether changing only the external controller improves decisions under a hidden reversal, retains decisions in unaffected contexts and saves actual forward evaluations. Distinguish decision utility from time saved.
+
+R2. A gives observational equivalence and B gives the two fixed neural fits. Include B's stronger compressed moment reader as a secondary check. C gives the delayed score and finite horizon first-shutdown bound. Q shows why a partial reply score is not a transportable outcome. Use Joulani, György and Szepesvári (2013) only for the delayed learning setting.
+
+R3. Work per frozen law and query stream. Pay c correct answers per relation call. The environment and cheap sign are independent of scheduling. The training charge is incurred once per world, with the actual times from B. Measure process and elapsed seconds from input availability through dispatch, prediction, evidence update and scoring. No imposed speed equality in the streaming test. Equal horizon, elapsed time and expected call count answer different questions.
+
+R4. Always, cheap, recent-eight and adaptive from C. An independent mixture of always and cheap at the same expected call count is a retrospective straight line between measured endpoints. This is a descriptive comparator. It does not know when the law changes. No silent shadow prediction. No outcome-dependent choice of models.
+
+R5. For fixed d and fresh bag, let q=P(d=s), independent cheap r. Then u=1/2, p=.4+a(q−.5) on disagreements. The gain g=p−.5 over cheap is .5[a(2q−1)−.2]. Let rho be the probability of use before seeing this sample. Expected payoff is .60+rho(g−c). Against always the expected increment is (1−rho)(c−g) summed over queries and times with their sampling weights. A valid gain can be lost in recovery. With a homogeneous q across streams, the gap over the matched independent mixture is the covariance of use and g over time. With heterogeneous q it is over times and streams. Pooled success gives no per-stream bound.
+
+R6. The first-false-shutdown bound requires p≥.70, i.e. q≥13/14 when a=.7. A law that fails briefly or generates no disagreement can be missed. No feedback and identical public input laws entail no observation-dependent discrimination. Retiring a rule is not learning its negative. A complete shutdown with no probes cannot use this comparison to recover.
+
+R7. Substituting B nominal pooled sign agreements .91255 and .97075 gives approximate gains .18879 and .22953. The former misses the sufficient condition. With q=1 a 256-step reversal saves at most 115.2 successes by perfect withdrawal before costs, a 16-step excursion saves at most 7.2. A delay of 32 valid decisions already gives up eight with that perfect reader. No guaranteed benefit for brief breaks.
+
+R8. Report change against both fixed endpoints and the recent rule, not only a more favourable baseline. Positive decision gain cannot establish a speed advantage. Primary contrast is generic adaptive minus always on a sustained reversal. A useful alarm should also save calls and localize invalidity. Keep the steady and brief controls even on failure. Report censored delays and a secondary price of .05 correct answers per use.
+
+R9. Each of six B seeds receives 64 streams, 16 per query. Seed +700000 produces fresh arrays, +800000 probe draws. Fix query by stream. Vary reader and policy order. Seal integer counts and hashes for replay. Actual calls equal rows submitted, independent of energy. Repeat one deterministic audit and all sealed decisions under installed package code. Test binary target access, suffix perturbation and partial dispatch.
+
+R10. Adopt C's 256 initial, 256 changed, 384 recovered ticks, shorten changed to 16 for brief, include steady, zero and opposite coefficients and an additional mixed panel where only queries 0,1 reverse. The unaffected queries must reproduce their steady trajectories. Examine missed withdrawal among initially active affected streams and missed return among those inactive at return. Use descriptive paired t intervals at the world level. Include effects of CPU overhead. No joint test outcome used to select parameters.
